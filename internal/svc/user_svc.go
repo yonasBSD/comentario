@@ -763,7 +763,21 @@ func (svc *userService) UpdateBanned(curUserID *uuid.UUID, u *data.User, banned 
 	}
 
 	// Update the record
-	return svc.Persist(u)
+	if err := persistence.ExecOne(
+		svc.dbx().
+			Update("cm_users").
+			Set(goqu.Record{
+				"banned":      u.Banned,
+				"ts_banned":   u.BannedTime,
+				"user_banned": u.UserBanned,
+			}).
+			Where(goqu.Ex{"id": &u.ID}),
+	); err != nil {
+		return translateDBErrors("userService.UpdateBanned/Update", err)
+	}
+
+	// Succeeded
+	return nil
 }
 
 func (svc *userService) UpdateLoginLocked(u *data.User) error {
@@ -780,7 +794,23 @@ func (svc *userService) UpdateLoginLocked(u *data.User) error {
 	}
 
 	// Update the record
-	return svc.Persist(u)
+	if err := persistence.ExecOne(
+		svc.dbx().
+			Update("cm_users").
+			Set(goqu.Record{
+				"ts_last_login":         u.LastLoginTime,
+				"ts_last_failed_login":  u.LastFailedLoginTime,
+				"failed_login_attempts": u.FailedLoginAttempts,
+				"is_locked":             u.IsLocked,
+				"ts_locked":             u.LockedTime,
+			}).
+			Where(goqu.Ex{"id": &u.ID}),
+	); err != nil {
+		return translateDBErrors("userService.UpdateLoginLocked/Update", err)
+	}
+
+	// Succeeded
+	return nil
 }
 
 // handleUserEvent fires a user event. It returns true if the user has been modified during the event handling

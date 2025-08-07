@@ -8,6 +8,15 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
+	"os/signal"
+	"path"
+	"regexp"
+	"sort"
+	"strings"
+	"sync/atomic"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	_ "github.com/doug-martin/goqu/v9/dialect/postgres" // PostgreSQL goqu dialect
 	"github.com/doug-martin/goqu/v9/exec"
@@ -18,14 +27,6 @@ import (
 	"gitlab.com/comentario/comentario/extend/intf"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/util"
-	"os"
-	"os/signal"
-	"path"
-	"regexp"
-	"sort"
-	"strings"
-	"sync/atomic"
-	"time"
 )
 
 // logger represents a package-wide logger instance
@@ -50,7 +51,10 @@ const (
 	dbSQLite3  dbDialect = "sqlite3"
 )
 
-var errUnknownDialect = errors.New("unknown DB dialect")
+var (
+	ErrUnknownDialect = errors.New("unknown DB dialect")
+	ErrTxUnsupported  = errors.New("database doesn't support transactions")
+)
 
 // Executable encapsulates a method that returns a query executor. Declared here for the lack of one in goqu
 type Executable interface {
@@ -161,9 +165,14 @@ func InitDB() (*Database, error) {
 	return db, nil
 }
 
-// Begin initiates and returns a new transaction
+// Begin initiates and returns a new transaction, if the database supports it, returning ErrTxUnsupported otherwise
 func (db *Database) Begin() (*DatabaseTx, error) {
-	if gtx, err := db.goquDB().Begin(); err != nil {
+	// SQLite doesn't support concurrent writes (see e.g. https://github.com/mattn/go-sqlite3/issues/50,
+	// https://github.com/mattn/go-sqlite3/issues/1179), so we'll avoid using them altogether to prevent intermittent
+	// failures
+	if db.dialect == dbSQLite3 {
+		return nil, ErrTxUnsupported
+	} else if gtx, err := db.goquDB().Begin(); err != nil {
 		return nil, err
 	} else {
 		return &DatabaseTx{tx: gtx}, nil
@@ -265,7 +274,7 @@ func (db *Database) Migrate(seed string) error {
 			seed = reRelDate.ReplaceAllString(seed, "datetime('now', $1)")
 			seed = reBinary.ReplaceAllString(seed, `x'$1'`)
 		default:
-			return errUnknownDialect
+			return ErrUnknownDialect
 		}
 
 		// Run the seed script
@@ -311,7 +320,7 @@ func (db *Database) RecreateSchema() error {
 		}
 
 	default:
-		return errUnknownDialect
+		return ErrUnknownDialect
 	}
 	return nil
 }
@@ -360,7 +369,7 @@ func (db *Database) Version() string {
 			err = db.db.QueryRow("select sqlite_version()").Scan(&db.version)
 			db.version = "SQLite " + db.version
 		default:
-			err = errUnknownDialect
+			err = ErrUnknownDialect
 		}
 
 		// Check if fetching failed
@@ -374,9 +383,18 @@ func (db *Database) Version() string {
 // WithTx runs the provided function in the context of a transaction, which is created before calling the function and
 // either committed or rolled back (if the function returned an error)
 func (db *Database) WithTx(f func(tx *DatabaseTx) error) (err error) {
-	// Initiate a transaction
+	// Try to initiate a transaction
 	tx, err := db.Begin()
-	if err != nil {
+	if errors.Is(err, ErrTxUnsupported) {
+		// Database doesn't provide (proper) transaction support: simply run the provided function without error
+		// handling
+		fErr := f(nil)
+		if fErr != nil {
+			logger.Errorf("Database.WithTx/func(): %v", fErr)
+		}
+		return fErr
+	} else if err != nil {
+		// Any other error
 		logger.Errorf("Database.WithTx/Begin: %v", err)
 		return err
 	}
@@ -681,7 +699,7 @@ func (db *Database) tableExists(name string) (bool, error) {
 	case dbSQLite3:
 		sd = db.From("sqlite_master").Where(goqu.Ex{"type": "table", "name": name})
 	default:
-		return false, errUnknownDialect
+		return false, ErrUnknownDialect
 	}
 
 	// Query the DB

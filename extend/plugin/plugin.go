@@ -1,8 +1,9 @@
 package plugin
 
 import (
-	"gitlab.com/comentario/comentario/extend/intf"
 	"net/http"
+
+	"gitlab.com/comentario/comentario/extend/intf"
 )
 
 // Logger represents a logger provided to plugins
@@ -33,7 +34,7 @@ type HostApp interface {
 	Config() *HostConfig
 	// CreateLogger creates and returns a logger used for logging plugin messages
 	CreateLogger(module string) Logger
-	// CreateTx creates and returns a new database transaction
+	// CreateTx creates and returns a new database transaction if it's supported by the database
 	CreateTx() (intf.Tx, error)
 	// DomainAttrStore returns an instance of the domain attributes store for the plugin
 	DomainAttrStore(tx intf.Tx) intf.AttrStore
