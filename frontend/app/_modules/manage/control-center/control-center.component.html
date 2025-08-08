@@ -56,7 +56,7 @@
                     <li class="nav-item">
                         <a [routerLink]="[Paths.manage.domains, d.id]" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="cc-link">
                             <fa-icon class="cc-icon" [icon]="faAt"/>
-                            <span class="sr-only" i18n>Domain</span>
+                            <span class="visually-hidden" i18n>Domain</span>
                             <div class="cc-hide-collapsed overflow-hidden">
                                 <div class="text-truncate">{{ d.host }}</div>
                             </div>
