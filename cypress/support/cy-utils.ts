@@ -341,7 +341,7 @@ export const DOMAIN_PAGES = {
     attrPageId:           {id: '0ebb8a1b-12f6-421e-b1bb-75867ac4a050', path: '/different-page/123'},
     attrLiveUpdate:       {id: '0ebb8a1b-12f6-421e-b1bb-75867ac4a060', path: '/attr/live-update/'},
     attrMaxLevel:         {id: '0ebb8a1b-12f6-421e-b1bb-75867ac4a070', path: '/attr/max-level/'},
-}
+};
 
 export class Util {
 

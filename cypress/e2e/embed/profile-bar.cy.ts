@@ -1,6 +1,7 @@
 import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 import { EmbedUtils } from '../../support/cy-embed-utils';
 
+// eslint-disable-next-line pluginNoOnlyTests/no-only-tests
 const itHeaded = Cypress.browser.isHeaded ? it : it.skip;
 
 context('Profile bar', () => {

@@ -2,6 +2,7 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
+import pluginNoOnlyTests from 'eslint-plugin-no-only-tests';
 import pluginMocha from 'eslint-plugin-mocha';
 import pluginCypress from 'eslint-plugin-cypress/flat';
 
@@ -17,6 +18,10 @@ export default tseslint.config(
             ...angular.configs.tsRecommended,
         ],
         processor: angular.processInlineTemplates,
+        plugins: {
+            pluginMocha,
+            pluginNoOnlyTests,
+        },
         rules: {
             '@angular-eslint/component-selector': [
                 'error',
@@ -36,6 +41,7 @@ export default tseslint.config(
             ],
             '@typescript-eslint/no-explicit-any': 'off',
             'brace-style': 'error',
+            'pluginNoOnlyTests/no-only-tests': ['error', {functions: ['fdescribe', 'xdescribe', 'fit', 'xit']}],
             curly: ['error', 'all'],
             quotes: ['error', 'single'],
             semi: ['error', 'always'],
@@ -59,9 +65,13 @@ export default tseslint.config(
             ...tseslint.configs.recommended,
             ...tseslint.configs.stylistic,
         ],
+        plugins: {
+            pluginNoOnlyTests,
+        },
         rules: {
-            'brace-style': 'error',
             '@typescript-eslint/no-explicit-any': 'off',
+            'brace-style': 'error',
+            'pluginNoOnlyTests/no-only-tests': ['error', {functions: ['fdescribe', 'xdescribe', 'fit', 'xit']}],
             curly: ['error', 'all'],
             quotes: ['error', 'single'],
             semi: ['error', 'always'],
@@ -77,15 +87,15 @@ export default tseslint.config(
             ...tseslint.configs.stylistic,
         ],
         plugins: {
-            mocha: pluginMocha,
-            cypress: pluginCypress,
+            pluginMocha,
+            pluginCypress,
+            pluginNoOnlyTests,
         },
         rules: {
             '@typescript-eslint/no-explicit-any': 'off',
             '@typescript-eslint/no-unused-expressions': 'off',
-            'mocha/no-exclusive-tests': 'error',
-            'mocha/no-skipped-tests': 'error',
             'no-empty-pattern': 'off',
+            'pluginNoOnlyTests/no-only-tests': ['error', {focus: ['only', 'skip']}],
             semi: ['error', 'always'],
         },
     },
