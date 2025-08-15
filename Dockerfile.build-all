@@ -15,7 +15,7 @@
 #         -vv
 #=======================================================================================================================
 
-ARG GO_VERSION=1.24
+ARG GO_VERSION=1.25
 ARG GOSWAGGER_VERSION=0.32.3
 ARG NODE_VERSION=22
 ARG OPENJDK_VERSION=21
