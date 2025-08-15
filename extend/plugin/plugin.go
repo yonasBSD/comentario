@@ -38,6 +38,8 @@ type HostApp interface {
 	CreateTx() (intf.Tx, error)
 	// DomainAttrStore returns an instance of the domain attributes store for the plugin
 	DomainAttrStore(tx intf.Tx) intf.AttrStore
+	// DomainStore returns an instance of the domain store
+	DomainStore(tx intf.Tx) intf.DomainStore
 	// UserAttrStore returns an instance of the user attributes store for the plugin
 	UserAttrStore(tx intf.Tx) intf.AttrStore
 	// UserStore returns an instance of the user store
@@ -98,7 +100,7 @@ type ComentarioPlugin interface {
 	// ID returns a unique plugin identifier
 	ID() string
 	// Init initialises the plugin, supplying it with a host reference and an optional secrets config decoder
-	Init(host HostApp, secretsDecoder intf.YAMLDecoder) error
+	Init(host HostApp, secretsDecoder intf.Decoder) error
 	// Config should return the plugin's configuration
 	Config() Config
 	// APIHandler returns a handler that processes API calls relevant to the plugin. Each HTTP request passed to the

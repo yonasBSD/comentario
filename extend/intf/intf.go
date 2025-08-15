@@ -27,6 +27,15 @@ type User struct {
 	IsLocked    bool      // Whether the user is locked out
 }
 
+// Domain represents a Comentario domain
+type Domain struct {
+	ID         uuid.UUID // Unique record ID
+	Name       string    // Domain display name
+	Host       string    // Domain host
+	IsHTTPS    bool      // Whether HTTPS should be used to resolve URLs on this domain (as opposed to HTTP)
+	IsReadonly bool      // Whether the domain is readonly (no new comments are allowed)
+}
+
 // AttrValues is a key-indexed value map
 type AttrValues = map[string]string
 
@@ -46,7 +55,15 @@ type UserStore interface {
 	FindUserByID(id *uuid.UUID) (*User, error)
 }
 
-// YAMLDecoder allows for unmarshalling configuration into a user-defined structure, which provides `yaml` metadata
-type YAMLDecoder interface {
+// DomainStore allows to retrieve Comentario domains
+type DomainStore interface {
+	// FindDomainByHost finds and returns a domain by the given host
+	FindDomainByHost(host string) (*Domain, error)
+	// FindDomainByID finds and returns a domain by the given ID
+	FindDomainByID(id *uuid.UUID) (*Domain, error)
+}
+
+// Decoder allows for unmarshalling configuration into a user-defined structure, which provides `yaml` metadata
+type Decoder interface {
 	Decode(target any) error
 }

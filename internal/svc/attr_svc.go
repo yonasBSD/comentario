@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"github.com/jellydator/ttlcache/v3"
@@ -12,8 +15,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"maps"
-	"time"
 )
 
 const (
@@ -69,7 +70,7 @@ func (as *attrStore) getAll(dbx persistence.DBX, ownerID *uuid.UUID) (intf.AttrV
 	logger.Debugf("attrStore.getAll(%v, %s)", dbx, ownerID)
 
 	// Anonymous owner has no attributes
-	if as.checkAnon && *ownerID == util.ZeroUUID {
+	if as.checkAnon && *ownerID == uuid.Nil {
 		return intf.AttrValues{}, nil
 	}
 
@@ -111,7 +112,7 @@ func (as *attrStore) set(dbx persistence.DBX, ownerID *uuid.UUID, attr intf.Attr
 	logger.Debugf("attrStore.set(%v, %s, %v)", dbx, ownerID, attr)
 
 	// Anonymous owner cannot have attributes
-	if as.checkAnon && *ownerID == util.ZeroUUID {
+	if as.checkAnon && *ownerID == uuid.Nil {
 		return errors.New("cannot set attributes for anonymous owner")
 	}
 

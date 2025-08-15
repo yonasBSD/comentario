@@ -5,6 +5,10 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/avct/uasurfer"
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
@@ -17,9 +21,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/util"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/text/language"
-	"net/http"
-	"strings"
-	"time"
 )
 
 // AnonymousUser is a predefined "anonymous" user, identified by a special UUID ('00000000-0000-0000-0000-000000000000')
@@ -848,6 +849,17 @@ func (d *Domain) ToDTO() *models.Domain {
 		SsoNonInteractive:   d.SSONonInteractive,
 		SsoSecretConfigured: d.SSOSecret.Valid,
 		SsoURL:              d.SSOURL,
+	}
+}
+
+// ToPluginDomain returns a new plugin.Domain instance for this domain
+func (d *Domain) ToPluginDomain() *intf.Domain {
+	return &intf.Domain{
+		ID:         d.ID,
+		Name:       d.Name,
+		Host:       d.Host,
+		IsHTTPS:    d.IsHTTPS,
+		IsReadonly: d.IsReadonly,
 	}
 }
 

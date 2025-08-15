@@ -2,6 +2,13 @@ package svc
 
 import (
 	"fmt"
+	"iter"
+	"net/http"
+	"os"
+	"path"
+	"plugin"
+	"strings"
+
 	"github.com/google/uuid"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/extend/intf"
@@ -9,12 +16,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"iter"
-	"net/http"
-	"os"
-	"path"
-	"plugin"
-	"strings"
 )
 
 // PluginManager is a service interface for managing plugins
@@ -125,6 +126,10 @@ func (c *pluginConnector) DomainAttrStore(tx intf.Tx) intf.AttrStore {
 	return &pluginAttrStore{p: c.px, s: Services.DomainAttrService(castTx(tx))}
 }
 
+func (c *pluginConnector) DomainStore(tx intf.Tx) intf.DomainStore {
+	return &domainStore{tx: castTx(tx)}
+}
+
 func (c *pluginConnector) UserAttrStore(tx intf.Tx) intf.AttrStore {
 	return &pluginAttrStore{p: c.px, s: Services.UserAttrService(castTx(tx))}
 }
@@ -196,6 +201,29 @@ func (us *userStore) FindUserByID(id *uuid.UUID) (*intf.User, error) {
 		return nil, err
 	} else {
 		return u.ToPluginUser(), nil
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// domainStore is an implementation of plugin.DomainStore
+type domainStore struct {
+	tx *persistence.DatabaseTx // Reference to the database transaction the store operates within
+}
+
+func (ds *domainStore) FindDomainByHost(host string) (*intf.Domain, error) {
+	if d, err := Services.DomainService(ds.tx).FindByHost(host); err != nil {
+		return nil, err
+	} else {
+		return d.ToPluginDomain(), nil
+	}
+}
+
+func (ds *domainStore) FindDomainByID(id *uuid.UUID) (*intf.Domain, error) {
+	if d, err := Services.DomainService(ds.tx).FindByID(id); err != nil {
+		return nil, err
+	} else {
+		return d.ToPluginDomain(), nil
 	}
 }
 
@@ -321,7 +349,7 @@ func (pm *pluginManager) findByPath(requestPath, prefix string) *pluginEntry {
 }
 
 // initPlugin initialises the given plugin and fetches its config
-func (pm *pluginManager) initPlugin(p cplugin.ComentarioPlugin, secrets intf.YAMLDecoder) (*cplugin.Config, error) {
+func (pm *pluginManager) initPlugin(p cplugin.ComentarioPlugin, secrets intf.Decoder) (*cplugin.Config, error) {
 	// Initialise the plugin
 	if err := p.Init(newPluginConnector(p.ID()), secrets); err != nil {
 		return nil, err

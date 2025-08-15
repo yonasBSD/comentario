@@ -4,13 +4,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"time"
+
 	"github.com/go-openapi/strfmt"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/util"
-	"strings"
-	"time"
 )
 
 // comentarioExportMeta is the export metadata header
@@ -259,7 +260,7 @@ func comentarioImportV1(curUser *data.User, domain *data.Domain, buf []byte) *Im
 		// Find the parent comment ID. For indexing purposes only, root ID will be represented by a zero UUID. It will
 		// also be the fallback, should parent ID not exist in the map
 		parentCommentID := uuid.NullUUID{}
-		pzID := util.ZeroUUID
+		pzID := uuid.Nil
 		if id, ok := commentHexToIDMap[comment.ParentHex]; ok {
 			parentCommentID = uuid.NullUUID{UUID: id, Valid: true}
 			pzID = id
@@ -300,7 +301,7 @@ func comentarioImportV1(curUser *data.User, domain *data.Domain, buf []byte) *Im
 	// Recurse the comment tree (map) to insert the comments in the right order (parents-to-children), starting with the
 	// root (= zero UUID)
 	countsPerPage := map[uuid.UUID]int{}
-	result.CommentsImported, result.CommentsNonDeleted, result.Error = insertCommentsForParent(util.ZeroUUID, commentParentIDMap, countsPerPage)
+	result.CommentsImported, result.CommentsNonDeleted, result.Error = insertCommentsForParent(uuid.Nil, commentParentIDMap, countsPerPage)
 
 	// Increase comment count on the domain, ignoring errors
 	_ = Services.DomainService(nil).IncrementCounts(&domain.ID, result.CommentsNonDeleted, 0)
@@ -426,7 +427,7 @@ func comentarioImportV3(curUser *data.User, domain *data.Domain, buf []byte) *Im
 		// Find the parent comment ID. For indexing purposes only, root ID will be represented by a zero UUID. It will
 		// also be the fallback, should parent ID not exist in the map
 		parentCommentID := uuid.NullUUID{}
-		pzID := util.ZeroUUID
+		pzID := uuid.Nil
 		if id, ok := commentIDMap[comment.ParentID]; ok {
 			parentCommentID = uuid.NullUUID{UUID: id, Valid: true}
 			pzID = id
@@ -471,7 +472,7 @@ func comentarioImportV3(curUser *data.User, domain *data.Domain, buf []byte) *Im
 	// Recurse the comment tree (map) to insert the comments in the right order (parents-to-children), starting with the
 	// root (= zero UUID)
 	countsPerPage := map[uuid.UUID]int{}
-	result.CommentsImported, result.CommentsNonDeleted, result.Error = insertCommentsForParent(util.ZeroUUID, commentParentIDMap, countsPerPage)
+	result.CommentsImported, result.CommentsNonDeleted, result.Error = insertCommentsForParent(uuid.Nil, commentParentIDMap, countsPerPage)
 
 	// Increase comment count on the domain, ignoring errors
 	_ = Services.DomainService(nil).IncrementCounts(&domain.ID, result.CommentsNonDeleted, 0)
