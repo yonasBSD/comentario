@@ -3,6 +3,8 @@ package svc
 import (
 	"errors"
 	"fmt"
+	"sync"
+
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/google/uuid"
@@ -10,7 +12,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/intf"
 	"gitlab.com/comentario/comentario/internal/persistence"
-	"sync"
 )
 
 // Services is a global service serviceManager interface
@@ -151,8 +152,8 @@ func newServiceManager() *serviceManager {
 		plugMgr:     newPluginManager(),
 		verSvc:      &versionService{},
 		wsSvc:       newWebSocketsService(),
-		domainAttrs: newAttrStore("cm_domain_attrs", "domain_id", false),
-		userAttrs:   newAttrStore("cm_user_attrs", "user_id", true),
+		domainAttrs: newAttrStore("domain", "cm_domain_attrs", "domain_id", false),
+		userAttrs:   newAttrStore("user", "cm_user_attrs", "user_id", true),
 	}
 	sm.gravatarProc = newAvatarProcessor(func(req *GravatarRequest) error {
 		return sm.AvatarService(nil).SetFromGravatar(&req.UserID, req.UserEmail, false)

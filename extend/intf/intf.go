@@ -46,7 +46,10 @@ type AttrStore interface {
 	// GetAll returns all attributes of an owner with the given ID
 	GetAll(ownerID *uuid.UUID) (AttrValues, error)
 	// Set given attribute values for the given owner by key
-	Set(ownerID *uuid.UUID, attr AttrValues) error
+	Set(ownerID *uuid.UUID, attrs AttrValues) error
+	// SetAll sets the owner's attributes to the new values. This is similar to Set(), but it will also remove any
+	// attributes not present in attrs
+	SetAll(ownerID *uuid.UUID, attrs AttrValues) error
 }
 
 // UserStore allows to retrieve Comentario users

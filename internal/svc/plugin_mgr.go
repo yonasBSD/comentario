@@ -151,7 +151,7 @@ func castTx(tx intf.Tx) *persistence.DatabaseTx {
 // pluginAttrStore is an AttrStore implementation scoped to a specific plugin
 type pluginAttrStore struct {
 	p string         // Prefix derived from the plugin ID
-	s intf.AttrStore // Reference to the underlying store
+	s intf.AttrStore // Reference to the underlying, complete store, which holds all attributes
 }
 
 func (as *pluginAttrStore) FindByAttrValue(key, value string) ([]uuid.UUID, error) {
@@ -178,15 +178,21 @@ func (as *pluginAttrStore) GetAll(ownerID *uuid.UUID) (intf.AttrValues, error) {
 	return r, nil
 }
 
-func (as *pluginAttrStore) Set(ownerID *uuid.UUID, attr intf.AttrValues) error {
-	// Prefix the keys
-	av := intf.AttrValues{}
-	for k, v := range attr {
-		av[as.p+k] = v
-	}
+func (as *pluginAttrStore) Set(ownerID *uuid.UUID, attrs intf.AttrValues) error {
+	return as.s.Set(ownerID, as.prefixKeys(attrs))
+}
 
-	// Delegate to the underlying store
-	return as.s.Set(ownerID, av)
+func (as *pluginAttrStore) SetAll(ownerID *uuid.UUID, attrs intf.AttrValues) error {
+	return as.s.SetAll(ownerID, as.prefixKeys(attrs))
+}
+
+// prefixKeys returns a copy of attrs, with each key prefixed
+func (as *pluginAttrStore) prefixKeys(attrs intf.AttrValues) intf.AttrValues {
+	r := intf.AttrValues{}
+	for k, v := range attrs {
+		r[as.p+k] = v
+	}
+	return r
 }
 
 //----------------------------------------------------------------------------------------------------------------------

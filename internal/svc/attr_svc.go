@@ -2,7 +2,6 @@ package svc
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"maps"
 	"time"
@@ -28,14 +27,16 @@ const (
 // communicate with the database
 type attrStore struct {
 	cache      *ttlcache.Cache[uuid.UUID, intf.AttrValues] // Attribute caches per owner ID
+	ownerKind  string                                      // Name of the owner entity the attributes belong to
 	tableName  string                                      // Name of the table storing attributes
 	keyColName string                                      // Name of the key column
 	checkAnon  bool                                        // Whether to check for "anonymous" (zero-UUID) owner
 }
 
 // newAttrStore returns a new attrStore implementation, which uses the given underlying database table and key column
-func newAttrStore(tableName, keyColName string, checkAnonymous bool) *attrStore {
+func newAttrStore(ownerKind, tableName, keyColName string, checkAnonymous bool) *attrStore {
 	as := &attrStore{
+		ownerKind: ownerKind,
 		cache: ttlcache.New[uuid.UUID, intf.AttrValues](
 			ttlcache.WithTTL[uuid.UUID, intf.AttrValues](util.AttrCacheTTL)),
 		tableName:  tableName,
@@ -82,7 +83,7 @@ func (as *attrStore) getAll(dbx persistence.DBX, ownerID *uuid.UUID) (intf.AttrV
 
 	// Cache miss: create a new store
 	// NB: we cannot use ttlcache.WithLoader()/ttlcache.LoaderFunc because they don't support returning an error
-	logger.Debugf("attrStore.getAll: cache miss for %s", ownerID)
+	logger.Debugf("attrStore.getAll: cache miss for %s %s", as.ownerKind, ownerID)
 
 	// Query the database
 	var attrs []data.Attribute
@@ -113,19 +114,19 @@ func (as *attrStore) set(dbx persistence.DBX, ownerID *uuid.UUID, attr intf.Attr
 
 	// Anonymous owner cannot have attributes
 	if as.checkAnon && *ownerID == uuid.Nil {
-		return errors.New("cannot set attributes for anonymous owner")
+		return fmt.Errorf("cannot set attributes for anonymous %s", as.ownerKind)
 	}
 
 	// Validate lengths
 	for k, v := range attr {
 		// Validate the resulting key length
 		if l := len(k); l > MaxAttrKeyLength {
-			return fmt.Errorf("cannot set attribute (key=%q): key is too long: %d bytes, %d allowed", k, l, MaxAttrKeyLength)
+			return fmt.Errorf("cannot set attribute for %s (key=%q): key is too long: %d bytes, %d allowed", as.ownerKind, k, l, MaxAttrKeyLength)
 		}
 
 		// Validate the value length
 		if l := len(v); l > MaxAttrValueLength {
-			return fmt.Errorf("cannot set attribute (key=%q): value is too long: %d bytes, %d allowed", k, l, MaxAttrValueLength)
+			return fmt.Errorf("cannot set attribute for %s (key=%q): value is too long: %d bytes, %d allowed", as.ownerKind, k, l, MaxAttrValueLength)
 		}
 	}
 
@@ -159,7 +160,7 @@ func (as *attrStore) set(dbx persistence.DBX, ownerID *uuid.UUID, attr intf.Attr
 			Rows(goqu.Record{as.keyColName: ownerID, "key": a.Key, "value": a.Value, "ts_updated": a.UpdatedTime}).
 			OnConflict(goqu.DoUpdate(as.keyColName+",key", a)))
 		if err != nil {
-			return translateDBErrors(fmt.Sprintf("attrStore.set/Insert[ownerID=%s, key=%q]", ownerID, key), err)
+			return translateDBErrors(fmt.Sprintf("attrStore.set/Insert[ownerKind=%q, ownerID=%s, key=%q]", as.ownerKind, ownerID, key), err)
 		}
 
 		// Also set the cached value
@@ -202,8 +203,7 @@ func (a *txAttrStore) Commit() error {
 }
 
 func (a *txAttrStore) Rollback() error {
-	// Reset caches of the changed owners so they'll be restored in their original form with the next
-	// FindByAttrValue/GetAll
+	// Reset caches of the changed owners so they'll be restored in their original form on the next retrieval
 	for id := range a.oIDs {
 		a.s.resetCache(&id)
 	}
@@ -227,4 +227,36 @@ func (a *txAttrStore) Set(ownerID *uuid.UUID, attr intf.AttrValues) error {
 
 	// Delegate to the underlying store
 	return a.s.set(a.dbx(), ownerID, attr)
+}
+
+func (a *txAttrStore) SetAll(ownerID *uuid.UUID, attrs intf.AttrValues) error {
+	// Fetch the existing attributes
+	existing, err := a.s.getAll(a.dbx(), ownerID)
+	if err != nil {
+		return err
+	}
+
+	// Add any changed/removed values to the result map
+	changes := intf.AttrValues{}
+	for k, v := range existing {
+		// If the new value differs
+		if n := attrs[k]; n != v {
+			changes[k] = n
+		}
+	}
+
+	// Add any created values to the result map
+	for k, n := range attrs {
+		if _, ok := existing[k]; !ok {
+			changes[k] = n
+		}
+	}
+
+	// Don't bother if no change
+	if len(changes) == 0 {
+		return nil
+	}
+
+	// Persist the attribute changes
+	return a.Set(ownerID, changes)
 }
