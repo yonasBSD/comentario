@@ -2,6 +2,9 @@ package handlers
 
 import (
 	"errors"
+	"net/http"
+	"strings"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/swag"
 	"github.com/google/uuid"
@@ -14,8 +17,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"net/http"
-	"strings"
 )
 
 // PrincipalResponder is an interface for a responder with the SetPayload method for returning a principal
@@ -55,20 +56,9 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 	}
 
 	// Figure out which domains the user owns
-	var ownedDomains []*data.Domain
-	if ds, dus, err := svc.Services.DomainService(nil).ListByDomainUser(&user.ID, &user.ID, false, true, "", "", data.SortAsc, -1); err != nil {
+	ownedDomains, _, err := svc.Services.DomainService(nil).ListOwnedBy(&user.ID)
+	if err != nil {
 		return respServiceError(err)
-	} else {
-		for _, du := range dus {
-			if du.IsOwner {
-				for _, d := range ds {
-					if d.ID == du.DomainID {
-						ownedDomains = append(ownedDomains, d)
-						break
-					}
-				}
-			}
-		}
 	}
 
 	// If the user owns domains, make sure there are other owners in each of them

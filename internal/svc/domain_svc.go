@@ -2,6 +2,9 @@ package svc
 
 import (
 	"database/sql"
+	"sort"
+	"strings"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/google/uuid"
@@ -11,8 +14,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"sort"
-	"strings"
 )
 
 // DomainService is a service interface for dealing with domains
@@ -63,6 +64,8 @@ type DomainService interface {
 	// ListDomainFederatedIdPs fetches and returns a list of federated identity providers enabled for the domain with
 	// the given ID
 	ListDomainFederatedIdPs(domainID *uuid.UUID) ([]models.FederatedIdpID, error)
+	// ListOwnedBy fetches and returns a list of domains the given user owns, and a list of their domain users
+	ListOwnedBy(userID *uuid.UUID) ([]*data.Domain, []*data.DomainUser, error)
 	// PurgeByID permanently removes specified comments for the specified domain by its ID.
 	//   - deleted indicates whether to remove comments marked as deleted
 	//   - userDeleted indicates whether to remove comments created by now deleted users
@@ -432,6 +435,35 @@ func (svc *domainService) ListDomainFederatedIdPs(domainID *uuid.UUID) ([]models
 
 	// Succeeded
 	return res, nil
+}
+
+func (svc *domainService) ListOwnedBy(userID *uuid.UUID) ([]*data.Domain, []*data.DomainUser, error) {
+	logger.Debugf("domainService.ListOwnedBy(%s)", userID)
+
+	// Query all domains the user has any rights for
+	ds, dus, err := svc.ListByDomainUser(userID, userID, false, true, "", "", data.SortAsc, -1)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	// Filter the list, keeping domains where the user is an owner
+	var ods []*data.Domain
+	var odus []*data.DomainUser
+	for _, du := range dus {
+		if du.IsOwner {
+			// Find the domain in question
+			for _, d := range ds {
+				if d.ID == du.DomainID {
+					ods = append(ods, d)
+					odus = append(odus, du)
+					break
+				}
+			}
+		}
+	}
+
+	// Succeeded
+	return ods, odus, nil
 }
 
 func (svc *domainService) PurgeByID(id *uuid.UUID, deleted, userDeleted bool) (int64, error) {

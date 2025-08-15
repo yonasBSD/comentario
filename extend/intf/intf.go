@@ -60,6 +60,8 @@ type UserStore interface {
 
 // DomainStore allows to retrieve Comentario domains
 type DomainStore interface {
+	// FindAllByOwnerID finds and returns all domains owned by a user with the given ID
+	FindAllByOwnerID(id *uuid.UUID) ([]*Domain, error)
 	// FindDomainByHost finds and returns a domain by the given host
 	FindDomainByHost(host string) (*Domain, error)
 	// FindDomainByID finds and returns a domain by the given ID

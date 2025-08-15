@@ -217,6 +217,22 @@ type domainStore struct {
 	tx *persistence.DatabaseTx // Reference to the database transaction the store operates within
 }
 
+func (ds *domainStore) FindAllByOwnerID(id *uuid.UUID) ([]*intf.Domain, error) {
+	// Collect domains the user owns
+	domains, _, err := Services.DomainService(ds.tx).ListOwnedBy(id)
+	if err != nil {
+		return nil, err
+	}
+
+	// Convert the domain models
+	dd := make([]*intf.Domain, len(domains))
+	for i, d := range domains {
+		dd[i] = d.ToPluginDomain()
+
+	}
+	return dd, nil
+}
+
 func (ds *domainStore) FindDomainByHost(host string) (*intf.Domain, error) {
 	if d, err := Services.DomainService(ds.tx).FindByHost(host); err != nil {
 		return nil, err
