@@ -4,6 +4,7 @@ export const UI_LANGUAGES = {
     'de':      'Deutsch (German)',
     'es':      'español (Spanish)',
     'fr':      'français (French)',
+    'ko':      '한국어 (Korean)',
     'nl':      'Nederlands (Dutch)',
     'pt-BR':   'português (Brazilian Portuguese)',
     'ru':      'русский (Russian)',
