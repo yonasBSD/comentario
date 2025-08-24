@@ -1,6 +1,6 @@
 ---
-title: Backend
-description: How to translate backend and embed parts
+title: Embedded and backend 
+description: How to translate embedded comments and the backend parts
 weight: 100
 tags:
     - contributing
@@ -53,7 +53,7 @@ If you'd like to contribute your own translation for a language that is missing,
 1. [Fork](https://gitlab.com/comentario/comentario/-/forks/new) the Comentario repository.
 2. Make a copy of an existing translation (`resources/i18n/en.yaml` is always the most complete one) into a new `resources/i18n/<language_tag>.yaml`.
 3. Translate every message.
-4. Modify the file `cypress/support/cy-utils.ts` by adding your new language spec to the constant `UI_LANGUAGES`: it's used in end-2-end tests to verify every available language.
+4. Modify the file `cypress/support/cy-utils.ts` by adding your new language spec to the constant `UI_LANGUAGES`, making sure to maintain alphabetical order of keys: it gets verified by the automated end-2-end tests.
 5. Commit both files into your fork.
 6. Make sure the build pipeline has finished successfully.
 7. Submit a [Merge Request](https://docs.gitlab.com/ee/user/project/merge_requests/) for merging your changes into the `dev` branch.
