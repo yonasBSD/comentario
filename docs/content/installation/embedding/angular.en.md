@@ -14,7 +14,7 @@ tags:
 This feature is in the **preview status**. The provided API can (and probably will) change in future releases.
 {{< /callout >}}
 
-[Angular](https://angular.io/) is one of the most popular frameworks for building rich single-page web applications.
+[Angular](https://angular.dev/) is one of the most popular frameworks for building rich single-page web applications.
 
 <!--more-->
 
