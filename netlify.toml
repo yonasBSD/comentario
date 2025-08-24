@@ -1,11 +1,11 @@
 [build]
     base = "/"
-    command = "yarn config set nodeLinker node-modules && cd docs && yarn run build:prod"
+    command = "yarn config set nodeLinker node-modules && yarn install && cd docs && yarn run build:prod"
     publish = "build/docs"
 
 [build.environment]
-    HUGO_VERSION = "0.145.0"
+    HUGO_VERSION = "0.148.2"
     NODE_VERSION = "22"
 
 [context.dev]
-    command = "yarn config set nodeLinker node-modules && cd docs && yarn run build"
+    command = "yarn config set nodeLinker node-modules && yarn install && cd docs && yarn run build"
