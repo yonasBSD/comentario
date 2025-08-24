@@ -9,3 +9,8 @@
 
 [context.dev]
     command = "yarn config set nodeLinker node-modules && yarn install && cd docs && yarn run build"
+
+[[headers]]
+    for = "/*"
+    [headers.values]
+        Access-Control-Allow-Origin = "*"
