@@ -1,6 +1,6 @@
 [build]
     base = "/"
-    command = "cd docs && yarn run build:prod"
+    command = "yarn config set nodeLinker node-modules && cd docs && yarn run build:prod"
     publish = "build/docs"
 
 [build.environment]
