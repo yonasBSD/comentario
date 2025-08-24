@@ -8,4 +8,4 @@
     NODE_VERSION = "22"
 
 [context.dev]
-    command = "cd docs && yarn run build"
+    command = "yarn config set nodeLinker node-modules && cd docs && yarn run build"
