@@ -312,9 +312,13 @@ func writeError(w http.ResponseWriter, code int) {
 func xsrfErrorHandler(w http.ResponseWriter, r *http.Request) {
 	// Respond with 403, with an XSRF error as a payload
 	w.Header().Set("Content-type", "application/json")
-	api_general.NewGenericForbidden().
-		WithPayload(exmodels.ErrorXSRFTokenInvalid.WithDetails(csrf.FailureReason(r).Error())).
-		WriteResponse(w, runtime.JSONProducer())
+
+	// Provide CSRF error details, if any
+	errm := exmodels.ErrorXSRFTokenInvalid
+	if err := csrf.FailureReason(r); err != nil {
+		errm = errm.WithDetails(err.Error())
+	}
+	api_general.NewGenericForbidden().WithPayload(errm).WriteResponse(w, runtime.JSONProducer())
 }
 
 // xsrfProtectHandler returns a middleware that protects the application against XSRF attacks
