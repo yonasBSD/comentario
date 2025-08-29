@@ -2,6 +2,10 @@ package handlers
 
 import (
 	"errors"
+	"maps"
+	"slices"
+	"time"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
@@ -14,22 +18,19 @@ import (
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"maps"
-	"slices"
-	"time"
 )
 
 func EmbedCommentCount(params api_embed.EmbedCommentCountParams) middleware.Responder {
 	// Fetch the domain for the given host
 	d, err := svc.Services.DomainService(nil).FindByHost(string(params.Body.Host))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Fetch comment counts
 	cc, err := svc.Services.PageService(nil).CommentCounts(&d.ID, util.ToStringSlice(params.Body.Paths))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -38,8 +39,8 @@ func EmbedCommentCount(params api_embed.EmbedCommentCountParams) middleware.Resp
 
 func EmbedCommentDelete(params api_embed.EmbedCommentDeleteParams, user *data.User) middleware.Responder {
 	// Delete the comment
-	if r := commentDelete(params.UUID, user); r != nil {
-		return r
+	if errm := commentDelete(params.UUID, user); errm != nil {
+		return errm
 	}
 
 	// Succeeded
@@ -55,9 +56,9 @@ func EmbedCommentGet(params api_embed.EmbedCommentGetParams) middleware.Responde
 	}
 
 	// Find the comment and related objects
-	comment, page, domain, domainUser, r := commentGetCommentPageDomainUser(params.UUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, domain, domainUser, errm := commentGetCommentPageDomainUser(params.UUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// To be consistent with the way comment list works, return a "404 Not Found" when:
@@ -71,7 +72,7 @@ func EmbedCommentGet(params api_embed.EmbedCommentGetParams) middleware.Responde
 	ownComment := !anonymous && comment.UserCreated.Valid && comment.UserCreated.UUID == user.ID
 	delHidden := comment.IsDeleted && !svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyShowDeletedComments)
 	if rejected || delHidden || pending && !moderator && !ownComment {
-		return respNotFound(nil)
+		return exmodels.ErrorNotFound
 	}
 
 	// Find the comment author, if any
@@ -83,7 +84,7 @@ func EmbedCommentGet(params api_embed.EmbedCommentGetParams) middleware.Responde
 
 			// Non-anonymous, existing user: fetch it
 		} else if u, du, err := svc.Services.UserService(nil).FindDomainUserByID(&comment.UserCreated.UUID, &domain.ID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 
 		} else {
 			// Convert to Commenter
@@ -112,21 +113,21 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 	domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByHost(string(params.Body.Host), &user.ID, false)
 	if errors.Is(err, svc.ErrNotFound) {
 		// No domain found for this host
-		return respForbidden(exmodels.ErrorUnknownHost)
+		return exmodels.ErrorUnknownHost
 	} else if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Fetch the page, registering a new pageview
 	page, _, err := svc.Services.PageService(nil).UpsertByDomainPath(domain, data.PathToString(params.Body.Path), "", params.HTTPRequest)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Obtain domain config
 	dc, err := svc.Services.DomainConfigService(nil).GetAll(&domain.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Prepare page info
@@ -167,7 +168,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 
 	// Fetch the domain's identity providers
 	if idpIDs, err := svc.Services.DomainService(nil).ListDomainFederatedIdPs(&domain.ID); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	} else {
 		// Make a list of identity providers whose IDs are on the list
 		for _, idpID := range idpIDs {
@@ -195,7 +196,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		data.SortAsc,
 		-1)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Register a view in domain statistics in the background, ignoring any error (pageviews are already incremented in
@@ -212,8 +213,8 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 
 func EmbedCommentModerate(params api_embed.EmbedCommentModerateParams, user *data.User) middleware.Responder {
 	// Update the comment
-	if r := commentModerate(params.UUID, user, false, swag.BoolValue(params.Body.Approve)); r != nil {
-		return r
+	if errm := commentModerate(params.UUID, user, false, swag.BoolValue(params.Body.Approve)); errm != nil {
+		return errm
 	}
 
 	// Succeeded
@@ -226,7 +227,7 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	// If the comment isn't submitted as a unregistered, authenticate the user
 	if !params.Body.Unregistered {
 		if u, _, err := svc.Services.AuthService(nil).GetUserSessionBySessionHeader(params.HTTPRequest); err != nil {
-			return respUnauthorized(exmodels.ErrorUnauthenticated)
+			return exmodels.ErrorUnauthenticated
 		} else {
 			// Successfully authenticated
 			user = u
@@ -237,15 +238,15 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByHost(string(params.Body.Host), &user.ID, true)
 	if errors.Is(err, svc.ErrNotFound) {
 		// No domain found for this host
-		return respForbidden(exmodels.ErrorUnknownHost)
+		return exmodels.ErrorUnknownHost
 	} else if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// If the domain disallows anonymous commenting, verify the user is authenticated
 	if !domain.AuthAnonymous {
-		if r := Verifier.UserIsAuthenticated(user); r != nil {
-			return r
+		if errm := Verifier.UserIsAuthenticated(user); errm != nil {
+			return errm
 		}
 	}
 
@@ -253,14 +254,14 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	// adding a new one
 	page, err := svc.Services.PageService(nil).FindByDomainPath(&domain.ID, data.PathToString(params.Body.Path))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Parse the parent ID
 	var parentID uuid.NullUUID
 	if params.Body.ParentID != "" {
-		if pid, r := parseUUID(params.Body.ParentID); r != nil {
-			return r
+		if pid, errm := parseUUID(params.Body.ParentID); errm != nil {
+			return errm
 		} else {
 			parentID.UUID = *pid
 			parentID.Valid = true
@@ -268,12 +269,13 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	}
 
 	// Verify the domain, the page, and the user aren't readonly
-	if domain.IsReadonly {
-		return respForbidden(exmodels.ErrorDomainReadonly)
-	} else if page.IsReadonly {
-		return respForbidden(exmodels.ErrorPageReadonly)
-	} else if domainUser.IsReadonly() {
-		return respForbidden(exmodels.ErrorUserReadonly)
+	switch {
+	case domain.IsReadonly:
+		return exmodels.ErrorDomainReadonly
+	case page.IsReadonly:
+		return exmodels.ErrorPageReadonly
+	case domainUser.IsReadonly():
+		return exmodels.ErrorUserReadonly
 	}
 
 	// Prepare a comment
@@ -288,13 +290,13 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 		comment.AuthorName = params.Body.AuthorName
 	}
 	if err := svc.Services.CommentService(nil).SetMarkdown(comment, params.Body.Markdown, &domain.ID, nil); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 	comment.AuthorIP, comment.AuthorCountry = util.UserIPCountry(params.HTTPRequest, !config.ServerConfig.LogFullIPs)
 
 	// Determine comment state
 	if b, reason, err := svc.Services.PerlustrationService().NeedsModeration(params.HTTPRequest, comment, domain, page, user, domainUser, false); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	} else if b {
 		// Comment needs to be approved
 		comment.WithModerated(nil, true, false, reason)
@@ -305,7 +307,7 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 
 	// Persist a new comment record. No transaction required as it's an atomic operation
 	if err := svc.Services.CommentService(nil).Create(comment); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Increment page/domain comment counts in the background, ignoring any error
@@ -339,15 +341,15 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 
 func EmbedCommentPreview(params api_embed.EmbedCommentPreviewParams) middleware.Responder {
 	// Extract domain ID
-	domainID, r := parseUUID(params.Body.DomainID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.Body.DomainID)
+	if errm != nil {
+		return errm
 	}
 
 	// Render the passed markdown
 	c := &data.Comment{}
 	if err := svc.Services.CommentService(nil).SetMarkdown(c, params.Body.Markdown, domainID, nil); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -356,26 +358,26 @@ func EmbedCommentPreview(params api_embed.EmbedCommentPreviewParams) middleware.
 
 func EmbedCommentSticky(params api_embed.EmbedCommentStickyParams, user *data.User) middleware.Responder {
 	// Find the comment and related objects
-	comment, page, _, domainUser, r := commentGetCommentPageDomainUser(params.UUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, _, domainUser, errm := commentGetCommentPageDomainUser(params.UUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify the user is a moderator
-	if r := Verifier.UserCanModerateDomain(user, domainUser); r != nil {
-		return r
+	if errm := Verifier.UserCanModerateDomain(user, domainUser); errm != nil {
+		return errm
 	}
 
 	// Verify it's a top-level comment
 	if !comment.IsRoot() {
-		return respBadRequest(exmodels.ErrorNoRootComment)
+		return exmodels.ErrorNoRootComment
 	}
 
 	// Update the comment, if necessary
 	b := swag.BoolValue(params.Body.Sticky)
 	if comment.IsSticky != b {
 		if err := svc.Services.CommentService(nil).UpdateSticky(&comment.ID, b); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 
 		// Notify websocket subscribers
@@ -388,14 +390,14 @@ func EmbedCommentSticky(params api_embed.EmbedCommentStickyParams, user *data.Us
 
 func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.User) middleware.Responder {
 	// Find the comment and related objects
-	comment, page, domain, domainUser, r := commentGetCommentPageDomainUser(params.UUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, domain, domainUser, errm := commentGetCommentPageDomainUser(params.UUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Check the user is allowed to update the comment
-	if r := Verifier.UserCanUpdateComment(&domain.ID, user, domainUser, comment); r != nil {
-		return r
+	if errm := Verifier.UserCanUpdateComment(&domain.ID, user, domainUser, comment); errm != nil {
+		return errm
 	}
 
 	// If the comment was approved, check the need for moderation again
@@ -403,7 +405,7 @@ func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.Us
 	if !comment.IsPending && comment.IsApproved {
 		// Run the approval rules
 		if b, s, err := svc.Services.PerlustrationService().NeedsModeration(params.HTTPRequest, comment, domain, page, user, domainUser, true); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		} else if b {
 			unapprove = true
 			comment.WithModerated(&user.ID, true, false, s)
@@ -411,7 +413,7 @@ func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.Us
 	}
 
 	// Update the comment text/HTML
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		cSvc := svc.Services.CommentService(tx)
 		if err := cSvc.SetMarkdown(comment, params.Body.Markdown, &domain.ID, &user.ID); err != nil {
 			return err
@@ -425,9 +427,8 @@ func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.Us
 			return cSvc.Moderated(comment)
 		}
 		return nil
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Notify websocket subscribers
@@ -442,26 +443,25 @@ func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.Us
 
 func EmbedCommentVote(params api_embed.EmbedCommentVoteParams, user *data.User) middleware.Responder {
 	// Find the comment and the related objects
-	comment, page, domain, _, r := commentGetCommentPageDomainUser(params.UUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, domain, _, errm := commentGetCommentPageDomainUser(params.UUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Make sure voting is enabled
 	if !svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyEnableCommentVoting) {
-		return respForbidden(exmodels.ErrorFeatureDisabled.WithDetails("comment voting"))
+		return exmodels.ErrorFeatureDisabled.WithDetails("comment voting")
 	}
 
 	// Make sure the user is not voting for their own comment
 	if comment.UserCreated.UUID == user.ID {
-		return respForbidden(exmodels.ErrorSelfVote)
+		return exmodels.ErrorSelfVote
 	}
 
 	// Update the vote and the comment
 	score, err := svc.Services.CommentService(nil).Vote(&comment.ID, &user.ID, *params.Body.Direction)
 	if err != nil {
-		return respServiceError(err)
-
+		return newError(err)
 	}
 
 	// Notify websocket subscribers

@@ -2,42 +2,44 @@ package handlers
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+	"time"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
 	"github.com/google/uuid"
+	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/svc"
-	"maps"
-	"slices"
-	"time"
 )
 
 func CommentCount(params api_general.CommentCountParams, user *data.User) middleware.Responder {
 	// Extract domain ID
-	domainID, r := parseUUID(params.Domain)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	// Extract page ID
-	pageID, r := parseUUIDPtr(params.PageID)
-	if r != nil {
-		return r
+	pageID, errm := parseUUIDPtr(params.PageID)
+	if errm != nil {
+		return errm
 	}
 
 	// Extract user ID
-	userID, r := parseUUIDPtr(params.UserID)
-	if r != nil {
-		return r
+	userID, errm := parseUUIDPtr(params.UserID)
+	if errm != nil {
+		return errm
 	}
 
 	// Find the domain user, if any
 	_, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByID(domainID, &user.ID, false)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Fetch comments the user has access to
@@ -52,7 +54,7 @@ func CommentCount(params api_general.CommentCountParams, user *data.User) middle
 		swag.BoolValue(params.Rejected),
 		swag.BoolValue(params.Deleted))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -61,8 +63,8 @@ func CommentCount(params api_general.CommentCountParams, user *data.User) middle
 
 func CommentDelete(params api_general.CommentDeleteParams, user *data.User) middleware.Responder {
 	// Delete the comment
-	if r := commentDelete(params.UUID, user); r != nil {
-		return r
+	if errm := commentDelete(params.UUID, user); errm != nil {
+		return errm
 	}
 
 	// Succeeded
@@ -71,16 +73,16 @@ func CommentDelete(params api_general.CommentDeleteParams, user *data.User) midd
 
 func CommentGet(params api_general.CommentGetParams, user *data.User) middleware.Responder {
 	// Find the comment and related objects
-	comment, page, domain, domainUser, r := commentGetCommentPageDomainUser(params.UUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, domain, domainUser, errm := commentGetCommentPageDomainUser(params.UUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Find the comment author, if any
 	var cr *models.Commenter
 	if comment.UserCreated.Valid && comment.UserCreated.UUID != data.AnonymousUser.ID {
 		if u, du, err := svc.Services.UserService(nil).FindDomainUserByID(&comment.UserCreated.UUID, &domain.ID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		} else {
 			cr = u.
 				CloneWithClearance(user.IsSuperuser, domainUser.IsAnOwner(), domainUser.IsAModerator()).
@@ -94,7 +96,7 @@ func CommentGet(params api_general.CommentGetParams, user *data.User) middleware
 		// Fetch the user moderated, if any
 		if comment.UserModerated.Valid {
 			if u, err := svc.Services.UserService(nil).FindUserByID(&comment.UserModerated.UUID); err != nil {
-				return respServiceError(err)
+				return newError(err)
 			} else {
 				um = u.CloneWithClearance(user.IsSuperuser, true, true).ToDTO()
 			}
@@ -102,7 +104,7 @@ func CommentGet(params api_general.CommentGetParams, user *data.User) middleware
 		// Fetch the user deleted, if any
 		if comment.IsDeleted && comment.UserDeleted.Valid {
 			if u, err := svc.Services.UserService(nil).FindUserByID(&comment.UserDeleted.UUID); err != nil {
-				return respServiceError(err)
+				return newError(err)
 			} else {
 				ud = u.CloneWithClearance(user.IsSuperuser, true, true).ToDTO()
 			}
@@ -110,7 +112,7 @@ func CommentGet(params api_general.CommentGetParams, user *data.User) middleware
 		// Fetch the user edited, if any
 		if comment.UserEdited.Valid {
 			if u, err := svc.Services.UserService(nil).FindUserByID(&comment.UserEdited.UUID); err != nil {
-				return respServiceError(err)
+				return newError(err)
 			} else {
 				ue = u.CloneWithClearance(user.IsSuperuser, true, true).ToDTO()
 			}
@@ -131,27 +133,27 @@ func CommentGet(params api_general.CommentGetParams, user *data.User) middleware
 
 func CommentList(params api_general.CommentListParams, user *data.User) middleware.Responder {
 	// Extract domain ID
-	domainID, r := parseUUID(params.Domain)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	// Extract page ID
-	pageID, r := parseUUIDPtr(params.PageID)
-	if r != nil {
-		return r
+	pageID, errm := parseUUIDPtr(params.PageID)
+	if errm != nil {
+		return errm
 	}
 
 	// Extract user ID
-	userID, r := parseUUIDPtr(params.UserID)
-	if r != nil {
-		return r
+	userID, errm := parseUUIDPtr(params.UserID)
+	if errm != nil {
+		return errm
 	}
 
 	// Find the domain user, if any
 	_, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByID(domainID, &user.ID, false)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Fetch comments the user has access to
@@ -172,7 +174,7 @@ func CommentList(params api_general.CommentListParams, user *data.User) middlewa
 		data.SortDirection(swag.BoolValue(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -184,8 +186,8 @@ func CommentList(params api_general.CommentListParams, user *data.User) middlewa
 
 func CommentModerate(params api_general.CommentModerateParams, user *data.User) middleware.Responder {
 	// Update the comment
-	if r := commentModerate(params.UUID, user, swag.BoolValue(params.Body.Pending), swag.BoolValue(params.Body.Approve)); r != nil {
-		return r
+	if errm := commentModerate(params.UUID, user, swag.BoolValue(params.Body.Pending), swag.BoolValue(params.Body.Approve)); errm != nil {
+		return errm
 	}
 
 	// Succeeded
@@ -193,21 +195,21 @@ func CommentModerate(params api_general.CommentModerateParams, user *data.User) 
 }
 
 // commentDelete verifies the user is allowed to delete a comment (specified by its ID) and deletes it
-func commentDelete(commentUUID strfmt.UUID, user *data.User) middleware.Responder {
+func commentDelete(commentUUID strfmt.UUID, user *data.User) *exmodels.Error {
 	// Find the comment and related objects
-	comment, page, domain, domainUser, r := commentGetCommentPageDomainUser(commentUUID, &user.ID)
-	if r != nil {
-		return r
+	comment, page, domain, domainUser, errm := commentGetCommentPageDomainUser(commentUUID, &user.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Check the user is allowed to delete the comment
-	if r := Verifier.UserCanDeleteComment(&domain.ID, user, domainUser, comment); r != nil {
-		return r
+	if errm := Verifier.UserCanDeleteComment(&domain.ID, user, domainUser, comment); errm != nil {
+		return errm
 	}
 
 	// Mark the comment deleted. No transaction required as it's an atomic operation
 	if err := svc.Services.CommentService(nil).MarkDeleted(&comment.ID, &user.ID); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Decrement page/domain comment count in the background, ignoring any errors
@@ -225,22 +227,22 @@ func commentDelete(commentUUID strfmt.UUID, user *data.User) middleware.Responde
 
 // commentGetCommentPageDomainUser finds and returns a Comment, DomainPage and Domain by a string comment ID. Also tries
 // to find and return a DomainUser that corresponds to the given curUserID, returning nil if no such domain user exists
-func commentGetCommentPageDomainUser(commentUUID strfmt.UUID, curUserID *uuid.UUID) (*data.Comment, *data.DomainPage, *data.Domain, *data.DomainUser, middleware.Responder) {
+func commentGetCommentPageDomainUser(commentUUID strfmt.UUID, curUserID *uuid.UUID) (*data.Comment, *data.DomainPage, *data.Domain, *data.DomainUser, *exmodels.Error) {
 	// Parse comment ID
-	if commentID, r := parseUUID(commentUUID); r != nil {
-		return nil, nil, nil, nil, r
+	if commentID, errm := parseUUID(commentUUID); errm != nil {
+		return nil, nil, nil, nil, errm
 
 		// Find the comment
 	} else if comment, err := svc.Services.CommentService(nil).FindByID(commentID); err != nil {
-		return nil, nil, nil, nil, respServiceError(err)
+		return nil, nil, nil, nil, newError(err)
 
 		// Find the domain page
 	} else if page, err := svc.Services.PageService(nil).FindByID(&comment.PageID); err != nil {
-		return nil, nil, nil, nil, respServiceError(err)
+		return nil, nil, nil, nil, newError(err)
 
 		// Fetch the domain and the user
 	} else if domain, curDomainUser, err := svc.Services.DomainService(nil).FindDomainUserByID(&page.DomainID, curUserID, false); err != nil {
-		return nil, nil, nil, nil, respServiceError(err)
+		return nil, nil, nil, nil, newError(err)
 
 	} else {
 		// Succeeded
@@ -249,16 +251,16 @@ func commentGetCommentPageDomainUser(commentUUID strfmt.UUID, curUserID *uuid.UU
 }
 
 // commentModerate verifies the user is allowed to moderate a comment (specified by its ID) and updates it
-func commentModerate(commentUUID strfmt.UUID, curUser *data.User, pending, approve bool) middleware.Responder {
+func commentModerate(commentUUID strfmt.UUID, curUser *data.User, pending, approve bool) *exmodels.Error {
 	// Find the comment and related objects
-	comment, page, domain, curDomainUser, r := commentGetCommentPageDomainUser(commentUUID, &curUser.ID)
-	if r != nil {
-		return r
+	comment, page, domain, curDomainUser, errm := commentGetCommentPageDomainUser(commentUUID, &curUser.ID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify the user is a domain moderator
-	if r := Verifier.UserCanModerateDomain(curUser, curDomainUser); r != nil {
-		return r
+	if errm := Verifier.UserCanModerateDomain(curUser, curDomainUser); errm != nil {
+		return errm
 	}
 
 	// Determine the pending reason (if pending)
@@ -270,7 +272,7 @@ func commentModerate(commentUUID strfmt.UUID, curUser *data.User, pending, appro
 	// Update the comment's state in the database. No transaction required as it's an atomic operation
 	comment.WithModerated(&curUser.ID, pending, approve, reason)
 	if err := svc.Services.CommentService(nil).Moderated(comment); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Notify the comment author about the status change, in the background

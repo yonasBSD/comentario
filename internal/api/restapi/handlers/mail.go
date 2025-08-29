@@ -12,35 +12,35 @@ import (
 
 func MailUnsubscribe(params api_general.MailUnsubscribeParams) middleware.Responder {
 	// Parse user ID
-	uID, r := parseUUID(params.User)
-	if r != nil {
-		return r
+	uID, errm := parseUUID(params.User)
+	if errm != nil {
+		return errm
 	}
 
 	// Parse domain ID
-	dID, r := parseUUID(params.Domain)
-	if r != nil {
-		return r
+	dID, errm := parseUUID(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	// Parse secret token
-	secret, r := parseUUID(params.Secret)
-	if r != nil {
-		return r
+	secret, errm := parseUUID(params.Secret)
+	if errm != nil {
+		return errm
 	}
 
 	// Find the domain user
 	user, domainUser, err := svc.Services.UserService(nil).FindDomainUserByID(uID, dID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 
 		// Make sure the domain user exists
 	} else if domainUser == nil {
-		return respNotFound(nil)
+		return exmodels.ErrorNotFound
 
 		// Make sure the secret checks out
 	} else if *secret != user.SecretToken {
-		respUnauthorized(exmodels.ErrorBadToken)
+		return exmodels.ErrorBadToken
 	}
 
 	// Update the domain user properties
@@ -64,11 +64,10 @@ func MailUnsubscribe(params api_general.MailUnsubscribeParams) middleware.Respon
 
 	// Persist the changes, if any
 	if changed {
-		err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+		if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 			return svc.Services.DomainService(tx).UserModify(domainUser)
-		})
-		if err != nil {
-			return respServiceError(err)
+		}); err != nil {
+			return newError(err)
 		}
 	}
 
@@ -157,7 +156,7 @@ func sendCommentStatusNotifications(domain *data.Domain, page *data.DomainPage, 
 }
 
 // sendConfirmationEmail sends an email containing a confirmation link to the given user
-func sendConfirmationEmail(tx *persistence.DatabaseTx, user *data.User) middleware.Responder {
+func sendConfirmationEmail(tx *persistence.DatabaseTx, user *data.User) *exmodels.Error {
 	// Don't bother if the user is already confirmed
 	if user.Confirmed {
 		return nil
@@ -166,17 +165,17 @@ func sendConfirmationEmail(tx *persistence.DatabaseTx, user *data.User) middlewa
 	// Create a new confirmation token
 	token, err := data.NewToken(&user.ID, data.TokenScopeConfirmEmail, util.UserConfirmEmailDuration, false)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Persist the token
 	if err := svc.Services.TokenService(tx).Create(token); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Send a confirmation email
 	if err = svc.Services.MailService().SendConfirmEmail(user, token); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -184,21 +183,21 @@ func sendConfirmationEmail(tx *persistence.DatabaseTx, user *data.User) middlewa
 }
 
 // sendEmailUpdateConfirmation sends an email containing a link for changing the email, to the given user
-func sendEmailUpdateConfirmation(user *data.User, newEmail string) middleware.Responder {
+func sendEmailUpdateConfirmation(user *data.User, newEmail string) *exmodels.Error {
 	// Create a new confirmation token
 	token, err := data.NewToken(&user.ID, data.TokenScopeConfirmEmailUpdate, util.UserConfirmEmailDuration, false)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Persist the token
 	if err := svc.Services.TokenService(nil).Create(token); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Send a confirmation email
 	if err = svc.Services.MailService().SendEmailUpdateConfirmEmail(user, token, newEmail, signUserEmailUpdate(user, newEmail)); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded

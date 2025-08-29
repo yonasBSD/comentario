@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path"
 	"plugin"
@@ -119,7 +120,7 @@ func E2eInit() error {
 func E2eConfigDynamicUpdate(params api_e2e.E2eConfigDynamicUpdateParams) middleware.Responder {
 	// Update the config
 	if err := svc.Services.DynConfigService().Update(nil, data.DynConfigDTOsToMap(params.Body)); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -136,9 +137,9 @@ func E2eConfigVersionLatestReleaseUpdate(params api_e2e.E2eConfigVersionLatestRe
 
 func E2eDomainPatch(params api_e2e.E2eDomainPatchParams) middleware.Responder {
 	// Load the domain
-	domain, r := domainGet(params.UUID)
-	if r != nil {
-		return r
+	domain, errm := domainGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Convert the domain into a DTO model
@@ -146,22 +147,20 @@ func E2eDomainPatch(params api_e2e.E2eDomainPatchParams) middleware.Responder {
 
 	// Patch the DTO using the provided JSON
 	if params.HTTPRequest.Body == nil {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("body is required"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("body is required")
 	}
 	//goland:noinspection GoUnhandledErrorResult
 	defer params.HTTPRequest.Body.Close()
 	if body, err := io.ReadAll(params.HTTPRequest.Body); err != nil {
-		return respInternalError(exmodels.ErrorInvalidInputData.WithDetails(err.Error()))
-	} else {
-		if err := json.Unmarshal(body, &dto); err != nil {
-			return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error()))
-		}
+		return exmodels.ErrorInvalidInputData.WithDetails(err.Error())
+	} else if err := json.Unmarshal(body, &dto); err != nil {
+		return exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error())
 	}
 
 	// Save the changes back into the DB
 	domain.FromDTO(dto)
 	if err := svc.Services.DomainService(nil).Update(domain); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -170,14 +169,14 @@ func E2eDomainPatch(params api_e2e.E2eDomainPatchParams) middleware.Responder {
 
 func E2eDomainConfigUpdate(params api_e2e.E2eDomainConfigUpdateParams) middleware.Responder {
 	// Parse domain ID
-	domainID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Update the domain setting
 	if err := svc.Services.DomainConfigService(nil).Update(domainID, nil, data.DynConfigDTOsToMap(params.Body)); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -186,14 +185,14 @@ func E2eDomainConfigUpdate(params api_e2e.E2eDomainConfigUpdateParams) middlewar
 
 func E2eDomainUpdateAttrs(params api_e2e.E2eDomainUpdateAttrsParams) middleware.Responder {
 	// Parse domain ID
-	domainID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Update the attributes
 	if err := svc.Services.DomainAttrService(nil).Set(domainID, *params.Body.Values); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -202,14 +201,14 @@ func E2eDomainUpdateAttrs(params api_e2e.E2eDomainUpdateAttrsParams) middleware.
 
 func E2eDomainUpdateIdps(params api_e2e.E2eDomainUpdateIdpsParams) middleware.Responder {
 	// Parse domain ID
-	domainID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Update the list of IdPs
 	if err := svc.Services.DomainService(nil).SaveIdPs(domainID, params.Body); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -233,32 +232,32 @@ func E2eMailsGet(api_e2e.E2eMailsGetParams) middleware.Responder {
 
 func E2eOAuthFederatedLogin(params api_e2e.E2eOAuthFederatedLoginParams) middleware.Responder {
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Check it's a federated user
 	if u.FederatedSSO {
-		return respUnauthorized(exmodels.ErrorNotAllowed.WithDetails("is an SSO user"))
+		return exmodels.ErrorNotAllowed.WithDetails("is an SSO user").WithStatus(http.StatusUnauthorized)
 	}
 	if !u.FederatedIdP.Valid || u.FederatedIdP.String == "" {
-		return respUnauthorized(exmodels.ErrorNotAllowed.WithDetails("not a federated user"))
+		return exmodels.ErrorNotAllowed.WithDetails("not a federated user").WithStatus(http.StatusUnauthorized)
 	}
 
 	// Check the provider
-	if _, r := Verifier.FederatedIdProvider(models.FederatedIdpID(u.FederatedIdP.String)); r != nil {
-		return r
+	if _, errm := Verifier.FederatedIdProvider(models.FederatedIdpID(u.FederatedIdP.String)); errm != nil {
+		return errm
 	}
 
 	// Verify the user can log in and create a new session
 	var us *data.UserSession
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		var r middleware.Responder
-		us, r = loginUser(tx, u, "", params.HTTPRequest)
-		return r
-	}); r != nil {
-		return r
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		var e *exmodels.Error
+		us, e = loginUser(tx, u, "", params.HTTPRequest)
+		return e
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -270,40 +269,38 @@ func E2eOAuthFederatedLogin(params api_e2e.E2eOAuthFederatedLoginParams) middlew
 
 func E2eOAuthSSONonInteractive(params api_e2e.E2eOAuthSSONonInteractiveParams) middleware.Responder {
 	// Load the domain
-	domain, r := domainGet(params.UUID)
-	if r != nil {
-		return r
+	domain, errm := domainGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify domain SSO config
-	if r := Verifier.DomainSSOConfig(domain); r != nil {
-		return r
+	if errm := Verifier.DomainSSOConfig(domain); errm != nil {
+		return errm
 	}
 
 	// Parse the token
 	token, err := hex.DecodeString(params.Token)
 	if err != nil {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("token"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("token")
 	}
 
 	// Parse the HMAC
 	tokenHMAC, err := hex.DecodeString(params.Hmac)
 	if err != nil {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("hmac"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("hmac")
 	}
 
 	secBytes, err := domain.SSOSecretBytes()
 	if err != nil {
-		logger.Errorf("Failed to decode SSO secret for %s: %v", domain, err)
-		return respInternalError(nil)
+		return newError(fmt.Errorf("failed to decode SSO secret for %s: %w", domain, err))
 	} else if secBytes == nil {
-		logger.Errorf("SSO secret not set for %s", domain)
-		return respInternalError(nil)
+		return newError(fmt.Errorf("SSO secret not set for %s", domain))
 	}
 
 	// Verify the token signature
 	if !hmac.Equal(tokenHMAC, util.HMACSign(token, secBytes)) {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("HMAC signature doesn't check out"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("HMAC signature doesn't check out")
 	}
 
 	// Make a fake payload
@@ -315,7 +312,7 @@ func E2eOAuthSSONonInteractive(params api_e2e.E2eOAuthSSONonInteractiveParams) m
 	}
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
-		return respInternalError(nil)
+		return newError(err)
 	}
 
 	// Calculate the callback URL, including the payload and its HMAC signature
@@ -339,14 +336,14 @@ func E2eReset(api_e2e.E2eResetParams) middleware.Responder {
 
 func E2eUserUpdateAttrs(params api_e2e.E2eUserUpdateAttrsParams) middleware.Responder {
 	// Parse domain ID
-	userID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	userID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Update the attributes
 	if err := svc.Services.UserAttrService(nil).Set(userID, *params.Body.Values); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/swag"
 	"github.com/google/uuid"
@@ -21,31 +22,31 @@ func EmbedAuthLogin(params api_embed.EmbedAuthLoginParams) middleware.Responder 
 	var us *data.UserSession
 	var attr intf.AttrValues
 	var du *data.DomainUser
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		var r middleware.Responder
-		user, us, r = loginLocalUser(
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		var e *exmodels.Error
+		if user, us, e = loginLocalUser(
 			tx,
 			data.EmailPtrToString(params.Body.Email),
 			swag.StringValue(params.Body.Password),
 			string(params.Body.Host),
-			params.HTTPRequest)
-		if r != nil {
-			return r
+			params.HTTPRequest,
+		); e != nil {
+			return e
 		}
 
 		// Fetch the user's attributes
 		var err error
 		if attr, err = svc.Services.UserAttrService(tx).GetAll(&user.ID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 
 		// Find the domain user, creating one if necessary
 		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByHost(string(params.Body.Host), &user.ID, true); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 		return nil
-	}); r != nil {
-		return r
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -66,7 +67,7 @@ func EmbedAuthLoginTokenNew(params api_embed.EmbedAuthLoginTokenNewParams) middl
 		// No auth header: an anonymous token is requested
 	} else if err != nil {
 		// Any error other than "auth header missing"
-		return respUnauthorized(exmodels.ErrorUnauthenticated)
+		return exmodels.ErrorUnauthenticated
 	} else {
 		// Successfully authenticated
 		userID = &u.ID
@@ -75,7 +76,7 @@ func EmbedAuthLoginTokenNew(params api_embed.EmbedAuthLoginTokenNewParams) middl
 	// Create a new login token
 	t, err := authCreateLoginToken(userID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -88,26 +89,26 @@ func EmbedAuthLoginTokenRedeem(params api_embed.EmbedAuthLoginTokenRedeemParams,
 	var us *data.UserSession
 	var attr intf.AttrValues
 	var du *data.DomainUser
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		var r middleware.Responder
-		if us, r = loginUser(tx, user, host, params.HTTPRequest); r != nil {
-			return r
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		var e *exmodels.Error
+		if us, e = loginUser(tx, user, host, params.HTTPRequest); e != nil {
+			return e
 		}
 
-		var err error
 		// Fetch the user's attributes
+		var err error
 		attr, err = svc.Services.UserAttrService(tx).GetAll(&user.ID)
 		if err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 
 		// Find the domain user, creating one if necessary
 		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByHost(host, &user.ID, true); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 		return nil
-	}); r != nil {
-		return r
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -132,7 +133,7 @@ func EmbedAuthLogout(params api_embed.EmbedAuthLogoutParams, _ *data.User) middl
 		return svc.Services.UserService(tx).DeleteUserSession(sessionID)
 	})
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -141,20 +142,20 @@ func EmbedAuthLogout(params api_embed.EmbedAuthLogoutParams, _ *data.User) middl
 
 func EmbedAuthSignup(params api_embed.EmbedAuthSignupParams) middleware.Responder {
 	// Extract domain ID
-	domainID, r := parseUUID(params.Body.DomainID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUID(params.Body.DomainID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify new users are allowed
-	if r := Verifier.LocalSignupEnabled(domainID); r != nil {
-		return r
+	if errm := Verifier.LocalSignupEnabled(domainID); errm != nil {
+		return errm
 	}
 
 	// Verify no such email is registered yet
 	email := data.EmailPtrToString(params.Body.Email)
-	if _, r := Verifier.UserCanSignupWithEmail(email); r != nil {
-		return r
+	if errm := Verifier.UserCanSignupWithEmail(email); errm != nil {
+		return errm
 	}
 
 	// Create a new user
@@ -172,8 +173,8 @@ func EmbedAuthSignup(params api_embed.EmbedAuthSignupParams) middleware.Responde
 	}
 
 	// Sign-up the new user
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder { return signupUser(tx, user) }); r != nil {
-		return r
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error { return signupUser(tx, user) }); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -192,7 +193,7 @@ func EmbedAuthCurUserGet(params api_embed.EmbedAuthCurUserGetParams) middleware.
 			if _, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByHost(userSession.Host, &user.ID, true); err == nil {
 				// Fetch the user's attributes
 				if attr, err := svc.Services.UserAttrService(nil).GetAll(&user.ID); err != nil {
-					return respServiceError(err)
+					return newError(err)
 				} else {
 					// Succeeded: user is authenticated
 					return api_embed.NewEmbedAuthCurUserGetOK().WithPayload(user.ToPrincipal(attr, domainUser))
@@ -207,12 +208,12 @@ func EmbedAuthCurUserGet(params api_embed.EmbedAuthCurUserGetParams) middleware.
 
 func EmbedAuthCurUserUpdate(params api_embed.EmbedAuthCurUserUpdateParams, user *data.User) middleware.Responder {
 	// Parse domain ID
-	domainID, r := parseUUIDPtr(params.Body.DomainID)
-	if r != nil {
-		return r
+	domainID, errm := parseUUIDPtr(params.Body.DomainID)
+	if errm != nil {
+		return errm
 	} else if domainID == nil {
 		// There's no domain ID
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("domainId"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("domainId")
 	}
 
 	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
@@ -233,7 +234,7 @@ func EmbedAuthCurUserUpdate(params api_embed.EmbedAuthCurUserUpdateParams, user 
 		return nil
 	})
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded

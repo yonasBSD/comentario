@@ -275,18 +275,6 @@ func (u *User) ColourIndex() byte {
 	return byte(n % ColourIndexCount)
 }
 
-// FromPluginUser updates this user model from the provided plugin model
-func (u *User) FromPluginUser(pu *intf.User) {
-	// ID is immutable
-	u.WithName(pu.Name).
-		WithLangID(pu.LangID).
-		WithEmail(pu.Email).
-		WithSuperuser(pu.IsSuperuser).
-		WithConfirmed(pu.Confirmed).
-		WithBanned(pu.Banned, nil).
-		WithLocked(pu.IsLocked)
-}
-
 func (u *User) GetEmail() string {
 	return u.Email
 }

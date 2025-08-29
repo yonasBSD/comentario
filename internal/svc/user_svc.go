@@ -73,7 +73,7 @@ type UserService interface {
 	//   - pageIndex is the page index, if negative, no pagination is applied.
 	ListUserSessions(userID *uuid.UUID, pageIndex int) ([]*data.UserSession, error)
 	// Persist persists the given user's data in the database, by updating it. It differs from Update() in that it
-	// doesn't fire the update event
+	// doesn't fire update events
 	Persist(u *data.User) error
 	// Update updates the given user's data in the database
 	Update(u *data.User) error
@@ -100,7 +100,7 @@ func (svc *userService) ConfirmUser(u *data.User) error {
 	u.WithConfirmed(true)
 
 	// Fire an event
-	if _, err := handleUserEvent(&plugin.UserConfirmedEvent{}, u, svc.tx); err != nil {
+	if err := handleUserEvent(&plugin.UserConfirmedEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
@@ -142,14 +142,14 @@ func (svc *userService) CountUsers(inclSuper, inclNonSuper, inclSystem, inclLoca
 func (svc *userService) Create(u *data.User) error {
 	logger.Debugf("userService.Create(%s)", u)
 
-	// Fire a user creation event
-	if _, err := handleUserEvent(&plugin.UserUpdateEvent{}, u, svc.tx); err != nil {
+	// Fire a before-creation event
+	if err := handleUserEvent(&plugin.UserBeforeCreateEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
 	// If the user is created confirmed, also fire a user confirmation event
 	if u.Confirmed {
-		if _, err := handleUserEvent(&plugin.UserConfirmedEvent{}, u, svc.tx); err != nil {
+		if err := handleUserEvent(&plugin.UserConfirmedEvent{}, u, svc.tx); err != nil {
 			return err
 		}
 	}
@@ -157,6 +157,11 @@ func (svc *userService) Create(u *data.User) error {
 	// Insert a new record
 	if err := persistence.ExecOne(svc.dbx().Insert("cm_users").Rows(u)); err != nil {
 		return translateDBErrors("userService.Create/Insert", err)
+	}
+
+	// Fire an after-creation event
+	if err := handleUserEvent(&plugin.UserAfterCreateEvent{}, u, svc.tx); err != nil {
+		return err
 	}
 
 	// Succeeded
@@ -176,8 +181,8 @@ func (svc *userService) CreateUserSession(s *data.UserSession) error {
 func (svc *userService) DeleteUserByID(u *data.User, delComments, purgeComments bool) (int64, error) {
 	logger.Debugf("userService.DeleteUserByID(%s, %v, %v)", u, delComments, purgeComments)
 
-	// Fire an event (we don't care if anything was changed)
-	if _, err := handleUserEvent(&plugin.UserDeleteEvent{}, u, svc.tx); err != nil {
+	// Fire a before-deletion event
+	if err := handleUserEvent(&plugin.UserBeforeDeleteEvent{}, u, svc.tx); err != nil {
 		return 0, err
 	}
 
@@ -201,6 +206,11 @@ func (svc *userService) DeleteUserByID(u *data.User, delComments, purgeComments 
 	// Delete the user
 	if err := persistence.ExecOne(svc.dbx().Delete("cm_users").Where(goqu.Ex{"id": &u.ID})); err != nil {
 		return 0, translateDBErrors("userService.DeleteUserByID/Delete", err)
+	}
+
+	// Fire an after-deletion event
+	if err := handleUserEvent(&plugin.UserAfterDeleteEvent{}, u, svc.tx); err != nil {
+		return 0, err
 	}
 
 	// Succeeded
@@ -252,7 +262,7 @@ func (svc *userService) EnsureSuperuser(idOrEmail string) error {
 	u.WithSuperuser(true)
 
 	// Fire an event
-	if _, err := handleUserEvent(&plugin.UserMadeSuperuserEvent{}, u, svc.tx); err != nil {
+	if err := handleUserEvent(&plugin.UserMadeSuperuserEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
@@ -738,13 +748,18 @@ func (svc *userService) Persist(u *data.User) error {
 func (svc *userService) Update(u *data.User) error {
 	logger.Debugf("userService.Update(%s)", u)
 
-	// Fire an event
-	if _, err := handleUserEvent(&plugin.UserUpdateEvent{}, u, svc.tx); err != nil {
+	// Fire a before-update event
+	if err := handleUserEvent(&plugin.UserBeforeUpdateEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
 	// Update the record
-	return svc.Persist(u)
+	if err := svc.Persist(u); err != nil {
+		return err
+	}
+
+	// Fire an after-update event
+	return handleUserEvent(&plugin.UserAfterUpdateEvent{}, u, svc.tx)
 }
 
 func (svc *userService) UpdateBanned(curUserID *uuid.UUID, u *data.User, banned bool) error {
@@ -759,7 +774,7 @@ func (svc *userService) UpdateBanned(curUserID *uuid.UUID, u *data.User, banned 
 	u.WithBanned(banned, curUserID)
 
 	// Fire an event
-	if _, err := handleUserEvent(&plugin.UserBanStatusEvent{}, u, svc.tx); err != nil {
+	if err := handleUserEvent(&plugin.UserBanStatusEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
@@ -790,7 +805,7 @@ func (svc *userService) UpdateLoginLocked(u *data.User) error {
 	}
 
 	// Fire an event
-	if _, err := handleUserEvent(&plugin.UserLoginLockedStatusEvent{}, u, svc.tx); err != nil {
+	if err := handleUserEvent(&plugin.UserLoginLockedStatusEvent{}, u, svc.tx); err != nil {
 		return err
 	}
 
@@ -814,29 +829,17 @@ func (svc *userService) UpdateLoginLocked(u *data.User) error {
 	return nil
 }
 
-// handleUserEvent fires a user event. It returns true if the user has been modified during the event handling
-func handleUserEvent[E plugin.UserPayload](e E, u *data.User, tx *persistence.DatabaseTx) (changed bool, err error) {
+// handleUserEvent fires a user event
+func handleUserEvent[E plugin.UserPayload](e E, u *data.User, tx *persistence.DatabaseTx) error {
 	// Skip unless the plugin manager is active
-	if !Services.PluginManager().Active() {
-		return
+	pm := Services.PluginManager()
+	if !pm.Active() {
+		return nil
 	}
 
 	// Set the event's payload
-	up := u.ToPluginUser()
-	e.SetUser(up)
+	e.SetUser(u.ToPluginUser())
 
-	// Make a clone of the original user
-	uc := u.ToPluginUser()
-
-	// Fire an event
-	if err = Services.PluginManager().HandleEvent(e, tx); err != nil {
-		return
-	}
-
-	// If event handling changed the user, update the working model
-	if *e.User() != *uc {
-		u.FromPluginUser(e.User())
-		changed = true
-	}
-	return
+	// Handle the event
+	return pm.HandleEvent(e, tx)
 }

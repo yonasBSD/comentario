@@ -9,21 +9,21 @@ import (
 
 func EmbedPageUpdate(params api_embed.EmbedPageUpdateParams, user *data.User) middleware.Responder {
 	// Fetch the page and the domain user
-	page, domain, domainUser, r := domainPageGetDomainUser(params.UUID, user)
-	if r != nil {
-		return r
+	page, domain, domainUser, errm := domainPageGetDomainUser(params.UUID, user)
+	if errm != nil {
+		return errm
 	}
 
 	// Make sure the user is allowed to moderate page
-	if r := Verifier.UserCanModerateDomain(user, domainUser); r != nil {
-		return r
+	if errm := Verifier.UserCanModerateDomain(user, domainUser); errm != nil {
+		return errm
 	}
 
 	// Update the page properties, if necessary
 	ro := swag.BoolValue(params.Body.IsReadonly)
 	if page.IsReadonly != ro {
-		if r := domainPageUpdateFetchTitle(domain, page.WithIsReadonly(ro)); r != nil {
-			return r
+		if errm := domainPageUpdateFetchTitle(domain, page.WithIsReadonly(ro)); errm != nil {
+			return errm
 		}
 	}
 

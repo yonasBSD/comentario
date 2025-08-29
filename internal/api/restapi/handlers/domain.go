@@ -26,17 +26,16 @@ import (
 
 func DomainClear(params api_general.DomainClearParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Clear all domain's users/pages/comments
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.DomainService(tx).ClearByID(&d.ID)
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -46,7 +45,7 @@ func DomainClear(params api_general.DomainClearParams, user *data.User) middlewa
 func DomainCount(params api_general.DomainCountParams, user *data.User) middleware.Responder {
 	// Query domain count
 	if cnt, err := svc.Services.DomainService(nil).CountForUser(&user.ID, swag.BoolValue(params.Owner), swag.BoolValue(params.Moderator)); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	} else {
 		// Succeeded
 		return api_general.NewDomainCountOK().WithPayload(int64(cnt))
@@ -56,17 +55,16 @@ func DomainCount(params api_general.DomainCountParams, user *data.User) middlewa
 // DomainDelete deletes an existing domain belonging to the current user
 func DomainDelete(params api_general.DomainDeleteParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Delete the domain and all dependent objects
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.DomainService(tx).DeleteByID(d)
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -75,20 +73,19 @@ func DomainDelete(params api_general.DomainDeleteParams, user *data.User) middle
 
 func DomainExport(params api_general.DomainExportParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Export the data
 	var b []byte
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		var err error
 		b, err = svc.Services.ImportExportService(tx).Export(&d.ID)
 		return err
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded. Send the data as a file
@@ -104,34 +101,34 @@ func DomainExport(params api_general.DomainExportParams, user *data.User) middle
 // DomainGet returns properties of a domain belonging to the current user
 func DomainGet(params api_general.DomainGetParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, du, r := domainGetWithUser(params.UUID, user, false)
-	if r != nil {
-		return r
+	d, du, errm := domainGetWithUser(params.UUID, user, false)
+	if errm != nil {
+		return errm
 	}
 
 	// Fetch domain config
 	cfg, err := svc.Services.DomainConfigService(nil).GetAll(&d.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Prepare a list of federated IdP IDs
 	idps, err := svc.Services.DomainService(nil).ListDomainFederatedIdPs(&d.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Prepare a list of extensions
 	exts, err := svc.Services.DomainService(nil).ListDomainExtensions(&d.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// If the user is a superuser, fetch domain attributes
 	var attr intf.AttrValues
 	if user.IsSuperuser {
 		if attr, err = svc.Services.DomainAttrService(nil).GetAll(&d.ID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 	}
 
@@ -152,20 +149,17 @@ func DomainImport(params api_general.DomainImportParams, user *data.User) middle
 	// Validate input file size
 	file := params.Data.(*runtime.File).Data
 	if size, err := file.Seek(0, io.SeekEnd); err != nil {
-		logger.Warningf("DomainImport(): failed to seek to input file end: %v", err)
-		return respInternalError(nil)
+		return newError(fmt.Errorf("DomainImport(): failed to seek to input file end: %w", err))
 	} else if size > int64(config.ServerConfig.MaxImportFileSize) {
-		return respBadRequest(exmodels.ErrorInputTooLarge.WithDetails(fmt.Sprintf("%d > %d", size, int(config.ServerConfig.MaxImportFileSize))))
+		return exmodels.ErrorInputTooLarge.WithDetailsf("%d > %d", size, int(config.ServerConfig.MaxImportFileSize))
 	} else if _, err := file.Seek(0, io.SeekStart); err != nil {
-		logger.Warningf("DomainImport(): failed to seek to input file start: %v", err)
-		return respInternalError(nil)
+		return newError(fmt.Errorf("DomainImport(): failed to seek to input file start: %w", err))
 	}
 
 	// Read the entire data buffer into memory
 	expData, err := io.ReadAll(params.Data)
 	if err != nil {
-		logger.Warningf("DomainImport(): failed to read data buffer: %v", err)
-		return respInternalError(nil)
+		return newError(fmt.Errorf("DomainImport(): failed to read data buffer: %w", err))
 	}
 
 	// Detect data content type and decompress if needed
@@ -176,22 +170,22 @@ func DomainImport(params api_general.DomainImportParams, user *data.User) middle
 	case "application/zip":
 		expData, err = util.DecompressZip(expData)
 	case "application/octet-stream":
-		return respBadRequest(exmodels.ErrorInvalidInputData.WithDetails("unsupported binary data format"))
+		return exmodels.ErrorInvalidInputData.WithDetails("unsupported binary data format")
 	}
 	if err != nil {
 		logger.Warningf("DomainImport(): failed to decompress data: %v", err)
-		return respBadRequest(exmodels.ErrorInvalidInputData.WithDetails("decompression failed"))
+		return exmodels.ErrorInvalidInputData.WithDetails("decompression failed")
 	}
 
 	// Find the domain and verify the user's privileges
-	domain, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	domain, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Perform import
 	var res *svc.ImportResult
-	err = svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
 		switch params.Source {
 		case "comentario":
 			res = svc.Services.ImportExportService(tx).Import(user, domain, expData)
@@ -206,11 +200,10 @@ func DomainImport(params api_general.DomainImportParams, user *data.User) middle
 			return nil
 
 		default:
-			return fmt.Errorf("unknown import source: %q", params.Source)
+			return exmodels.ErrorInvalidPropertyValue.WithDetailsf("unknown import source: %q", params.Source)
 		}
-	})
-	if err != nil {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error()))
+	}); errm != nil {
+		return errm
 	}
 
 	// Succeeded
@@ -229,7 +222,7 @@ func DomainList(params api_general.DomainListParams, user *data.User) middleware
 		data.SortDirection(swag.BoolValue(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -242,8 +235,8 @@ func DomainList(params api_general.DomainListParams, user *data.User) middleware
 
 func DomainNew(params api_general.DomainNewParams, user *data.User) middleware.Responder {
 	// Check if the user is allowed to add a domain
-	if r := Verifier.UserCanAddDomain(user); r != nil {
-		return r
+	if errm := Verifier.UserCanAddDomain(user); errm != nil {
+		return errm
 	}
 
 	// Prepare a DB model
@@ -254,24 +247,22 @@ func DomainNew(params api_general.DomainNewParams, user *data.User) middleware.R
 	d.FromDTO(params.Body.Domain)
 
 	// Properly validate the domain's host (the Swagger pattern only performs a superficial check)
-	if r := Verifier.DomainHostCanBeAdded(d.Host); r != nil {
-		return r
-	}
+	if errm := Verifier.DomainHostCanBeAdded(d.Host); errm != nil {
+		return errm
 
-	// Validate domain configuration
-	if r := Verifier.DomainConfigItems(params.Body.Configuration); r != nil {
-		return r
-	}
+		// Validate domain configuration
+	} else if errm := Verifier.DomainConfigItems(params.Body.Configuration); errm != nil {
+		return errm
 
-	// Validate identity providers
-	if r := Verifier.FederatedIdProviders(params.Body.FederatedIdpIds); r != nil {
-		return r
+		// Validate identity providers
+	} else if errm := Verifier.FederatedIdProviders(params.Body.FederatedIdpIds); errm != nil {
+		return errm
 	}
 
 	// Convert extensions
-	exts, r := domainConvertExtensions(params.Body.Extensions)
-	if r != nil {
-		return r
+	exts, errm := domainConvertExtensions(params.Body.Extensions)
+	if errm != nil {
+		return errm
 	}
 
 	// Run in a transaction
@@ -291,7 +282,7 @@ func DomainNew(params api_general.DomainNewParams, user *data.User) middleware.R
 		})
 	})
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -300,20 +291,19 @@ func DomainNew(params api_general.DomainNewParams, user *data.User) middleware.R
 
 func DomainPurge(params api_general.DomainPurgeParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Purge comments
 	var cnt int64
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
-		var err error
-		cnt, err = svc.Services.DomainService(tx).PurgeByID(&d.ID, params.Body.MarkedDeleted, params.Body.UserCreatedDeleted)
-		return err
-	})
-	if err != nil {
-		return respServiceError(err)
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+		var e error
+		cnt, e = svc.Services.DomainService(tx).PurgeByID(&d.ID, params.Body.MarkedDeleted, params.Body.UserCreatedDeleted)
+		return e
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -322,20 +312,19 @@ func DomainPurge(params api_general.DomainPurgeParams, user *data.User) middlewa
 
 func DomainSsoSecretNew(params api_general.DomainSsoSecretNewParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Generate a new SSO secret for the domain
 	var ss string
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
-		var err error
-		ss, err = svc.Services.DomainService(tx).GenerateSSOSecret(&d.ID)
-		return err
-	})
-	if err != nil {
-		return respServiceError(err)
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+		var e error
+		ss, e = svc.Services.DomainService(tx).GenerateSSOSecret(&d.ID)
+		return e
+	}); err != nil {
+		return newError(err)
 
 	}
 
@@ -346,17 +335,16 @@ func DomainSsoSecretNew(params api_general.DomainSsoSecretNewParams, user *data.
 // DomainReadonly sets the domain's readonly state
 func DomainReadonly(params api_general.DomainReadonlyParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	d, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
+	d, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Update the domain status
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.DomainService(tx).SetReadonly(&d.ID, swag.BoolValue(params.Body.Readonly))
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -365,37 +353,34 @@ func DomainReadonly(params api_general.DomainReadonlyParams, user *data.User) mi
 
 func DomainUpdate(params api_general.DomainUpdateParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	domain, _, r := domainGetWithUser(params.UUID, user, true)
-	if r != nil {
-		return r
-	}
+	domain, _, errm := domainGetWithUser(params.UUID, user, true)
+	if errm != nil {
+		return errm
 
-	// Verify the host isn't changing
-	if string(params.Body.Domain.Host) != domain.Host {
-		return respBadRequest(exmodels.ErrorImmutableProperty.WithDetails("host"))
-	}
+		// Verify the host isn't changing
+	} else if string(params.Body.Domain.Host) != domain.Host {
+		return exmodels.ErrorImmutableProperty.WithDetails("host")
 
-	// Validate domain configuration
-	if r := Verifier.DomainConfigItems(params.Body.Configuration); r != nil {
-		return r
-	}
+		// Validate domain configuration
+	} else if errm := Verifier.DomainConfigItems(params.Body.Configuration); errm != nil {
+		return errm
 
-	// Validate identity providers
-	if r := Verifier.FederatedIdProviders(params.Body.FederatedIdpIds); r != nil {
-		return r
+		// Validate identity providers
+	} else if errm := Verifier.FederatedIdProviders(params.Body.FederatedIdpIds); errm != nil {
+		return errm
 	}
 
 	// Convert extensions
-	exts, r := domainConvertExtensions(params.Body.Extensions)
-	if r != nil {
-		return r
+	exts, errm := domainConvertExtensions(params.Body.Extensions)
+	if errm != nil {
+		return errm
 	}
 
 	// Update domain properties
 	domain.FromDTO(params.Body.Domain)
 
 	// Persist the updated properties
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		ds := svc.Services.DomainService(tx)
 		return util.RunCheckErr([]util.ErrFunc{
 			// Update the domain record in the database
@@ -409,9 +394,8 @@ func DomainUpdate(params api_general.DomainUpdateParams, user *data.User) middle
 			// Store the domain's extensions
 			func() error { return ds.SaveExtensions(&domain.ID, exts) },
 		})
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -419,16 +403,16 @@ func DomainUpdate(params api_general.DomainUpdateParams, user *data.User) middle
 }
 
 // domainConvertExtensions converts domain extensions from DTOs into data models, verifying the given extensions are enabled
-func domainConvertExtensions(exIn []*models.DomainExtension) ([]*data.DomainExtension, middleware.Responder) {
+func domainConvertExtensions(exIn []*models.DomainExtension) ([]*data.DomainExtension, *exmodels.Error) {
 	var exOut []*data.DomainExtension
 	for _, e := range exIn {
 		// Check the extension is known
 		if ex, ok := data.DomainExtensions[e.ID]; !ok {
-			return nil, respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(fmt.Sprintf("unknown extension (ID=%q)", e.ID)))
+			return nil, exmodels.ErrorInvalidPropertyValue.WithDetailsf("unknown extension (ID=%q)", e.ID)
 
 			// Check the extension is enabled
 		} else if !ex.Enabled {
-			return nil, respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(fmt.Sprintf("extension (ID=%q) is disabled", e.ID)))
+			return nil, exmodels.ErrorInvalidPropertyValue.WithDetailsf("extension (ID=%q) is disabled", e.ID)
 
 		} else {
 			// Convert the model
@@ -444,14 +428,14 @@ func domainConvertExtensions(exIn []*models.DomainExtension) ([]*data.DomainExte
 }
 
 // domainGet parses a string UUID and fetches the corresponding domain
-func domainGet(domainUUID strfmt.UUID) (*data.Domain, middleware.Responder) {
+func domainGet(domainUUID strfmt.UUID) (*data.Domain, *exmodels.Error) {
 	// Parse domain ID
-	if domainID, r := parseUUID(domainUUID); r != nil {
-		return nil, r
+	if domainID, errm := parseUUID(domainUUID); errm != nil {
+		return nil, errm
 
 		// Find the domain
 	} else if domain, err := svc.Services.DomainService(nil).FindByID(domainID); err != nil {
-		return nil, respServiceError(err)
+		return nil, newError(err)
 
 	} else {
 		// Succeeded
@@ -461,25 +445,25 @@ func domainGet(domainUUID strfmt.UUID) (*data.Domain, middleware.Responder) {
 
 // domainGetWithUser parses a string UUID and fetches the corresponding domain and its user, optionally verifying they
 // are allowed to manage the domain
-func domainGetWithUser(domainUUID strfmt.UUID, user *data.User, checkCanManage bool) (*data.Domain, *data.DomainUser, middleware.Responder) {
+func domainGetWithUser(domainUUID strfmt.UUID, user *data.User, checkCanManage bool) (*data.Domain, *data.DomainUser, *exmodels.Error) {
 	// Parse domain ID
-	if domainID, r := parseUUID(domainUUID); r != nil {
-		return nil, nil, r
+	if domainID, errm := parseUUID(domainUUID); errm != nil {
+		return nil, nil, errm
 
 		// Find the domain and domain user
 	} else if domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByID(domainID, &user.ID, false); err != nil {
-		return nil, nil, respServiceError(err)
+		return nil, nil, newError(err)
 
 	} else {
 		// Verify the user can manage the domain, if necessary
 		if checkCanManage {
-			if r := Verifier.UserCanManageDomain(user, domainUser); r != nil {
-				return nil, nil, r
+			if errm := Verifier.UserCanManageDomain(user, domainUser); errm != nil {
+				return nil, nil, errm
 			}
 
 			// If no user record is present, the user isn't allowed to view the domain at all (unless it's a superuser)
 		} else if !user.IsSuperuser && domainUser == nil {
-			return nil, nil, respForbidden(exmodels.ErrorUnauthorized)
+			return nil, nil, exmodels.ErrorUnauthorized.WithStatus(http.StatusForbidden)
 		}
 
 		// Apply the user's authorisations

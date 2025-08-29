@@ -2,6 +2,9 @@ package handlers
 
 import (
 	"fmt"
+	"strings"
+	"time"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/google/uuid"
 	"github.com/gorilla/feeds"
@@ -11,29 +14,27 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"strings"
-	"time"
 )
 
 func RssComments(params api_rss.RssCommentsParams) middleware.Responder {
 	title := []string{"Comentario"}
 
 	// Load the domain
-	domain, r := domainGet(params.Domain)
-	if r != nil {
-		return r
+	domain, errm := domainGet(params.Domain)
+	if errm != nil {
+		return errm
 	}
 	feedURL := domain.RootURL()
 
 	// Verify RSS is enabled for this domain
 	if !svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyRSSEnabled) {
-		return respForbidden(exmodels.ErrorFeatureDisabled.WithDetails("RSS"))
+		return exmodels.ErrorFeatureDisabled.WithDetails("RSS")
 	}
 
 	// Extract page ID
-	pageID, r := parseUUIDPtr(params.Page)
-	if r != nil {
-		return r
+	pageID, errm := parseUUIDPtr(params.Page)
+	if errm != nil {
+		return errm
 	}
 
 	// Fetch the page, if any
@@ -43,16 +44,16 @@ func RssComments(params api_rss.RssCommentsParams) middleware.Responder {
 	} else {
 		var err error
 		if page, err = svc.Services.PageService(nil).FindByID(pageID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 		feedURL += page.Path
 		title = append(title, "page comments")
 	}
 
 	// Extract author user ID
-	author, r := userGetOptional(params.Author)
-	if r != nil {
-		return r
+	author, errm := userGetOptional(params.Author)
+	if errm != nil {
+		return errm
 	}
 	var authorUserID *uuid.UUID
 	if author != nil {
@@ -61,9 +62,9 @@ func RssComments(params api_rss.RssCommentsParams) middleware.Responder {
 	}
 
 	// Extract reply-to user ID
-	replyToUser, r := userGetOptional(params.ReplyToUser)
-	if r != nil {
-		return r
+	replyToUser, errm := userGetOptional(params.ReplyToUser)
+	if errm != nil {
+		return errm
 	}
 	var replyToUserID *uuid.UUID
 	if replyToUser != nil {
@@ -79,7 +80,7 @@ func RssComments(params api_rss.RssCommentsParams) middleware.Responder {
 		data.AnonymousUser, nil, &domain.ID, pageID, authorUserID, replyToUserID, true, false, false, false, false, "",
 		"created", data.SortDesc, 0)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Convert the comments into RSS items

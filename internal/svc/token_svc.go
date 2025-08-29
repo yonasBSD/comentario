@@ -1,12 +1,11 @@
 package svc
 
 import (
-	"database/sql"
-	"errors"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
-	"time"
 )
 
 // TokenService is a service interface for dealing with Token objects
@@ -42,12 +41,7 @@ func (svc *tokenService) DeleteByValue(s string) error {
 	logger.Debugf("tokenService.DeleteByValue(%q)", s)
 
 	// Delete the record
-	err := persistence.ExecOne(svc.dbx().Delete("cm_tokens").Where(goqu.Ex{"value": s}))
-	if errors.Is(err, sql.ErrNoRows) {
-		// No rows affected
-		return ErrBadToken
-	} else if err != nil {
-		// Any other error
+	if err := persistence.ExecOne(svc.dbx().Delete("cm_tokens").Where(goqu.Ex{"value": s})); err != nil {
 		return translateDBErrors("tokenService.DeleteByValue/Delete", err)
 	}
 
@@ -68,7 +62,7 @@ func (svc *tokenService) FindByValue(s string, allowExpired bool) (*data.Token, 
 	if b, err := q.ScanStruct(&t); err != nil {
 		return nil, translateDBErrors("tokenService.FindByValue/ScanStruct", err)
 	} else if !b {
-		return nil, ErrBadToken
+		return nil, ErrNotFound
 	}
 
 	// Succeeded

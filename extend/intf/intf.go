@@ -7,6 +7,16 @@ import (
 	"github.com/google/uuid"
 )
 
+// DisplayableError represents an error that is supposed to be shown to the end user
+type DisplayableError interface {
+	error
+	// ID of the error, used to provide a localised message
+	ID() string
+	// StatusCode returns an HTTP status code to be returned with this error. Optional, when 0, defaults to 400 (Bad
+	// Request)
+	StatusCode() int
+}
+
 // Tx is a transaction
 type Tx interface {
 	// Commit the running transaction

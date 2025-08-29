@@ -1,6 +1,9 @@
 package handlers
 
 import (
+	"sort"
+	"time"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
 	"gitlab.com/comentario/comentario/extend/plugin"
@@ -11,19 +14,17 @@ import (
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
 	"golang.org/x/text/language/display"
-	"sort"
-	"time"
 )
 
 func ConfigDynamicReset(_ api_general.ConfigDynamicResetParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Reset the config
 	if err := svc.Services.DynConfigService().Reset(); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -32,13 +33,13 @@ func ConfigDynamicReset(_ api_general.ConfigDynamicResetParams, user *data.User)
 
 func ConfigDynamicUpdate(params api_general.ConfigDynamicUpdateParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Update the config
 	if err := svc.Services.DynConfigService().Update(&user.ID, data.DynConfigDTOsToMap(params.Body)); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -95,7 +96,7 @@ func ConfigGet(api_general.ConfigGetParams) middleware.Responder {
 	// Fetch dynamic config
 	dynConfig, err := svc.Services.DynConfigService().GetAll()
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Convert plugin config into DTOs
@@ -134,8 +135,8 @@ func ConfigGet(api_general.ConfigGetParams) middleware.Responder {
 
 func ConfigVersionsGet(_ api_general.ConfigVersionsGetParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	var rm *models.ReleaseMetadata

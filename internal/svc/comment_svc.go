@@ -2,6 +2,11 @@ package svc
 
 import (
 	"database/sql"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/go-openapi/strfmt"
@@ -10,8 +15,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"strings"
-	"time"
 )
 
 // CommentService is a service interface for dealing with comments
@@ -561,8 +564,11 @@ func (svc *commentService) SetMarkdown(comment *data.Comment, markdown string, d
 	maxLen := dc.GetInt(data.DomainConfigKeyMaxCommentLength)
 	md := strings.TrimSpace(markdown)
 	if l := len(md); l > maxLen {
-		logger.Errorf("commentService.SetMarkdown: comment text length (%d bytes) > allowed (%d bytes)", l, maxLen)
-		return ErrCommentTooLong
+		return &displayableError{
+			error:      fmt.Errorf("comment text length (%d bytes) > allowed (%d bytes)", l, maxLen),
+			id:         "comment-text-too-long",
+			statusCode: http.StatusUnprocessableEntity,
+		}
 	}
 
 	// Render the comment's HTML using settings of the corresponding domain

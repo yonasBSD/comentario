@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
+	"net/http"
+	"time"
+
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
@@ -11,13 +13,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
-	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/data"
-	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"net/http"
-	"time"
 )
 
 // logger represents a package-wide logger instance
@@ -130,64 +128,28 @@ func (r *CookieResponder) WithoutCookie(name, path string) *CookieResponder {
 }
 
 // parseUUID parses a strfmt.UUID and returns a *uuid.UUID or an error responder
-func parseUUID(sid strfmt.UUID) (*uuid.UUID, middleware.Responder) {
+func parseUUID(sid strfmt.UUID) (*uuid.UUID, *exmodels.Error) {
 	u, err := data.DecodeUUID(sid)
 	if err != nil {
-		return nil, respBadRequest(exmodels.ErrorInvalidUUID.WithDetails(string(sid)))
+		return nil, exmodels.ErrorInvalidUUID.WithDetails(string(sid))
 	}
 	return u, nil
 }
 
-// parseUUIDPtr parses a nillable *strfmt.UUID and returns a (nillable) *uuid.UUID or an error responder
-func parseUUIDPtr(pid *strfmt.UUID) (*uuid.UUID, middleware.Responder) {
+// parseUUIDPtr parses a nillable *strfmt.UUID and returns a (nillable) *uuid.UUID or an error
+func parseUUIDPtr(pid *strfmt.UUID) (*uuid.UUID, *exmodels.Error) {
 	u, err := data.DecodeUUIDPtr(pid)
 	if err != nil {
-		return nil, respBadRequest(exmodels.ErrorInvalidUUID.WithDetails(string(conv.UUIDValue(pid))))
+		return nil, exmodels.ErrorInvalidUUID.WithDetails(string(conv.UUIDValue(pid)))
 	}
 	return u, nil
 }
 
-// respBadRequest returns a responder that responds with HTTP Bad Request error
-func respBadRequest(err *exmodels.Error) middleware.Responder {
-	return api_general.NewGenericBadRequest().WithPayload(err)
-}
-
-// respForbidden returns a responder that responds with HTTP Forbidden error
-func respForbidden(err *exmodels.Error) middleware.Responder {
-	return api_general.NewGenericForbidden().WithPayload(err)
-}
-
-// respInternalError returns a responder that responds with HTTP Internal Server Error
-func respInternalError(err *exmodels.Error) middleware.Responder {
-	return api_general.NewGenericInternalServerError().WithPayload(err)
-}
-
-// respNotFound returns a responder that responds with HTTP Not Found
-func respNotFound(err *exmodels.Error) middleware.Responder {
-	return api_general.NewGenericNotFound().WithPayload(err)
-}
-
-// respServiceError translates the provided error, returned by a service, into an appropriate error responder. The idea
-// behind this translation is to provide the user with some meaningful information about the failure, while keeping
-// any sensitive data (which is otherwise supposed to land in the logs) out of the response
-func respServiceError(err error) middleware.Responder {
-	switch {
-	case errors.Is(err, svc.ErrCommentTooLong):
-		return api_general.NewGenericUnprocessableEntity().WithPayload(exmodels.ErrorCommentTextTooLong)
-	case errors.Is(err, svc.ErrEmailSend):
-		return api_general.NewGenericBadGateway().WithPayload(exmodels.ErrorEmailSendFailure)
-	case errors.Is(err, svc.ErrResourceFetch):
-		return api_general.NewGenericBadGateway().WithPayload(exmodels.ErrorResourceFetchFailed)
-	case errors.Is(err, svc.ErrNotFound):
-		return api_general.NewGenericNotFound()
+// newError logs the provided error and returns an Error made from it
+func newError(err error) *exmodels.Error {
+	if err == nil {
+		panic("newError(): err cannot be nil")
 	}
-
-	// Not recognised: return an internal error response
-	logger.Errorf("Service error: %v", err)
-	return respInternalError(nil)
-}
-
-// respUnauthorized returns a responder that responds with HTTP Unauthorized error
-func respUnauthorized(err *exmodels.Error) middleware.Responder {
-	return api_general.NewGenericUnauthorized().WithPayload(err)
+	logger.Errorf("Error response: %v", err)
+	return exmodels.ErrorFrom(err)
 }

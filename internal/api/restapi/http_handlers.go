@@ -16,7 +16,6 @@ import (
 	"github.com/gorilla/handlers"
 	"github.com/justinas/alice"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
-	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
@@ -318,7 +317,7 @@ func xsrfErrorHandler(w http.ResponseWriter, r *http.Request) {
 	if err := csrf.FailureReason(r); err != nil {
 		errm = errm.WithDetails(err.Error())
 	}
-	api_general.NewGenericForbidden().WithPayload(errm).WriteResponse(w, runtime.JSONProducer())
+	errm.WriteResponse(w, runtime.JSONProducer())
 }
 
 // xsrfProtectHandler returns a middleware that protects the application against XSRF attacks

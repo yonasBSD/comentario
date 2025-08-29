@@ -12,9 +12,9 @@ import (
 func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
 	numDays := swag.Uint64Value(params.Days)
-	domainID, r := parseUUIDPtr(params.Domain)
-	if r != nil {
-		return r
+	domainID, errm := parseUUIDPtr(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	// Collect stats
@@ -35,12 +35,12 @@ func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *dat
 		counts, err = stSvc.GetDailyViewCounts(user.IsSuperuser, &user.ID, domainID, numDays)
 
 	default:
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(params.Metric))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails(params.Metric)
 	}
 
 	// Check for error
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -50,9 +50,9 @@ func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *dat
 func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
 	numDays := swag.Uint64Value(params.Days)
-	domainID, r := parseUUIDPtr(params.Domain)
-	if r != nil {
-		return r
+	domainID, errm := parseUUIDPtr(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	stSvc := svc.Services.StatsService(nil)
@@ -60,13 +60,13 @@ func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.
 	// Collect view stats
 	vc, err := stSvc.GetTopPages(user.IsSuperuser, "views", &user.ID, domainID, numDays, 5)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Collect comment stats
 	cc, err := stSvc.GetTopPages(user.IsSuperuser, "comments", &user.ID, domainID, numDays, 5)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -79,9 +79,9 @@ func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.
 func DashboardPageViewStats(params api_general.DashboardPageViewStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
 	numDays := swag.Uint64Value(params.Days)
-	domainID, r := parseUUIDPtr(params.Domain)
-	if r != nil {
-		return r
+	domainID, errm := parseUUIDPtr(params.Domain)
+	if errm != nil {
+		return errm
 	}
 
 	// Translate the dimension into a column name
@@ -98,13 +98,13 @@ func DashboardPageViewStats(params api_general.DashboardPageViewStatsParams, use
 	case "device":
 		dim = "ua_device"
 	default:
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("dimension"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("dimension")
 	}
 
 	// Collect stats
 	stats, err := svc.Services.StatsService(nil).GetViewStats(user.IsSuperuser, dim, &user.ID, domainID, numDays)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -115,7 +115,7 @@ func DashboardTotals(_ api_general.DashboardTotalsParams, user *data.User) middl
 	// Query the data
 	totals, err := svc.Services.StatsService(nil).GetTotals(user)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded

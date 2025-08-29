@@ -2,7 +2,8 @@ package handlers
 
 import (
 	"errors"
-	"github.com/go-openapi/runtime/middleware"
+	"time"
+
 	"github.com/go-openapi/swag"
 	"github.com/google/uuid"
 	"github.com/markbates/goth"
@@ -12,7 +13,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"time"
 )
 
 // Verifier is a global VerifierService implementation
@@ -21,64 +21,64 @@ var Verifier VerifierService = &verifier{}
 // VerifierService is an API service interface for data and permission verification
 type VerifierService interface {
 	// DomainConfigItems verifies the passed config items are valid
-	DomainConfigItems(items []*models.DynamicConfigItem) middleware.Responder
+	DomainConfigItems(items []*models.DynamicConfigItem) *exmodels.Error
 	// DomainHostCanBeAdded verifies the given host is valid and not existing yet
-	DomainHostCanBeAdded(host string) middleware.Responder
+	DomainHostCanBeAdded(host string) *exmodels.Error
 	// DomainPageCanUpdatePathTo verifies the given domain page is allowed to change its path to the provided new value
-	DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) middleware.Responder
+	DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error
 	// DomainSSOConfig verifies the given domain is properly configured for SSO authentication
-	DomainSSOConfig(domain *data.Domain) middleware.Responder
+	DomainSSOConfig(domain *data.Domain) *exmodels.Error
 	// FederatedIdProvider verifies the federated identity provider specified by its ID is properly configured for
 	// authentication, and returns the corresponding Provider interface
-	FederatedIdProvider(id models.FederatedIdpID) (goth.Provider, middleware.Responder)
+	FederatedIdProvider(id models.FederatedIdpID) (goth.Provider, *exmodels.Error)
 	// FederatedIdProviders verifies each federated identity provider is properly configured for authentication
-	FederatedIdProviders(ids []models.FederatedIdpID) middleware.Responder
+	FederatedIdProviders(ids []models.FederatedIdpID) *exmodels.Error
 	// IsAnotherUser checks if the given user is not the current user
-	IsAnotherUser(curUserID, userID *uuid.UUID) middleware.Responder
+	IsAnotherUser(curUserID, userID *uuid.UUID) *exmodels.Error
 	// LocalSignupEnabled checks if users are allowed to sign up locally. If domainID == nil, it's a frontend (Admin UI)
 	// sign-up
-	LocalSignupEnabled(domainID *uuid.UUID) middleware.Responder
+	LocalSignupEnabled(domainID *uuid.UUID) *exmodels.Error
 	// UserCanAddDomain checks if the provided user is allowed to register a new domain (and become its owner)
-	UserCanAddDomain(user *data.User) middleware.Responder
+	UserCanAddDomain(user *data.User) *exmodels.Error
 	// UserCanChangeEmailTo verifies the user can change their email to the new given value
-	UserCanChangeEmailTo(user *data.User, newEmail string) middleware.Responder
+	UserCanChangeEmailTo(user *data.User, newEmail string) *exmodels.Error
 	// UserCanDeleteComment verifies the given domain user is allowed to delete the specified comment. domainUser can be
 	// nil
-	UserCanDeleteComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) middleware.Responder
+	UserCanDeleteComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) *exmodels.Error
 	// UserCanManageDomain verifies the given user is a superuser or the domain user is a domain owner. domainUser can
 	// be nil
-	UserCanManageDomain(user *data.User, domainUser *data.DomainUser) middleware.Responder
+	UserCanManageDomain(user *data.User, domainUser *data.DomainUser) *exmodels.Error
 	// UserCanModerateDomain verifies the given user is a superuser or the domain user is a domain moderator. domainUser
 	// can be nil
-	UserCanModerateDomain(user *data.User, domainUser *data.DomainUser) middleware.Responder
+	UserCanModerateDomain(user *data.User, domainUser *data.DomainUser) *exmodels.Error
 	// UserCanSignupWithEmail verifies the user can sign up using then given email
-	UserCanSignupWithEmail(email string) (*exmodels.Error, middleware.Responder)
+	UserCanSignupWithEmail(email string) *exmodels.Error
 	// UserCanUpdateComment verifies the given domain user is allowed to update the specified comment. domainUser can be
 	// nil
-	UserCanUpdateComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) middleware.Responder
+	UserCanUpdateComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) *exmodels.Error
 	// UserCurrentPassword verifies the current user's password is correct. It also has a built-in sleep on a wrong
 	// password to discourage brute-force attacks
-	UserCurrentPassword(user *data.User, pwd string) middleware.Responder
+	UserCurrentPassword(user *data.User, pwd string) *exmodels.Error
 	// UserIsAuthenticated verifies the given user is an authenticated one
-	UserIsAuthenticated(user *data.User) middleware.Responder
+	UserIsAuthenticated(user *data.User) *exmodels.Error
 	// UserIsLocal verifies the user is a locally authenticated one
-	UserIsLocal(user *data.User) middleware.Responder
+	UserIsLocal(user *data.User) *exmodels.Error
 	// UserIsNotSystem verifies the user isn't a system account
-	UserIsNotSystem(user *data.User) middleware.Responder
+	UserIsNotSystem(user *data.User) *exmodels.Error
 	// UserIsSuperuser verifies the given user is a superuser
-	UserIsSuperuser(user *data.User) middleware.Responder
+	UserIsSuperuser(user *data.User) *exmodels.Error
 }
 
 // ----------------------------------------------------------------------------------------------------------------------
 // verifier is a blueprint VerifierService implementation
 type verifier struct{}
 
-func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) middleware.Responder {
+func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) *exmodels.Error {
 	// Iterate every item from the list
 	for _, item := range items {
 		// Pass the key and the value to the domain config service for validation
 		if err := svc.Services.DomainConfigService(nil).ValidateKeyValue(swag.StringValue(item.Key), swag.StringValue(item.Value)); err != nil {
-			return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error()))
+			return exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error())
 		}
 	}
 
@@ -86,7 +86,7 @@ func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) middlewa
 	return nil
 }
 
-func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) middleware.Responder {
+func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error {
 	// If the path isn't changing, it's always okay
 	if page.Path == newPath {
 		return nil
@@ -95,81 +95,81 @@ func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath stri
 	// Try to find an existing page with that path
 	if _, err := svc.Services.PageService(nil).FindByDomainPath(&page.DomainID, newPath); err == nil {
 		// Path is already used by another page
-		return respBadRequest(exmodels.ErrorPagePathAlreadyExists)
+		return exmodels.ErrorPagePathAlreadyExists
 	} else if !errors.Is(err, svc.ErrNotFound) {
 		// Any database error other than "not found"
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
 	return nil
 }
 
-func (v *verifier) DomainHostCanBeAdded(host string) middleware.Responder {
+func (v *verifier) DomainHostCanBeAdded(host string) *exmodels.Error {
 	// Validate the host
 	if ok, _, _ := util.IsValidHostPort(host); !ok {
 		logger.Warningf("DomainNew(): %q is not a valid host[:port]", host)
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails(host))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails(host)
 	}
 
 	// Make sure domain host isn't taken yet
 	if _, err := svc.Services.DomainService(nil).FindByHost(host); err == nil {
 		// Domain host already exists in the DB
-		return respBadRequest(exmodels.ErrorHostAlreadyExists)
+		return exmodels.ErrorHostAlreadyExists
 	} else if !errors.Is(err, svc.ErrNotFound) {
 		// Any database error other than "not found"
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
 	return nil
 }
 
-func (v *verifier) DomainSSOConfig(domain *data.Domain) middleware.Responder {
+func (v *verifier) DomainSSOConfig(domain *data.Domain) *exmodels.Error {
 	// Verify SSO is at all enabled
 	if !domain.AuthSSO {
-		respBadRequest(exmodels.ErrorSSOMisconfigured.WithDetails("SSO isn't enabled"))
+		exmodels.ErrorSSOMisconfigured.WithDetails("SSO isn't enabled")
 
 		// Verify SSO URL is set
 	} else if domain.SSOURL == "" {
-		respBadRequest(exmodels.ErrorSSOMisconfigured.WithDetails("SSO URL is missing"))
+		exmodels.ErrorSSOMisconfigured.WithDetails("SSO URL is missing")
 
 		// Verify SSO URL is valid and secure (allow insecure in e2e-testing mode)
 	} else if _, err := util.ParseAbsoluteURL(domain.SSOURL, config.ServerConfig.E2e, false); err != nil {
-		respBadRequest(exmodels.ErrorSSOMisconfigured.WithDetails(err.Error()))
+		exmodels.ErrorSSOMisconfigured.WithDetails(err.Error())
 
 		// Verify SSO secret is encoded properly
 	} else if sec, err := domain.SSOSecretBytes(); err != nil {
-		respBadRequest(exmodels.ErrorSSOMisconfigured.WithDetails("SSO secret is invalid"))
+		exmodels.ErrorSSOMisconfigured.WithDetails("SSO secret is invalid")
 
 		// Verify SSO secret is set
 	} else if sec == nil {
-		respBadRequest(exmodels.ErrorSSOMisconfigured.WithDetails("SSO secret isn't configured"))
+		exmodels.ErrorSSOMisconfigured.WithDetails("SSO secret isn't configured")
 	}
 
 	// Succeeded
 	return nil
 }
 
-func (v *verifier) FederatedIdProvider(id models.FederatedIdpID) (goth.Provider, middleware.Responder) {
+func (v *verifier) FederatedIdProvider(id models.FederatedIdpID) (goth.Provider, *exmodels.Error) {
 	if known, conf, p, _ := config.GetFederatedIdP(id); !known {
 		// Provider ID not known
-		return nil, respBadRequest(exmodels.ErrorIdPUnknown.WithDetails(string(id)))
+		return nil, exmodels.ErrorIdPUnknown.WithDetails(string(id))
 	} else if !conf {
 		// Provider not configured
-		return nil, respBadRequest(exmodels.ErrorIdPUnconfigured.WithDetails(string(id)))
+		return nil, exmodels.ErrorIdPUnconfigured.WithDetails(string(id))
 	} else {
 		// Succeeded
 		return p, nil
 	}
 }
 
-func (v *verifier) FederatedIdProviders(ids []models.FederatedIdpID) middleware.Responder {
+func (v *verifier) FederatedIdProviders(ids []models.FederatedIdpID) *exmodels.Error {
 	// Iterate the IDs
 	for _, id := range ids {
 		// Exit on the first error
-		if _, r := v.FederatedIdProvider(id); r != nil {
-			return r
+		if _, errm := v.FederatedIdProvider(id); errm != nil {
+			return errm
 		}
 	}
 
@@ -177,14 +177,14 @@ func (v *verifier) FederatedIdProviders(ids []models.FederatedIdpID) middleware.
 	return nil
 }
 
-func (v *verifier) IsAnotherUser(curUserID, userID *uuid.UUID) middleware.Responder {
+func (v *verifier) IsAnotherUser(curUserID, userID *uuid.UUID) *exmodels.Error {
 	if *curUserID == *userID {
-		return respBadRequest(exmodels.ErrorSelfOperation)
+		return exmodels.ErrorSelfOperation
 	}
 	return nil
 }
 
-func (v *verifier) LocalSignupEnabled(domainID *uuid.UUID) middleware.Responder {
+func (v *verifier) LocalSignupEnabled(domainID *uuid.UUID) *exmodels.Error {
 	var item *data.DynConfigItem
 	var err error
 	if domainID == nil {
@@ -198,36 +198,36 @@ func (v *verifier) LocalSignupEnabled(domainID *uuid.UUID) middleware.Responder 
 
 	// Check for error
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// If signup is disabled
 	if !item.AsBool() {
-		return respForbidden(exmodels.ErrorSignupsForbidden)
+		return exmodels.ErrorSignupsForbidden
 	}
 
 	// Signup allowed
 	return nil
 }
 
-func (v *verifier) UserCanAddDomain(user *data.User) middleware.Responder {
+func (v *verifier) UserCanAddDomain(user *data.User) *exmodels.Error {
 	// If the user isn't a superuser and no new owners are allowed
 	if !user.IsSuperuser && !svc.Services.DynConfigService().GetBool(data.ConfigKeyOperationNewOwnerEnabled) {
 		// Check if this user already owns any domain
 		if i, err := svc.Services.DomainService(nil).CountForUser(&user.ID, true, false); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		} else if i == 0 {
 			// Not an owner
-			return respForbidden(exmodels.ErrorNewOwnersForbidden)
+			return exmodels.ErrorNewOwnersForbidden
 		}
 	}
 	return nil
 }
 
-func (v *verifier) UserCanChangeEmailTo(user *data.User, newEmail string) middleware.Responder {
+func (v *verifier) UserCanChangeEmailTo(user *data.User, newEmail string) *exmodels.Error {
 	// Make sure the user is local
-	if r := v.UserIsLocal(user); r != nil {
-		return r
+	if errm := v.UserIsLocal(user); errm != nil {
+		return errm
 	}
 
 	// Don't bother if the email isn't changing
@@ -237,7 +237,7 @@ func (v *verifier) UserCanChangeEmailTo(user *data.User, newEmail string) middle
 
 	// Validate the new email
 	if !util.IsValidEmail(newEmail) {
-		return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("email"))
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("email")
 	}
 
 	// Try to find an existing user by email
@@ -246,14 +246,14 @@ func (v *verifier) UserCanChangeEmailTo(user *data.User, newEmail string) middle
 		return nil
 	} else if err != nil {
 		// Any other DB error
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Email is already registered
-	return respBadRequest(exmodels.ErrorEmailAlreadyExists)
+	return exmodels.ErrorEmailAlreadyExists
 }
 
-func (v *verifier) UserCanDeleteComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) middleware.Responder {
+func (v *verifier) UserCanDeleteComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) *exmodels.Error {
 	// If the user is a moderator+, deletion is controlled by the "moderator deletion" setting
 	if (user.IsSuperuser || domainUser.CanModerate()) &&
 		svc.Services.DomainConfigService(nil).GetBool(domainID, data.DomainConfigKeyCommentDeletionModerator) {
@@ -269,51 +269,50 @@ func (v *verifier) UserCanDeleteComment(domainID *uuid.UUID, user *data.User, do
 	}
 
 	// Deletion not allowed
-	return respForbidden(exmodels.ErrorNotAllowed)
+	return exmodels.ErrorNotAllowed
 }
 
-func (v *verifier) UserCanManageDomain(user *data.User, domainUser *data.DomainUser) middleware.Responder {
+func (v *verifier) UserCanManageDomain(user *data.User, domainUser *data.DomainUser) *exmodels.Error {
 	if user.IsSuperuser || domainUser.IsAnOwner() {
 		return nil
 	}
-	return respForbidden(exmodels.ErrorNotDomainOwner)
+	return exmodels.ErrorNotDomainOwner
 }
 
-func (v *verifier) UserCanModerateDomain(user *data.User, domainUser *data.DomainUser) middleware.Responder {
+func (v *verifier) UserCanModerateDomain(user *data.User, domainUser *data.DomainUser) *exmodels.Error {
 	if user.IsSuperuser || domainUser.CanModerate() {
 		return nil
 	}
-	return respForbidden(exmodels.ErrorNotModerator)
+	return exmodels.ErrorNotModerator
 }
 
-func (v *verifier) UserCanSignupWithEmail(email string) (*exmodels.Error, middleware.Responder) {
+func (v *verifier) UserCanSignupWithEmail(email string) *exmodels.Error {
 	// Try to find an existing user by email
 	user, err := svc.Services.UserService(nil).FindUserByEmail(email)
 	if errors.Is(err, svc.ErrNotFound) {
 		// Success: no such email
-		return nil, nil
+		return nil
 	} else if err != nil {
 		// Any other DB error
-		return exmodels.ErrorUnknown, respServiceError(err)
+		return exmodels.ErrorUnknown
 	}
 
 	// Email found. If a local account exists
 	if user.IsLocal() {
 		// Account already exists
-		return exmodels.ErrorEmailAlreadyExists, respUnauthorized(exmodels.ErrorEmailAlreadyExists)
+		return exmodels.ErrorEmailAlreadyExists
 	}
 
 	// Existing account is a federated one. If the user logs in via SSO
 	if user.FederatedSSO {
-		return exmodels.ErrorLoginUsingSSO, respUnauthorized(exmodels.ErrorLoginUsingSSO)
+		return exmodels.ErrorLoginUsingSSO
 	}
 
 	// User logs in using a federated IdP
-	ee := exmodels.ErrorLoginUsingIdP.WithDetails(user.FederatedIdP.String)
-	return ee, respUnauthorized(ee)
+	return exmodels.ErrorLoginUsingIdP.WithDetails(user.FederatedIdP.String)
 }
 
-func (v *verifier) UserCanUpdateComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) middleware.Responder {
+func (v *verifier) UserCanUpdateComment(domainID *uuid.UUID, user *data.User, domainUser *data.DomainUser, comment *data.Comment) *exmodels.Error {
 	// If the user is a moderator+, editing is controlled by the "moderator editing" setting
 	if (user.IsSuperuser || domainUser.CanModerate()) &&
 		svc.Services.DomainConfigService(nil).GetBool(domainID, data.DomainConfigKeyCommentEditingModerator) {
@@ -329,42 +328,42 @@ func (v *verifier) UserCanUpdateComment(domainID *uuid.UUID, user *data.User, do
 	}
 
 	// Editing not allowed
-	return respForbidden(exmodels.ErrorNotAllowed)
+	return exmodels.ErrorNotAllowed
 }
 
-func (v *verifier) UserCurrentPassword(user *data.User, pwd string) middleware.Responder {
+func (v *verifier) UserCurrentPassword(user *data.User, pwd string) *exmodels.Error {
 	if !user.VerifyPassword(pwd) {
 		// Sleep a while to discourage brute-force attacks
 		time.Sleep(util.WrongAuthDelayMax)
-		return respBadRequest(exmodels.ErrorWrongCurPassword)
+		return exmodels.ErrorWrongCurPassword
 	}
 	return nil
 }
 
-func (v *verifier) UserIsAuthenticated(user *data.User) middleware.Responder {
+func (v *verifier) UserIsAuthenticated(user *data.User) *exmodels.Error {
 	if user.IsAnonymous() {
-		return respUnauthorized(exmodels.ErrorUnauthenticated)
+		return exmodels.ErrorUnauthenticated
 	}
 	return nil
 }
 
-func (v *verifier) UserIsLocal(user *data.User) middleware.Responder {
+func (v *verifier) UserIsLocal(user *data.User) *exmodels.Error {
 	if !user.IsLocal() {
-		return respBadRequest(exmodels.ErrorNoLocalUser)
+		return exmodels.ErrorNoLocalUser
 	}
 	return nil
 }
 
-func (v *verifier) UserIsNotSystem(user *data.User) middleware.Responder {
+func (v *verifier) UserIsNotSystem(user *data.User) *exmodels.Error {
 	if user.SystemAccount {
-		return respBadRequest(exmodels.ErrorImmutableAccount)
+		return exmodels.ErrorImmutableAccount
 	}
 	return nil
 }
 
-func (v *verifier) UserIsSuperuser(user *data.User) middleware.Responder {
+func (v *verifier) UserIsSuperuser(user *data.User) *exmodels.Error {
 	if !user.IsSuperuser {
-		return respForbidden(exmodels.ErrorNoSuperuser)
+		return exmodels.ErrorNoSuperuser
 	}
 	return nil
 }

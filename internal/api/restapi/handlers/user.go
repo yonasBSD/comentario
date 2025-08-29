@@ -2,6 +2,9 @@ package handlers
 
 import (
 	"bytes"
+	"io"
+	"strings"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
@@ -10,18 +13,16 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
-	"io"
-	"strings"
 )
 
 func UserAvatarGet(params api_general.UserAvatarGetParams) middleware.Responder {
 	// Parse the UUID
-	if id, r := parseUUID(params.UUID); r != nil {
-		return r
+	if id, errm := parseUUID(params.UUID); errm != nil {
+		return errm
 
 		// Find the user avatar by their ID. No transaction required as it's an atomic operation
 	} else if ua, err := svc.Services.AvatarService(nil).GetByUserID(id); err != nil {
-		return respServiceError(err)
+		return newError(err)
 
 	} else if ua == nil {
 		// No avatar
@@ -36,30 +37,29 @@ func UserAvatarGet(params api_general.UserAvatarGetParams) middleware.Responder 
 
 func UserBan(params api_general.UserBanParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify the user being banned is not a system account
-	if r := Verifier.UserIsNotSystem(u); r != nil {
-		return r
-	}
+	if errm := Verifier.UserIsNotSystem(u); errm != nil {
+		return errm
 
-	// Make sure the user isn't banning themselves
-	if r := Verifier.IsAnotherUser(&user.ID, &u.ID); r != nil {
-		return r
+		// Make sure the user isn't banning themselves
+	} else if errm := Verifier.IsAnotherUser(&user.ID, &u.ID); errm != nil {
+		return errm
 	}
 
 	// Update the user if necessary
 	ban := swag.BoolValue(params.Body.Ban)
 	var cntDel int64
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		if u.Banned != ban {
 			if err := svc.Services.UserService(tx).UpdateBanned(&user.ID, u, ban); err != nil {
 				return err
@@ -78,9 +78,8 @@ func UserBan(params api_general.UserBanParams, user *data.User) middleware.Respo
 			}
 		}
 		return nil
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -89,35 +88,34 @@ func UserBan(params api_general.UserBanParams, user *data.User) middleware.Respo
 
 func UserDelete(params api_general.UserDeleteParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify the user being deleted is not a system account
-	if r := Verifier.UserIsNotSystem(u); r != nil {
-		return r
+	if errm := Verifier.UserIsNotSystem(u); errm != nil {
+		return errm
 	}
 
 	// Make sure the user isn't deleting themselves
-	if r := Verifier.IsAnotherUser(&user.ID, &u.ID); r != nil {
-		return r
+	if errm := Verifier.IsAnotherUser(&user.ID, &u.ID); errm != nil {
+		return errm
 	}
 
 	// Delete the user, optionally deleting their comments
 	var cntDel int64
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		var err error
 		cntDel, err = svc.Services.UserService(tx).DeleteUserByID(u, params.Body.DeleteComments, params.Body.PurgeComments)
 		return err
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -126,27 +124,27 @@ func UserDelete(params api_general.UserDeleteParams, user *data.User) middleware
 
 func UserGet(params api_general.UserGetParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Fetch user attributes
 	attr, err := svc.Services.UserAttrService(nil).GetAll(&u.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Fetch domains the current user has access to, and the corresponding domain users in relation to the user in
 	// question
 	ds, dus, err := svc.Services.DomainService(nil).ListByDomainUser(&u.ID, &user.ID, user.IsSuperuser, true, "", "", data.SortAsc, -1)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -161,8 +159,8 @@ func UserGet(params api_general.UserGetParams, user *data.User) middleware.Respo
 
 func UserList(params api_general.UserListParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch pages the user has access to
@@ -172,7 +170,7 @@ func UserList(params api_general.UserListParams, user *data.User) middleware.Res
 		data.SortDirection(swag.BoolValue(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -182,20 +180,20 @@ func UserList(params api_general.UserListParams, user *data.User) middleware.Res
 
 func UserSessionList(params api_general.UserSessionListParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Extract user ID
-	userID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	userID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Fetch user sessions
 	uss, err := svc.Services.UserService(nil).ListUserSessions(userID, data.PageIndex(params.Page))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -204,22 +202,21 @@ func UserSessionList(params api_general.UserSessionListParams, user *data.User) 
 
 func UserSessionsExpire(params api_general.UserSessionsExpireParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Extract user ID
-	userID, r := parseUUID(params.UUID)
-	if r != nil {
-		return r
+	userID, errm := parseUUID(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Expire user sessions
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.UserService(tx).ExpireUserSessions(userID)
-	})
-	if err != nil {
-		return respServiceError(err)
+	}); err != nil {
+		return newError(err)
 	}
 
 	// Succeeded
@@ -228,21 +225,21 @@ func UserSessionsExpire(params api_general.UserSessionsExpireParams, user *data.
 
 func UserUnlock(params api_general.UserUnlockParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Don't bother if the user isn't locked
 	if u.IsLocked {
 		// Update the user
 		if err := svc.Services.UserService(nil).UpdateLoginLocked(u.WithLocked(false)); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 	}
 
@@ -252,19 +249,19 @@ func UserUnlock(params api_general.UserUnlockParams, user *data.User) middleware
 
 func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware.Responder {
 	// Verify the user is a superuser
-	if r := Verifier.UserIsSuperuser(user); r != nil {
-		return r
+	if errm := Verifier.UserIsSuperuser(user); errm != nil {
+		return errm
 	}
 
 	// Fetch the user
-	u, r := userGet(params.UUID)
-	if r != nil {
-		return r
+	u, errm := userGet(params.UUID)
+	if errm != nil {
+		return errm
 	}
 
 	// Verify the user being updated is not a system account
-	if r := Verifier.UserIsNotSystem(u); r != nil {
-		return r
+	if errm := Verifier.UserIsNotSystem(u); errm != nil {
+		return errm
 	}
 
 	// Email, name, password, website can only be updated for a local user (email and name are mandatory)
@@ -275,13 +272,13 @@ func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware
 	website := data.URIToString(dto.WebsiteURL)
 	if u.IsLocal() {
 		// Validate the email change
-		if r := Verifier.UserCanChangeEmailTo(u, email); r != nil {
-			return r
+		if errm := Verifier.UserCanChangeEmailTo(u, email); errm != nil {
+			return errm
 		}
 
 		// Validate the name
 		if name == "" {
-			return respBadRequest(exmodels.ErrorInvalidPropertyValue.WithDetails("name"))
+			return exmodels.ErrorInvalidPropertyValue.WithDetails("name")
 		}
 		u.
 			WithEmail(email).
@@ -295,21 +292,21 @@ func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware
 
 		// Federated user
 	} else if email != "" {
-		return respBadRequest(exmodels.ErrorImmutableProperty.WithDetails("email"))
+		return exmodels.ErrorImmutableProperty.WithDetails("email")
 	} else if name != "" {
-		return respBadRequest(exmodels.ErrorImmutableProperty.WithDetails("name"))
+		return exmodels.ErrorImmutableProperty.WithDetails("name")
 	} else if password != "" {
-		return respBadRequest(exmodels.ErrorImmutableProperty.WithDetails("password"))
+		return exmodels.ErrorImmutableProperty.WithDetails("password")
 	} else if website != "" {
-		return respBadRequest(exmodels.ErrorImmutableProperty.WithDetails("websiteUrl"))
+		return exmodels.ErrorImmutableProperty.WithDetails("websiteUrl")
 	}
 
 	// A user cannot revoke their own superuser or confirmed status
 	if user.ID == u.ID {
 		if !dto.IsSuperuser {
-			return respBadRequest(exmodels.ErrorSelfOperation.WithDetails("revoke superuser"))
+			return exmodels.ErrorSelfOperation.WithDetails("revoke superuser")
 		} else if !dto.Confirmed {
-			return respBadRequest(exmodels.ErrorSelfOperation.WithDetails("remove confirmed status"))
+			return exmodels.ErrorSelfOperation.WithDetails("remove confirmed status")
 		}
 	}
 
@@ -321,7 +318,7 @@ func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware
 
 	// Persist the user
 	if err := svc.Services.UserService(nil).Update(u); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -329,17 +326,17 @@ func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware
 }
 
 // userGet parses a string UUID and fetches the corresponding user
-func userGet(id strfmt.UUID) (*data.User, middleware.Responder) {
+func userGet(id strfmt.UUID) (*data.User, *exmodels.Error) {
 	// Extract user ID
-	userID, r := parseUUID(id)
-	if r != nil {
-		return nil, r
+	userID, errm := parseUUID(id)
+	if errm != nil {
+		return nil, errm
 	}
 
 	// Fetch the user
 	user, err := svc.Services.UserService(nil).FindUserByID(userID)
 	if err != nil {
-		return nil, respServiceError(err)
+		return nil, newError(err)
 	}
 
 	// Succeeded
@@ -347,7 +344,7 @@ func userGet(id strfmt.UUID) (*data.User, middleware.Responder) {
 }
 
 // userGetOptional parses a pointer to string UUID and fetches the corresponding user, or nil if the pointer was nil
-func userGetOptional(pid *strfmt.UUID) (*data.User, middleware.Responder) {
+func userGetOptional(pid *strfmt.UUID) (*data.User, *exmodels.Error) {
 	// Return nil if nil input is provided
 	if pid == nil {
 		return nil, nil

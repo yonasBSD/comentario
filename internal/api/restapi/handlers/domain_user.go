@@ -14,8 +14,8 @@ import (
 
 func DomainUserGet(params api_general.DomainUserGetParams, user *data.User) middleware.Responder {
 	// Find the domain user and the user
-	if u, du, r := domainUserGet(params.Domain, params.UUID, user); r != nil {
-		return r
+	if u, du, errm := domainUserGet(params.Domain, params.UUID, user); errm != nil {
+		return errm
 
 	} else {
 		// Succeeded
@@ -26,9 +26,9 @@ func DomainUserGet(params api_general.DomainUserGetParams, user *data.User) midd
 
 func DomainUserList(params api_general.DomainUserListParams, user *data.User) middleware.Responder {
 	// Find the domain and verify the user's privileges
-	domain, _, r := domainGetWithUser(params.Domain, user, true)
-	if r != nil {
-		return r
+	domain, _, errm := domainGetWithUser(params.Domain, user, true)
+	if errm != nil {
+		return errm
 	}
 
 	// Fetch domain users and corresponding users
@@ -40,7 +40,7 @@ func DomainUserList(params api_general.DomainUserListParams, user *data.User) mi
 		data.SortDirection(swag.BoolValue(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Convert user map into a DTO slice
@@ -59,15 +59,15 @@ func DomainUserList(params api_general.DomainUserListParams, user *data.User) mi
 
 func DomainUserUpdate(params api_general.DomainUserUpdateParams, user *data.User) middleware.Responder {
 	// Find the domain user
-	_, du, r := domainUserGet(*params.Body.DomainID, params.UUID, user)
-	if r != nil {
-		return r
+	_, du, errm := domainUserGet(*params.Body.DomainID, params.UUID, user)
+	if errm != nil {
+		return errm
 	}
 
 	// Only a superuser is allowed to change their own role
 	role := params.Body.Role
 	if !user.IsSuperuser && du.UserID == user.ID && du.Role() != role {
-		return respBadRequest(exmodels.ErrorSelfOperation)
+		return exmodels.ErrorSelfOperation
 	}
 
 	// Update the domain user
@@ -79,7 +79,7 @@ func DomainUserUpdate(params api_general.DomainUserUpdateParams, user *data.User
 		return svc.Services.DomainService(tx).UserModify(du)
 	})
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -88,22 +88,22 @@ func DomainUserUpdate(params api_general.DomainUserUpdateParams, user *data.User
 
 // domainUserGet finds and returns the domain user and the user (cloned with proper clearance) by specified domain ID
 // and user ID, verifying the user can manage the domain
-func domainUserGet(domainID, userID strfmt.UUID, curUser *data.User) (*data.User, *data.DomainUser, middleware.Responder) {
+func domainUserGet(domainID, userID strfmt.UUID, curUser *data.User) (*data.User, *data.DomainUser, *exmodels.Error) {
 	// Find the domain and verify the user's privileges
-	if domain, curDU, r := domainGetWithUser(domainID, curUser, true); r != nil {
-		return nil, nil, r
+	if domain, curDU, errm := domainGetWithUser(domainID, curUser, true); errm != nil {
+		return nil, nil, errm
 
 		// Parse user ID
-	} else if uID, r := parseUUID(userID); r != nil {
-		return nil, nil, r
+	} else if uID, errm := parseUUID(userID); errm != nil {
+		return nil, nil, errm
 
 		// Find the domain user
 	} else if u, du, err := svc.Services.UserService(nil).FindDomainUserByID(uID, &domain.ID); err != nil {
-		return nil, nil, respServiceError(err)
+		return nil, nil, newError(err)
 
 		// Make sure the domain user exists
 	} else if du == nil {
-		return nil, nil, respNotFound(nil)
+		return nil, nil, exmodels.ErrorNotFound
 
 	} else {
 		// Succeeded

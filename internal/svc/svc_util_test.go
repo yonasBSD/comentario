@@ -7,6 +7,7 @@ import (
 )
 
 func Test_translateDBErrors(t *testing.T) {
+	ouch := errors.New("ouch")
 	tests := []struct {
 		name    string
 		errs    []error
@@ -16,9 +17,9 @@ func Test_translateDBErrors(t *testing.T) {
 		{"Empty errors", []error{}, nil},
 		{"Multiple nils", []error{nil, nil, nil, nil, nil, nil, nil}, nil},
 		{"NotFound error", []error{sql.ErrNoRows}, ErrNotFound},
-		{"Other DB error", []error{sql.ErrConnDone}, ErrDB},
-		{"Custom error", []error{errors.New("ouch")}, ErrDB},
-		{"Multiple errors", []error{errors.New("ouch"), sql.ErrNoRows, sql.ErrConnDone}, ErrDB},
+		{"Other DB error", []error{sql.ErrConnDone}, sql.ErrConnDone},
+		{"Custom error", []error{ouch}, ouch},
+		{"Multiple errors", []error{ouch, sql.ErrNoRows, sql.ErrConnDone}, ouch},
 		{"Mix of nils and errors", []error{nil, nil, nil, nil, nil, nil, nil, sql.ErrNoRows, nil}, ErrNotFound},
 	}
 	for _, tt := range tests {

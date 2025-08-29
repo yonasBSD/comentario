@@ -30,7 +30,7 @@ func AuthConfirm(_ api_general.AuthConfirmParams, user *data.User) middleware.Re
 	if !user.Confirmed {
 		// Update the user
 		if err := svc.Services.UserService(nil).ConfirmUser(user); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 	}
 
@@ -49,16 +49,16 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 	// If the current user is a superuser, make sure there are others
 	if user.IsSuperuser {
 		if cnt, err := svc.Services.UserService(nil).CountUsers(true, false, false, true, true); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		} else if cnt <= 1 {
-			return respBadRequest(exmodels.ErrorDeletingLastSuperuser)
+			return exmodels.ErrorDeletingLastSuperuser
 		}
 	}
 
 	// Figure out which domains the user owns
 	ownedDomains, _, err := svc.Services.DomainService(nil).ListOwnedBy(&user.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// If the user owns domains, make sure there are other owners in each of them
@@ -69,7 +69,7 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 			hasOtherOwners := false
 			_, dus, err := svc.Services.UserService(nil).ListByDomain(&d.ID, false, "", "", data.SortAsc, -1)
 			if err != nil {
-				return respServiceError(err)
+				return newError(err)
 			}
 			for _, du := range dus {
 				if du.IsOwner && du.UserID != user.ID {
@@ -87,7 +87,7 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 
 	// Verify none are to be orphaned
 	if len(toBeOrphaned) > 0 {
-		return respBadRequest(exmodels.ErrorDeletingLastOwner.WithDetails(strings.Join(toBeOrphaned, ", ")))
+		return exmodels.ErrorDeletingLastOwner.WithDetails(strings.Join(toBeOrphaned, ", "))
 	}
 
 	// Delete the user, optionally deleting their comments
@@ -96,7 +96,7 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 		cntDel, err = svc.Services.UserService(tx).DeleteUserByID(user, params.Body.DeleteComments, params.Body.PurgeComments)
 		return
 	}); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -109,17 +109,17 @@ func AuthLogin(params api_general.AuthLoginParams) middleware.Responder {
 	// Log the user in
 	var user *data.User
 	var us *data.UserSession
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		var r middleware.Responder
-		user, us, r = loginLocalUser(
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		var e *exmodels.Error
+		user, us, e = loginLocalUser(
 			tx,
 			data.EmailPtrToString(params.Body.Email),
 			swag.StringValue(params.Body.Password),
 			"",
 			params.HTTPRequest)
-		return r
-	}); r != nil {
-		return r
+		return e
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -133,7 +133,7 @@ func AuthLoginTokenNew(_ api_general.AuthLoginTokenNewParams) middleware.Respond
 	// Create an anonymous login token
 	t, err := authCreateLoginToken(nil)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -143,12 +143,12 @@ func AuthLoginTokenNew(_ api_general.AuthLoginTokenNewParams) middleware.Respond
 func AuthLoginTokenRedeem(params api_general.AuthLoginTokenRedeemParams, user *data.User) middleware.Responder {
 	// Verify the user can log in and create a new session
 	var us *data.UserSession
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		var r middleware.Responder
-		us, r = loginUser(tx, user, "", params.HTTPRequest)
-		return r
-	}); r != nil {
-		return r
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		var e *exmodels.Error
+		us, e = loginUser(tx, user, "", params.HTTPRequest)
+		return e
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -162,7 +162,7 @@ func AuthLogout(params api_general.AuthLogoutParams, _ *data.User) middleware.Re
 	// Extract session from the cookie
 	_, sessionID, err := svc.Services.AuthService(nil).FetchUserSessionIDFromCookie(params.HTTPRequest)
 	if err != nil {
-		return respUnauthorized(nil)
+		return exmodels.ErrorUnauthorized
 	}
 
 	// Delete the session token, ignoring any error
@@ -174,15 +174,15 @@ func AuthLogout(params api_general.AuthLogoutParams, _ *data.User) middleware.Re
 
 func AuthPwdResetChange(params api_general.AuthPwdResetChangeParams, user *data.User) middleware.Responder {
 	// Verify it's a local user
-	if r := Verifier.UserIsLocal(user); r != nil {
-		return r
+	if errm := Verifier.UserIsLocal(user); errm != nil {
+		return errm
 	}
 
 	// Update the user's password
 	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.UserService(tx).Update(user.WithPassword(data.PasswordPtrToString(params.Body.Password)))
 	}); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded
@@ -198,23 +198,23 @@ func AuthPwdResetSendEmail(params api_general.AuthPwdResetSendEmailParams) middl
 
 	} else if err != nil {
 		// Any other error
-		return respServiceError(err)
+		return newError(err)
 
 		// User found. Check if the account is locked
 	} else if user.IsLocked {
-		return respForbidden(exmodels.ErrorUserLocked)
+		return exmodels.ErrorUserLocked
 
 		// Generate a random password-reset token
 	} else if token, err := data.NewToken(&user.ID, data.TokenScopeResetPassword, util.UserPwdResetDuration, false); err != nil {
-		return respServiceError(err)
+		return newError(err)
 
 		// Persist the token
 	} else if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error { return svc.Services.TokenService(tx).Create(token) }); err != nil {
-		return respServiceError(err)
+		return newError(err)
 
 		// Send out an email
 	} else if err := svc.Services.MailService().SendPasswordReset(user, token); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Succeeded (or no user found)
@@ -223,14 +223,14 @@ func AuthPwdResetSendEmail(params api_general.AuthPwdResetSendEmailParams) middl
 
 func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 	// Verify new users are allowed
-	if r := Verifier.LocalSignupEnabled(nil); r != nil {
-		return r
+	if errm := Verifier.LocalSignupEnabled(nil); errm != nil {
+		return errm
 	}
 
 	// Verify no such email is registered yet
 	email := data.EmailPtrToString(params.Body.Email)
-	if _, r := Verifier.UserCanSignupWithEmail(email); r != nil {
-		return r
+	if errm := Verifier.UserCanSignupWithEmail(email); errm != nil {
+		return errm
 	}
 
 	// Create a new user
@@ -241,7 +241,7 @@ func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 
 	// If it's the first registered LOCAL user, make them a superuser
 	if cnt, err := svc.Services.UserService(nil).CountUsers(true, true, false, true, false); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	} else if cnt == 0 {
 		user.WithConfirmed(true).IsSuperuser = true
 		logger.Infof("%s is made a superuser", user)
@@ -255,19 +255,19 @@ func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 
 	// Sign-up the new user
 	var attr intf.AttrValues
-	if r := svc.Services.WithTxResp(func(tx *persistence.DatabaseTx) middleware.Responder {
-		if r := signupUser(tx, user); r != nil {
-			return r
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
+		if e := signupUser(tx, user); e != nil {
+			return e
 		}
 
 		// Fetch the user's attributes
 		var err error
 		if attr, err = svc.Services.UserAttrService(tx).GetAll(&user.ID); err != nil {
-			return respServiceError(err)
+			return newError(err)
 		}
 		return nil
-	}); r != nil {
-		return r
+	}); errm != nil {
+		return errm
 	}
 
 	// Update the user's avatar, if necessary, after the transaction is committed
@@ -299,7 +299,7 @@ func authAddUserSessionToResponse(resp PrincipalResponder, user *data.User, us *
 	// Fetch the user's attributes
 	attr, err := svc.Services.UserAttrService(nil).GetAll(&user.ID)
 	if err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Set the principal as the responder's payload
@@ -318,14 +318,14 @@ func authAddUserSessionToResponse(resp PrincipalResponder, user *data.User, us *
 
 // loginLocalUser tries to log a local user in using their email and password, returning the user and a new user
 // session. In case of error an error responder is returned
-func loginLocalUser(tx *persistence.DatabaseTx, email, password, host string, req *http.Request) (*data.User, *data.UserSession, middleware.Responder) {
+func loginLocalUser(tx *persistence.DatabaseTx, email, password, host string, req *http.Request) (*data.User, *data.UserSession, *exmodels.Error) {
 	// Find the user
 	user, err := svc.Services.UserService(tx).FindUserByEmail(email)
 	if errors.Is(err, svc.ErrNotFound) || err == nil && !user.IsLocal() {
 		util.RandomSleep(util.WrongAuthDelayMin, util.WrongAuthDelayMax)
-		return nil, nil, respUnauthorized(exmodels.ErrorInvalidCredentials)
+		return nil, nil, exmodels.ErrorInvalidCredentials
 	} else if err != nil {
-		return nil, nil, respServiceError(err)
+		return nil, nil, newError(err)
 	}
 
 	// Verify the provided password
@@ -343,12 +343,12 @@ func loginLocalUser(tx *persistence.DatabaseTx, email, password, host string, re
 
 		// Pause for a random while
 		util.RandomSleep(util.WrongAuthDelayMin, util.WrongAuthDelayMax)
-		return nil, nil, respUnauthorized(exmodels.ErrorInvalidCredentials)
+		return nil, nil, exmodels.ErrorInvalidCredentials
 	}
 
 	// Verify the user can log in and create a new session
-	if us, r := loginUser(tx, user, host, req); r != nil {
-		return nil, nil, r
+	if us, errm := loginUser(tx, user, host, req); errm != nil {
+		return nil, nil, errm
 	} else {
 		// Succeeded
 		return user, us, nil
@@ -357,21 +357,21 @@ func loginLocalUser(tx *persistence.DatabaseTx, email, password, host string, re
 
 // loginUser verifies the user is allowed to authenticate, logs the given user in, and returns a new user session. In
 // case of error an error responder is returned
-func loginUser(tx *persistence.DatabaseTx, user *data.User, host string, req *http.Request) (*data.UserSession, middleware.Responder) {
+func loginUser(tx *persistence.DatabaseTx, user *data.User, host string, req *http.Request) (*data.UserSession, *exmodels.Error) {
 	// Verify the user is allowed to log in
 	if errm := svc.Services.AuthService(tx).UserCanAuthenticate(user, true); errm != nil {
-		return nil, respUnauthorized(errm)
+		return nil, errm
 	}
 
 	// Create a new session
 	us := data.NewUserSession(&user.ID, host, req, !config.ServerConfig.LogFullIPs)
 	if err := svc.Services.UserService(tx).CreateUserSession(us); err != nil {
-		return nil, respServiceError(err)
+		return nil, newError(err)
 	}
 
 	// Update the user's last login timestamp
 	if err := svc.Services.UserService(tx).UpdateLoginLocked(user.WithLastLogin(true)); err != nil {
-		return nil, respServiceError(err)
+		return nil, newError(err)
 	}
 
 	// Succeeded
@@ -379,15 +379,15 @@ func loginUser(tx *persistence.DatabaseTx, user *data.User, host string, req *ht
 }
 
 // signupUser saves the given user and runs post-signup tasks
-func signupUser(tx *persistence.DatabaseTx, user *data.User) middleware.Responder {
+func signupUser(tx *persistence.DatabaseTx, user *data.User) *exmodels.Error {
 	// Save the new user
 	if err := svc.Services.UserService(tx).Create(user); err != nil {
-		return respServiceError(err)
+		return newError(err)
 	}
 
 	// Send a confirmation email if needed
-	if r := sendConfirmationEmail(tx, user); r != nil {
-		return r
+	if errm := sendConfirmationEmail(tx, user); errm != nil {
+		return errm
 	}
 
 	// Succeeded

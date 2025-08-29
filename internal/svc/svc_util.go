@@ -3,6 +3,8 @@ package svc
 import (
 	"database/sql"
 	"errors"
+	"net/http"
+
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/util"
 )
@@ -11,13 +13,23 @@ import (
 var logger = logging.MustGetLogger("svc")
 
 var (
-	ErrBadToken       = errors.New("services: invalid token")
-	ErrDB             = errors.New("services: database error")
-	ErrCommentTooLong = errors.New("services: comment text too long")
-	ErrEmailSend      = errors.New("services: failed to send email")
-	ErrNotFound       = errors.New("services: object not found")
-	ErrResourceFetch  = errors.New("services: failed to fetch resource")
+	ErrNotFound = displayableError{error: errors.New("Object not found"), id: "not-found", statusCode: http.StatusNotFound}
 )
+
+// displayableError implements intf.DisplayableError
+type displayableError struct {
+	error
+	id         string
+	statusCode int
+}
+
+func (e *displayableError) ID() string {
+	return e.id
+}
+
+func (e *displayableError) StatusCode() int {
+	return e.statusCode
+}
 
 // translateDBErrors "translates" database errors into a service error, picking the first non-nil error and logging it
 func translateDBErrors(op string, errs ...error) error {
@@ -32,11 +44,11 @@ func translateDBErrors(op string, errs ...error) error {
 
 	// Translate the DB error into a functional one
 	switch {
+	// Not found
 	case errors.Is(err, sql.ErrNoRows):
-		// Not found
 		return ErrNotFound
+	// Any other database error
 	default:
-		// Any other database error
-		return ErrDB
+		return err
 	}
 }

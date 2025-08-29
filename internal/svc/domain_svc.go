@@ -131,8 +131,12 @@ func (svc *domainService) CountForUser(userID *uuid.UUID, owner, moderator bool)
 }
 
 func (svc *domainService) Create(userID *uuid.UUID, domain *data.Domain) error {
-	logger.Debugf("domainService.Create(%s, %#v)", userID, domain)
 	logger.Debugf("domainService.Create(%s, %s)", userID, domain)
+
+	// Fire a domain creation event
+	if err := handleDomainEvent(&plugin.DomainCreateEvent{}, domain, svc.tx); err != nil {
+		return err
+	}
 
 	// Insert a new domain record
 	if err := persistence.ExecOne(svc.dbx().Insert("cm_domains").Rows(domain)); err != nil {
@@ -148,11 +152,14 @@ func (svc *domainService) Create(userID *uuid.UUID, domain *data.Domain) error {
 	return nil
 }
 
-func (svc *domainService) DeleteByID(id *uuid.UUID) error {
-	logger.Debugf("domainService.DeleteByID(%s)", id)
-	if err := persistence.ExecOne(svc.dbx().Delete("cm_domains").Where(goqu.Ex{"id": id})); err != nil {
 func (svc *domainService) DeleteByID(d *data.Domain) error {
 	logger.Debugf("domainService.DeleteByID(%s)", d)
+
+	// Fire a domain deletion event
+	if err := handleDomainEvent(&plugin.DomainDeleteEvent{}, d, svc.tx); err != nil {
+		return err
+	}
+
 	// Delete the domain record
 	if err := persistence.ExecOne(svc.dbx().Delete("cm_domains").Where(goqu.Ex{"id": &d.ID})); err != nil {
 		return translateDBErrors("domainService.DeleteByID/Delete", err)
@@ -576,8 +583,12 @@ func (svc *domainService) SetReadonly(domainID *uuid.UUID, readonly bool) error 
 }
 
 func (svc *domainService) Update(domain *data.Domain) error {
-	logger.Debugf("domainService.Update(%#v)", domain)
 	logger.Debugf("domainService.Update(%s)", domain)
+
+	// Fire a domain update event
+	if err := handleDomainEvent(&plugin.DomainUpdateEvent{}, domain, svc.tx); err != nil {
+		return err
+	}
 
 	// Update the domain record
 	if err := persistence.ExecOne(svc.dbx().Update("cm_domains").Set(domain).Where(goqu.Ex{"id": &domain.ID})); err != nil {
@@ -669,11 +680,8 @@ func (svc *domainService) checkFireNewOwnerEvent(du *data.DomainUser) error {
 	}
 
 	// Fire an event
-	if changed, err := handleUserEvent(&plugin.UserBecomesOwnerEvent{CountOwnedDomains: domainCnt}, u, svc.tx); err != nil {
+	if err := handleUserEvent(&plugin.UserBecomesOwnerEvent{CountOwnedDomains: domainCnt}, u, svc.tx); err != nil {
 		return err
-	} else if changed {
-		// The user was modified while handling the event: we need to save it
-		return Services.UserService(svc.tx).Persist(u)
 	}
 
 	// Successfully handled and no change from event
@@ -704,4 +712,19 @@ func (svc *domainService) fetchDomainUser(q *goqu.SelectDataset, userID *uuid.UU
 
 	// Succeeded
 	return &r.Domain, du, nil
+}
+
+// handleDomainEvent fires a domain event
+func handleDomainEvent[E plugin.DomainPayload](e E, d *data.Domain, tx *persistence.DatabaseTx) error {
+	// Skip unless the plugin manager is active
+	pm := Services.PluginManager()
+	if !pm.Active() {
+		return nil
+	}
+
+	// Set the event's payload
+	e.SetDomain(d.ToPluginDomain())
+
+	// Handle the event
+	return pm.HandleEvent(e, tx)
 }

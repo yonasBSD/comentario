@@ -7,6 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/url"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/swag"
 	"github.com/google/uuid"
@@ -19,8 +22,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"net/http"
-	"net/url"
 )
 
 type ssoPayload struct {
@@ -35,14 +36,14 @@ type ssoPayload struct {
 func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Responder {
 	// SSO authentication is a special case
 	var provider goth.Provider
-	var r middleware.Responder
 	var idpID string
 	if params.Provider != "sso" {
 		idpID = params.Provider
 
 		// It's a goth provider: find it
-		if provider, r = Verifier.FederatedIdProvider(models.FederatedIdpID(idpID)); r != nil {
-			return r
+		var errm *exmodels.Error
+		if provider, errm = Verifier.FederatedIdProvider(models.FederatedIdpID(idpID)); errm != nil {
+			return errm
 		}
 	}
 	sso := provider == nil
@@ -97,8 +98,8 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 	nonIntSSO := false
 	if sso {
 		// Validate domain SSO config
-		if r := Verifier.DomainSSOConfig(domain); r != nil {
-			return r
+		if errm := Verifier.DomainSSOConfig(domain); errm != nil {
+			return errm
 		}
 
 		nonIntSSO = domain.SSONonInteractive
@@ -242,7 +243,7 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 			}
 
 			// Make sure the email isn't in use yet
-			if errm, _ := Verifier.UserCanSignupWithEmail(fedUser.Email); errm != nil {
+			if errm := Verifier.UserCanSignupWithEmail(fedUser.Email); errm != nil {
 				errMessage = errm.String()
 				return errors.New(errMessage)
 			}
@@ -369,7 +370,6 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder {
 	// SSO authentication is a special case
 	var provider goth.Provider
-	var r middleware.Responder
 	host := swag.StringValue(params.Host)
 	if params.Provider == "sso" {
 		// Verify there's a host specified
@@ -377,9 +377,12 @@ func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder 
 			return oauthFailure(false, exmodels.ErrorInvalidPropertyValue.WithDetails("host").String(), nil)
 		}
 
+	} else {
 		// Otherwise it's a goth provider: find it
-	} else if provider, r = Verifier.FederatedIdProvider(models.FederatedIdpID(params.Provider)); r != nil {
-		return r
+		var errm *exmodels.Error
+		if provider, errm = Verifier.FederatedIdProvider(models.FederatedIdpID(params.Provider)); errm != nil {
+			return errm
+		}
 	}
 
 	// Try to find the passed anonymous token
@@ -406,8 +409,8 @@ func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder 
 		}
 
 		// Validate domain SSO config
-		if r := Verifier.DomainSSOConfig(domain); r != nil {
-			return r
+		if errm := Verifier.DomainSSOConfig(domain); errm != nil {
+			return errm
 		}
 
 		nonIntSSO = domain.SSONonInteractive
@@ -487,11 +490,11 @@ func oauthFailure(nonInteractive bool, message string, err error) middleware.Res
 		err = errors.New(message)
 	}
 	logger.Warningf("%s OAuth failed: %s: %v", util.If(nonInteractive, "Non-interactive", "Interactive"), message, err)
-	var r middleware.Responder
+	var resp middleware.Responder
 	if nonInteractive {
-		r = postNonInteractiveLoginResponse(message)
+		resp = postNonInteractiveLoginResponse(message)
 	} else {
-		r = api_general.NewAuthOauthInitUnauthorized().
+		resp = api_general.NewAuthOauthInitUnauthorized().
 			WithPayload(fmt.Sprintf(
 				`<html lang="en">
 				<head>
@@ -506,7 +509,7 @@ func oauthFailure(nonInteractive bool, message string, err error) middleware.Res
 	}
 
 	// Respond wiping the auth session cookie
-	return NewCookieResponder(r).WithoutCookie(util.CookieNameAuthSession, "/")
+	return NewCookieResponder(resp).WithoutCookie(util.CookieNameAuthSession, "/")
 }
 
 // oauthFailureInternal calls oauthFailure for an internal error

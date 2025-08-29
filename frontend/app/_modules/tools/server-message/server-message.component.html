@@ -41,7 +41,6 @@
         <ng-container i18n>Please check your email and click the confirmation link in it.</ng-container>&ngsp;
         <ng-container i18n>If you don't see the email, check your Spam folder.</ng-container>
     }
-    @case ('email-send-failure')      { <ng-container i18n>Server failed to send the email. Please check your input and try again.</ng-container> }
     @case ('email-update-forbidden')  { <ng-container i18n>You are not allowed to change your email in our system. Please contact the administrator or site owner.</ng-container> }
     @case ('feature-disabled')        { <ng-container i18n>This feature has been disabled by the administrator or site owner.</ng-container> }
     @case ('host-already-exists')     { <ng-container i18n>There's already a registered domain with this host.</ng-container> }
@@ -67,6 +66,7 @@
     @case ('no-superuser')            { <ng-container i18n>You must be a superuser to perform this operation.</ng-container> }
     @case ('not-allowed')             { <ng-container i18n>This action is forbidden.</ng-container> }
     @case ('not-domain-owner')        { <ng-container i18n>You have to be a domain owner in order to do that.</ng-container> }
+    @case ('not-found')               { <ng-container i18n>Requested element was not found. It was possibly deleted.</ng-container> }
     @case ('not-moderator')           { <ng-container i18n>You have to be a moderator in order to do that.</ng-container> }
     @case ('oauth-popup-failed')      { <ng-container i18n>Failed to open OAuth login popup. Please check your browser settings.</ng-container> }
     @case ('oauth-login-failed')      { <ng-container i18n>OAuth login was unsuccessful.</ng-container> }
@@ -79,6 +79,7 @@
     @case ('sso-misconfigured')       { <ng-container i18n>SSO configuration for this domain is invalid.</ng-container> }
     @case ('unauthenticated')         { <ng-container i18n>This operation requires you to be signed in.</ng-container> }
     @case ('unauthorized')            { <ng-container i18n>You are not allowed to perform this operation.</ng-container> }
+    @case ('unknown-error')           { <ng-container i18n>A server error is occurred. Please try again later.</ng-container> }
     @case ('unknown-host')            { <ng-container i18n>This domain is not registered in Comentario.</ng-container> }
     @case ('user-banned')             { <ng-container i18n>This account is terminated due to a violation of our Terms of Service. If you believe it's an error, please contact support.</ng-container> }
     @case ('user-locked')             { <ng-container i18n>This account is locked for security reasons. Please contact support.</ng-container> }
