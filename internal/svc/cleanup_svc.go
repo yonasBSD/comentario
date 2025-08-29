@@ -2,12 +2,14 @@ package svc
 
 import (
 	"database/sql"
+	"fmt"
+	"sync"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"sync"
-	"time"
 )
 
 // CleanupService is a service that cleans up stale data and deals with data inconsistencies
@@ -54,14 +56,22 @@ type cleaner struct {
 	stop     chan bool                     // Cleaner stop signal
 }
 
+// String returns a string representation of this instance
+func (c *cleaner) String() string {
+	if c == nil {
+		return "*cleaner[nil]"
+	}
+	return fmt.Sprintf("*cleaner[title=%q]", c.title)
+}
+
 // run the cleaner routine
 func (c *cleaner) run() (i int64, err error) {
 	var res sql.Result
 	if res, err = c.proc().Executor().Exec(); err != nil {
-		logger.Errorf("cleanupService.runCleaner/Exec[%s]: %v", c.title, err)
+		logger.Errorf("cleanupService.runCleaner/Exec[%s]: %v", c, err)
 
 	} else if i, err = res.RowsAffected(); err != nil {
-		logger.Errorf("cleanupService.runCleaner/RowsAffected[%s]: %v", c.title, err)
+		logger.Errorf("cleanupService.runCleaner/RowsAffected[%s]: %v", c, err)
 
 	} else if i > 0 {
 		logger.Infof(c.logFmt, i)

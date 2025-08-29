@@ -29,7 +29,7 @@ type DomainService interface {
 	Create(userID *uuid.UUID, domain *data.Domain) error
 	// DeleteByID removes the domain with all dependent objects (users, pages, comments, votes etc.) for the specified
 	// domain by its ID
-	DeleteByID(id *uuid.UUID) error
+	DeleteByID(d *data.Domain) error
 	// FindByHost fetches and returns a domain by its host
 	FindByHost(host string) (*data.Domain, error)
 	// FindByID fetches and returns a domain by its ID
@@ -132,6 +132,7 @@ func (svc *domainService) CountForUser(userID *uuid.UUID, owner, moderator bool)
 
 func (svc *domainService) Create(userID *uuid.UUID, domain *data.Domain) error {
 	logger.Debugf("domainService.Create(%s, %#v)", userID, domain)
+	logger.Debugf("domainService.Create(%s, %s)", userID, domain)
 
 	// Insert a new domain record
 	if err := persistence.ExecOne(svc.dbx().Insert("cm_domains").Rows(domain)); err != nil {
@@ -150,6 +151,10 @@ func (svc *domainService) Create(userID *uuid.UUID, domain *data.Domain) error {
 func (svc *domainService) DeleteByID(id *uuid.UUID) error {
 	logger.Debugf("domainService.DeleteByID(%s)", id)
 	if err := persistence.ExecOne(svc.dbx().Delete("cm_domains").Where(goqu.Ex{"id": id})); err != nil {
+func (svc *domainService) DeleteByID(d *data.Domain) error {
+	logger.Debugf("domainService.DeleteByID(%s)", d)
+	// Delete the domain record
+	if err := persistence.ExecOne(svc.dbx().Delete("cm_domains").Where(goqu.Ex{"id": &d.ID})); err != nil {
 		return translateDBErrors("domainService.DeleteByID/Delete", err)
 	}
 
@@ -158,7 +163,7 @@ func (svc *domainService) DeleteByID(id *uuid.UUID) error {
 }
 
 func (svc *domainService) FindByHost(host string) (*data.Domain, error) {
-	logger.Debugf("domainService.FindByHost('%s')", host)
+	logger.Debugf("domainService.FindByHost(%q)", host)
 
 	// Query the domain
 	d := data.Domain{}
@@ -188,7 +193,7 @@ func (svc *domainService) FindByID(id *uuid.UUID) (*data.Domain, error) {
 }
 
 func (svc *domainService) FindDomainUserByHost(host string, userID *uuid.UUID, createIfMissing bool) (*data.Domain, *data.DomainUser, error) {
-	logger.Debugf("domainService.FindDomainUserByHost('%s', %s, %v)", host, userID, createIfMissing)
+	logger.Debugf("domainService.FindDomainUserByHost(%q, %s, %v)", host, userID, createIfMissing)
 
 	// Query domain and domain user
 	return svc.fetchDomainUser(
@@ -280,7 +285,7 @@ func (svc *domainService) IncrementCounts(domainID *uuid.UUID, incComments, incV
 }
 
 func (svc *domainService) ListByDomainUser(userID, curUserID *uuid.UUID, superuser, withDomainUserOnly bool, filter, sortBy string, dir data.SortDirection, pageIndex int) ([]*data.Domain, []*data.DomainUser, error) {
-	logger.Debugf("domainService.ListByDomainUser(%s, %s, %v, %v, '%s', '%s', %s, %d)", userID, curUserID, superuser, withDomainUserOnly, filter, sortBy, dir, pageIndex)
+	logger.Debugf("domainService.ListByDomainUser(%s, %s, %v, %v, %q, %q, %s, %d)", userID, curUserID, superuser, withDomainUserOnly, filter, sortBy, dir, pageIndex)
 
 	// Prepare a statement
 	q := svc.dbx().From(goqu.T("cm_domains").As("d")).
@@ -572,6 +577,7 @@ func (svc *domainService) SetReadonly(domainID *uuid.UUID, readonly bool) error 
 
 func (svc *domainService) Update(domain *data.Domain) error {
 	logger.Debugf("domainService.Update(%#v)", domain)
+	logger.Debugf("domainService.Update(%s)", domain)
 
 	// Update the domain record
 	if err := persistence.ExecOne(svc.dbx().Update("cm_domains").Set(domain).Where(goqu.Ex{"id": &domain.ID})); err != nil {
@@ -583,7 +589,7 @@ func (svc *domainService) Update(domain *data.Domain) error {
 }
 
 func (svc *domainService) UserAdd(du *data.DomainUser) error {
-	logger.Debugf("domainService.UserAdd(%#v)", du)
+	logger.Debugf("domainService.UserAdd(%s)", du)
 
 	// Don't bother if the user is an anonymous one
 	if du.UserID == data.AnonymousUser.ID {
@@ -605,7 +611,7 @@ func (svc *domainService) UserAdd(du *data.DomainUser) error {
 }
 
 func (svc *domainService) UserModify(du *data.DomainUser) error {
-	logger.Debugf("domainService.UserModify(%#v)", du)
+	logger.Debugf("domainService.UserModify(%s)", du)
 
 	// Don't bother if the user is an anonymous one
 	if du.UserID == data.AnonymousUser.ID {

@@ -133,6 +133,14 @@ func (t *Token) IsAnonymous() bool {
 	return t.Owner == AnonymousUser.ID
 }
 
+// String returns a string representation of this instance
+func (t *Token) String() string {
+	if t == nil {
+		return "*Token[nil]"
+	}
+	return fmt.Sprintf("*Token[Value=%s, Owner=%s]", util.TruncateStr(t.Value, 8), t.Owner)
+}
+
 // ValueBytes returns the token's value as a byte slice
 func (t *Token) ValueBytes() ([]byte, error) {
 	return hex.DecodeString(t.Value)
@@ -299,6 +307,14 @@ func (u *User) IsAnonymous() bool {
 // IsLocal returns whether the user is local (as opposed to a federated one)
 func (u *User) IsLocal() bool {
 	return (!u.FederatedIdP.Valid || u.FederatedIdP.String == "") && !u.FederatedSSO
+}
+
+// String returns a string representation of this instance
+func (u *User) String() string {
+	if u == nil {
+		return "*User[nil]"
+	}
+	return fmt.Sprintf("*User[ID=%s, Email=%q, Name=%q]", u.ID, u.Email, u.Name)
 }
 
 // ToCommenter converts this user into a Commenter model
@@ -669,6 +685,14 @@ func (us *UserSession) EncodeIDs() string {
 	return base64.RawURLEncoding.EncodeToString(append(us.UserID[:], us.ID[:]...))
 }
 
+// String returns a string representation of this instance
+func (us *UserSession) String() string {
+	if us == nil {
+		return "*UserSession[nil]"
+	}
+	return fmt.Sprintf("*UserSession[ID=%s, UserID=%s]", us.ID, us.UserID)
+}
+
 // ToDTO converts this user session into an API model
 func (us *UserSession) ToDTO() *models.UserSession {
 	return &models.UserSession{
@@ -823,6 +847,14 @@ func (d *Domain) SSOSecretNew() error {
 	return nil
 }
 
+// String returns a string representation of this instance
+func (d *Domain) String() string {
+	if d == nil {
+		return "*Domain[nil]"
+	}
+	return fmt.Sprintf("*Domain[ID=%s, Host=%q]", d.ID, d.Host)
+}
+
 // ToDTO converts this model into an API model
 func (d *Domain) ToDTO() *models.Domain {
 	return &models.Domain{
@@ -947,6 +979,14 @@ func (du *DomainUser) Role() models.DomainUserRole {
 	default:
 		return models.DomainUserRoleReadonly
 	}
+}
+
+// String returns a string representation of this instance
+func (du *DomainUser) String() string {
+	if du == nil {
+		return "*DomainUser[nil]"
+	}
+	return fmt.Sprintf("*DomainUser[UserID=%s, DomainID=%s]", du.UserID, du.DomainID)
 }
 
 // ToDTO converts this model into an API model. Can be called against a nil receiver
@@ -1079,6 +1119,14 @@ func (p *DomainPage) DisplayTitle(domain *Domain) string {
 		return p.Title
 	}
 	return domain.Host + p.Path
+}
+
+// String returns a string representation of this instance
+func (p *DomainPage) String() string {
+	if p == nil {
+		return "*DomainPage[nil]"
+	}
+	return fmt.Sprintf("*DomainPage[ID=%s, DomainID=%s, Path=%q]", p.ID, p.DomainID, p.Path)
 }
 
 // ToDTO converts this model into an API model

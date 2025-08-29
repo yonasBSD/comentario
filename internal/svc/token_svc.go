@@ -27,7 +27,7 @@ type TokenService interface {
 type tokenService struct{ dbTxAware }
 
 func (svc *tokenService) Create(t *data.Token) error {
-	logger.Debugf("tokenService.Create(%#v)", t)
+	logger.Debugf("tokenService.Create(%s)", t)
 
 	// Insert a new record
 	if err := persistence.ExecOne(svc.dbx().Insert("cm_tokens").Rows(t)); err != nil {
@@ -56,7 +56,7 @@ func (svc *tokenService) DeleteByValue(s string) error {
 }
 
 func (svc *tokenService) FindByValue(s string, allowExpired bool) (*data.Token, error) {
-	logger.Debugf("tokenService.FindByValue(%x, %v)", s, allowExpired)
+	logger.Debugf("tokenService.FindByValue(%q, %v)", s, allowExpired)
 
 	q := svc.dbx().From("cm_tokens").Where(goqu.Ex{"value": s})
 	if !allowExpired {
@@ -76,7 +76,7 @@ func (svc *tokenService) FindByValue(s string, allowExpired bool) (*data.Token, 
 }
 
 func (svc *tokenService) Update(t *data.Token) error {
-	logger.Debugf("tokenService.Update(%v)", t)
+	logger.Debugf("tokenService.Update(%s)", t)
 
 	// Update the token record
 	if err := persistence.ExecOne(svc.dbx().Update("cm_tokens").Set(t).Where(goqu.Ex{"value": t.Value})); err != nil {

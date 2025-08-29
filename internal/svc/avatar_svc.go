@@ -52,7 +52,7 @@ type avatarService struct{ dbTxAware }
 //----------------------------------------------------------------------------------------------------------------------
 
 func (svc *avatarService) DownloadAndUpdateByUserID(userID *uuid.UUID, avatarURL string, isCustom bool) error {
-	logger.Debugf("avatarService.DownloadAndUpdateByUserID(%s, '%s', %v)", userID, avatarURL, isCustom)
+	logger.Debugf("avatarService.DownloadAndUpdateByUserID(%s, %q, %v)", userID, avatarURL, isCustom)
 
 	// Download the image
 	resp, err := http.Get(avatarURL)

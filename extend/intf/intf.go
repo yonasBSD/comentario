@@ -68,7 +68,7 @@ type DomainStore interface {
 	FindDomainByID(id *uuid.UUID) (*Domain, error)
 }
 
-// Decoder allows for unmarshalling configuration into a user-defined structure, which provides `yaml` metadata
+// Decoder allows for unmarshalling configuration into a user-defined structure
 type Decoder interface {
 	Decode(target any) error
 }

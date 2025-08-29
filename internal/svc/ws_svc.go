@@ -4,13 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/google/uuid"
-	"github.com/gorilla/websocket"
-	"gitlab.com/comentario/comentario/internal/config"
 	"net/http"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/gorilla/websocket"
+	"gitlab.com/comentario/comentario/internal/config"
 )
 
 const (
@@ -156,7 +157,7 @@ func (svc *webSocketsService) Shutdown() {
 
 // addClient adds a new client
 func (svc *webSocketsService) addClient(c *wsClient) {
-	logger.Debug("webSocketsService.addClient()") // Makes no sense to log client data as it's still pristine and hence indistinguishable
+	logger.Debug("webSocketsService.addClient(?)") // Makes no sense to log client data as it's still pristine and hence indistinguishable
 	svc.clients[c] = true
 }
 
@@ -169,7 +170,7 @@ func (svc *webSocketsService) error(w http.ResponseWriter, code int) {
 
 // removeClient removes a registered client
 func (svc *webSocketsService) removeClient(c *wsClient) {
-	logger.Debugf("webSocketsService.removeClient(%v)", c)
+	logger.Debugf("webSocketsService.removeClient(%s)", c)
 
 	// Close the client's connection channel
 	close(c.send)
@@ -230,9 +231,13 @@ type wsClient struct {
 }
 
 func (c *wsClient) String() string {
+	if c == nil {
+		return "*wsClient[nil]"
+	}
+
 	c.subMU.Lock()
 	defer c.subMU.Unlock()
-	return fmt.Sprintf("wsClient{subDomainID: %s, subPath: %q}", c.subDomainID, c.subPath)
+	return fmt.Sprintf("*wsClient[subDomainID=%s, subPath=%q]", c.subDomainID, c.subPath)
 }
 
 // handleIncoming handles an incoming message
@@ -298,7 +303,7 @@ func (c *wsClient) readMessages() {
 		if err != nil {
 			// Log if it's an unexpected error
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-				logger.Warningf("wsClient.readMessages: unexpected error from ReadMessage(): %v", err)
+				logger.Warningf("%s.readMessages: unexpected error from ReadMessage(): %v", c, err)
 			}
 			return
 		}
@@ -348,7 +353,7 @@ func (c *wsClient) writeMessages() {
 
 			// Send the message
 			if err := c.handleOutgoing(msg); err != nil {
-				logger.Warningf("wsClient.writeMessages/handleOutgoing: %v", err)
+				logger.Warningf("%s.writeMessages/handleOutgoing: %v", c, err)
 				return
 			}
 

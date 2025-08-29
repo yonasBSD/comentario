@@ -467,18 +467,18 @@ func (pm *pluginManager) scanDir(dir string) (int, error) {
 
 		} else if pe == nil {
 			// If a nil is returned, the plugin is explicitly disabled in secrets
-			logger.Infof("Plugin library %s has been disabled in the secrets config", fullPath)
+			logger.Infof("Plugin library %q has been disabled in the secrets config", fullPath)
 			continue
 		}
 
 		// Make sure the ID is unique
 		if _, ok := pm.plugs[pe.id]; ok {
-			return 0, fmt.Errorf("duplicate plugin ID %q returned by library %s", pe.id, fullPath)
+			return 0, fmt.Errorf("duplicate plugin ID %q returned by library %q", pe.id, fullPath)
 		}
 
 		// Store the implementation
 		cnt++
-		logger.Infof("Loaded plugin library %s (ID: %s, serve path: %q)", fullPath, pe.id, pe.c.Path)
+		logger.Infof("Loaded plugin library %q (ID=%s, servePath=%q)", fullPath, pe.id, pe.c.Path)
 		pm.plugs[pe.id] = pe
 	}
 

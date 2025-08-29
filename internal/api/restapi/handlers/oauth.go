@@ -532,7 +532,7 @@ func validateAuthSessionState(sess goth.Session, req *http.Request) (string, err
 	// If there was a state initially, the value returned with the request must be the same
 	if originalState := authURL.Query().Get("state"); originalState != "" {
 		if reqState := req.URL.Query().Get("state"); reqState != originalState {
-			return "auth session state mismatch", fmt.Errorf("want '%s', got '%s'", originalState, reqState)
+			return "auth session state mismatch", fmt.Errorf("want %q, got %q", originalState, reqState)
 		}
 	}
 	return "", nil

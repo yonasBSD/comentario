@@ -242,9 +242,9 @@ func (svc *commentService) ListWithCommenters(curUser *data.User, curDomainUser 
 	filter, sortBy string, dir data.SortDirection, pageIndex int,
 ) ([]*models.Comment, map[uuid.UUID]*models.Commenter, error) {
 	logger.Debugf(
-		"commentService.ListWithCommenters(%s, %#v, %s, %s, %s, %s, %v, %v, %v, %v, %v, %q, '%s', %s, %d)",
-		&curUser.ID, curDomainUser, domainID, pageID, authorUserID, replyToUserID, inclApproved, inclPending, inclRejected, inclDeleted,
-		removeOrphans, filter, sortBy, dir, pageIndex)
+		"commentService.ListWithCommenters(%s, %s, %s, %s, %s, %s, %v, %v, %v, %v, %v, %q, %q, %s, %d)",
+		curUser, curDomainUser, domainID, pageID, authorUserID, replyToUserID, inclApproved, inclPending, inclRejected,
+		inclDeleted, removeOrphans, filter, sortBy, dir, pageIndex)
 
 	// Prepare a query
 	q := svc.dbx().From(goqu.T("cm_comments").As("c")).

@@ -2,14 +2,15 @@ package svc
 
 import (
 	"fmt"
+	"strings"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/plugin"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"strings"
-	"time"
 )
 
 // UserService is a service interface for dealing with users
@@ -88,7 +89,7 @@ type UserService interface {
 type userService struct{ dbTxAware }
 
 func (svc *userService) ConfirmUser(u *data.User) error {
-	logger.Debugf("userService.ConfirmUser(%v)", u)
+	logger.Debugf("userService.ConfirmUser(%s)", u)
 
 	// User cannot be anonymous
 	if u.IsAnonymous() {
@@ -139,7 +140,7 @@ func (svc *userService) CountUsers(inclSuper, inclNonSuper, inclSystem, inclLoca
 }
 
 func (svc *userService) Create(u *data.User) error {
-	logger.Debugf("userService.Create(%#v)", u)
+	logger.Debugf("userService.Create(%s)", u)
 
 	// Fire a user creation event
 	if _, err := handleUserEvent(&plugin.UserUpdateEvent{}, u, svc.tx); err != nil {
@@ -163,7 +164,7 @@ func (svc *userService) Create(u *data.User) error {
 }
 
 func (svc *userService) CreateUserSession(s *data.UserSession) error {
-	logger.Debugf("userService.CreateUserSession(%#v)", s)
+	logger.Debugf("userService.CreateUserSession(%s)", s)
 	if err := persistence.ExecOne(svc.dbx().Insert("cm_user_sessions").Rows(s)); err != nil {
 		return translateDBErrors("userService.CreateUserSession/Insert", err)
 	}
@@ -173,7 +174,7 @@ func (svc *userService) CreateUserSession(s *data.UserSession) error {
 }
 
 func (svc *userService) DeleteUserByID(u *data.User, delComments, purgeComments bool) (int64, error) {
-	logger.Debugf("userService.DeleteUserByID(%v, %v, %v)", u, delComments, purgeComments)
+	logger.Debugf("userService.DeleteUserByID(%s, %v, %v)", u, delComments, purgeComments)
 
 	// Fire an event (we don't care if anything was changed)
 	if _, err := handleUserEvent(&plugin.UserDeleteEvent{}, u, svc.tx); err != nil {
@@ -511,7 +512,7 @@ func (svc *userService) FindUserBySession(userID, sessionID *uuid.UUID) (*data.U
 }
 
 func (svc *userService) List(filter, sortBy string, dir data.SortDirection, pageIndex int) ([]*data.User, error) {
-	logger.Debugf("userService.List('%s', '%s', %s, %d)", filter, sortBy, dir, pageIndex)
+	logger.Debugf("userService.List(%q, %q, %s, %d)", filter, sortBy, dir, pageIndex)
 
 	// Prepare a statement
 	q := svc.dbx().From(goqu.T("cm_users").As("u")).
@@ -574,7 +575,7 @@ func (svc *userService) List(filter, sortBy string, dir data.SortDirection, page
 }
 
 func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, filter, sortBy string, dir data.SortDirection, pageIndex int) (map[uuid.UUID]*data.User, []*data.DomainUser, error) {
-	logger.Debugf("userService.ListByDomain(%s, %v, '%s', '%s', %s, %d)", domainID, superuser, filter, sortBy, dir, pageIndex)
+	logger.Debugf("userService.ListByDomain(%s, %v, %q, %q, %s, %d)", domainID, superuser, filter, sortBy, dir, pageIndex)
 
 	// Prepare a query
 	q := svc.dbx().From(goqu.T("cm_domains_users").As("du")).
@@ -735,7 +736,7 @@ func (svc *userService) Persist(u *data.User) error {
 }
 
 func (svc *userService) Update(u *data.User) error {
-	logger.Debugf("userService.Update(%#v)", u)
+	logger.Debugf("userService.Update(%s)", u)
 
 	// Fire an event
 	if _, err := handleUserEvent(&plugin.UserUpdateEvent{}, u, svc.tx); err != nil {
@@ -747,7 +748,7 @@ func (svc *userService) Update(u *data.User) error {
 }
 
 func (svc *userService) UpdateBanned(curUserID *uuid.UUID, u *data.User, banned bool) error {
-	logger.Debugf("userService.UpdateBanned(%s, %v, %v)", curUserID, u, banned)
+	logger.Debugf("userService.UpdateBanned(%s, %s, %v)", curUserID, u, banned)
 
 	// User cannot be anonymous
 	if u.IsAnonymous() {
@@ -781,7 +782,7 @@ func (svc *userService) UpdateBanned(curUserID *uuid.UUID, u *data.User, banned 
 }
 
 func (svc *userService) UpdateLoginLocked(u *data.User) error {
-	logger.Debugf("userService.UpdateLoginLocked(%v)", u)
+	logger.Debugf("userService.UpdateLoginLocked(%s)", u)
 
 	// User cannot be anonymous
 	if u.IsAnonymous() {

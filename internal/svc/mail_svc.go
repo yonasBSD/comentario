@@ -249,26 +249,26 @@ func (svc *mailService) parseTemplateFiles(t *template.Template, names ...string
 
 // send an email and log the outcome
 func (svc *mailService) send(replyTo, recipient, subject, htmlMessage string, embedFiles ...string) error {
-	logger.Debugf("mailService.send('%s', '%s', '%s', ...)", replyTo, recipient, subject)
+	logger.Debugf("mailService.send(%q, %q, %q, [%d files])", replyTo, recipient, subject, len(embedFiles))
 
 	// Send a new mail
 	err := util.TheMailer.Mail(replyTo, recipient, subject, htmlMessage, embedFiles...)
 	if err != nil {
-		logger.Warningf("Failed to send email to %s: %v", recipient, err)
+		logger.Warningf("Failed to send email to %q: %v", recipient, err)
 	} else {
-		logger.Debugf("Successfully sent an email to '%s'", recipient)
+		logger.Debugf("Successfully sent an email to %q", recipient)
 	}
 	return err
 }
 
 // sendFromTemplate sends an email from the provided template and logs the outcome
 func (svc *mailService) sendFromTemplate(lang, replyTo, recipient, subject, templateFile string, templateData map[string]any) error {
-	logger.Debugf("mailService.sendFromTemplate('%s', '%s', '%s', '%s', ...)", replyTo, recipient, subject, templateFile)
+	logger.Debugf("mailService.sendFromTemplate(%q, %q, %q, %q, ...)", replyTo, recipient, subject, templateFile)
 
 	// Load and execute the template
 	body, err := svc.execTemplateFile(lang, templateFile, templateData)
 	if err != nil {
-		logger.Errorf("Failed to execute HTML template file %s: %v", templateFile, err)
+		logger.Errorf("Failed to execute HTML template file %q: %v", templateFile, err)
 		return err
 	}
 

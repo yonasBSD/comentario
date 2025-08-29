@@ -2,6 +2,14 @@ package restapi
 
 import (
 	"fmt"
+	"mime"
+	"net/http"
+	"net/url"
+	"os"
+	"path"
+	"strconv"
+	"strings"
+
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/runtime"
 	"github.com/gorilla/csrf"
@@ -12,13 +20,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"mime"
-	"net/http"
-	"net/url"
-	"os"
-	"path"
-	"strconv"
-	"strings"
 )
 
 // notFoundBypassWriter is an object that pretends to be a ResponseWriter but refrains from writing a 404 response
@@ -167,12 +168,12 @@ func serveFileWithPlaceholders(filePath string, w http.ResponseWriter, r *http.R
 
 	// If file doesn't exist, respond with 404 Not Found
 	if os.IsNotExist(err) {
-		logger.Warningf("File doesn't exist: %s", filename)
+		logger.Warningf("File doesn't exist: %q", filename)
 		errors.ServeError(w, r, errors.NotFound(""))
 		return
 	} else if err != nil {
 		// Any other error
-		logger.Warningf("Failed to read %s: %v", filename, err)
+		logger.Warningf("Failed to read %q: %v", filename, err)
 		errors.ServeError(w, r, err)
 		return
 	}

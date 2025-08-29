@@ -61,7 +61,7 @@ func (m *noOpMailer) Operational() bool {
 }
 
 func (m *noOpMailer) Mail(_, recipient, subject, _ string, _ ...string) error {
-	logger.Debugf("NoOpMailer: not sending email to '%s' (subject: '%s')", recipient, subject)
+	logger.Debugf("NoOpMailer: not sending email to %q (subject: %q)", recipient, subject)
 	return nil
 }
 
@@ -456,12 +456,12 @@ func ParseAbsoluteURL(s string, allowHTTP, trimTrailingSlash bool) (*url.URL, er
 
 	// Check the scheme
 	if u.Scheme != "https" && !(allowHTTP && u.Scheme == "http") {
-		return nil, fmt.Errorf("invalid URL scheme: '%s'", u.Scheme)
+		return nil, fmt.Errorf("invalid URL scheme: %q", u.Scheme)
 	}
 
 	// Check the host
 	if u.Host == "" {
-		return nil, fmt.Errorf("invalid URL host: '%s'", u.Host)
+		return nil, fmt.Errorf("invalid URL host: %q", u.Host)
 	}
 
 	// If the path is empty, set it to "/"
@@ -470,7 +470,7 @@ func ParseAbsoluteURL(s string, allowHTTP, trimTrailingSlash bool) (*url.URL, er
 
 		// Otherwise, verify the path starts with "/"
 	} else if !strings.HasPrefix(u.Path, "/") {
-		return nil, fmt.Errorf("invalid URL path (must begin with '/'): '%s'", u.Path)
+		return nil, fmt.Errorf("invalid URL path (must begin with '/'): %q", u.Path)
 
 	} else if len(u.Path) > 1 && trimTrailingSlash {
 		// Remove any trailing slash from the base path, except when it's a root

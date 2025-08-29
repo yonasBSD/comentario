@@ -230,7 +230,7 @@ func (db *Database) Migrate(seed string) error {
 				Status:      status,
 				ErrorText:   errMsg,
 			})); dbErr != nil {
-				logger.Errorf("Failed to add migration log record for '%s' (status '%s'): %v", filename, status, dbErr)
+				logger.Errorf("Failed to add migration log record for %q (status %q): %v", filename, status, dbErr)
 			}
 		}
 
@@ -246,7 +246,7 @@ func (db *Database) Migrate(seed string) error {
 			MD5:           util.MD5ToHex(&csActual),
 		}
 		if err := ExecOne(db.Insert("cm_migrations").Rows(mig).OnConflict(goqu.DoUpdate("filename", mig))); err != nil {
-			return fmt.Errorf("failed to register migration '%s' in the database: %v", filename, err)
+			return fmt.Errorf("failed to register migration %q in the database: %v", filename, err)
 		}
 
 		// Succeeded. Increment the successful migration counter if anything was changed
@@ -544,9 +544,9 @@ func (db *Database) getInstalledMigrations() (map[string][16]byte, error) {
 	for _, r := range dbRecs {
 		// Parse the sum as binary
 		if b, err := r.MD5Bytes(); err != nil {
-			return nil, fmt.Errorf("Database.getInstalledMigrations: failed to decode MD5 checksum for migration '%s': %v", r.Filename, err)
+			return nil, fmt.Errorf("Database.getInstalledMigrations: failed to decode MD5 checksum for migration %q: %v", r.Filename, err)
 		} else if l := len(b); l != 16 {
-			return nil, fmt.Errorf("Database.getInstalledMigrations: wrong MD5 checksum length for migration '%s': got %d, want 16", r.Filename, l)
+			return nil, fmt.Errorf("Database.getInstalledMigrations: wrong MD5 checksum length for migration %q: got %d, want 16", r.Filename, l)
 		} else {
 			var b16 [16]byte
 			copy(b16[:], b)
@@ -574,7 +574,7 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 	fullName := path.Join(config.ServerConfig.DBMigrationPath, string(db.dialect), filename)
 	contents, err := os.ReadFile(fullName)
 	if err != nil {
-		logger.Errorf("Failed to read file '%s': %v", fullName, err)
+		logger.Errorf("Failed to read file %q: %v", fullName, err)
 		return
 	}
 
@@ -592,13 +592,13 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 	if csExpected != nil {
 		// If the migration is installed and the checksum is intact, proceed to the next migration
 		if *csExpected == csActual {
-			logger.Debugf("Migration '%s' is already installed", filename)
+			logger.Debugf("Migration %q is already installed", filename)
 			status = "" // Empty string means no change was made
 			return
 		}
 
 		// The checksum is different
-		errMsg := fmt.Sprintf("checksum mismatch for migration '%s': expected %x, actual %x", fullName, *csExpected, csActual)
+		errMsg := fmt.Sprintf("checksum mismatch for migration %q: expected %x, actual %x", fullName, *csExpected, csActual)
 
 		// Check the metadata setting
 		switch metadata["onChecksumMismatch"] {
@@ -623,14 +623,14 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 			logger.Warning(errMsg)
 			status = "" // Empty string means no change was made
 			err = fmt.Errorf(
-				"invalid value for 'onChecksumMismatch' entry in migration '%s' metadata (valid values are 'fail', 'skip', 'reinstall')",
+				"invalid value for 'onChecksumMismatch' entry in migration %q metadata (valid values are 'fail', 'skip', 'reinstall')",
 				fullName)
 			return
 		}
 	}
 
 	// Run the content of the file
-	logger.Debugf("Installing migration '%s'", filename)
+	logger.Debugf("Installing migration %q", filename)
 	if _, err = db.db.Exec(string(contents)); err != nil {
 		// #EXIT# is a special marker in the exception, which means script graciously exited
 		if strings.Contains(err.Error(), "#EXIT#") {
@@ -638,7 +638,7 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 			err = nil
 		} else {
 			// Any other error
-			err = fmt.Errorf("failed to execute migration '%s': %v", fullName, err)
+			err = fmt.Errorf("failed to execute migration %q: %v", fullName, err)
 			return
 		}
 	}
@@ -673,7 +673,7 @@ func (db *Database) parseMetadata(b []byte) (map[string]string, error) {
 
 			// Parse the key-value
 		} else if smkv := reKVal.FindStringSubmatch(kv); len(smkv) == 0 {
-			return nil, fmt.Errorf("invalid @meta key-value at line %d: '%s'", i, kv)
+			return nil, fmt.Errorf("invalid @meta key-value at line %d: %q", i, kv)
 
 		} else {
 			// Metadata key=value entry found

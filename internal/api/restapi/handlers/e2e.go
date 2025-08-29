@@ -5,6 +5,11 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
+	"os"
+	"path"
+	"plugin"
+
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -18,10 +23,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"io"
-	"os"
-	"path"
-	"plugin"
 )
 
 // Global e2e handler instance (only in e2e testing mode)
@@ -70,7 +71,7 @@ func E2eConfigure(api *operations.ComentarioAPI) error {
 	pluginFile := path.Join(path.Dir(p), "comentario-e2e.so")
 
 	// Load the e2e plugin
-	logger.Infof("Loading e2e plugin %s", pluginFile)
+	logger.Infof("Loading e2e plugin %q", pluginFile)
 	plug, err := plugin.Open(pluginFile)
 	if err != nil {
 		return err
@@ -293,10 +294,10 @@ func E2eOAuthSSONonInteractive(params api_e2e.E2eOAuthSSONonInteractiveParams) m
 
 	secBytes, err := domain.SSOSecretBytes()
 	if err != nil {
-		logger.Errorf("Failed to decode domain (ID=%s) SSO secret: %v", &domain.ID, err)
+		logger.Errorf("Failed to decode SSO secret for %s: %v", domain, err)
 		return respInternalError(nil)
 	} else if secBytes == nil {
-		logger.Errorf("Domain (ID=%d) SSO secret not set", &domain.ID)
+		logger.Errorf("SSO secret not set for %s", domain)
 		return respInternalError(nil)
 	}
 

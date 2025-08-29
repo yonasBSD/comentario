@@ -98,7 +98,7 @@ func (svc *pageService) Delete(pageID *uuid.UUID) error {
 }
 
 func (svc *pageService) FetchUpdatePageTitle(domain *data.Domain, page *data.DomainPage) (bool, error) {
-	logger.Debugf("pageService.FetchUpdatePageTitle([%s], %v)", &domain.ID, page)
+	logger.Debugf("pageService.FetchUpdatePageTitle([%s], %s)", &domain.ID, page)
 
 	// Compose the page's URL. Since the path may contain query params, try to split it into a path and a query
 	pq := strings.SplitN(page.Path, "?", 2)
@@ -133,7 +133,7 @@ func (svc *pageService) FetchUpdatePageTitle(domain *data.Domain, page *data.Dom
 }
 
 func (svc *pageService) FindByDomainPath(domainID *uuid.UUID, path string) (*data.DomainPage, error) {
-	logger.Debugf("pageService.FindByDomainPath(%s, '%s')", domainID, path)
+	logger.Debugf("pageService.FindByDomainPath(%s, %q)", domainID, path)
 
 	// Query a page row
 	var p data.DomainPage
@@ -194,7 +194,7 @@ func (svc *pageService) ListByDomain(domainID *uuid.UUID) ([]*data.DomainPage, e
 }
 
 func (svc *pageService) ListByDomainUser(userID, domainID *uuid.UUID, superuser bool, filter, sortBy string, dir data.SortDirection, pageIndex int) ([]*data.DomainPage, error) {
-	logger.Debugf("pageService.ListByDomainUser(%s, %s, %v, '%s', '%s', %s, %d)", userID, domainID, superuser, filter, sortBy, dir, pageIndex)
+	logger.Debugf("pageService.ListByDomainUser(%s, %s, %v, %q, %q, %s, %d)", userID, domainID, superuser, filter, sortBy, dir, pageIndex)
 
 	// Prepare a statement
 	q := svc.dbx().From(goqu.T("cm_domain_pages").As("p")).
@@ -278,7 +278,7 @@ func (svc *pageService) ListByDomainUser(userID, domainID *uuid.UUID, superuser 
 }
 
 func (svc *pageService) Update(page *data.DomainPage) error {
-	logger.Debugf("pageService.Update(%#v)", page)
+	logger.Debugf("pageService.Update(%s)", page)
 
 	// Update the page record
 	err := persistence.ExecOne(svc.dbx().Update("cm_domain_pages").Set(page).Where(goqu.Ex{"id": &page.ID}))
@@ -291,7 +291,7 @@ func (svc *pageService) Update(page *data.DomainPage) error {
 }
 
 func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title string, req *http.Request) (*data.DomainPage, bool, error) {
-	logger.Debugf("pageService.UpsertByDomainPath(%#v, %q, %q, ...)", domain, path, title)
+	logger.Debugf("pageService.UpsertByDomainPath(%s, %q, %q, ...)", domain, path, title)
 
 	// Try to insert a page, querying the resulting page
 	pOrig := &data.DomainPage{
@@ -388,7 +388,7 @@ type pageTitleRequest struct {
 }
 
 func (p *pageTitleFetcher) Enqueue(domain *data.Domain, page *data.DomainPage) {
-	logger.Debugf("pageTitleFetcher.Enqueue(%#v, %#v)", domain, page)
+	logger.Debugf("pageTitleFetcher.Enqueue(%s, %s)", domain, page)
 
 	// Enqueue the request
 	p.mu.Lock()

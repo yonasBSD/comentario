@@ -244,7 +244,7 @@ func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 		return respServiceError(err)
 	} else if cnt == 0 {
 		user.WithConfirmed(true).IsSuperuser = true
-		logger.Infof("User %s (%s) is made a superuser", &user.ID, user.Email)
+		logger.Infof("%s is made a superuser", user)
 
 		// If no operational mailer is configured, or confirmation is switched off in the config, mark the user
 		// confirmed right away

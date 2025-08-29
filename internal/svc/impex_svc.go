@@ -80,17 +80,17 @@ func (svc *importExportService) Export(domainID *uuid.UUID) ([]byte, error) {
 }
 
 func (svc *importExportService) Import(curUser *data.User, domain *data.Domain, buf []byte) *ImportResult {
-	logger.Debugf("importExportService.Import(%#v, %#v, [%d bytes])", curUser, domain, len(buf))
+	logger.Debugf("importExportService.Import(%s, %s, [%d bytes])", curUser, domain, len(buf))
 	return comentarioImport(curUser, domain, buf)
 }
 
 func (svc *importExportService) ImportDisqus(curUser *data.User, domain *data.Domain, buf []byte) *ImportResult {
-	logger.Debugf("importExportService.ImportDisqus(%#v, %#v, [%d bytes])", curUser, domain, len(buf))
+	logger.Debugf("importExportService.ImportDisqus(%s, %s, [%d bytes])", curUser, domain, len(buf))
 	return disqusImport(curUser, domain, buf)
 }
 
 func (svc *importExportService) ImportWordPress(curUser *data.User, domain *data.Domain, buf []byte) *ImportResult {
-	logger.Debugf("importExportService.ImportWordPress(%#v, %#v, [%d bytes])", curUser, domain, len(buf))
+	logger.Debugf("importExportService.ImportWordPress(%s, %s, [%d bytes])", curUser, domain, len(buf))
 	return wordpressImport(curUser, domain, buf)
 }
 

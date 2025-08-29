@@ -239,7 +239,7 @@ func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, doma
 }
 
 func (svc *statsService) GetTotals(curUser *data.User) (*StatsTotals, error) {
-	logger.Debugf("statsService.GetTotals(%s)", &curUser.ID)
+	logger.Debugf("statsService.GetTotals(%s)", curUser)
 	totals := &StatsTotals{CountUsersTotal: -1, CountUsersBanned: -1, CountUsersNonBanned: -1}
 
 	// Collect stats for domains, domain pages, and domain users
@@ -267,6 +267,7 @@ func (svc *statsService) GetTotals(curUser *data.User) (*StatsTotals, error) {
 	// Succeeded
 	return totals, nil
 }
+
 func (svc *statsService) GetViewStats(isSuperuser bool, dimension string, userID, domainID *uuid.UUID, numDays uint64) (exmodels.StatsDimensionCounts, error) {
 	logger.Debugf("statsService.GetViewStats(%v, %q, %s, %s, %d)", isSuperuser, dimension, userID, domainID, numDays)
 

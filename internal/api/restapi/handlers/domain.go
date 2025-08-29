@@ -3,6 +3,11 @@ package handlers
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
@@ -17,10 +22,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"io"
-	"net/http"
-	"strings"
-	"time"
 )
 
 func DomainClear(params api_general.DomainClearParams, user *data.User) middleware.Responder {
@@ -62,7 +63,7 @@ func DomainDelete(params api_general.DomainDeleteParams, user *data.User) middle
 
 	// Delete the domain and all dependent objects
 	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
-		return svc.Services.DomainService(tx).DeleteByID(&d.ID)
+		return svc.Services.DomainService(tx).DeleteByID(d)
 	})
 	if err != nil {
 		return respServiceError(err)
