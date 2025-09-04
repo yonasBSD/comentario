@@ -16,6 +16,7 @@
         "useDefineForClassFields": false,
         "moduleResolution": "node",
         "importHelpers": true,
+        "allowSyntheticDefaultImports": true,
         "target": "ES6",
         "module": "ES2022",
         "lib": [
