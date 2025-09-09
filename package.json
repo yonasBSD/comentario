@@ -23,26 +23,26 @@
         "docs"
     ],
     "devDependencies": {
-        "@eslint/js": "^9.34.0",
-        "@types/node": "^22.18.0",
+        "@eslint/js": "^9.35.0",
+        "@types/node": "^22.18.1",
         "@types/yamljs": "^0.2.34",
-        "@typescript-eslint/eslint-plugin": "^8.42.0",
-        "@typescript-eslint/parser": "^8.42.0",
-        "@typescript-eslint/types": "^8.42.0",
-        "@typescript-eslint/utils": "^8.42.0",
+        "@typescript-eslint/eslint-plugin": "^8.43.0",
+        "@typescript-eslint/parser": "^8.43.0",
+        "@typescript-eslint/types": "^8.43.0",
+        "@typescript-eslint/utils": "^8.43.0",
         "cypress": "^15.1.0",
         "cypress-terminal-report": "^7.2.1",
-        "eslint": "^9.34.0",
+        "eslint": "^9.35.0",
         "eslint-plugin-cypress": "^5.1.1",
         "eslint-plugin-import": "^2.32.0",
-        "eslint-plugin-jsdoc": "^54.3.1",
+        "eslint-plugin-jsdoc": "^55.0.3",
         "eslint-plugin-mocha": "^11.1.0",
         "eslint-plugin-no-only-tests": "^3.3.0",
         "eslint-plugin-prefer-arrow": "^1.2.3",
         "eslint-scope": "^8.4.0",
         "typescript": "~5.8.3",
-        "typescript-eslint": "^8.42.0",
+        "typescript-eslint": "^8.43.0",
         "yamljs": "^0.3.0"
     },
-    "packageManager": "yarn@4.9.2"
+    "packageManager": "yarn@4.9.4"
 }

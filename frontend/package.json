@@ -55,7 +55,7 @@
         "karma-jasmine": "^5.1.0",
         "karma-jasmine-html-reporter": "^2.1.0",
         "ng-mocks": "^14.13.5",
-        "vite": "^7.1.4"
+        "vite": "^7.1.5"
     },
     "peerDependencies": {
         "@angular/cdk": "^20.0.5"
