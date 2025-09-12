@@ -11,7 +11,7 @@ import (
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/intf"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -44,7 +44,7 @@ func DomainClear(params api_general.DomainClearParams, user *data.User) middlewa
 
 func DomainCount(params api_general.DomainCountParams, user *data.User) middleware.Responder {
 	// Query domain count
-	if cnt, err := svc.Services.DomainService(nil).CountForUser(&user.ID, swag.BoolValue(params.Owner), swag.BoolValue(params.Moderator)); err != nil {
+	if cnt, err := svc.Services.DomainService(nil).CountForUser(&user.ID, conv.Value(params.Owner), conv.Value(params.Moderator)); err != nil {
 		return newError(err)
 	} else {
 		// Succeeded
@@ -217,9 +217,9 @@ func DomainList(params api_general.DomainListParams, user *data.User) middleware
 		&user.ID,
 		user.IsSuperuser,
 		false,
-		swag.StringValue(params.Filter),
-		swag.StringValue(params.SortBy),
-		data.SortDirection(swag.BoolValue(params.SortDesc)),
+		conv.Value(params.Filter),
+		conv.Value(params.SortBy),
+		data.SortDirection(conv.Value(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
 		return newError(err)
@@ -342,7 +342,7 @@ func DomainReadonly(params api_general.DomainReadonlyParams, user *data.User) mi
 
 	// Update the domain status
 	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
-		return svc.Services.DomainService(tx).SetReadonly(&d.ID, swag.BoolValue(params.Body.Readonly))
+		return svc.Services.DomainService(tx).SetReadonly(&d.ID, conv.Value(params.Body.Readonly))
 	}); err != nil {
 		return newError(err)
 	}

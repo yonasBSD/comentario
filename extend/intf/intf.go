@@ -10,6 +10,8 @@ import (
 // DisplayableError represents an error that is supposed to be shown to the end user
 type DisplayableError interface {
 	error
+	// Details of the error, if any
+	Details() string
 	// ID of the error, used to provide a localised message
 	ID() string
 	// StatusCode returns an HTTP status code to be returned with this error. Optional, when 0, defaults to 400 (Bad

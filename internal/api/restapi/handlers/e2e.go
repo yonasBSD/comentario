@@ -17,7 +17,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_e2e"
-	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/intf"
@@ -329,7 +328,7 @@ func E2eOAuthSSONonInteractive(params api_e2e.E2eOAuthSSONonInteractiveParams) m
 func E2eReset(api_e2e.E2eResetParams) middleware.Responder {
 	if err := e2eHandler.HandleReset(); err != nil {
 		logger.Errorf("E2eReset failed: %v", err)
-		return api_general.NewGenericInternalServerError()
+		return exmodels.ErrorUnknown
 	}
 	return api_e2e.NewE2eResetNoContent()
 }

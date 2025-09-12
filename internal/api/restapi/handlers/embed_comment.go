@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
@@ -213,7 +213,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 
 func EmbedCommentModerate(params api_embed.EmbedCommentModerateParams, user *data.User) middleware.Responder {
 	// Update the comment
-	if errm := commentModerate(params.UUID, user, false, swag.BoolValue(params.Body.Approve)); errm != nil {
+	if errm := commentModerate(params.UUID, user, false, conv.Value(params.Body.Approve)); errm != nil {
 		return errm
 	}
 
@@ -374,7 +374,7 @@ func EmbedCommentSticky(params api_embed.EmbedCommentStickyParams, user *data.Us
 	}
 
 	// Update the comment, if necessary
-	b := swag.BoolValue(params.Body.Sticky)
+	b := conv.Value(params.Body.Sticky)
 	if comment.IsSticky != b {
 		if err := svc.Services.CommentService(nil).UpdateSticky(&comment.ID, b); err != nil {
 			return newError(err)

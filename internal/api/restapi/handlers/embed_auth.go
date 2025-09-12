@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/go-openapi/runtime/middleware"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/intf"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -27,7 +27,7 @@ func EmbedAuthLogin(params api_embed.EmbedAuthLoginParams) middleware.Responder 
 		if user, us, e = loginLocalUser(
 			tx,
 			data.EmailPtrToString(params.Body.Email),
-			swag.StringValue(params.Body.Password),
+			conv.Value(params.Body.Password),
 			string(params.Body.Host),
 			params.HTTPRequest,
 		); e != nil {

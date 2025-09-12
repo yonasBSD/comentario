@@ -7,7 +7,7 @@ import (
 
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/data"
@@ -30,7 +30,7 @@ func UserAvatarGet(params api_general.UserAvatarGetParams) middleware.Responder 
 
 	} else {
 		// Avatar is present. Fetch the desired size
-		avatar := ua.Get(data.UserAvatarSizeFromStr(swag.StringValue(params.Size)))
+		avatar := ua.Get(data.UserAvatarSizeFromStr(conv.Value(params.Size)))
 		return api_general.NewUserAvatarGetOK().WithPayload(io.NopCloser(bytes.NewReader(avatar)))
 	}
 }
@@ -57,7 +57,7 @@ func UserBan(params api_general.UserBanParams, user *data.User) middleware.Respo
 	}
 
 	// Update the user if necessary
-	ban := swag.BoolValue(params.Body.Ban)
+	ban := conv.Value(params.Body.Ban)
 	var cntDel int64
 	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		if u.Banned != ban {
@@ -165,9 +165,9 @@ func UserList(params api_general.UserListParams, user *data.User) middleware.Res
 
 	// Fetch pages the user has access to
 	us, err := svc.Services.UserService(nil).List(
-		swag.StringValue(params.Filter),
-		swag.StringValue(params.SortBy),
-		data.SortDirection(swag.BoolValue(params.SortDesc)),
+		conv.Value(params.Filter),
+		conv.Value(params.SortBy),
+		data.SortDirection(conv.Value(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
 		return newError(err)
@@ -314,7 +314,7 @@ func UserUpdate(params api_general.UserUpdateParams, user *data.User) middleware
 	u.WithConfirmed(dto.Confirmed).
 		WithRemarks(strings.TrimSpace(dto.Remarks)).
 		WithSuperuser(dto.IsSuperuser).
-		WithLangID(swag.StringValue(dto.LangID))
+		WithLangID(conv.Value(dto.LangID))
 
 	// Persist the user
 	if err := svc.Services.UserService(nil).Update(u); err != nil {

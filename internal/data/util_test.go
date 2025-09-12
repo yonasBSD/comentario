@@ -1,13 +1,14 @@
 package data
 
 import (
-	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
-	"github.com/google/uuid"
-	"gitlab.com/comentario/comentario/internal/api/models"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/go-openapi/strfmt"
+	"github.com/go-openapi/swag/conv"
+	"github.com/google/uuid"
+	"gitlab.com/comentario/comentario/internal/api/models"
 )
 
 func TestDecodeUUID(t *testing.T) {
@@ -48,12 +49,12 @@ func TestDecodeUUIDPtr(t *testing.T) {
 		wantErr bool
 	}{
 		{"nil            ", nil, nil, false},
-		{"empty          ", (*strfmt.UUID)(swag.String("")), nil, true},
-		{"invalid UUID   ", (*strfmt.UUID)(swag.String("4gaf7fc2a6ce88c9415059e2201ab8cc")), nil, true},
-		{"too short      ", (*strfmt.UUID)(swag.String("41af7fc2a6ce88c9415059e2201ab8c")), nil, true},
-		{"too long       ", (*strfmt.UUID)(swag.String("41af7fc2a6ce88c9415059e2201ab8cca")), nil, true},
-		{"valid solid    ", (*strfmt.UUID)(swag.String("4eaf7fc2a6ce88c9415059e2201ab8cc")), &v, false},
-		{"valid separated", (*strfmt.UUID)(swag.String("4eaf7fc2-a6ce-88c9-4150-59e2201ab8cc")), &v, false},
+		{"empty          ", conv.Pointer(strfmt.UUID("")), nil, true},
+		{"invalid UUID   ", conv.Pointer(strfmt.UUID("4gaf7fc2a6ce88c9415059e2201ab8cc")), nil, true},
+		{"too short      ", conv.Pointer(strfmt.UUID("41af7fc2a6ce88c9415059e2201ab8c")), nil, true},
+		{"too long       ", conv.Pointer(strfmt.UUID("41af7fc2a6ce88c9415059e2201ab8cca")), nil, true},
+		{"valid solid    ", conv.Pointer(strfmt.UUID("4eaf7fc2a6ce88c9415059e2201ab8cc")), &v, false},
+		{"valid separated", conv.Pointer(strfmt.UUID("4eaf7fc2-a6ce-88c9-4150-59e2201ab8cc")), &v, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

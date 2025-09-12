@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"github.com/go-openapi/runtime/middleware"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/data"
@@ -11,7 +11,7 @@ import (
 
 func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
-	numDays := swag.Uint64Value(params.Days)
+	numDays := conv.Value(params.Days)
 	domainID, errm := parseUUIDPtr(params.Domain)
 	if errm != nil {
 		return errm
@@ -49,7 +49,7 @@ func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *dat
 
 func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
-	numDays := swag.Uint64Value(params.Days)
+	numDays := conv.Value(params.Days)
 	domainID, errm := parseUUIDPtr(params.Domain)
 	if errm != nil {
 		return errm
@@ -78,7 +78,7 @@ func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.
 
 func DashboardPageViewStats(params api_general.DashboardPageViewStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
-	numDays := swag.Uint64Value(params.Days)
+	numDays := conv.Value(params.Days)
 	domainID, errm := parseUUIDPtr(params.Domain)
 	if errm != nil {
 		return errm

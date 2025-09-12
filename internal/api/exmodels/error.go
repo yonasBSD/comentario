@@ -9,8 +9,7 @@ import (
 	"gitlab.com/comentario/comentario/extend/intf"
 )
 
-// Error is a standard model for errors returned by "generic" error responders, implementing intf.DisplayableError and
-// middleware.Responder
+// Error is a standard model for errors returned by "generic" error responders, implementing middleware.Responder
 type Error struct {
 	// Unique ID of the error, used to localise the message
 	ID string `json:"id"`
@@ -127,7 +126,7 @@ func ErrorFrom(err error) *Error {
 	// Check if it's a displayable error
 	var de intf.DisplayableError
 	if errors.As(err, &de) {
-		return &Error{ID: de.ID(), Message: de.Error(), Status: de.StatusCode()}
+		return &Error{ID: de.ID(), Message: de.Error(), Status: de.StatusCode(), Details: de.Details()}
 	}
 
 	// Default to Internal Server Error

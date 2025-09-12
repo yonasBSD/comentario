@@ -24,7 +24,9 @@ type PluginManager interface {
 	Active() bool
 	// ActivatePlugins activates every plugin
 	ActivatePlugins(tx *persistence.DatabaseTx) error
-	// HandleEvent passes the given event to available plugins, in order, until it's successfully handled or errored
+	// HandleEvent passes the given event to available plugins, in order, until it's successfully handled or errored.
+	// The operation initiated the event will result in a "500 Internal Server Error" unless the returned error
+	// implements intf.DisplayableError
 	HandleEvent(event any, tx *persistence.DatabaseTx) error
 	// Init the manager
 	Init() error

@@ -3,7 +3,7 @@ package handlers
 import (
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
@@ -35,9 +35,9 @@ func DomainUserList(params api_general.DomainUserListParams, user *data.User) mi
 	um, dus, err := svc.Services.UserService(nil).ListByDomain(
 		&domain.ID,
 		user.IsSuperuser,
-		swag.StringValue(params.Filter),
-		swag.StringValue(params.SortBy),
-		data.SortDirection(swag.BoolValue(params.SortDesc)),
+		conv.Value(params.Filter),
+		conv.Value(params.SortBy),
+		data.SortDirection(conv.Value(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
 		return newError(err)

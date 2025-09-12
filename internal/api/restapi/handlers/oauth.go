@@ -11,7 +11,7 @@ import (
 	"net/url"
 
 	"github.com/go-openapi/runtime/middleware"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"github.com/markbates/goth"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -370,7 +370,7 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder {
 	// SSO authentication is a special case
 	var provider goth.Provider
-	host := swag.StringValue(params.Host)
+	host := conv.Value(params.Host)
 	if params.Provider == "sso" {
 		// Verify there's a host specified
 		if host == "" {

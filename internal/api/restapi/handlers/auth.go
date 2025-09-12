@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/go-openapi/runtime/middleware"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/intf"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -114,7 +114,7 @@ func AuthLogin(params api_general.AuthLoginParams) middleware.Responder {
 		user, us, e = loginLocalUser(
 			tx,
 			data.EmailPtrToString(params.Body.Email),
-			swag.StringValue(params.Body.Password),
+			conv.Value(params.Body.Password),
 			"",
 			params.HTTPRequest)
 		return e
@@ -274,6 +274,7 @@ func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 	updateUserGravatar(user)
 
 	// Succeeded
+	//goland:noinspection GoMaybeNil
 	return api_general.NewAuthSignupOK().WithPayload(user.ToPrincipal(attr, nil))
 }
 
@@ -303,6 +304,7 @@ func authAddUserSessionToResponse(resp PrincipalResponder, user *data.User, us *
 	}
 
 	// Set the principal as the responder's payload
+	//goland:noinspection GoMaybeNil
 	resp.SetPayload(user.ToPrincipal(attr, nil))
 
 	// Respond with the session cookie

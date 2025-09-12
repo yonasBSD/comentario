@@ -4,10 +4,14 @@ import (
 	"crypto/tls"
 	"encoding/xml"
 	"fmt"
+	"io"
+	"net/http"
+	"strings"
+
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/cmdutils"
 	"github.com/gorilla/feeds"
 	"github.com/justinas/alice"
 	"github.com/op/go-logging"
@@ -19,16 +23,13 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"io"
-	"net/http"
-	"strings"
 )
 
 // logger represents a package-wide logger instance
 var logger = logging.MustGetLogger("restapi")
 
 func configureFlags(api *operations.ComentarioAPI) {
-	api.CommandLineOptionsGroups = []swag.CommandLineOptionsGroup{
+	api.CommandLineOptionsGroups = []cmdutils.CommandLineOptionsGroup{
 		{
 			ShortDescription: "Server options",
 			LongDescription:  "Server options",

@@ -13,7 +13,7 @@ import (
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/intf"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -340,7 +340,7 @@ func (u *User) ToDTO() *models.User {
 		ID:                  strfmt.UUID(u.ID.String()),
 		IsLocked:            u.IsLocked,
 		IsSuperuser:         u.IsSuperuser,
-		LangID:              swag.String(u.LangID),
+		LangID:              &u.LangID,
 		LastFailedLoginTime: NullDateTime(u.LastFailedLoginTime),
 		LastLoginTime:       NullDateTime(u.LastLoginTime),
 		LockedTime:          NullDateTime(u.LockedTime),
@@ -783,7 +783,7 @@ func (d *Domain) FromDTO(dto *models.Domain) {
 	d.AuthSSO = dto.AuthSso
 	d.DefaultSort = string(dto.DefaultSort)
 	d.Host = strings.ToLower(strings.TrimSpace(string(dto.Host)))
-	d.IsHTTPS = swag.BoolValue(dto.IsHTTPS)
+	d.IsHTTPS = conv.Value(dto.IsHTTPS)
 	d.IsReadonly = dto.IsReadonly
 	d.ModAnonymous = dto.ModAnonymous
 	d.ModAuthenticated = dto.ModAuthenticated
@@ -855,7 +855,7 @@ func (d *Domain) ToDTO() *models.Domain {
 		DefaultSort:         models.CommentSort(d.DefaultSort),
 		Host:                models.Host(d.Host),
 		ID:                  strfmt.UUID(d.ID.String()),
-		IsHTTPS:             swag.Bool(d.IsHTTPS),
+		IsHTTPS:             conv.Pointer(d.IsHTTPS),
 		IsReadonly:          d.IsReadonly,
 		ModAnonymous:        d.ModAnonymous,
 		ModAuthenticated:    d.ModAuthenticated,
@@ -1125,7 +1125,7 @@ func (p *DomainPage) ToDTO() *models.DomainPage {
 		CreatedTime:   strfmt.DateTime(p.CreatedTime),
 		DomainID:      strfmt.UUID(p.DomainID.String()),
 		ID:            strfmt.UUID(p.ID.String()),
-		IsReadonly:    swag.Bool(p.IsReadonly),
+		IsReadonly:    conv.Pointer(p.IsReadonly),
 		Path:          models.Path(p.Path),
 		Title:         p.Title,
 	}
@@ -1362,7 +1362,7 @@ func (de *DomainExtension) ToDTO() *models.DomainExtension {
 		ID:          de.ID,
 		Name:        de.Name,
 		Config:      de.Config,
-		RequiresKey: swag.Bool(de.KeyRequired && !de.KeyProvided),
+		RequiresKey: conv.Pointer(de.KeyRequired && !de.KeyProvided),
 	}
 }
 

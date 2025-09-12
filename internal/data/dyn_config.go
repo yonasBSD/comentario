@@ -2,12 +2,13 @@ package data
 
 import (
 	"fmt"
-	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
-	"github.com/google/uuid"
-	"gitlab.com/comentario/comentario/internal/api/models"
 	"strconv"
 	"time"
+
+	"github.com/go-openapi/strfmt"
+	"github.com/go-openapi/swag/conv"
+	"github.com/google/uuid"
+	"gitlab.com/comentario/comentario/internal/api/models"
 )
 
 // DynConfigItemSectionKey is a key of dynamic configuration item section
@@ -62,11 +63,11 @@ func (ci *DynConfigItem) ToDTO(key DynConfigItemKey) *models.DynamicConfigItem {
 	return &models.DynamicConfigItem{
 		Datatype:     models.DynamicConfigItemDatatype(ci.Datatype),
 		DefaultValue: ci.DefaultValue,
-		Key:          swag.String(string(key)),
+		Key:          conv.Pointer(string(key)),
 		Section:      string(ci.Section),
 		UpdatedTime:  strfmt.DateTime(ci.UpdatedTime),
 		UserUpdated:  strfmt.UUID(ci.UserUpdated.UUID.String()),
-		Value:        swag.String(ci.Value),
+		Value:        &ci.Value,
 		Min:          int64(ci.Min),
 		Max:          int64(ci.Max),
 	}
@@ -144,7 +145,7 @@ func (m DynConfigMap) ToDTO() []*models.DynamicConfigItem {
 func DynConfigDTOsToMap(items []*models.DynamicConfigItem) map[DynConfigItemKey]string {
 	m := make(map[DynConfigItemKey]string, len(items))
 	for _, item := range items {
-		m[DynConfigItemKey(swag.StringValue(item.Key))] = swag.StringValue(item.Value)
+		m[DynConfigItemKey(conv.Value(item.Key))] = conv.Value(item.Value)
 	}
 	return m
 }

@@ -2,12 +2,13 @@ package data
 
 import (
 	"database/sql"
-	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
-	"github.com/google/uuid"
-	"gitlab.com/comentario/comentario/internal/api/models"
 	"strings"
 	"time"
+
+	"github.com/go-openapi/strfmt"
+	"github.com/go-openapi/swag/conv"
+	"github.com/google/uuid"
+	"gitlab.com/comentario/comentario/internal/api/models"
 )
 
 // DecodeUUID converts a strfmt.UUID into a binary UUID
@@ -15,7 +16,7 @@ func DecodeUUID(sid strfmt.UUID) (*uuid.UUID, error) {
 	if u, e := uuid.Parse(string(sid)); e != nil {
 		return nil, e
 	} else {
-		return &u, e
+		return &u, nil
 	}
 }
 
@@ -29,12 +30,12 @@ func DecodeUUIDPtr(pid *strfmt.UUID) (*uuid.UUID, error) {
 
 // EmailPtrToString converts a value of *strfmt.Email into a string
 func EmailPtrToString(email *strfmt.Email) string {
-	return TrimmedString((*string)(email))
+	return strings.TrimSpace(conv.Value(email).String())
 }
 
 // EmailToString converts a value of strfmt.Email into a string
 func EmailToString(email strfmt.Email) string {
-	return strings.TrimSpace(string(email))
+	return strings.TrimSpace(email.String())
 }
 
 // NowNullable returns a nullable time object for the current instant
@@ -68,12 +69,12 @@ func NullUUIDStr(u *uuid.NullUUID) strfmt.UUID {
 
 // PageIndex converts the standard, 1-based, queryPageNumber parameter into a 0-based int index
 func PageIndex(pageNumber *uint64) int {
-	return int(swag.Uint64Value(pageNumber) - 1)
+	return int(conv.Value(pageNumber) - 1)
 }
 
 // PasswordPtrToString converts a value of *strfmt.Password into a string
 func PasswordPtrToString(pwd *strfmt.Password) string {
-	return swag.StringValue((*string)(pwd))
+	return conv.Value(pwd).String()
 }
 
 // PathToString converts a value of models.Path into a string
@@ -131,5 +132,5 @@ func URIPtrToString(v *strfmt.URI) string {
 
 // URIToString converts a value of strfmt.URI into a string
 func URIToString(v strfmt.URI) string {
-	return strings.TrimSpace(string(v))
+	return strings.TrimSpace(v.String())
 }

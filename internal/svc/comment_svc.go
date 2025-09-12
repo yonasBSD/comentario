@@ -3,7 +3,6 @@ package svc
 import (
 	"database/sql"
 	"fmt"
-	"net/http"
 	"strings"
 	"time"
 
@@ -564,11 +563,7 @@ func (svc *commentService) SetMarkdown(comment *data.Comment, markdown string, d
 	maxLen := dc.GetInt(data.DomainConfigKeyMaxCommentLength)
 	md := strings.TrimSpace(markdown)
 	if l := len(md); l > maxLen {
-		return &displayableError{
-			error:      fmt.Errorf("comment text length (%d bytes) > allowed (%d bytes)", l, maxLen),
-			id:         "comment-text-too-long",
-			statusCode: http.StatusUnprocessableEntity,
-		}
+		return ErrCommentTooLong.WithError(fmt.Errorf("comment text length (%d bytes) > allowed (%d bytes)", l, maxLen))
 	}
 
 	// Render the comment's HTML using settings of the corresponding domain

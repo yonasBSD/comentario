@@ -3,7 +3,7 @@ package handlers
 import (
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
@@ -61,9 +61,9 @@ func DomainPageList(params api_general.DomainPageListParams, user *data.User) mi
 		&user.ID,
 		domainID,
 		user.IsSuperuser,
-		swag.StringValue(params.Filter),
-		swag.StringValue(params.SortBy),
-		data.SortDirection(swag.BoolValue(params.SortDesc)),
+		conv.Value(params.Filter),
+		conv.Value(params.SortBy),
+		data.SortDirection(conv.Value(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
 		return newError(err)
@@ -161,7 +161,7 @@ func DomainPageUpdate(params api_general.DomainPageUpdateParams, user *data.User
 	}
 
 	// Update the page
-	if errm := domainPageUpdateFetchTitle(domain, page.WithIsReadonly(swag.BoolValue(params.Body.IsReadonly)).WithPath(path)); errm != nil {
+	if errm := domainPageUpdateFetchTitle(domain, page.WithIsReadonly(conv.Value(params.Body.IsReadonly)).WithPath(path)); errm != nil {
 		return errm
 	}
 

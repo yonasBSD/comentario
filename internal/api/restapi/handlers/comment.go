@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
@@ -49,10 +49,10 @@ func CommentCount(params api_general.CommentCountParams, user *data.User) middle
 		domainID,
 		pageID,
 		userID,
-		swag.BoolValue(params.Approved),
-		swag.BoolValue(params.Pending),
-		swag.BoolValue(params.Rejected),
-		swag.BoolValue(params.Deleted))
+		conv.Value(params.Approved),
+		conv.Value(params.Pending),
+		conv.Value(params.Rejected),
+		conv.Value(params.Deleted))
 	if err != nil {
 		return newError(err)
 	}
@@ -164,14 +164,14 @@ func CommentList(params api_general.CommentListParams, user *data.User) middlewa
 		pageID,
 		userID,
 		nil,
-		swag.BoolValue(params.Approved),
-		swag.BoolValue(params.Pending),
-		swag.BoolValue(params.Rejected),
-		swag.BoolValue(params.Deleted),
+		conv.Value(params.Approved),
+		conv.Value(params.Pending),
+		conv.Value(params.Rejected),
+		conv.Value(params.Deleted),
 		false,
-		swag.StringValue(params.Filter),
-		swag.StringValue(params.SortBy),
-		data.SortDirection(swag.BoolValue(params.SortDesc)),
+		conv.Value(params.Filter),
+		conv.Value(params.SortBy),
+		data.SortDirection(conv.Value(params.SortDesc)),
 		data.PageIndex(params.Page))
 	if err != nil {
 		return newError(err)
@@ -186,7 +186,7 @@ func CommentList(params api_general.CommentListParams, user *data.User) middlewa
 
 func CommentModerate(params api_general.CommentModerateParams, user *data.User) middleware.Responder {
 	// Update the comment
-	if errm := commentModerate(params.UUID, user, swag.BoolValue(params.Body.Pending), swag.BoolValue(params.Body.Approve)); errm != nil {
+	if errm := commentModerate(params.UUID, user, conv.Value(params.Body.Pending), conv.Value(params.Body.Approve)); errm != nil {
 		return errm
 	}
 

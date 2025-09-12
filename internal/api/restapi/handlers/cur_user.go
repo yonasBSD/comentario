@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/go-openapi/runtime/middleware"
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/config"
@@ -47,7 +47,7 @@ func CurUserEmailUpdateConfirm(params api_general.CurUserEmailUpdateConfirmParam
 
 func CurUserEmailUpdateRequest(params api_general.CurUserEmailUpdateRequestParams, user *data.User) middleware.Responder {
 	// Verify the provided password
-	if errm := Verifier.UserCurrentPassword(user, swag.StringValue(params.Body.Password)); errm != nil {
+	if errm := Verifier.UserCurrentPassword(user, conv.Value(params.Body.Password)); errm != nil {
 		return errm
 	}
 
@@ -100,6 +100,7 @@ func CurUserGet(params api_general.CurUserGetParams) middleware.Responder {
 	}
 
 	// Succeeded: owner's logged in
+	//goland:noinspection GoMaybeNil
 	return api_general.NewCurUserGetOK().WithPayload(user.ToPrincipal(attr, nil))
 }
 
@@ -153,7 +154,7 @@ func CurUserUpdate(params api_general.CurUserUpdateParams, user *data.User) midd
 	}
 
 	// Update the user
-	user.WithLangID(swag.StringValue(params.Body.LangID))
+	user.WithLangID(conv.Value(params.Body.LangID))
 	if err := svc.Services.UserService(nil).Update(user); err != nil {
 		return newError(err)
 	}

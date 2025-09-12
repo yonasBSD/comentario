@@ -13,14 +13,21 @@ import (
 var logger = logging.MustGetLogger("svc")
 
 var (
-	ErrNotFound = displayableError{error: errors.New("Object not found"), id: "not-found", statusCode: http.StatusNotFound}
+	ErrCommentTooLong = &displayableError{error: errors.New("comment text is too long"), id: "comment-text-too-long", statusCode: http.StatusUnprocessableEntity}
+	ErrNotFound       = &displayableError{error: errors.New("object not found"), id: "not-found", statusCode: http.StatusNotFound}
+	ErrResourceFetch  = &displayableError{error: errors.New("failed to fetch resource"), id: "resource-fetch-failed", statusCode: http.StatusBadGateway}
 )
 
 // displayableError implements intf.DisplayableError
 type displayableError struct {
 	error
+	details    string
 	id         string
 	statusCode int
+}
+
+func (e *displayableError) Details() string {
+	return e.details
 }
 
 func (e *displayableError) ID() string {
@@ -29,6 +36,13 @@ func (e *displayableError) ID() string {
 
 func (e *displayableError) StatusCode() int {
 	return e.statusCode
+}
+
+// WithError returns a copy of this instance, with error replaced
+func (e *displayableError) WithError(err error) *displayableError {
+	c := *e
+	c.error = err
+	return &c
 }
 
 // translateDBErrors "translates" database errors into a service error, picking the first non-nil error and logging it

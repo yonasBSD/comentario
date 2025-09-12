@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/go-openapi/swag"
+	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
 	"github.com/markbates/goth"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -77,7 +77,7 @@ func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) *exmodel
 	// Iterate every item from the list
 	for _, item := range items {
 		// Pass the key and the value to the domain config service for validation
-		if err := svc.Services.DomainConfigService(nil).ValidateKeyValue(swag.StringValue(item.Key), swag.StringValue(item.Value)); err != nil {
+		if err := svc.Services.DomainConfigService(nil).ValidateKeyValue(conv.Value(item.Key), conv.Value(item.Value)); err != nil {
 			return exmodels.ErrorInvalidPropertyValue.WithDetails(err.Error())
 		}
 	}

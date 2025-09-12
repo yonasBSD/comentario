@@ -58,21 +58,13 @@ func (svc *avatarService) DownloadAndUpdateByUserID(userID *uuid.UUID, avatarURL
 	// Download the image
 	resp, err := http.Get(avatarURL)
 	if err != nil {
-		return displayableError{
-			error:      fmt.Errorf("avatarService.DownloadAndUpdateByUserID: HTTP GET failed: %w", err),
-			id:         "resource-fetch-failed",
-			statusCode: http.StatusBadGateway,
-		}
+		return ErrResourceFetch.WithError(fmt.Errorf("HTTP GET: %w", err))
 	}
 	defer util.LogError(resp.Body.Close, "avatarService.DownloadAndUpdateByUserID, resp.Body.Close()")
 
 	// Make sure the HTTP status was successful
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return displayableError{
-			error:      fmt.Errorf("avatarService.DownloadAndUpdateByUserID: HTTP status %d: %s", resp.StatusCode, resp.Status),
-			id:         "resource-fetch-failed",
-			statusCode: http.StatusBadGateway,
-		}
+		return ErrResourceFetch.WithError(fmt.Errorf("HTTP status %d: %s", resp.StatusCode, resp.Status))
 	}
 
 	// Limit the size of the response to 1 MiB to prevent DoS attacks that exhaust memory
