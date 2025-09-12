@@ -90,6 +90,7 @@ type UserBanStatusEvent struct {
 // (e.g., registers a new domain)
 type UserBecomesOwnerEvent struct {
 	UserUpdateEvent
+	DomainEvent
 	CountOwnedDomains int // Number of domains the user already owns
 }
 
@@ -125,17 +126,32 @@ func (e *DomainEvent) SetDomain(u *intf.Domain) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-// DomainCreateEvent is fired on domain creation
-type DomainCreateEvent struct {
+// DomainBeforeCreateEvent is fired before domain creation
+type DomainBeforeCreateEvent struct {
 	DomainEvent
 }
 
-// DomainUpdateEvent is fired on updating a domain
-type DomainUpdateEvent struct {
+// DomainAfterCreateEvent is fired after domain creation
+type DomainAfterCreateEvent struct {
 	DomainEvent
 }
 
-// DomainDeleteEvent is fired on domain deletion
-type DomainDeleteEvent struct {
+// DomainBeforeUpdateEvent is fired before updating a domain
+type DomainBeforeUpdateEvent struct {
+	DomainEvent
+}
+
+// DomainAfterUpdateEvent is fired after updating a domain
+type DomainAfterUpdateEvent struct {
+	DomainEvent
+}
+
+// DomainBeforeDeleteEvent is fired before domain deletion
+type DomainBeforeDeleteEvent struct {
+	DomainEvent
+}
+
+// DomainAfterDeleteEvent is fired after domain deletion
+type DomainAfterDeleteEvent struct {
 	DomainEvent
 }
