@@ -1,5 +1,4 @@
 import { Component, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { DomainPage } from '../../../../../../generated-api';
@@ -30,7 +29,7 @@ export class DomainPageDetailsComponent {
     readonly page = input<DomainPage>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = toSignal(inject(DomainSelectorService).domainMeta(true));
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     readonly Paths = Paths;
 }

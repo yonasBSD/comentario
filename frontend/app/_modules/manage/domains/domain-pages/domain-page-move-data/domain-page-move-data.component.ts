@@ -50,7 +50,7 @@ export class DomainPageMoveDataComponent {
     readonly id = input<string>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = toSignal(inject(DomainSelectorService).domainMeta(true));
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     /** Current domain ID. */
     readonly domainId = computed(() => this.domainMeta()?.domain?.id);

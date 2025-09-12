@@ -33,16 +33,15 @@ import { DomainPageDetailsComponent } from '../domain-page-details/domain-page-d
 })
 export class DomainPagePropertiesComponent {
 
-    private readonly router            = inject(Router);
-    private readonly api               = inject(ApiGeneralService);
-    private readonly domainSelectorSvc = inject(DomainSelectorService);
-    private readonly toastSvc          = inject(ToastService);
+    private readonly router   = inject(Router);
+    private readonly api      = inject(ApiGeneralService);
+    private readonly toastSvc = inject(ToastService);
 
     /** ID of the domain page to display properties for. */
     readonly id = input<string>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = toSignal(this.domainSelectorSvc.domainMeta(true));
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     private readonly reload$ = new BehaviorSubject<void>(undefined);
 

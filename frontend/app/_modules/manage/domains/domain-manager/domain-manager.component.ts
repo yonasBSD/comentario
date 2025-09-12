@@ -1,16 +1,17 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, first, merge, mergeWith, of, Subject, switchMap, tap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, merge, mergeWith, of, Subject, switchMap, tap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, DomainUser } from '../../../../../generated-api';
 import { ProcessingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
-import { DomainMeta, DomainSelectorService } from '../../_services/domain-selector.service';
+import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { ConfigService } from '../../../../_services/config.service';
 import { Sort } from '../../_models/sort';
 import { Animations } from '../../../../_utils/animations';
@@ -50,7 +51,7 @@ export class DomainManagerComponent implements OnInit {
     private readonly localSettingSvc   = inject(LocalSettingService);
 
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
 
     /** Loaded list of domains. */
     domains?: Domain[];
@@ -59,7 +60,13 @@ export class DomainManagerComponent implements OnInit {
     canLoadMore = true;
 
     /** Whether the user is allowed to add a domain. */
-    canAdd = false;
+    readonly canAdd = computed<boolean>(() => {
+        // If the user isn't a superuser and owns no domains yet, check whether new owners are allowed
+        const p = this.domainMeta()?.principal;
+        return !!p?.isSuperuser ||
+            !!p?.countDomainsOwned ||
+            !!this.configSvc.dynamicConfigSignal()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;
+    });
 
     /** Map that connects domain IDs to domain users. */
     readonly domainUsers = new Map<string, DomainUser>();
@@ -76,6 +83,12 @@ export class DomainManagerComponent implements OnInit {
         filter: '',
     });
 
+    /** Value of the filter substring. */
+    readonly filterValue = toSignal(this.filterForm.controls.filter.valueChanges, {initialValue: ''});
+
+    /** Whether a filter is currently active. */
+    readonly filterActive = computed<boolean>(() => !!this.filterValue());
+
     // Icons
     readonly faCheck = faCheck;
     readonly faPlus  = faPlus;
@@ -85,27 +98,6 @@ export class DomainManagerComponent implements OnInit {
     constructor() {
         // Restore the view settings
         this.localSettingSvc.load<SortableViewSettings>('domainManager').subscribe(s => s?.sort && (this.sort.asString = s.sort));
-
-        // Subscribe to domain selector changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(
-                untilDestroyed(this),
-                tap(meta => this.domainMeta = meta),
-                // Find out whether the user is allowed to add a domain: if the user isn't a superuser and owns no
-                // domains yet, check whether new owners are allowed
-                switchMap(() => (this.domainMeta?.principal?.isSuperuser || this.domainMeta?.principal?.countDomainsOwned) ?
-                    of(true) :
-                    this.configSvc.dynamicConfig.pipe(
-                        first(),
-                        map(dc => dc.get(InstanceConfigItemKey.operationNewOwnerEnabled).val as boolean))))
-            .subscribe(canAdd => this.canAdd = canAdd);
-    }
-
-    /**
-     * Whether a filter is currently active.
-     */
-    get filterActive(): boolean {
-        return this.filterForm.controls.filter.value.length > 0;
     }
 
     ngOnInit(): void {
@@ -115,7 +107,7 @@ export class DomainManagerComponent implements OnInit {
                 // Subscribe to sort changes
                 this.sort.changes,
                 // Subscribe to filter changes
-                this.filterForm.controls.filter.valueChanges.pipe(untilDestroyed(this), debounceTime(500), distinctUntilChanged()))
+                this.filterForm.controls.filter.valueChanges.pipe(debounceTime(500), distinctUntilChanged()))
             .pipe(
                 // Map any of the above to true (= reset)
                 map(() => true),
@@ -132,7 +124,7 @@ export class DomainManagerComponent implements OnInit {
                 // Load the domain list
                 switchMap(() =>
                     this.api.domainList(
-                            this.filterForm.controls.filter.value,
+                            this.filterValue(),
                             ++this.loadedPageNum,
                             this.sort.property as any,
                             this.sort.descending)
@@ -146,10 +138,10 @@ export class DomainManagerComponent implements OnInit {
                 }
 
                 // If there's a selected domain, add it to the list
-                const curDomain = this.domainMeta?.domain;
+                const curDomain = this.domainMeta()?.domain;
                 if (curDomain) {
                     // If not in the search mode, or the current domain is on the list, insert it as the first item
-                    if (!this.filterActive || this.domains.some(d => d.id === curDomain.id)) {
+                    if (!this.filterActive() || this.domains.some(d => d.id === curDomain.id)) {
                         this.domains.splice(0, 0, curDomain);
                     }
 

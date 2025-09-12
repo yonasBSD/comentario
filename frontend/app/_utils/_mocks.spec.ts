@@ -1,4 +1,4 @@
-import { Directive, input } from '@angular/core';
+import { Directive, input, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { MockProvider } from 'ng-mocks';
 import { DomainMeta, DomainSelectorService } from '../_modules/manage/_services/domain-selector.service';
@@ -32,17 +32,19 @@ export const mockConfigService = () => MockProvider(
         pluginConfig: {
             plugins: [],
         },
-        latestRelease: of({name: '', version: '', pageUrl: ''}),
-        isUpgradable:  of(false),
-        canLoadMore:   () => false,
-        extensions:    of([]),
-        dynamicConfig: of(new DynamicConfig()),
+        latestRelease:       of({name: '', version: '', pageUrl: ''}),
+        isUpgradable:        of(false),
+        canLoadMore:         () => false,
+        extensions:          of([]),
+        dynamicConfig:       of(new DynamicConfig()),
+        dynamicConfigSignal: signal(new DynamicConfig()),
     });
 
 export const mockDomainSelector = (domainEmitter?: Observable<DomainMeta>) => MockProvider(
     DomainSelectorService, {
-        domainMeta:    () => domainEmitter || of(new DomainMeta()),
-        domainLoading: new ProcessingStatus(),
+        domainMeta:       () => domainEmitter || of(new DomainMeta()),
+        domainMetaSignal: signal(undefined),
+        domainLoading:    new ProcessingStatus(),
     });
 
 export const mockLocalSettingService = () => MockProvider(

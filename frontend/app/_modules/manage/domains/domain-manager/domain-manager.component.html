@@ -2,9 +2,10 @@
 <h1 class="mb-0" i18n="heading">Domains</h1>
 
 <!-- Info block -->
-@if (domainMeta?.userKind) {
+@let meta = domainMeta();
+@if (meta?.userKind) {
     <app-info-block>
-        @switch (domainMeta!.userKind) {
+        @switch (meta!.userKind) {
             @case ('superuser') {
                 <ng-container i18n>As a superuser, you see all domains registered in the system. Other users only see domains they registered on.</ng-container>
             }
@@ -18,12 +19,12 @@
 }
 
 <!-- Toolbar. Hide when no domains are available and none can be added -->
-@if (canAdd || domains?.length || filterActive) {
+@if (canAdd() || domains?.length || filterActive()) {
     <div class="mb-3">
         <div class="row g-2 flex-grow-1">
             <!-- New domain button -->
             <div class="col">
-                @if (canAdd) {
+                @if (canAdd()) {
                     <button type="button" [routerLink]="Paths.manage.domainCreate" class="btn btn-success">
                         <fa-icon [icon]="faPlus" class="me-1"/>
                         <ng-container i18n>New domain</ng-container>
@@ -56,14 +57,15 @@
 
 <div *appLoader="(!domains && domainsLoading.active) || domainLoading.active">
     <!-- Domain list -->
+    @let selectedId = meta?.domain?.id;
     <div class="list-group" id="domain-list">
         @for (d of domains; track d.id) {
-            <a @fadeIn-slow [routerLink]="d.id" [class.active]="d.id === domainMeta?.domain?.id"
+            <a @fadeIn-slow [routerLink]="d.id" [class.active]="d.id === selectedId"
                class="list-group-item list-group-item-action">
                 <div class="row">
                     <!-- Checkmark for the selected domain -->
                     <div class="d-none d-sm-flex col-1 justify-content-center align-items-center">
-                        @if (d.id === domainMeta?.domain?.id) {
+                        @if (d.id === selectedId) {
                             <fa-icon [icon]="faCheck" size="2x"/>
                         }
                     </div>
@@ -106,16 +108,16 @@
     <!-- List footer -->
     <app-list-footer [canLoadMore]="canLoadMore" [count]="domains?.length" [loading]="domainsLoading.active" (loadMore)="load.next(false)">
         <!-- No data placeholder -->
-        @if (!domainsLoading.active && !filterActive) {
-            <div class="text-dimmed">
-                <p>
+        @if (!domainsLoading.active && !filterActive()) {
+            <div>
+                <p class="text-dimmed">
                     <ng-container i18n>You have no connected domains.</ng-container>
-                    @if (canAdd) {
+                    @if (canAdd()) {
                         &ngsp;<ng-container i18n>Begin by adding one.</ng-container>
                     }
                 </p>
                 <!-- Add domain button: if adding domains is allowed -->
-                @if (canAdd) {
+                @if (canAdd()) {
                     <div><a [routerLink]="Paths.manage.domainCreate" class="btn btn-success" i18n>Add domain</a></div>
                 }
             </div>

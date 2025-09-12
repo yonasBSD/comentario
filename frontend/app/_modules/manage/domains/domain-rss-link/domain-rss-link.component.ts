@@ -29,15 +29,13 @@ type UserFilterKind = 'all' | 'author' | 'replies';
 })
 export class DomainRssLinkComponent {
 
-    private readonly domainSelectorSvc = inject(DomainSelectorService);
-
     private readonly baseUrl = inject(ConfigService).staticConfig.baseUrl;
 
     /** Optional domain page ID to include in the filter. */
     readonly pageId = input<string>();
 
     /** Domain/user metadata. */
-    readonly domainMeta = toSignal(this.domainSelectorSvc.domainMeta(false));
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     readonly form = inject(FormBuilder).nonNullable.group({
         userFilter: 'all' as UserFilterKind,

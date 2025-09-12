@@ -49,7 +49,7 @@ export class DomainUserPropertiesComponent {
     readonly id = input<string>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = toSignal(inject(DomainSelectorService).domainMeta(true));
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     /** The domain user in question, and the corresponding user. */
     readonly userDomainUser = toSignal<UserDomainUser>(

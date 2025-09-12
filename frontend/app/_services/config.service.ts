@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, first, Observable, of, ReplaySubject, switchMap, tap, timer } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { NgbConfig, NgbToastConfig } from '@ng-bootstrap/ng-bootstrap';
@@ -27,7 +28,6 @@ export class ConfigService {
     /**
      * Whether the system is running under an end-2-end test.
      */
-        // Detect if the e2e-test is active
     readonly isUnderTest = !!window.Cypress;
 
     /**
@@ -56,6 +56,11 @@ export class ConfigService {
             map(cfg => new DynamicConfig(cfg.dynamicConfig)),
             // Cache the last result
             shareReplay(1));
+
+    /**
+     * Dynamic instance configuration as a signal.
+     */
+    readonly dynamicConfigSignal = toSignal(this.dynamicConfig);
 
     /**
      * Enabled extensions obtained from the server.

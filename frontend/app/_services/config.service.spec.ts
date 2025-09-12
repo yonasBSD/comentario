@@ -11,7 +11,10 @@ describe('ConfigService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
-                MockProvider(ApiGeneralService, {configExtensionsGet: () => of({extensions: undefined}) as any}),
+                MockProvider(ApiGeneralService, {
+                    configGet:           () => of({staticConfig: {}, pluginConfig: {}}) as any,
+                    configExtensionsGet: () => of({extensions: undefined}) as any,
+                }),
             ],
         });
         window.Cypress = undefined;

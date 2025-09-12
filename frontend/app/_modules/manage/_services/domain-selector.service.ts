@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpContext } from '@angular/common/http';
 import { BehaviorSubject, combineLatestWith, Observable, tap } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -63,15 +64,18 @@ export class DomainSelectorService {
     private readonly api = inject(ApiGeneralService);
     private readonly localSettingSvc = inject(LocalSettingService);
 
+    private readonly reload$ = new BehaviorSubject<void>(undefined);
+    private readonly domainMeta$ = new BehaviorSubject<DomainMeta | undefined>(undefined);
+
     /** Domain loading status. */
     readonly domainLoading = new ProcessingStatus();
+
+    /** The current domain/user metadata as a signal. */
+    readonly domainMetaSignal = toSignal(this.domainMeta(true));
 
     private lastId?: string;
     private lastPrincipal?: Principal;
     private principal?: Principal;
-
-    private readonly reload$ = new BehaviorSubject<void>(undefined);
-    private readonly domainMeta$ = new BehaviorSubject<DomainMeta | undefined>(undefined);
 
     constructor() {
         // Restore the last saved domain, if any
