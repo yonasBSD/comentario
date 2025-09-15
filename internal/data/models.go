@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -379,7 +380,7 @@ func (u *User) ToPluginUser() *intf.User {
 // user model, which only applies to commenter authentication; should be nil for UI authentication
 func (u *User) ToPrincipal(attr intf.AttrValues, du *DomainUser) *models.Principal {
 	dto := &models.Principal{
-		Attributes:          exmodels.KeyValueMap(attr),
+		Attributes:          exmodels.KeyValueMap(maps.Clone(attr)),
 		ColourIndex:         u.ColourIndex(),
 		Email:               strfmt.Email(u.Email),
 		HasAvatar:           u.HasAvatar,

@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"maps"
+
 	"github.com/go-openapi/runtime/middleware"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_embed"
@@ -12,7 +14,7 @@ func EmbedI18nMessages(params api_embed.EmbedI18nMessagesParams) middleware.Resp
 	ms, lang := svc.Services.I18nService().Messages(params.Lang)
 
 	// Convert the source message map into an API map
-	mm := exmodels.KeyValueMap(ms)
+	mm := exmodels.KeyValueMap(maps.Clone(ms))
 
 	// Let the client know what language we are serving, in case of unsupported languages or fallbacks
 	mm["_lang"] = lang
