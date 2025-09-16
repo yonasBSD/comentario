@@ -18,6 +18,13 @@ There are two sort of Docker images: *releases* and *edge builds*. Each of them 
 * Using **Alpine Linux 3** as base;
 * Using **Ubuntu 24.04 LTS** as base base.
 
+{{< callout "warning" "Note on SQLite support" >}}
+Using [SQLite database](/installation/requirements#sqlite) requires a dynamically-linked Comentario binary, which means the **Ubuntu-based image** only. If you try using SQLite with an Alpine-based build, you will get the following error:
+
+`Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work`
+{{< /callout >}}
+
+
 ## Release builds
 
 Every tagged commit (usually on the `master` branch) produces an image tagged with the corresponding version. For example, version `v3.8.0` can be run with:

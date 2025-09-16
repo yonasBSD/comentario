@@ -39,6 +39,12 @@ This option has, however, a number of shortcomings:
 
 That said, it's probably fine to use SQLite as a minimal option to try out Comentario, or even to use it for your (low traffic) personal blog.
 
+{{< callout "warning" "Note on SQLite support" >}}
+Using SQLite database requires a dynamically-linked Comentario binary (see below for more details). When running Comentario from a [](docker-image), it means you'll have to use the **Ubuntu-based image**. If you try using SQLite with an Alpine-based build, you will get the following error:
+
+`Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work`
+{{< /callout >}}
+
 ### PostgreSQL
 
 [PostgreSQL](https://www.postgresql.org/) is a dedicated database server, which provides a production-grade persistent storage for systems of any scale, from single-user to those hosting millions of comments.
