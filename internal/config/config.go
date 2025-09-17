@@ -4,47 +4,49 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
-	"github.com/go-openapi/runtime/flagext"
-	"github.com/op/go-logging"
-	"gitlab.com/comentario/comentario/internal/util"
-	"gopkg.in/yaml.v3"
 	"net/http"
 	"net/mail"
 	"net/url"
 	"os"
 	"strings"
+
+	"github.com/go-openapi/runtime/flagext"
+	"github.com/op/go-logging"
+	"gitlab.com/comentario/comentario/internal/util"
+	"gopkg.in/yaml.v3"
 )
 
 // ServerConfiguration stores Comentario server configuration
 type ServerConfiguration struct {
 	// Flags
-	Verbose              []bool           `short:"v" long:"verbose"    description:"Verbose logging (-vv for debug)"`
-	NoLogColours         bool             `long:"no-color"             description:"Disable log colouring"                                                                    env:"NO_COLOR"`
-	BaseURL              string           `long:"base-url"             description:"Server's own base URL"                              default:"http://localhost:8080"       env:"BASE_URL"`
-	BaseDocsURL          string           `long:"base-docs-url"        description:"Base documentation URL"                             default:"https://docs.comentario.app" env:"BASE_DOCS_URL"`
-	TermsOfServiceURL    string           `long:"tos-url"              description:"URL of the Terms of Service page"                   default:""                            env:"TOS_URL"`
-	PrivacyPolicyURL     string           `long:"privacy-policy-url"   description:"URL of the Privacy Policy page"                     default:""                            env:"PRIVACY_POLICY_URL"`
-	CDNURL               string           `long:"cdn-url"              description:"Static file CDN URL (defaults to base URL)"         default:""                            env:"CDN_URL"`
-	EmailFrom            string           `long:"email-from"           description:"'From' address in sent emails, defaults to SMTP username"                                 env:"EMAIL_FROM"`
-	DBIdleConns          int              `long:"db-idle-conns"        description:"Max. # of idle DB connections"                      default:"50"                          env:"DB_MAX_IDLE_CONNS"`
-	DisableXSRF          bool             `long:"disable-xsrf"         description:"Disable XSRF protection (development purposes only)"`
-	EnableSwaggerUI      bool             `long:"enable-swagger-ui"    description:"Enable Swagger UI at /api/docs"`
-	PluginPath           string           `long:"plugin-path"          description:"Path to plugins"                                    default:""                            env:"PLUGIN_PATH"`
-	StaticPath           string           `long:"static-path"          description:"Path to static files"                               default:"./frontend"                  env:"STATIC_PATH"`
-	DBMigrationPath      string           `long:"db-migration-path"    description:"Path to DB migration files"                         default:"./db"                        env:"DB_MIGRATION_PATH"`
-	DBDebug              bool             `long:"db-debug"             description:"Enable database debug logging"`
-	TemplatePath         string           `long:"template-path"        description:"Path to template files"                             default:"./templates"                 env:"TEMPLATE_PATH"`
-	SecretsFile          string           `long:"secrets"              description:"Path to YAML file with secrets"                     default:"secrets.yaml"                env:"SECRETS_FILE"`
-	Superuser            string           `long:"superuser"            description:"ID or email of user to be made superuser"           default:""                            env:"SUPERUSER"`
-	LogFullIPs           bool             `long:"log-full-ips"         description:"Log IP addresses in full"                                                                 env:"LOG_FULL_IPS"`
-	HomeContentURL       string           `long:"home-content-url"     description:"URL of a HTML page to display on homepage"                                                env:"HOME_CONTENT_URL"`
-	GitLabURL            string           `long:"gitlab-url"           description:"Custom GitLab URL for authentication"               default:""                            env:"GITLAB_URL"`
-	DisableLiveUpdate    bool             `long:"no-live-update"       description:"Disable live updates via WebSockets"                                                      env:"NO_LIVE_UPDATE"`
-	DisablePageViewStats bool             `long:"no-page-view-stats"   description:"Disable page view statistics gathering and reporting"                                     env:"NO_PAGE_VIEW_STATS"`
-	StatsMaxDays         uint64           `long:"stats-max-days"       description:"Statistics retention and reporting period, in days" default:"30"                          env:"STATS_MAX_DAYS"`
-	MaxImportFileSize    flagext.ByteSize `long:"max-import-file-size" description:"Max. import file size"                              default:"10MiB"                       env:"MAX_IMPORT_FILE_SIZE"`
-	WSMaxClients         uint64           `long:"ws-max-clients"       description:"Maximum number of WebSocket clients"                default:"10000"                       env:"WS_MAX_CLIENTS"`
-	E2e                  bool             `long:"e2e"                  description:"End-2-end testing mode"`
+	ConfigFile           string           `short:"c" long:"config"                              description:"Path to YAML configuration file"`
+	SecretsFile          string           `long:"secrets"              yaml:"secrets"           description:"Path to YAML file with secrets"                     default:"secrets.yaml"                env:"SECRETS_FILE"`
+	Verbose              []bool           `short:"v" long:"verbose"    yaml:"verbose"           description:"Verbose logging (-vv for debug)"`
+	NoLogColours         bool             `long:"no-color"             yaml:"noColor"           description:"Disable log colouring"                                                                    env:"NO_COLOR"`
+	BaseURL              string           `long:"base-url"             yaml:"baseUrl"           description:"Server's own base URL"                              default:"http://localhost:8080"       env:"BASE_URL"`
+	BaseDocsURL          string           `long:"base-docs-url"        yaml:"baseDocsUrl"       description:"Base documentation URL"                             default:"https://docs.comentario.app" env:"BASE_DOCS_URL"`
+	TermsOfServiceURL    string           `long:"tos-url"              yaml:"tosUrl"            description:"URL of the Terms of Service page"                                                         env:"TOS_URL"`
+	PrivacyPolicyURL     string           `long:"privacy-policy-url"   yaml:"privacyPolicyUrl"  description:"URL of the Privacy Policy page"                                                           env:"PRIVACY_POLICY_URL"`
+	CDNURL               string           `long:"cdn-url"              yaml:"cdnUrl"            description:"Static file CDN URL (defaults to base URL)"                                               env:"CDN_URL"`
+	EmailFrom            string           `long:"email-from"           yaml:"emailFrom"         description:"'From' address in sent emails, defaults to SMTP username"                                 env:"EMAIL_FROM"`
+	DBIdleConns          int              `long:"db-idle-conns"        yaml:"dbIdleConns"       description:"Max. # of idle DB connections"                      default:"50"                          env:"DB_MAX_IDLE_CONNS"`
+	DisableXSRF          bool             `long:"disable-xsrf"         yaml:"disableXsrf"       description:"Disable XSRF protection (development purposes only)"`
+	EnableSwaggerUI      bool             `long:"enable-swagger-ui"    yaml:"enableSwaggerUI"   description:"Enable Swagger UI at /api/docs"`
+	PluginPath           string           `long:"plugin-path"          yaml:"pluginPath"        description:"Path to plugins"                                                                          env:"PLUGIN_PATH"`
+	StaticPath           string           `long:"static-path"          yaml:"staticPath"        description:"Path to static files"                               default:"./frontend"                  env:"STATIC_PATH"`
+	DBMigrationPath      string           `long:"db-migration-path"    yaml:"dbMigrationPath"   description:"Path to DB migration files"                         default:"./db"                        env:"DB_MIGRATION_PATH"`
+	DBDebug              bool             `long:"db-debug"             yaml:"dbDebug"           description:"Enable database debug logging"`
+	TemplatePath         string           `long:"template-path"        yaml:"templatePath"      description:"Path to template files"                             default:"./templates"                 env:"TEMPLATE_PATH"`
+	Superuser            string           `long:"superuser"            yaml:"superuser"         description:"ID or email of user to be made superuser"                                                 env:"SUPERUSER"`
+	LogFullIPs           bool             `long:"log-full-ips"         yaml:"logFullIPs"        description:"Log IP addresses in full"                                                                 env:"LOG_FULL_IPS"`
+	HomeContentURL       string           `long:"home-content-url"     yaml:"homeContentUrl"    description:"URL of a HTML page to display on homepage"                                                env:"HOME_CONTENT_URL"`
+	GitLabURL            string           `long:"gitlab-url"           yaml:"gitlabUrl"         description:"Custom GitLab URL for authentication"                                                     env:"GITLAB_URL"`
+	DisableLiveUpdate    bool             `long:"no-live-update"       yaml:"noLiveUpdate"      description:"Disable live updates via WebSockets"                                                      env:"NO_LIVE_UPDATE"`
+	DisablePageViewStats bool             `long:"no-page-view-stats"   yaml:"noPageViewStats"   description:"Disable page view statistics gathering and reporting"                                     env:"NO_PAGE_VIEW_STATS"`
+	StatsMaxDays         uint64           `long:"stats-max-days"       yaml:"statsMaxDays"      description:"Statistics retention and reporting period, in days" default:"30"                          env:"STATS_MAX_DAYS"`
+	MaxImportFileSize    flagext.ByteSize `long:"max-import-file-size" yaml:"maxImportFileSize" description:"Max. import file size"                              default:"10MiB"                       env:"MAX_IMPORT_FILE_SIZE"`
+	WSMaxClients         uint64           `long:"ws-max-clients"       yaml:"wsMaxClients"      description:"Maximum number of WebSocket clients"                default:"10000"                       env:"WS_MAX_CLIENTS"`
+	E2e                  bool             `long:"e2e"                  yaml:"e2e"               description:"End-2-end testing mode"`
 
 	parsedBaseURL *url.URL // The parsed base URL
 	parsedCDNURL  *url.URL // The parsed CDN URL

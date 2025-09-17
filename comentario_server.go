@@ -6,6 +6,8 @@ package main
 import (
 	"embed"
 	"errors"
+	"os"
+
 	"github.com/go-openapi/loads"
 	"github.com/jessevdk/go-flags"
 	"github.com/op/go-logging"
@@ -14,7 +16,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
-	"os"
 )
 
 // logger represents a package-wide logger instance
@@ -93,6 +94,13 @@ func parseCLI(api *operations.ComentarioAPI, server *restapi.Server, desc string
 			}
 		}
 		os.Exit(code)
+	}
+
+	// Process config file, if any
+	if fn := config.ServerConfig.ConfigFile; fn != "" {
+		if err := config.UnmarshalConfigFile(fn, &config.ServerConfig); err != nil {
+			logger.Fatalf("Failed to load configuration file %q: %v", fn, err)
+		}
 	}
 
 	// Configure logging
