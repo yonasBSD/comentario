@@ -4,14 +4,16 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"gitlab.com/comentario/comentario/internal/util"
-	"gopkg.in/yaml.v3"
 	"net"
+	"net/mail"
 	"net/url"
 	"os"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"gitlab.com/comentario/comentario/internal/util"
+	"gopkg.in/yaml.v3"
 )
 
 type SMTPEncryption string
@@ -65,8 +67,8 @@ func (p *OIDCProvider) QualifiedID() string {
 
 var reOIDCProviderID = regexp.MustCompile(`^[-a-z0-9]{1,32}$`)
 
-// validate the OIDC provider configuration
-func (p *OIDCProvider) validate() error {
+// Validate the OIDC provider configuration
+func (p *OIDCProvider) Validate() error {
 	// Don't bother if it's disabled
 	if p.Disable {
 		return nil
@@ -100,6 +102,8 @@ func (p *OIDCProvider) validate() error {
 	}
 	return nil
 }
+
+//----------------------------------------------------------------------------------------------------------------------
 
 // PostgresConfig describes PostgreSQL settings. Used when at least host is provided
 type PostgresConfig struct {
@@ -160,13 +164,8 @@ func (c *PostgresConfig) ConnectString(mask bool) string {
 	return u.String()
 }
 
-// enabled indicates if PostgreSQL is enabled
-func (c *PostgresConfig) enabled() bool {
-	return c.Host != ""
-}
-
-// validate the configuration
-func (c *PostgresConfig) validate() error {
+// Validate the configuration
+func (c *PostgresConfig) Validate() error {
 	var e []string
 	if c.Host == "" {
 		e = append(e, "host is not specified")
@@ -186,6 +185,13 @@ func (c *PostgresConfig) validate() error {
 	return nil
 }
 
+// enabled indicates if PostgreSQL is enabled
+func (c *PostgresConfig) enabled() bool {
+	return c.Host != ""
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 // SQLite3Config describes SQLite3 settings
 type SQLite3Config struct {
 	File string `yaml:"file"` // Location of the database file
@@ -197,13 +203,8 @@ func (c *SQLite3Config) ConnectString() string {
 	return fmt.Sprintf("%s?_fk=true", c.File)
 }
 
-// enabled indicates if SQLite3 is enabled
-func (c *SQLite3Config) enabled() bool {
-	return c.File != ""
-}
-
-// validate the configuration
-func (c *SQLite3Config) validate() error {
+// Validate the configuration
+func (c *SQLite3Config) Validate() error {
 	// Check file is specified
 	if c.File == "" {
 		return errors.New("SQLite3 database misconfigured: file is not specified")
@@ -216,6 +217,11 @@ func (c *SQLite3Config) validate() error {
 	return nil
 }
 
+// enabled indicates if SQLite3 is enabled
+func (c *SQLite3Config) enabled() bool {
+	return c.File != ""
+}
+
 // SMTPServerConfig describes SMTP server settings
 type SMTPServerConfig struct {
 	Host       string         `yaml:"host"`       // SMTP server hostname
@@ -224,6 +230,7 @@ type SMTPServerConfig struct {
 	Pass       string         `yaml:"password"`   // SMTP server password
 	Encryption SMTPEncryption `yaml:"encryption"` // Encryption used for sending mails
 	Insecure   bool           `yaml:"insecure"`   // Skip SMTP server certificate verification
+	EmailFrom  string         `yaml:"emailFrom"`  // 'From' address in sent emails (defaults to the value of User)
 }
 
 // MailerSettings returns derived mailer configuration parameters
@@ -253,8 +260,8 @@ func (c *SMTPServerConfig) enabled() bool {
 	return c.Host != ""
 }
 
-// validate the configuration
-func (c *SMTPServerConfig) validate() error {
+// Validate the configuration
+func (c *SMTPServerConfig) Validate() error {
 	if c.Host == "" {
 		logger.Warning("SMTP host isn't provided, sending emails is not available")
 		return nil
@@ -275,6 +282,15 @@ func (c *SMTPServerConfig) validate() error {
 		return fmt.Errorf("invalid SMTP encryption: %q", c.Encryption)
 	}
 
+	// Validate the From email address
+	if c.EmailFrom == "" {
+		// If isn't provided, defaults to the username
+		c.EmailFrom = c.User
+	}
+	if _, err := mail.ParseAddress(c.EmailFrom); err != nil {
+		return fmt.Errorf("invalid 'From' email address %q: %w", c.EmailFrom, err)
+	}
+
 	// Succeeded
 	return nil
 }
@@ -289,13 +305,13 @@ type FederatedIdPConfig struct {
 	OIDC     []OIDCProvider `yaml:"oidc"`     // OIDC provider specs
 }
 
-// validate the configuration
-func (c *FederatedIdPConfig) validate() error {
+// Validate the configuration
+func (c *FederatedIdPConfig) Validate() error {
 	// Iterate all available OIDC entries
 	ids := map[string]bool{}
 	for _, p := range c.OIDC {
 		// Validate the config
-		if err := p.validate(); err != nil {
+		if err := p.Validate(); err != nil {
 			return fmt.Errorf("invalid OIDC provider (ID=%q) config: %w", p.ID, err)
 		}
 
@@ -330,13 +346,13 @@ type SecretsConfiguration struct {
 	xsrfKey []byte // The generated XSRF key for the server
 }
 
-// PostProcess signals the configuration the values have been assigned
-func (sc *SecretsConfiguration) PostProcess() error {
-	// Validate the config
-	if err := sc.validate(); err != nil {
-		return err
-	}
+// XSRFKey returns the XSRF key for the server
+func (sc *SecretsConfiguration) XSRFKey() []byte {
+	return sc.xsrfKey
+}
 
+// Validate the configuration
+func (sc *SecretsConfiguration) Validate() error {
 	// Hash the XSRF secret if it's provided and use that as the key
 	var err error
 	if sc.XSRFSecret != "" {
@@ -345,41 +361,27 @@ func (sc *SecretsConfiguration) PostProcess() error {
 
 		// Generate a random XSRF key otherwise
 	} else if sc.xsrfKey, err = util.RandomBytes(32); err != nil {
-		return err
+		return fmt.Errorf("failed to generate XSRF secret: %w", err)
 	}
 
-	// Succeeded
-	return nil
-}
+	// Validate nested configs: we start with the mailer and identity providers
+	vs := []Validatable{&sc.SMTPServer, &sc.IdP}
 
-// XSRFKey returns the XSRF key for the server
-func (sc *SecretsConfiguration) XSRFKey() []byte {
-	return sc.xsrfKey
-}
-
-// validate the configuration
-func (sc *SecretsConfiguration) validate() error {
-	// Validate DB configuration
+	// Add a validation of the DB configuration in use
 	switch {
 	// PostgreSQL
 	case sc.Postgres.enabled():
-		if err := sc.Postgres.validate(); err != nil {
-			return err
-		}
+		vs = append(vs, &sc.Postgres)
 
 	// SQLite3
 	case sc.SQLite3.enabled():
-		if err := sc.SQLite3.validate(); err != nil {
-			return err
-		}
+		vs = append(vs, &sc.SQLite3)
 
 	// Failed to identify DB dialect
 	default:
 		return errors.New("could not determine DB dialect to use. Either postgres.host or sqlite3.file must be set")
 	}
 
-	// Validate mailer and identity providers
-	return util.CheckErrors(
-		sc.SMTPServer.validate(),
-		sc.IdP.validate())
+	// Run the secrets validation
+	return validate(vs...)
 }

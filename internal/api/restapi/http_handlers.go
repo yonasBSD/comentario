@@ -86,7 +86,7 @@ func makeAPIHandler(apiHandler http.Handler) alice.Constructor {
 				// If it's an API call. Also check whether the Swagger UI is enabled (because it's also served by the API)
 				isAPIPath := strings.HasPrefix(p, util.APIPath)
 				isSwaggerPath := p == "swagger.json" || strings.HasPrefix(p, util.SwaggerUIPath)
-				if !isSwaggerPath && isAPIPath || isSwaggerPath && config.ServerConfig.EnableSwaggerUI {
+				if !isSwaggerPath && isAPIPath || isSwaggerPath && config.ServerConfig.Dev.SwaggerUI {
 					apiHandler.ServeHTTP(w, util.RequestReplacePath(r, p))
 					return
 				}

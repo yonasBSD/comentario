@@ -10,6 +10,18 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
+	"math/rand"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+
 	"github.com/avct/uasurfer"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/op/go-logging"
@@ -19,16 +31,6 @@ import (
 	gmhtml "github.com/yuin/goldmark/renderer/html"
 	"gitlab.com/comentario/comentario/internal/intf"
 	"golang.org/x/net/html"
-	"io"
-	"math/rand"
-	"net"
-	"net/http"
-	"net/url"
-	"regexp"
-	"strconv"
-	"strings"
-	"time"
-	"unicode/utf8"
 )
 
 // logger represents a package-wide logger instance
@@ -170,6 +172,16 @@ func DecompressZip(data []byte) ([]byte, error) {
 		defer rc.Close()
 		return io.ReadAll(rc)
 	}
+}
+
+// DirExists checks if the given path refers to an existing directory
+func DirExists(s string) error {
+	if fi, err := os.Stat(s); err != nil {
+		return err
+	} else if !fi.IsDir() {
+		return fmt.Errorf("path %q isn't a directory", s)
+	}
+	return nil
 }
 
 // FormatVersion renders the given uasurfer.Version as a string

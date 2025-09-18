@@ -327,7 +327,7 @@ func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title stri
 	}
 
 	// Also register visit details in the background, if required
-	if !config.ServerConfig.DisablePageViewStats && req != nil {
+	if !config.ServerConfig.Stats.DisablePageViews && req != nil {
 		go svc.insertPageView(&pResult.ID, req)
 	}
 

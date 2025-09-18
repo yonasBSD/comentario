@@ -51,7 +51,7 @@ type wsMsgPayload struct {
 // webSocketsService is a blueprint WebSocketsService implementation
 type webSocketsService struct {
 	active     bool               // Whether the service has been started
-	numClients atomic.Int32       // Number of connected clients
+	numClients atomic.Int64       // Number of connected clients
 	clients    map[*wsClient]bool // Map of all registered clients
 	send       chan *wsMsgPayload // Channel accepting messages for the clients
 	register   chan *wsClient     // Register requests from the clients
@@ -84,9 +84,9 @@ func (svc *webSocketsService) Add(w http.ResponseWriter, r *http.Request) error 
 	}
 
 	// Make sure the maximum number of clients hasn't been exceeded
-	if svc.numClients.Load() >= int32(config.ServerConfig.WSMaxClients) {
+	if i := config.ServerConfig.LiveUpdate.MaxClients; svc.numClients.Load() >= i {
 		svc.error(w, http.StatusTooManyRequests)
-		return fmt.Errorf("cannot Add: maximum number of clients (%d) is reached", config.ServerConfig.WSMaxClients)
+		return fmt.Errorf("cannot Add: maximum number of clients (%d) is reached", i)
 	}
 
 	// Upgrade the request to a websocket

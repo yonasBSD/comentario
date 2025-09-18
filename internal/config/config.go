@@ -2,51 +2,110 @@ package config
 
 import (
 	"embed"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
-	"net/mail"
 	"net/url"
 	"os"
 	"strings"
 
 	"github.com/go-openapi/runtime/flagext"
+	"github.com/jessevdk/go-flags"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/util"
 	"gopkg.in/yaml.v3"
 )
 
+// Validatable allows to validate the given instance
+type Validatable interface {
+	Validate() error
+}
+
+// DBConfiguration stores database configuration
+type DBConfiguration struct {
+	MigrationPath      string `long:"migration-path" yaml:"migrationPath" description:"Path to DB migration files"      env:"MIGRATION_PATH" default:"./db"`
+	MaxIdleConnections int    `long:"max-idle-conns" yaml:"maxIdleConns"  description:"Max. number of idle connections" env:"MAX_IDLE_CONNS" default:"10"`
+	Debug              bool   `long:"debug"          yaml:"debug"         description:"Enable database debug logging"`
+}
+
+// Validate the configuration
+func (c *DBConfiguration) Validate() error {
+	if err := util.DirExists(c.MigrationPath); err != nil {
+		return fmt.Errorf("DB migration directory %q: %w", c.MigrationPath, err)
+	}
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// StatsConfiguration stores statistics configuration
+type StatsConfiguration struct {
+	DisablePageViews bool   `long:"disable-page-views" yaml:"disablePageViews" description:"Disable page view statistics gathering and reporting" env:"DISABLE_PAGE_VIEWS"`
+	MaxDays          uint64 `long:"max-days"           yaml:"maxDays"          description:"Statistics retention and reporting period, in days"   env:"MAX_DAYS" default:"30"`
+}
+
+// Validate the configuration
+func (c *StatsConfiguration) Validate() error {
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// LiveUpdateConfiguration stores configuration of the Live update
+type LiveUpdateConfiguration struct {
+	Disable    bool  `long:"disable"     yaml:"disable"    description:"Disable live updates via WebSockets" env:"NO_LIVE_UPDATE"`
+	MaxClients int64 `long:"max-clients" yaml:"maxClients" description:"Maximum number of WebSocket clients" env:"WS_MAX_CLIENTS" default:"10000"`
+}
+
+// Validate the configuration
+func (c *LiveUpdateConfiguration) Validate() error {
+	if c.MaxClients < 0 {
+		return fmt.Errorf("stats.maxClients cannot be negative (%d provided)", c.MaxClients)
+	}
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// DevConfiguration stores development configuration
+type DevConfiguration struct {
+	DisableXSRF bool `long:"disable-xsrf" yaml:"disableXSRF" description:"Disable XSRF protection"`
+	SwaggerUI   bool `long:"swagger-ui"   yaml:"swaggerUI"   description:"Enable Swagger UI at /api/docs"`
+	E2e         bool `long:"e2e"          yaml:"e2e"         description:"Run server in end-2-end testing mode"`
+}
+
+// Validate the configuration
+func (c *DevConfiguration) Validate() error {
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 // ServerConfiguration stores Comentario server configuration
 type ServerConfiguration struct {
 	// Flags
-	ConfigFile           string           `short:"c" long:"config"                              description:"Path to YAML configuration file"`
-	SecretsFile          string           `long:"secrets"              yaml:"secrets"           description:"Path to YAML file with secrets"                     default:"secrets.yaml"                env:"SECRETS_FILE"`
-	Verbose              []bool           `short:"v" long:"verbose"    yaml:"verbose"           description:"Verbose logging (-vv for debug)"`
-	NoLogColours         bool             `long:"no-color"             yaml:"noColor"           description:"Disable log colouring"                                                                    env:"NO_COLOR"`
-	BaseURL              string           `long:"base-url"             yaml:"baseUrl"           description:"Server's own base URL"                              default:"http://localhost:8080"       env:"BASE_URL"`
-	BaseDocsURL          string           `long:"base-docs-url"        yaml:"baseDocsUrl"       description:"Base documentation URL"                             default:"https://docs.comentario.app" env:"BASE_DOCS_URL"`
-	TermsOfServiceURL    string           `long:"tos-url"              yaml:"tosUrl"            description:"URL of the Terms of Service page"                                                         env:"TOS_URL"`
-	PrivacyPolicyURL     string           `long:"privacy-policy-url"   yaml:"privacyPolicyUrl"  description:"URL of the Privacy Policy page"                                                           env:"PRIVACY_POLICY_URL"`
-	CDNURL               string           `long:"cdn-url"              yaml:"cdnUrl"            description:"Static file CDN URL (defaults to base URL)"                                               env:"CDN_URL"`
-	EmailFrom            string           `long:"email-from"           yaml:"emailFrom"         description:"'From' address in sent emails, defaults to SMTP username"                                 env:"EMAIL_FROM"`
-	DBIdleConns          int              `long:"db-idle-conns"        yaml:"dbIdleConns"       description:"Max. # of idle DB connections"                      default:"50"                          env:"DB_MAX_IDLE_CONNS"`
-	DisableXSRF          bool             `long:"disable-xsrf"         yaml:"disableXsrf"       description:"Disable XSRF protection (development purposes only)"`
-	EnableSwaggerUI      bool             `long:"enable-swagger-ui"    yaml:"enableSwaggerUI"   description:"Enable Swagger UI at /api/docs"`
-	PluginPath           string           `long:"plugin-path"          yaml:"pluginPath"        description:"Path to plugins"                                                                          env:"PLUGIN_PATH"`
-	StaticPath           string           `long:"static-path"          yaml:"staticPath"        description:"Path to static files"                               default:"./frontend"                  env:"STATIC_PATH"`
-	DBMigrationPath      string           `long:"db-migration-path"    yaml:"dbMigrationPath"   description:"Path to DB migration files"                         default:"./db"                        env:"DB_MIGRATION_PATH"`
-	DBDebug              bool             `long:"db-debug"             yaml:"dbDebug"           description:"Enable database debug logging"`
-	TemplatePath         string           `long:"template-path"        yaml:"templatePath"      description:"Path to template files"                             default:"./templates"                 env:"TEMPLATE_PATH"`
-	Superuser            string           `long:"superuser"            yaml:"superuser"         description:"ID or email of user to be made superuser"                                                 env:"SUPERUSER"`
-	LogFullIPs           bool             `long:"log-full-ips"         yaml:"logFullIPs"        description:"Log IP addresses in full"                                                                 env:"LOG_FULL_IPS"`
-	HomeContentURL       string           `long:"home-content-url"     yaml:"homeContentUrl"    description:"URL of a HTML page to display on homepage"                                                env:"HOME_CONTENT_URL"`
-	GitLabURL            string           `long:"gitlab-url"           yaml:"gitlabUrl"         description:"Custom GitLab URL for authentication"                                                     env:"GITLAB_URL"`
-	DisableLiveUpdate    bool             `long:"no-live-update"       yaml:"noLiveUpdate"      description:"Disable live updates via WebSockets"                                                      env:"NO_LIVE_UPDATE"`
-	DisablePageViewStats bool             `long:"no-page-view-stats"   yaml:"noPageViewStats"   description:"Disable page view statistics gathering and reporting"                                     env:"NO_PAGE_VIEW_STATS"`
-	StatsMaxDays         uint64           `long:"stats-max-days"       yaml:"statsMaxDays"      description:"Statistics retention and reporting period, in days" default:"30"                          env:"STATS_MAX_DAYS"`
-	MaxImportFileSize    flagext.ByteSize `long:"max-import-file-size" yaml:"maxImportFileSize" description:"Max. import file size"                              default:"10MiB"                       env:"MAX_IMPORT_FILE_SIZE"`
-	WSMaxClients         uint64           `long:"ws-max-clients"       yaml:"wsMaxClients"      description:"Maximum number of WebSocket clients"                default:"10000"                       env:"WS_MAX_CLIENTS"`
-	E2e                  bool             `long:"e2e"                  yaml:"e2e"               description:"End-2-end testing mode"`
+	ConfigFile        string           `short:"c" long:"config"     yaml:"-"                 description:"Path to YAML configuration file"`
+	SecretsFile       string           `long:"secrets"              yaml:"secrets"           description:"Path to YAML file with secrets"                         env:"SECRETS_FILE"         default:"secrets.yaml"`
+	Verbose           []bool           `short:"v" long:"verbose"    yaml:"verbose"           description:"Verbose logging (-vv for debug)"`
+	NoLogColours      bool             `long:"no-color"             yaml:"noColor"           description:"Disable log colouring"                                  env:"NO_COLOR"`
+	BaseURL           string           `long:"base-url"             yaml:"baseUrl"           description:"Server's own base URL"                                  env:"BASE_URL"             default:"http://localhost:8080"`
+	BaseDocsURL       string           `long:"base-docs-url"        yaml:"baseDocsUrl"       description:"Base documentation URL"                                 env:"BASE_DOCS_URL"        default:"https://docs.comentario.app"`
+	TermsOfServiceURL string           `long:"tos-url"              yaml:"tosUrl"            description:"URL of the Terms of Service page"                       env:"TOS_URL"`
+	PrivacyPolicyURL  string           `long:"privacy-policy-url"   yaml:"privacyPolicyUrl"  description:"URL of the Privacy Policy page"                         env:"PRIVACY_POLICY_URL"`
+	CDNURL            string           `long:"cdn-url"              yaml:"cdnUrl"            description:"Static file CDN URL (default: base URL)"                env:"CDN_URL"`
+	PluginPath        string           `long:"plugin-path"          yaml:"pluginPath"        description:"Path to plugins"                                        env:"PLUGIN_PATH"`
+	StaticPath        string           `long:"static-path"          yaml:"staticPath"        description:"Path to static files"                                   env:"STATIC_PATH"          default:"./frontend"`
+	TemplatePath      string           `long:"template-path"        yaml:"templatePath"      description:"Path to template files"                                 env:"TEMPLATE_PATH"        default:"./templates"`
+	Superuser         string           `long:"superuser"            yaml:"superuser"         description:"ID or email of user to be made superuser"               env:"SUPERUSER"`
+	LogFullIPs        bool             `long:"log-full-ips"         yaml:"logFullIPs"        description:"Log IP addresses in full"                               env:"LOG_FULL_IPS"`
+	HomeContentURL    string           `long:"home-content-url"     yaml:"homeContentUrl"    description:"URL of a HTML page to display on homepage"              env:"HOME_CONTENT_URL"`
+	GitLabURL         string           `long:"gitlab-url"           yaml:"gitlabUrl"         description:"Custom GitLab URL for authentication"                   env:"GITLAB_URL"`
+	MaxImportFileSize flagext.ByteSize `long:"max-import-file-size" yaml:"maxImportFileSize" description:"Max. import file size"                                  env:"MAX_IMPORT_FILE_SIZE" default:"10MiB"`
+	// Option groups
+	DB         DBConfiguration         `group:"Database Options"    namespace:"db"    env-namespace:"DB"`
+	Stats      StatsConfiguration      `group:"Statistics Options"  namespace:"stats" env-namespace:"STATS"`
+	LiveUpdate LiveUpdateConfiguration `group:"LiveUpdate Options"  namespace:"liveUpdate"`
+	Dev        DevConfiguration        `group:"Development Options" namespace:"dev"`
 
 	parsedBaseURL *url.URL // The parsed base URL
 	parsedCDNURL  *url.URL // The parsed CDN URL
@@ -55,7 +114,7 @@ type ServerConfiguration struct {
 
 var (
 	logger       = logging.MustGetLogger("config") // Package-wide logger instance
-	ServerConfig = ServerConfiguration{}           // Server configuration derived from the command-line switches and environment vars
+	ServerConfig = &ServerConfiguration{}          // Server configuration derived from the command-line switches and environment vars
 	I18nFS       *embed.FS                         // Embedded translations linked to during bootstrapping
 )
 
@@ -104,12 +163,8 @@ func (sc *ServerConfiguration) UseHTTPS() bool {
 	return sc.useHTTPS
 }
 
-// postProcess signals the config the CLI flags have been parsed and assigned values
-func (sc *ServerConfiguration) postProcess() error {
-	// Log the currently used config
-	jc, _ := json.MarshalIndent(sc, "", "    ")
-	logger.Infof("Using configuration:\n%s", jc)
-
+// Validate the configuration
+func (sc *ServerConfiguration) Validate() error {
 	// Parse the base URL
 	var err error
 	if sc.parsedBaseURL, err = util.ParseAbsoluteURL(sc.BaseURL, true, true); err != nil {
@@ -144,20 +199,21 @@ func (sc *ServerConfiguration) postProcess() error {
 		return fmt.Errorf("invalid CDN URL: %w", err)
 	}
 
-	// Load and post-process secrets
-	if err := UnmarshalConfigFile(sc.SecretsFile, SecretsConfig); err != nil {
-		return err
-	} else if err := SecretsConfig.PostProcess(); err != nil {
-		return err
+	// Check paths
+	if sc.PluginPath != "" {
+		if err := util.DirExists(sc.PluginPath); err != nil {
+			return fmt.Errorf("plugin files directory %q: %w", sc.PluginPath, err)
+		}
+	}
+	if err := util.DirExists(sc.StaticPath); err != nil {
+		return fmt.Errorf("static files directory %q: %w", sc.StaticPath, err)
+	}
+	if err := util.DirExists(sc.TemplatePath); err != nil {
+		return fmt.Errorf("template files directory %q: %w", sc.TemplatePath, err)
 	}
 
-	// From email address defaults to SMTP username. It will be validated during SMTP mailer setup
-	if sc.EmailFrom == "" {
-		sc.EmailFrom = SecretsConfig.SMTPServer.User
-	}
-
-	// Succeeded
-	return nil
+	// Validate nested configs
+	return validate(&sc.DB, &sc.Stats, &sc.LiveUpdate, &sc.Dev)
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -181,9 +237,46 @@ func IsXSRFSafe(r *http.Request) bool {
 	return false
 }
 
-// PostProcess signals the config the CLI flags have been parsed and assigned values
-func PostProcess() error {
-	if err := ServerConfig.postProcess(); err != nil {
+// Load all configurations (server, secrets, OAuth etc.) from the available sources: CLI options, environment, YAML files
+func Load(serverCfg any) error {
+	parser := flags.NewParser(serverCfg, flags.Default)
+	parser.ShortDescription = util.ApplicationName
+
+	// Append additional configuration option groups
+	if _, err := parser.AddGroup("Comentario Options", "", ServerConfig); err != nil {
+		logger.Fatal(err)
+	}
+
+	// Parse the command line
+	if _, err := parser.Parse(); err != nil {
+		code := 1
+		var fe *flags.Error
+		if errors.As(err, &fe) {
+			// If a help option was specified
+			if errors.Is(fe.Type, flags.ErrHelp) {
+				code = 0
+			}
+		}
+		os.Exit(code)
+	}
+
+	// Load the YAML config file, if any
+	if fn := ServerConfig.ConfigFile; fn != "" {
+		if err := unmarshalFile(fn, ServerConfig); err != nil {
+			return fmt.Errorf("failed to load configuration file %q: %w", fn, err)
+		}
+	}
+
+	// Load secrets
+	if err := unmarshalFile(ServerConfig.SecretsFile, SecretsConfig); err != nil {
+		return err
+	}
+
+	// Configure logging
+	setupLogging()
+
+	// Validate all configs
+	if err := validate(ServerConfig, SecretsConfig); err != nil {
 		return err
 	}
 
@@ -193,36 +286,17 @@ func PostProcess() error {
 	}
 
 	// Configure mailer
-	if err := configureMailer(); err != nil {
-		return err
-	}
+	configureMailer()
 
 	// Succeeded
 	return nil
 }
 
-// UnmarshalConfigFile reads in the specified YAML file at the specified path and unmarshalls it into the given variable
-func UnmarshalConfigFile(filename string, out any) error {
-	// Read in the file
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		return err
-	}
-
-	// Unmarshal the data
-	return yaml.Unmarshal(data, out)
-}
-
-func configureMailer() error {
+func configureMailer() {
 	// Ignore unless SMTP is enabled
 	cfg := &SecretsConfig.SMTPServer
 	if !cfg.enabled() {
-		return nil
-	}
-
-	// Validate the From email address
-	if _, err := mail.ParseAddress(ServerConfig.EmailFrom); err != nil {
-		return fmt.Errorf("invalid 'From' email address %q: %w", ServerConfig.EmailFrom, err)
+		return
 	}
 
 	// Figure out mailer params
@@ -234,10 +308,55 @@ func configureMailer() error {
 		port,
 		cfg.User,
 		cfg.Pass,
-		ServerConfig.EmailFrom,
+		cfg.EmailFrom,
 		cfg.Insecure,
 		useSSL,
 		useTLS)
 	logger.Infof("SMTP configured with server %s:%d%s", cfg.Host, cfg.Port, util.If(cfg.Insecure, " (INSECURE)", ""))
+}
+
+// setupLogging sets the correct logging level and format
+func setupLogging() {
+	// Create a custom backend to get rid of the default date/time format configured in the default backend
+	backend := logging.NewLogBackend(os.Stdout, "", 0)
+	formatter := logging.MustStringFormatter(
+		util.If(
+			ServerConfig.NoLogColours,
+			`%{time:2006-01-02 15:04:05.000} %{level:-5.5s} %{module:-11.11s} | %{message}`,
+			`%{color}%{time:2006-01-02 15:04:05.000} %{color:bold}%{level:-5.5s}%{color:reset} %{color}%{module:-11.11s} | %{message}%{color:reset}`))
+	logging.SetBackend(logging.NewBackendFormatter(backend, formatter))
+
+	// Configure logging level
+	var logLevel logging.Level
+	switch len(ServerConfig.Verbose) {
+	case 0:
+		logLevel = logging.WARNING
+	case 1:
+		logLevel = logging.INFO
+	default:
+		logLevel = logging.DEBUG
+	}
+	logging.SetLevel(logLevel, "")
+}
+
+// unmarshalFile reads in the specified YAML file at the specified path and unmarshalls it into the given variable
+func unmarshalFile(filename string, out any) error {
+	// Read in the file
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+
+	// Unmarshal the data
+	return yaml.Unmarshal(data, out)
+}
+
+// validate every passed instance of Validatable, stopping at the first non-nil error
+func validate(vs ...Validatable) error {
+	for _, v := range vs {
+		if err := v.Validate(); err != nil {
+			return err
+		}
+	}
 	return nil
 }

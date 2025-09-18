@@ -144,7 +144,7 @@ func InitDB() (*Database, error) {
 
 	// Create a new database instance
 	logger.Infof("Using database dialect: %s", dialect)
-	db := &Database{dialect: dialect, debug: config.ServerConfig.DBDebug, doneConn: make(chan bool, 1)}
+	db := &Database{dialect: dialect, debug: config.ServerConfig.DB.Debug, doneConn: make(chan bool, 1)}
 
 	// Create a logger if debug logging is enabled
 	if db.debug {
@@ -480,7 +480,7 @@ func (db *Database) connect() error {
 	}
 
 	// Configure the database
-	db.db.SetMaxIdleConns(config.ServerConfig.DBIdleConns)
+	db.db.SetMaxIdleConns(config.ServerConfig.DB.MaxIdleConnections)
 
 	// Succeeded
 	logger.Infof("Connected to database version %q", db.Version())
@@ -491,7 +491,7 @@ func (db *Database) connect() error {
 func (db *Database) getAvailableMigrations() ([]string, error) {
 	// Scan the migrations dir for available migration files. Files reside in a subdirectory whose name matches the DB
 	// dialect in use
-	dir := path.Join(config.ServerConfig.DBMigrationPath, string(db.dialect))
+	dir := path.Join(config.ServerConfig.DB.MigrationPath, string(db.dialect))
 	files, err := os.ReadDir(dir)
 	if err != nil {
 		logger.Errorf("Failed to read DB migrations dir %q: %v", dir, err)
@@ -571,7 +571,7 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 	status = "failed"
 
 	// Read in the content of the file
-	fullName := path.Join(config.ServerConfig.DBMigrationPath, string(db.dialect), filename)
+	fullName := path.Join(config.ServerConfig.DB.MigrationPath, string(db.dialect), filename)
 	contents, err := os.ReadFile(fullName)
 	if err != nil {
 		logger.Errorf("Failed to read file %q: %v", fullName, err)

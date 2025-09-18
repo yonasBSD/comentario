@@ -48,7 +48,7 @@ for i; do
             shift
             ;;
         -d)
-            comentario_args="$comentario_args --db-debug"
+            comentario_args="$comentario_args --db.debug"
             shift
             ;;
         -h)
@@ -106,13 +106,13 @@ echo "Using secrets file: $secrets"
 [[ -d "$root_dir/../claro/build" ]] && comentario_args="$comentario_args --plugin-path=$root_dir/../claro/build"
 
 # Start the backend
-((do_e2e)) && comentario_args="$comentario_args --e2e"
+((do_e2e)) && comentario_args="$comentario_args --dev.e2e"
 echo "Starting $build_dir/comentario"
 "$build_dir/comentario" $comentario_args \
     -vv \
     --port=8080 \
     --static-path="$build_dir/frontend" \
-    --db-migration-path="$build_dir/db" \
+    --db.migration-path="$build_dir/db" \
     --template-path="$build_dir/templates" \
     --secrets="$secrets" \
     --base-docs-url="https://edge.docs.comentario.app" \

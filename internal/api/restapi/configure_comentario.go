@@ -11,7 +11,6 @@ import (
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag/cmdutils"
 	"github.com/gorilla/feeds"
 	"github.com/justinas/alice"
 	"github.com/op/go-logging"
@@ -28,14 +27,8 @@ import (
 // logger represents a package-wide logger instance
 var logger = logging.MustGetLogger("restapi")
 
-func configureFlags(api *operations.ComentarioAPI) {
-	api.CommandLineOptionsGroups = []cmdutils.CommandLineOptionsGroup{
-		{
-			ShortDescription: "Server options",
-			LongDescription:  "Server options",
-			Options:          &config.ServerConfig,
-		},
-	}
+func configureFlags(_ *operations.ComentarioAPI) {
+	// Stub
 }
 
 func configureAPI(api *operations.ComentarioAPI) http.Handler {
@@ -60,7 +53,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 	api.Formats().Add("uri", &uri, func(s string) bool { return util.IsValidURL(s, true) })
 
 	// Configure swagger UI
-	if config.ServerConfig.EnableSwaggerUI {
+	if config.ServerConfig.Dev.SwaggerUI {
 		logger.Warningf("Enabling Swagger UI")
 		api.UseSwaggerUI()
 	}
@@ -188,7 +181,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 	api.ServerShutdown = svc.Services.Shutdown
 
 	// If in e2e-testing mode, configure the backend accordingly
-	if config.ServerConfig.E2e {
+	if config.ServerConfig.Dev.E2e {
 		if err := handlers.E2eConfigure(api); err != nil {
 			logger.Fatalf("Failed to configure e2e plugin: %v", err)
 		}
@@ -202,7 +195,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 	)
 
 	// If XSRF protection isn't disabled, add an XSRF handler
-	if config.ServerConfig.DisableXSRF {
+	if config.ServerConfig.Dev.DisableXSRF {
 		logger.Warning("XSRF protection is disabled")
 	} else {
 		chain = chain.Append(xsrfProtectHandler, xsrfCookieHandler)
@@ -241,7 +234,7 @@ func configureServer(_ *http.Server, scheme, _ string) {
 	}
 
 	// Init the e2e handler, if in the e2e testing mode
-	if config.ServerConfig.E2e {
+	if config.ServerConfig.Dev.E2e {
 		if err := handlers.E2eInit(); err != nil {
 			logger.Fatalf("e2e handler init failed: %v", err)
 		}

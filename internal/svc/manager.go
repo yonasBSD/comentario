@@ -312,7 +312,7 @@ func (m *serviceManager) Run() {
 	}
 
 	// Start the websockets service, if enabled
-	if config.ServerConfig.DisableLiveUpdate {
+	if config.ServerConfig.LiveUpdate.Disable {
 		logger.Info("Live update is disabled")
 	} else {
 		logger.Info("Live update is enabled, starting WebSockets service")

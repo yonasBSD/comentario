@@ -57,8 +57,6 @@ spec:
               value: '{{ .Values.comentario.homeContentURL }}'
             - name: SECRETS_FILE
               value: /comentario-secrets/secrets.yaml
-            - name: EMAIL_FROM
-              value: '{{ .Values.comentario.emailFrom }}'
             - name: SUPERUSER
               value: '{{ .Values.comentario.superuser }}'
             {{- if .Values.comentario.logFullIPs }}

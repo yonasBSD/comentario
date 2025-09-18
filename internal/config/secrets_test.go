@@ -51,7 +51,7 @@ func TestOIDCProvider_QualifiedID(t *testing.T) {
 	}
 }
 
-func TestOIDCProvider_validate(t *testing.T) {
+func TestOIDCProvider_Validate(t *testing.T) {
 	ksDisabled := &KeySecret{Disableable: Disableable{Disable: true}}
 	ksValid := &KeySecret{Key: "key123", Secret: "secret567"}
 	tests := []struct {
@@ -76,10 +76,10 @@ func TestOIDCProvider_validate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := tt.cfg
-			if err := c.validate(); (err != nil) != (tt.err != "") {
-				t.Errorf("validate() has error = %v, want %v", err != nil, tt.err != "")
+			if err := c.Validate(); (err != nil) != (tt.err != "") {
+				t.Errorf("Validate() has error = %v, want %v", err != nil, tt.err != "")
 			} else if err != nil && err.Error() != tt.err {
-				t.Errorf("validate() error = %q, want %q", err, tt.err)
+				t.Errorf("Validate() error = %q, want %q", err, tt.err)
 			}
 		})
 	}
@@ -196,7 +196,7 @@ func TestPostgresConfig_enabled(t *testing.T) {
 	}
 }
 
-func TestPostgresConfig_validate(t *testing.T) {
+func TestPostgresConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name string
 		cfg  PostgresConfig
@@ -213,10 +213,10 @@ func TestPostgresConfig_validate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := tt.cfg
-			if err := c.validate(); (err != nil) != (tt.err != "") {
-				t.Errorf("validate() has error = %v, want %v", err != nil, tt.err != "")
+			if err := c.Validate(); (err != nil) != (tt.err != "") {
+				t.Errorf("Validate() has error = %v, want %v", err != nil, tt.err != "")
 			} else if err != nil && err.Error() != tt.err {
-				t.Errorf("validate() error = %q, want %q", err, tt.err)
+				t.Errorf("Validate() error = %q, want %q", err, tt.err)
 			}
 		})
 	}
@@ -260,7 +260,7 @@ func TestSQLite3Config_enabled(t *testing.T) {
 	}
 }
 
-func TestSQLite3Config_validate(t *testing.T) {
+func TestSQLite3Config_Validate(t *testing.T) {
 	tests := []struct {
 		name string
 		cfg  SQLite3Config
@@ -272,10 +272,10 @@ func TestSQLite3Config_validate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := tt.cfg
-			if err := c.validate(); (err != nil) != (tt.err != "") {
-				t.Errorf("validate() has error = %v, want %v", err != nil, tt.err != "")
+			if err := c.Validate(); (err != nil) != (tt.err != "") {
+				t.Errorf("Validate() has error = %v, want %v", err != nil, tt.err != "")
 			} else if err != nil && err.Error() != tt.err {
-				t.Errorf("validate() error = %q, want %q", err, tt.err)
+				t.Errorf("Validate() error = %q, want %q", err, tt.err)
 			}
 		})
 	}
@@ -334,32 +334,35 @@ func TestSMTPServerConfig_enabled(t *testing.T) {
 	}
 }
 
-func TestSMTPServerConfig_validate(t *testing.T) {
+func TestSMTPServerConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name string
 		cfg  SMTPServerConfig
 		err  string
 	}{
-		{"empty             ", SMTPServerConfig{}, ""},
-		{"host only         ", SMTPServerConfig{Host: "foo"}, ""},
-		{"host only         ", SMTPServerConfig{Host: "foo"}, ""},
-		{"host + user       ", SMTPServerConfig{Host: "foo", User: "john"}, ""},
-		{"host + credentials", SMTPServerConfig{Host: "foo", User: "john", Pass: "ouch"}, ""},
-		{"bad encryption    ", SMTPServerConfig{Host: "foo", Encryption: "foul"}, `invalid SMTP encryption: "foul"`},
+		{"empty               ", SMTPServerConfig{}, ""},
+		{"host only           ", SMTPServerConfig{Host: "foo"}, `invalid 'From' email address "": mail: no address`},
+		{"host + good email   ", SMTPServerConfig{Host: "foo", EmailFrom: "foo@bar"}, ""},
+		{"host + bad email    ", SMTPServerConfig{Host: "foo", EmailFrom: "brick"}, `invalid 'From' email address "brick": mail: missing '@' or angle-addr`},
+		{"host + user         ", SMTPServerConfig{Host: "foo", User: "john"}, `invalid 'From' email address "john": mail: missing '@' or angle-addr`},
+		{"host + user@host    ", SMTPServerConfig{Host: "foo", User: "john@foo"}, ""},
+		{"host + creds        ", SMTPServerConfig{Host: "foo", User: "john@boo", Pass: "ouch"}, ""},
+		{"host + creds + email", SMTPServerConfig{Host: "foo", User: "john", Pass: "ouch", EmailFrom: "ash@ashes"}, ""},
+		{"bad encryption      ", SMTPServerConfig{Host: "foo", Encryption: "foul"}, `invalid SMTP encryption: "foul"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := tt.cfg
-			if err := c.validate(); (err != nil) != (tt.err != "") {
-				t.Errorf("validate() has error = %v, want %v", err != nil, tt.err != "")
+			if err := c.Validate(); (err != nil) != (tt.err != "") {
+				t.Errorf("Validate() has error = %v (%v), want %v", err != nil, err, tt.err != "")
 			} else if err != nil && err.Error() != tt.err {
-				t.Errorf("validate() error = %q, want %q", err, tt.err)
+				t.Errorf("Validate() error = %q, want %q", err, tt.err)
 			}
 		})
 	}
 }
 
-func TestFederatedIdPConfig_validate(t *testing.T) {
+func TestFederatedIdPConfig_Validate(t *testing.T) {
 	ksValid := &KeySecret{Key: "key", Secret: "secret"}
 	oidcDisabled := &OIDCProvider{KeySecret: KeySecret{Disableable: Disableable{Disable: true}}, ID: "foo"}
 	oidcIDMissing := &OIDCProvider{KeySecret: *ksValid}
@@ -380,10 +383,10 @@ func TestFederatedIdPConfig_validate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := FederatedIdPConfig{OIDC: tt.oidc}
-			if err := c.validate(); (err != nil) != (tt.err != "") {
-				t.Errorf("validate() has error = %v, want %v", err != nil, tt.err != "")
+			if err := c.Validate(); (err != nil) != (tt.err != "") {
+				t.Errorf("Validate() has error = %v, want %v", err != nil, tt.err != "")
 			} else if err != nil && err.Error() != tt.err {
-				t.Errorf("validate() error = %q, want %q", err, tt.err)
+				t.Errorf("Validate() error = %q, want %q", err, tt.err)
 			}
 		})
 	}

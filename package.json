@@ -44,5 +44,5 @@
         "typescript-eslint": "^8.43.0",
         "yamljs": "^0.3.0"
     },
-    "packageManager": "yarn@4.9.4"
+    "packageManager": "yarn@4.10.1"
 }

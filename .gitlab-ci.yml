@@ -185,10 +185,10 @@ build:
     # Start the e2e backend
     - ./dist/comentario_linux_amd64/comentario -vv
           --no-color
-          --e2e
+          --dev.e2e
           --port=8080
           --static-path=build/frontend
-          --db-migration-path=db
+          --db.migration-path=db
           --template-path=templates
           --secrets=$SECRETS_FILE
           --base-docs-url="https://edge.docs.comentario.app"
@@ -436,7 +436,6 @@ deploy-dev:
         --set "image.tag=$VERSION"
         --set "comentario.baseDocsUrl=https://edge.docs.comentario.app/"
         --set "comentario.homeContentURL=https://edge.docs.comentario.app/en/embed/edge-front-page/"
-        --set "comentario.emailFrom=noreply@comentario.app"
         --set "comentario.secretName=comentario-edge-secrets"
         --set "ingress.host=$ENV_HOST"
         --wait
@@ -483,7 +482,6 @@ deploy-tag:
         --set "clusterIssuer=letsencrypt-prod"
         --set "image.repository=$CI_REGISTRY_IMAGE"
         --set "image.tag=$VERSION"
-        --set "comentario.emailFrom=noreply@comentario.app"
         --set "comentario.secretName=comentario-app-secrets"
         --set "ingress.host=$ENV_HOST"
         --wait

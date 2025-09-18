@@ -5,11 +5,9 @@ package main
 
 import (
 	"embed"
-	"errors"
-	"os"
+	"encoding/json"
 
 	"github.com/go-openapi/loads"
-	"github.com/jessevdk/go-flags"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/api/restapi"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations"
@@ -41,17 +39,22 @@ func main() {
 	}
 
 	// Create new service API
-	apiInstance := operations.NewComentarioAPI(swaggerSpec)
-	server := restapi.NewServer(apiInstance)
+	server := restapi.NewServer(operations.NewComentarioAPI(swaggerSpec))
 	defer util.LogError(server.Shutdown, "server.Shutdown()")
 
-	// Configure command-line options
-	if err := parseCLI(apiInstance, server, swaggerSpec.Spec().Info.Description); err != nil {
+	// Load configurations
+	if err := config.Load(server); err != nil {
 		logger.Fatalf("Failed to post-process configuration: %v", err)
 	}
 
 	// Link the translations to the embedded filesystem
 	config.I18nFS = &i18nFS
+
+	// Log the currently used server config
+	if logger.IsEnabledFor(logging.INFO) {
+		jc, _ := json.MarshalIndent(config.ServerConfig, "", "    ")
+		logger.Infof("Using configuration:\n%s", jc)
+	}
 
 	// Load and init plugins. It has to happen *before* API configuration and service initialisation, because they take
 	// plugin configs into account
@@ -69,67 +72,4 @@ func main() {
 	if err := server.Serve(); err != nil {
 		logger.Fatalf("Serve() failed: %v", err)
 	}
-}
-
-// parseCLI parses the command-line flags
-func parseCLI(api *operations.ComentarioAPI, server *restapi.Server, desc string) error {
-	parser := flags.NewParser(server, flags.Default)
-	parser.ShortDescription = util.ApplicationName
-	parser.LongDescription = desc
-	server.ConfigureFlags()
-	for _, optsGroup := range api.CommandLineOptionsGroups {
-		_, err := parser.AddGroup(optsGroup.ShortDescription, optsGroup.LongDescription, optsGroup.Options)
-		if err != nil {
-			logger.Fatal(err)
-		}
-	}
-
-	// Parse the command line
-	if _, err := parser.Parse(); err != nil {
-		code := 1
-		var fe *flags.Error
-		if errors.As(err, &fe) {
-			if errors.Is(fe.Type, flags.ErrHelp) {
-				code = 0
-			}
-		}
-		os.Exit(code)
-	}
-
-	// Process config file, if any
-	if fn := config.ServerConfig.ConfigFile; fn != "" {
-		if err := config.UnmarshalConfigFile(fn, &config.ServerConfig); err != nil {
-			logger.Fatalf("Failed to load configuration file %q: %v", fn, err)
-		}
-	}
-
-	// Configure logging
-	setupLogging()
-
-	// Post-process the config
-	return config.PostProcess()
-}
-
-// setupLogging set the correct logging level and format
-func setupLogging() {
-	// Create a custom backend to get rid of the default date/time format configured in the default backend
-	backend := logging.NewLogBackend(os.Stdout, "", 0)
-	formatter := logging.MustStringFormatter(
-		util.If(
-			config.ServerConfig.NoLogColours,
-			`%{time:2006-01-02 15:04:05.000} %{level:-5.5s} %{module:-11.11s} | %{message}`,
-			`%{color}%{time:2006-01-02 15:04:05.000} %{color:bold}%{level:-5.5s}%{color:reset} %{color}%{module:-11.11s} | %{message}%{color:reset}`))
-	logging.SetBackend(logging.NewBackendFormatter(backend, formatter))
-
-	// Configure logging level
-	var logLevel logging.Level
-	switch len(config.ServerConfig.Verbose) {
-	case 0:
-		logLevel = logging.WARNING
-	case 1:
-		logLevel = logging.INFO
-	default:
-		logLevel = logging.DEBUG
-	}
-	logging.SetLevel(logLevel, "")
 }

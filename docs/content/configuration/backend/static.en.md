@@ -42,6 +42,13 @@ Below is a list of available command-line options, with their environment equiva
 `-h`, `--help`
 : Show help message (option summary) and exit.
 
+`-c`, `--config`
+: Path to a YAML file to load the configuration from. If provided, overrides other configuration parameters specified via the command line or environment variables.
+
+`--secrets`=VALUE, `$SECRETS_FILE`
+: Path to YAML file with [secrets](secrets).
+: *Default value:* `secrets.yaml`
+
 `--cleanup-timeout`=VALUE
 : Grace period for which to wait before killing idle connections.
 : *Default value:* `10s`
@@ -109,38 +116,13 @@ Below is a list of available command-line options, with their environment equiva
 : Static file CDN URL.
 : *Default value:* The [base URL](/kb/base-url)
 
-`--email-from`=VALUE, `$EMAIL_FROM`
-: 'From' address in sent emails.
-: *Default value:* SMTP username (`smtpServer.username` [secret](secrets) value)
-
-`--db-idle-conns`=VALUE, `$DB_MAX_IDLE_CONNS`
-: Maximum number of idle DB connections.
-: *Default value:* `50`
-
-`--disable-xsrf`
-: Disable XSRF protection. This option is meant for development purposes only; each production environment should have XSRF protection activated.
-
-`--enable-swagger-ui`
-: Enable Swagger UI at `/api/docs`.
-
 `--static-path`=VALUE, `$STATIC_PATH`
 : Path to static files.
 : *Default value:* `.`
 
-`--db-migration-path`=VALUE, `$DB_MIGRATION_PATH`
-: Path to DB migration files.
-: *Default value:* `.`
-
-`--db-debug`
-: Enable database debug logging. This option is meant for development purposes only.
-
 `--template-path`=VALUE, `$TEMPLATE_PATH`
 : Path to template files.
 : *Default value:* `.`
-
-`--secrets`=VALUE, `$SECRETS_FILE`
-: Path to YAML file with [secrets](secrets).
-: *Default value:* `secrets.yaml`
 
 `--superuser`=VALUE, `$SUPERUSER`
 : UUID or email of a user to become a [superuser](/kb/permissions/superuser).
@@ -154,23 +136,48 @@ Below is a list of available command-line options, with their environment equiva
 `--gitlab-url`=VALUE, `$GITLAB_URL`
 : Custom GitLab URL for authentication.
 
-`--no-live-update`, `$NO_LIVE_UPDATE`
-: Disable [live updates](/kb/live-update) via WebSockets.
-
-`--no-page-view-stats`, `$NO_PAGE_VIEW_STATS`
-: Disable page view statistics gathering and reporting.
-
-`--stats-max-days`, `$STATS_MAX_DAYS`
-: Statistics retention and reporting period, in days.
-: *Default value:* `30`
-
 `--max-import-file-size`, `$MAX_IMPORT_FILE_SIZE`
 : Maximum import file size. This can be either a number of bytes, or a number followed by a unit (`B`=bytes, `KB`=kilobytes, `MB`=megabytes etc.).
 : *Default value:* `10MiB`
 
-`--ws-max-clients`=VALUE, `$WS_MAX_CLIENTS`
+### Database options
+
+`--db.migration-path`=VALUE, `$DB_MIGRATION_PATH`
+: Path to DB migration files.
+: *Default value:* `./db`
+
+`--db.max-idle-conns`=VALUE, `$DB_MAX_IDLE_CONNS`
+: Maximum number of idle DB connections.
+: *Default value:* `10`
+
+`--db.debug`
+: Enable database debug logging (meant for development purposes).
+
+### Statistics options
+
+`--stats.disable-page-views`, `$STATS_DISABLE_PAGE_VIEWS`
+: Disable page view statistics gathering and reporting.
+
+`--stats.max-days`, `$STATS_MAX_DAYS`
+: Statistics retention and reporting period, in days.
+: *Default value:* `30`
+
+### [Live update](/kb/live-update) options
+
+`--liveUpdate.disable`, `$NO_LIVE_UPDATE`
+: Disable [live updates](/kb/live-update) via WebSockets.
+
+`--liveUpdate.max-clients`=VALUE, `$WS_MAX_CLIENTS`
 : Maximum number of WebSocket clients available for [](/kb/live-update).
 : *Default value:* `10000`
 
-`--e2e`
+### Development options
+
+`--dev.disable-xsrf`
+: Disable XSRF protection. This option is meant for development purposes only; each production environment should have XSRF protection activated.
+
+`--dev.swagger-ui`
+: Enable Swagger UI at `/api/docs`.
+
+`--dev.e2e`
 : Start server in the end-to-end testing mode. This option is meant for development purposes only.

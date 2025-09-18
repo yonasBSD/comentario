@@ -3,6 +3,8 @@ package svc
 import (
 	"database/sql"
 	"fmt"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -10,7 +12,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/util"
-	"time"
 )
 
 // StatsService is a service interface for dealing with stats
@@ -140,7 +141,7 @@ func (svc *statsService) GetDailyViewCounts(isSuperuser bool, userID, domainID *
 	logger.Debugf("statsService.GetDailyViewCounts(%v, %s, %s, %d)", isSuperuser, userID, domainID, numDays)
 
 	// Return a nil slice unless stats gathering is enabled
-	if config.ServerConfig.DisablePageViewStats {
+	if config.ServerConfig.Stats.DisablePageViews {
 		return nil, nil
 	}
 
@@ -177,7 +178,7 @@ func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, doma
 	logger.Debugf("statsService.GetTopPages(%v, %q, %s, %s, %d, %d)", isSuperuser, prop, userID, domainID, numDays, num)
 
 	// Return a nil slice unless stats gathering is enabled
-	if config.ServerConfig.DisablePageViewStats {
+	if config.ServerConfig.Stats.DisablePageViews {
 		return nil, nil
 	}
 
@@ -272,7 +273,7 @@ func (svc *statsService) GetViewStats(isSuperuser bool, dimension string, userID
 	logger.Debugf("statsService.GetViewStats(%v, %q, %s, %s, %d)", isSuperuser, dimension, userID, domainID, numDays)
 
 	// Return a nil slice unless stats gathering is enabled
-	if config.ServerConfig.DisablePageViewStats {
+	if config.ServerConfig.Stats.DisablePageViews {
 		return nil, nil
 	}
 
@@ -545,8 +546,8 @@ func addStatsOwnedDomainFilter(q *goqu.SelectDataset, userID *uuid.UUID) *goqu.S
 // getStatsStartDate returns a corrected number of stats days and the corresponding start date
 func getStatsStartDate(numDays uint64) (uint64, time.Time) {
 	// Correct the number of days if needed
-	if numDays > config.ServerConfig.StatsMaxDays {
-		numDays = config.ServerConfig.StatsMaxDays
+	if numDays > config.ServerConfig.Stats.MaxDays {
+		numDays = config.ServerConfig.Stats.MaxDays
 	}
 
 	// Start date is today minus (numDays-1)

@@ -135,7 +135,7 @@ func (v *verifier) DomainSSOConfig(domain *data.Domain) *exmodels.Error {
 		exmodels.ErrorSSOMisconfigured.WithDetails("SSO URL is missing")
 
 		// Verify SSO URL is valid and secure (allow insecure in e2e-testing mode)
-	} else if _, err := util.ParseAbsoluteURL(domain.SSOURL, config.ServerConfig.E2e, false); err != nil {
+	} else if _, err := util.ParseAbsoluteURL(domain.SSOURL, config.ServerConfig.Dev.E2e, false); err != nil {
 		exmodels.ErrorSSOMisconfigured.WithDetails(err.Error())
 
 		// Verify SSO secret is encoded properly
