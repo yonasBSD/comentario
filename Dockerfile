@@ -25,6 +25,10 @@ RUN ls -lAF /comentario/ && \
     test -d /comentario/frontend/en/images && \
     test -s /comentario/frontend/en/index.html
 
+ENV HOST=0.0.0.0 \
+    PORT=80 \
+    STATIC_PATH=./frontend
+
 WORKDIR /comentario/
 ENTRYPOINT ["/comentario/comentario"]
-CMD ["--host=0.0.0.0", "--port=80", "-v"]
+CMD ["-v"]
