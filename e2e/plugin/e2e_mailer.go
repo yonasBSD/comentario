@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+
 	"gitlab.com/comentario/comentario/internal/intf"
 )
 
@@ -23,7 +26,7 @@ func (m *e2eMailer) addFailure(email string) {
 	m.failEmail[email] = true
 }
 
-func (m *e2eMailer) Mail(replyTo, recipient, subject, htmlMessage string, embedFiles ...string) error {
+func (m *e2eMailer) Mail(replyTo, recipient, subject, htmlMessage string, embedFiles map[string][]byte) error {
 	// Verify if the email "sending" must fail
 	failure := m.failEmail[recipient]
 
@@ -34,7 +37,7 @@ func (m *e2eMailer) Mail(replyTo, recipient, subject, htmlMessage string, embedF
 			"To":      recipient,
 			"Subject": subject,
 		},
-		EmbedFiles: embedFiles,
+		EmbedFiles: slices.Collect(maps.Keys(embedFiles)),
 		Body:       htmlMessage,
 		Succeeded:  !failure,
 	}

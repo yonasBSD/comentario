@@ -3,13 +3,14 @@ package svc
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/hashicorp/go-version"
-	"gitlab.com/comentario/comentario/internal/intf"
-	"gitlab.com/comentario/comentario/internal/util"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/hashicorp/go-version"
+	"gitlab.com/comentario/comentario/internal/intf"
+	"gitlab.com/comentario/comentario/internal/util"
 )
 
 // releaseMetadata represents GitLab release information and implements intf.ReleaseMetadata
@@ -56,6 +57,11 @@ func (svc *versionService) DBVersion() string {
 }
 
 func (svc *versionService) Init(curVersion, buildDate string) {
+	fmt.Println(" ,-.                   .                  _")
+	fmt.Println("/                      |           •    ( * )")
+	fmt.Println("|    ,-. ;-.-. ,-. ;-. |-  ,-: ;-. . ,-. `,'")
+	fmt.Println("\\    | | | | | |-' | | |   | | |   | | |")
+	fmt.Println(" `-' `-' ' ' ' `-' ' ' `-' `-` '   ' `-'")
 	fmt.Printf("Comentario server, version %s, built %s\n", curVersion, buildDate)
 
 	svc.cur = curVersion

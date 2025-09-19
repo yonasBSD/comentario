@@ -50,8 +50,6 @@ archives:
       - README.md
       - src: build/frontend
         dst: frontend
-      - db
-      - templates
       - src: resources/etc
         dst: etc
   - id: comentario-static-tarball
@@ -65,8 +63,6 @@ archives:
       - README.md
       - src: build/frontend
         dst: frontend
-      - db
-      - templates
       - src: resources/etc
         dst: etc
 
@@ -109,10 +105,6 @@ nfpms:
     conflicts: []
     bindir: /usr/bin
     contents:
-      - src: db
-        dst: /usr/lib/comentario/db
-      - src: templates
-        dst: /usr/lib/comentario/templates
       - src: build/frontend
         dst: /usr/lib/comentario/frontend
       - src: resources/etc

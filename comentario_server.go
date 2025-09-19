@@ -1,11 +1,10 @@
 package main
 
 //go:generate rm -rf internal/api/models internal/api/restapi/operations
-//go:generate swagger generate server --exclude-main --name Comentario --target internal/api --spec ./resources/swagger/swagger.yml --principal gitlab.com/comentario/comentario/internal/data.User
+//go:generate swagger generate server --exclude-main --flag-strategy=flag --name Comentario --target internal/api --spec ./resources/swagger/swagger.yml --principal gitlab.com/comentario/comentario/internal/data.User
 
 import (
 	"embed"
-	"encoding/json"
 
 	"github.com/go-openapi/loads"
 	"github.com/op/go-logging"
@@ -28,33 +27,19 @@ var (
 //go:embed resources/i18n/*.yaml
 var i18nFS embed.FS // Translations
 
+//go:embed resources/db
+var dbMigrationsFS embed.FS // DB migrations
+
+//go:embed all:resources/templates
+var templatesFS embed.FS // Templates
+
 func main() {
-	// Init the version service
-	svc.Services.VersionService().Init(version, date)
+	// Initialise the config
+	initConfig()
 
-	// Load the embedded Swagger file
-	swaggerSpec, err := loads.Analyzed(restapi.SwaggerJSON, "")
-	if err != nil {
-		logger.Fatal(err)
-	}
-
-	// Create new service API
-	server := restapi.NewServer(operations.NewComentarioAPI(swaggerSpec))
+	// Create a new server
+	server := createServer()
 	defer util.LogError(server.Shutdown, "server.Shutdown()")
-
-	// Load configurations
-	if err := config.Load(server); err != nil {
-		logger.Fatalf("Failed to post-process configuration: %v", err)
-	}
-
-	// Link the translations to the embedded filesystem
-	config.I18nFS = &i18nFS
-
-	// Log the currently used server config
-	if logger.IsEnabledFor(logging.INFO) {
-		jc, _ := json.MarshalIndent(config.ServerConfig, "", "    ")
-		logger.Infof("Using configuration:\n%s", jc)
-	}
 
 	// Load and init plugins. It has to happen *before* API configuration and service initialisation, because they take
 	// plugin configs into account
@@ -72,4 +57,57 @@ func main() {
 	if err := server.Serve(); err != nil {
 		logger.Fatalf("Serve() failed: %v", err)
 	}
+}
+
+// initConfig initialises server configuration
+func initConfig() {
+	// Link the embedded filesystem resources
+	config.I18nFS = &i18nFS
+	config.DBMigrationsFS = &dbMigrationsFS
+	config.TemplatesFS = &templatesFS
+
+	// Init the version service
+	svc.Services.VersionService().Init(version, date)
+
+	// Load configurations
+	if err := config.Load(); err != nil {
+		logger.Fatalf("Failed to load config: %v", err)
+	}
+
+	// Log the currently used server config
+	logger.Infof("Using configuration:\n%s", config.ServerConfig)
+}
+
+// createServer instantiates and configures a new API server
+func createServer() *restapi.Server {
+	// Load the embedded Swagger file
+	swaggerSpec, err := loads.Analyzed(restapi.SwaggerJSON, "")
+	if err != nil {
+		logger.Fatal(err)
+	}
+
+	// Create new service API and a new API server
+	server := restapi.NewServer(operations.NewComentarioAPI(swaggerSpec))
+
+	// Configure the server
+	c := config.ServerConfig
+	server.CleanupTimeout = c.CleanupTimeout
+	server.GracefulTimeout = c.GracefulTimeout
+	server.MaxHeaderSize = c.MaxHeaderSize
+	server.Host = c.Host
+	server.Port = c.Port
+	server.ListenLimit = c.MaxListen
+	server.KeepAlive = c.KeepAlive
+	server.ReadTimeout = c.ReadTimeout
+	server.WriteTimeout = c.WriteTimeout
+	server.TLSHost = c.TLS.Host
+	server.TLSPort = c.TLS.Port
+	server.TLSCertificate = string(c.TLS.Certificate)
+	server.TLSCertificateKey = string(c.TLS.CertificateKey)
+	server.TLSCACertificate = string(c.TLS.CACertificate)
+	server.TLSListenLimit = c.TLS.MaxListen
+	server.TLSKeepAlive = c.TLS.KeepAlive
+	server.TLSReadTimeout = c.TLS.ReadTimeout
+	server.TLSWriteTimeout = c.TLS.WriteTimeout
+	return server
 }

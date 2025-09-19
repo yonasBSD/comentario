@@ -2,6 +2,8 @@ package config
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/providers/facebook"
 	"github.com/markbates/goth/providers/github"
@@ -11,7 +13,6 @@ import (
 	"github.com/markbates/goth/providers/twitter"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/data"
-	"strings"
 )
 
 // FederatedIdProviders accumulates information about all supported ID providers
@@ -89,33 +90,25 @@ func githubOauthConfigure() {
 	)
 }
 
-// gitlabEndpointURL returns a (custom) GitLab URL for the given path (which must start with a '/')
-func gitlabEndpointURL(path string) string {
-	return strings.TrimSuffix(ServerConfig.GitLabURL, "/") + path
-}
-
 // gitlabOauthConfigure configures federated authentication via GitLab
 func gitlabOauthConfigure() {
-	if !SecretsConfig.IdP.GitLab.Usable() {
+	c := &SecretsConfig.IdP.GitLab
+	if !c.Usable() {
 		logger.Debug("GitLab auth isn't configured or enabled")
 		return
 	}
 
-	logger.Infof("Registering GitLab OAuth2 provider for client %s", SecretsConfig.IdP.GitLab.Key)
-
-	// Customise the endpoint, if a custom GitLab URL is given
-	if ServerConfig.GitLabURL != "" {
-		gitlab.AuthURL = gitlabEndpointURL("/oauth/authorize")
-		gitlab.TokenURL = gitlabEndpointURL("/oauth/token")
-		gitlab.ProfileURL = gitlabEndpointURL("/api/v4/user")
+	if c.URL == "" {
+		logger.Infof("Registering GitLab OAuth2 provider for client %s", c.Key)
+	} else {
+		// Customise the endpoint when a custom GitLab URL is given
+		u := strings.TrimSuffix(c.URL, "/")
+		gitlab.AuthURL = u + "/oauth/authorize"
+		gitlab.TokenURL = u + "/oauth/token"
+		gitlab.ProfileURL = u + "/api/v4/user"
+		logger.Infof("Registering GitLab OAuth2 provider for client %s and URL %q", c.Key, c.URL)
 	}
-	goth.UseProviders(
-		gitlab.New(
-			SecretsConfig.IdP.GitLab.Key,
-			SecretsConfig.IdP.GitLab.Secret,
-			oauthCallbackURL("gitlab"),
-			"read_user"),
-	)
+	goth.UseProviders(gitlab.New(c.Key, c.Secret, oauthCallbackURL("gitlab"), "read_user"))
 }
 
 // googleOauthConfigure configures federated authentication via Google

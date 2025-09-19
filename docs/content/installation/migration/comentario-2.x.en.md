@@ -47,7 +47,7 @@ And if you start it with the `-v` command-line switch, you should have seen the 
 
 ```
 2023/08/20 11:49:38 INFO  persistence Connected to database
-2023/08/20 11:49:38 INFO  persistence Discovered 1 database migrations in /comentario/db
+2023/08/20 11:49:38 INFO  persistence Discovered 1 database migrations in resources/db/postgres
 2023/08/20 11:49:38 INFO  persistence 0 migrations already installed
 2023/08/20 11:49:38 INFO  persistence Successfully installed 1 migrations
 ```

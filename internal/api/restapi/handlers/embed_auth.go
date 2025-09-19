@@ -162,7 +162,7 @@ func EmbedAuthSignup(params api_embed.EmbedAuthSignupParams) middleware.Responde
 	user := data.NewUser(email, data.TrimmedString(params.Body.Name)).
 		WithLangFromReq(params.HTTPRequest).
 		WithPassword(data.PasswordPtrToString(params.Body.Password)).
-		WithSignup(params.HTTPRequest, data.URIPtrToString(params.Body.URL), !config.ServerConfig.LogFullIPs).
+		WithSignup(params.HTTPRequest, data.URIPtrToString(params.Body.URL), !config.ServerConfig.Logging.FullIPs).
 		WithWebsiteURL(string(params.Body.WebsiteURL))
 
 	// If no operational mailer is configured, or confirmation is switched off in the config, mark the user confirmed

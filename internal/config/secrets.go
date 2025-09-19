@@ -45,6 +45,12 @@ func (c *KeySecret) Usable() bool {
 	return !c.Disable && c.Key != "" && c.Secret != ""
 }
 
+// KeySecretURL is an extension to KeySecret that is also capable of holding a URL
+type KeySecretURL struct {
+	KeySecret `yaml:",inline"`
+	URL       string `yaml:"url"` //  Server URL
+}
+
 // APIKey is a record containing an API key
 type APIKey struct {
 	Disableable `yaml:",inline"`
@@ -53,11 +59,10 @@ type APIKey struct {
 
 // OIDCProvider stores OIDC provider configuration
 type OIDCProvider struct {
-	KeySecret `yaml:",inline"`
-	ID        string   `yaml:"id"`     // Unique provider ID, e.g. "keycloak"
-	Name      string   `yaml:"name"`   // Provider display name, e.g. "Keycloak"
-	URL       string   `yaml:"url"`    // OIDC server URL
-	Scopes    []string `yaml:"scopes"` // Additional scopes to request
+	KeySecretURL `yaml:",inline"`
+	ID           string   `yaml:"id"`     // Unique provider ID, e.g. "keycloak"
+	Name         string   `yaml:"name"`   // Provider display name, e.g. "Keycloak"
+	Scopes       []string `yaml:"scopes"` // Additional scopes to request
 }
 
 // QualifiedID returns the provider's ID prepended with the common OIDC prefix
@@ -299,7 +304,7 @@ func (c *SMTPServerConfig) Validate() error {
 type FederatedIdPConfig struct {
 	Facebook KeySecret      `yaml:"facebook"` // Facebook auth config
 	GitHub   KeySecret      `yaml:"github"`   // GitHub auth config
-	GitLab   KeySecret      `yaml:"gitlab"`   // GitLab auth config
+	GitLab   KeySecretURL   `yaml:"gitlab"`   // GitLab auth config
 	Google   KeySecret      `yaml:"google"`   // Google auth config
 	Twitter  KeySecret      `yaml:"twitter"`  // Twitter auth config
 	OIDC     []OIDCProvider `yaml:"oidc"`     // OIDC provider specs

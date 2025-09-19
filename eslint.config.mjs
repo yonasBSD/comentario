@@ -1,20 +1,20 @@
 // @ts-check
 import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
+import tsESLint from 'typescript-eslint';
 import angular from 'angular-eslint';
 import pluginNoOnlyTests from 'eslint-plugin-no-only-tests';
 import pluginMocha from 'eslint-plugin-mocha';
 import pluginCypress from 'eslint-plugin-cypress/flat';
 
-export default tseslint.config(
+export default tsESLint.config(
     // Frontend Typescript
     {
         files: ['frontend/**/*.ts'],
         ignores: ['frontend/generated-api/**'],
         extends: [
             eslint.configs.recommended,
-            ...tseslint.configs.recommended,
-            ...tseslint.configs.stylistic,
+            ...tsESLint.configs.recommended,
+            ...tsESLint.configs.stylistic,
             ...angular.configs.tsRecommended,
         ],
         processor: angular.processInlineTemplates,
@@ -62,8 +62,8 @@ export default tseslint.config(
         files: ['embed/**/*.ts'],
         extends: [
             eslint.configs.recommended,
-            ...tseslint.configs.recommended,
-            ...tseslint.configs.stylistic,
+            ...tsESLint.configs.recommended,
+            ...tsESLint.configs.stylistic,
         ],
         plugins: {
             pluginNoOnlyTests,
@@ -83,8 +83,8 @@ export default tseslint.config(
         files: ['cypress/**/*.ts'],
         extends: [
             eslint.configs.recommended,
-            ...tseslint.configs.recommended,
-            ...tseslint.configs.stylistic,
+            ...tsESLint.configs.recommended,
+            ...tsESLint.configs.stylistic,
         ],
         plugins: {
             pluginMocha,

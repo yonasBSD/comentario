@@ -4,14 +4,14 @@ import (
 	"bytes"
 	"encoding/hex"
 	"fmt"
-	"gitlab.com/comentario/comentario/internal/config"
-	"gitlab.com/comentario/comentario/internal/data"
-	"gitlab.com/comentario/comentario/internal/util"
 	"html/template"
-	"os"
 	"path"
 	"reflect"
 	"sync"
+
+	"gitlab.com/comentario/comentario/internal/config"
+	"gitlab.com/comentario/comentario/internal/data"
+	"gitlab.com/comentario/comentario/internal/util"
 )
 
 type MailNotificationKind string
@@ -116,7 +116,11 @@ func (svc *mailService) SendCommentNotification(kind MailNotificationKind, recip
 	}
 
 	// Send out a notification email
-	return svc.sendFromTemplate(lang, "", recipient.Email, subject, "comment-notification.gohtml", params)
+	err := svc.sendFromTemplate(lang, "", recipient.Email, subject, "comment-notification.gohtml", params)
+	if err != nil {
+		logger.Warningf("Failed to send comment notification to %s: %v", recipient, err)
+	}
+	return err
 }
 
 func (svc *mailService) SendConfirmEmail(user *data.User, token *data.Token) error {
@@ -236,9 +240,9 @@ func (svc *mailService) execTemplateFile(lang, name string, data map[string]any)
 func (svc *mailService) parseTemplateFiles(t *template.Template, names ...string) error {
 	// Read the files
 	for _, name := range names {
-		s, err := os.ReadFile(path.Join(config.ServerConfig.TemplatePath, name))
+		d, err := config.TemplatesFS.ReadFile(path.Join(config.EmbedTemplatePath, name))
 		if err == nil {
-			_, err = t.Parse(string(s))
+			_, err = t.Parse(string(d))
 		}
 		if err != nil {
 			return err
@@ -247,36 +251,36 @@ func (svc *mailService) parseTemplateFiles(t *template.Template, names ...string
 	return nil
 }
 
-// send an email and log the outcome
-func (svc *mailService) send(replyTo, recipient, subject, htmlMessage string, embedFiles ...string) error {
+// send an email
+func (svc *mailService) send(replyTo, recipient, subject, htmlMessage string, embedFiles map[string][]byte) error {
 	logger.Debugf("mailService.send(%q, %q, %q, [%d files])", replyTo, recipient, subject, len(embedFiles))
 
 	// Send a new mail
-	err := util.TheMailer.Mail(replyTo, recipient, subject, htmlMessage, embedFiles...)
-	if err != nil {
-		logger.Warningf("Failed to send email to %q: %v", recipient, err)
-	} else {
-		logger.Debugf("Successfully sent an email to %q", recipient)
+	if err := util.TheMailer.Mail(replyTo, recipient, subject, htmlMessage, embedFiles); err != nil {
+		return fmt.Errorf("failed to send email to %q: %w", recipient, err)
 	}
-	return err
+
+	logger.Debugf("Successfully sent an email to %q", recipient)
+	return nil
 }
 
-// sendFromTemplate sends an email from the provided template and logs the outcome
+// sendFromTemplate sends an email from the provided template
 func (svc *mailService) sendFromTemplate(lang, replyTo, recipient, subject, templateFile string, templateData map[string]any) error {
 	logger.Debugf("mailService.sendFromTemplate(%q, %q, %q, %q, ...)", replyTo, recipient, subject, templateFile)
 
 	// Load and execute the template
 	body, err := svc.execTemplateFile(lang, templateFile, templateData)
 	if err != nil {
-		logger.Errorf("Failed to execute HTML template file %q: %v", templateFile, err)
-		return err
+		return fmt.Errorf("failed to execute HTML template file %q: %v", templateFile, err)
+	}
+
+	// Load the logo
+	logoFN := path.Join(config.EmbedTemplatePath, "images", "logo.png")
+	logo, err := config.TemplatesFS.ReadFile(logoFN)
+	if err != nil {
+		return fmt.Errorf("failed to load logo from file %q: %w", logoFN, err)
 	}
 
 	// Send the mail, prepending the subject with the app name and embedding the logo
-	return svc.send(
-		replyTo,
-		recipient,
-		"Comentario: "+subject,
-		body,
-		path.Join(config.ServerConfig.TemplatePath, "images", "logo.png"))
+	return svc.send(replyTo, recipient, "Comentario: "+subject, body, map[string][]byte{logoFN: logo})
 }

@@ -39,8 +39,8 @@ type Mailer interface {
 	//  - recipient:   email address/name of the recipient.
 	//  - subject:     email subject.
 	//  - htmlMessage: email text in the HTML format.
-	//  - embedFiles:  files to be embedded in the email
-	Mail(replyTo, recipient, subject, htmlMessage string, embedFiles ...string) error
+	//  - embedFiles:  filename-indexed map of binary data to be embedded in the email as files
+	Mail(replyTo, recipient, subject, htmlMessage string, embedFiles map[string][]byte) error
 }
 
 // PathRegistry represents a list of paths. Each path entry assumes anything below it (i.e. starting with it) matches,

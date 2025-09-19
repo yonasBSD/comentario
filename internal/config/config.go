@@ -2,12 +2,15 @@ package config
 
 import (
 	"embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/go-openapi/runtime/flagext"
 	"github.com/jessevdk/go-flags"
@@ -16,23 +19,62 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+const (
+	EmbedDBMigrationPath = "resources/db"        // Base path to DB migrations in the embedded filesystem
+	EmbedTemplatePath    = "resources/templates" // Base path to templates in the embedded filesystem
+)
+
 // Validatable allows to validate the given instance
 type Validatable interface {
 	Validate() error
 }
 
+// LoggingConfiguration stores logging configuration
+type LoggingConfiguration struct {
+	Level    string `long:"level"    yaml:"level"   description:"Log verbosity level"      env:"LEVEL"    default:"warning" choice:"warning" choice:"info" choice:"debug"`
+	NoColour bool   `long:"no-color" yaml:"noColor" description:"Disable log colouring"    env:"NO_COLOR"`
+	FullIPs  bool   `long:"full-ips" yaml:"fullIPs" description:"Log IP addresses in full" env:"FULL_IPS"`
+}
+
+// Validate the configuration
+func (c *LoggingConfiguration) Validate() error {
+	levels := []string{"warning", "info", "debug"}
+	if slices.Index(levels, c.Level) < 0 {
+		return fmt.Errorf("invalid log.level %q. Allowed values are: %v", c.Level, levels)
+	}
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// TLSConfiguration stores TLS server configuration
+type TLSConfiguration struct {
+	Host           string         `long:"host"          yaml:"host"           description:"IP to listen on for TLS (default: value of host)"  env:"HOST"`
+	Port           int            `long:"port"          yaml:"port"           description:"Port to listen on for TLS (default: random value)" env:"PORT"`
+	Certificate    flags.Filename `long:"certificate"   yaml:"certificate"    description:"Certificate to use for TLS"                        env:"CERTIFICATE"`
+	CertificateKey flags.Filename `long:"key"           yaml:"certificateKey" description:"Private key to use for TLS"                        env:"PRIVATE_KEY"`
+	CACertificate  flags.Filename `long:"ca"            yaml:"CACertificate"  description:"Certificate authority file for mutual TLS auth"    env:"CA_CERTIFICATE"`
+	MaxListen      int            `long:"maxListen"     yaml:"maxListen"      description:"Max. number of outstanding TLS requests"           env:"MAX_LISTEN"`
+	KeepAlive      time.Duration  `long:"keep-alive"    yaml:"keepAlive"      description:"TCP keepalive timeout on accepted connections"     env:"KEEP_ALIVE"`
+	ReadTimeout    time.Duration  `long:"read-timeout"  yaml:"readTimeout"    description:"Max. duration before request read times out"       env:"READ_TIMEOUT"`
+	WriteTimeout   time.Duration  `long:"write-timeout" yaml:"writeTimeout"   description:"Max. duration before response write times out"     env:"WRITE_TIMEOUT"`
+}
+
+// Validate the configuration
+func (c *TLSConfiguration) Validate() error {
+	return nil
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 // DBConfiguration stores database configuration
 type DBConfiguration struct {
-	MigrationPath      string `long:"migration-path" yaml:"migrationPath" description:"Path to DB migration files"      env:"MIGRATION_PATH" default:"./db"`
-	MaxIdleConnections int    `long:"max-idle-conns" yaml:"maxIdleConns"  description:"Max. number of idle connections" env:"MAX_IDLE_CONNS" default:"10"`
-	Debug              bool   `long:"debug"          yaml:"debug"         description:"Enable database debug logging"`
+	MaxIdleConnections int  `long:"max-idle-conns" yaml:"maxIdleConns"    description:"Max. number of idle connections" env:"MAX_IDLE_CONNS" default:"10"`
+	Debug              bool `long:"debug"          yaml:"debug,omitempty" description:"Enable database debug logging"`
 }
 
 // Validate the configuration
 func (c *DBConfiguration) Validate() error {
-	if err := util.DirExists(c.MigrationPath); err != nil {
-		return fmt.Errorf("DB migration directory %q: %w", c.MigrationPath, err)
-	}
 	return nil
 }
 
@@ -69,9 +111,9 @@ func (c *LiveUpdateConfiguration) Validate() error {
 
 // DevConfiguration stores development configuration
 type DevConfiguration struct {
-	DisableXSRF bool `long:"disable-xsrf" yaml:"disableXSRF" description:"Disable XSRF protection"`
-	SwaggerUI   bool `long:"swagger-ui"   yaml:"swaggerUI"   description:"Enable Swagger UI at /api/docs"`
-	E2e         bool `long:"e2e"          yaml:"e2e"         description:"Run server in end-2-end testing mode"`
+	DisableXSRF bool `long:"disable-xsrf" yaml:"disableXSRF,omitempty" description:"Disable XSRF protection"`
+	SwaggerUI   bool `long:"swagger-ui"   yaml:"swaggerUI,omitempty"   description:"Enable Swagger UI at /api/docs"`
+	E2e         bool `long:"e2e"          yaml:"e2e,omitempty"         description:"Run server in end-2-end testing mode"`
 }
 
 // Validate the configuration
@@ -84,28 +126,37 @@ func (c *DevConfiguration) Validate() error {
 // ServerConfiguration stores Comentario server configuration
 type ServerConfiguration struct {
 	// Flags
-	ConfigFile        string           `short:"c" long:"config"     yaml:"-"                 description:"Path to YAML configuration file"`
-	SecretsFile       string           `long:"secrets"              yaml:"secrets"           description:"Path to YAML file with secrets"                         env:"SECRETS_FILE"         default:"secrets.yaml"`
-	Verbose           []bool           `short:"v" long:"verbose"    yaml:"verbose"           description:"Verbose logging (-vv for debug)"`
-	NoLogColours      bool             `long:"no-color"             yaml:"noColor"           description:"Disable log colouring"                                  env:"NO_COLOR"`
-	BaseURL           string           `long:"base-url"             yaml:"baseUrl"           description:"Server's own base URL"                                  env:"BASE_URL"             default:"http://localhost:8080"`
-	BaseDocsURL       string           `long:"base-docs-url"        yaml:"baseDocsUrl"       description:"Base documentation URL"                                 env:"BASE_DOCS_URL"        default:"https://docs.comentario.app"`
-	TermsOfServiceURL string           `long:"tos-url"              yaml:"tosUrl"            description:"URL of the Terms of Service page"                       env:"TOS_URL"`
-	PrivacyPolicyURL  string           `long:"privacy-policy-url"   yaml:"privacyPolicyUrl"  description:"URL of the Privacy Policy page"                         env:"PRIVACY_POLICY_URL"`
-	CDNURL            string           `long:"cdn-url"              yaml:"cdnUrl"            description:"Static file CDN URL (default: base URL)"                env:"CDN_URL"`
-	PluginPath        string           `long:"plugin-path"          yaml:"pluginPath"        description:"Path to plugins"                                        env:"PLUGIN_PATH"`
-	StaticPath        string           `long:"static-path"          yaml:"staticPath"        description:"Path to static files"                                   env:"STATIC_PATH"          default:"./frontend"`
-	TemplatePath      string           `long:"template-path"        yaml:"templatePath"      description:"Path to template files"                                 env:"TEMPLATE_PATH"        default:"./templates"`
-	Superuser         string           `long:"superuser"            yaml:"superuser"         description:"ID or email of user to be made superuser"               env:"SUPERUSER"`
-	LogFullIPs        bool             `long:"log-full-ips"         yaml:"logFullIPs"        description:"Log IP addresses in full"                               env:"LOG_FULL_IPS"`
-	HomeContentURL    string           `long:"home-content-url"     yaml:"homeContentUrl"    description:"URL of a HTML page to display on homepage"              env:"HOME_CONTENT_URL"`
-	GitLabURL         string           `long:"gitlab-url"           yaml:"gitlabUrl"         description:"Custom GitLab URL for authentication"                   env:"GITLAB_URL"`
-	MaxImportFileSize flagext.ByteSize `long:"max-import-file-size" yaml:"maxImportFileSize" description:"Max. import file size"                                  env:"MAX_IMPORT_FILE_SIZE" default:"10MiB"`
+	ConfigFile        string           `short:"c" long:"config"     yaml:"-"                    description:"Path to YAML configuration file"           env:"CONFIG_FILE"`
+	ConfigWriteTo     string           `long:"config-write-to"      yaml:"-"                    description:"Save current config to given YAML file and exit"`
+	SecretsFile       string           `long:"secrets"              yaml:"secrets"              description:"Path to YAML file with secrets"            env:"SECRETS_FILE"         default:"secrets.yaml"`
+	Verbose           []bool           `short:"v" long:"verbose"    yaml:"-"                    description:"Verbose logging (-vv for debug; see also log.level)"`
+	Host              string           `long:"host"                 yaml:"host"                 description:"IP to listen on"                           env:"HOST"                 default:"localhost"`
+	Port              int              `long:"port"                 yaml:"port"                 description:"Port to listen on"                         env:"PORT"                 default:"8080"`
+	MaxListen         int              `long:"max-listen"           yaml:"maxListen,omitempty"  description:"Max. number of outstanding requests"       env:"MAX_LISTEN"`
+	CleanupTimeout    time.Duration    `long:"cleanup-timeout"      yaml:"cleanupTimeout"       description:"Grace period before killing an idle connection"                       default:"10s"`
+	GracefulTimeout   time.Duration    `long:"graceful-timeout"     yaml:"gracefulTimeout"      description:"Grace period before shutting down server"                             default:"15s"`
+	MaxHeaderSize     flagext.ByteSize `long:"max-header-size"      yaml:"maxHeaderSize"        description:"Max. request header size"                                             default:"1MiB"`
+	KeepAlive         time.Duration    `long:"keep-alive"           yaml:"keepAlive"            description:"TCP keepalive timeout on accepted connections"                        default:"3m"`
+	ReadTimeout       time.Duration    `long:"read-timeout"         yaml:"readTimeout"          description:"Max. duration before request read times out"                          default:"30s"`
+	WriteTimeout      time.Duration    `long:"write-timeout"        yaml:"writeTimeout"         description:"Max. duration before response write times out"                        default:"60s"`
+	BaseURL           string           `long:"base-url"             yaml:"baseUrl"              description:"Server's own base URL"                     env:"BASE_URL"             default:"http://localhost:8080"`
+	BaseDocsURL       string           `long:"base-docs-url"        yaml:"baseDocsUrl"          description:"Base documentation URL"                    env:"BASE_DOCS_URL"        default:"https://docs.comentario.app"`
+	TermsOfServiceURL string           `long:"tos-url"              yaml:"tosUrl"               description:"URL of the Terms of Service page"          env:"TOS_URL"`
+	PrivacyPolicyURL  string           `long:"privacy-policy-url"   yaml:"privacyPolicyUrl"     description:"URL of the Privacy Policy page"            env:"PRIVACY_POLICY_URL"`
+	CDNURL            string           `long:"cdn-url"              yaml:"cdnUrl,omitempty"     description:"Static file CDN URL (default: base URL)"   env:"CDN_URL"`
+	PluginPath        string           `long:"plugin-path"          yaml:"pluginPath,omitempty" description:"Path to plugins"                           env:"PLUGIN_PATH"`
+	StaticPath        string           `long:"static-path"          yaml:"staticPath"           description:"Path to static files"                      env:"STATIC_PATH"          default:"."`
+	Superuser         string           `long:"superuser"            yaml:"superuser,omitempty"  description:"ID or email of user to be made superuser"  env:"SUPERUSER"`
+	HomeContentURL    string           `long:"home-content-url"     yaml:"homeContentUrl"       description:"URL of a HTML page to display on homepage" env:"HOME_CONTENT_URL"`
+	MaxImportFileSize flagext.ByteSize `long:"max-import-file-size" yaml:"maxImportFileSize"    description:"Max. import file size"                     env:"MAX_IMPORT_FILE_SIZE" default:"10MiB"`
+
 	// Option groups
-	DB         DBConfiguration         `group:"Database Options"    namespace:"db"    env-namespace:"DB"`
-	Stats      StatsConfiguration      `group:"Statistics Options"  namespace:"stats" env-namespace:"STATS"`
-	LiveUpdate LiveUpdateConfiguration `group:"LiveUpdate Options"  namespace:"liveUpdate"`
-	Dev        DevConfiguration        `group:"Development Options" namespace:"dev"`
+	Logging    LoggingConfiguration    `group:"Logging Options"     namespace:"log"   env-namespace:"LOG"   yaml:"log"`
+	DB         DBConfiguration         `group:"Database Options"    namespace:"db"    env-namespace:"DB"    yaml:"db"`
+	TLS        TLSConfiguration        `group:"TLS Options"         namespace:"tls"   env-namespace:"TLS"   yaml:"tls,omitempty"`
+	Stats      StatsConfiguration      `group:"Statistics Options"  namespace:"stats" env-namespace:"STATS" yaml:"stats"`
+	LiveUpdate LiveUpdateConfiguration `group:"LiveUpdate Options"  namespace:"lu"                          yaml:"liveUpdate"`
+	Dev        DevConfiguration        `group:"Development Options" namespace:"dev"                         yaml:"dev,omitempty"`
 
 	parsedBaseURL *url.URL // The parsed base URL
 	parsedCDNURL  *url.URL // The parsed CDN URL
@@ -113,9 +164,11 @@ type ServerConfiguration struct {
 }
 
 var (
-	logger       = logging.MustGetLogger("config") // Package-wide logger instance
-	ServerConfig = &ServerConfiguration{}          // Server configuration derived from the command-line switches and environment vars
-	I18nFS       *embed.FS                         // Embedded translations linked to during bootstrapping
+	logger         = logging.MustGetLogger("config") // Package-wide logger instance
+	ServerConfig   = &ServerConfiguration{}          // Server configuration derived from the command-line switches and environment vars
+	I18nFS         *embed.FS                         // Embedded translations linked to during bootstrapping
+	DBMigrationsFS *embed.FS                         // Embedded DB migrations
+	TemplatesFS    *embed.FS                         // Embedded templates
 )
 
 // ParsedBaseURL returns the parsed base URL
@@ -135,6 +188,15 @@ func (sc *ServerConfiguration) PathOfBaseURL(path string) (bool, string) {
 		return true, strings.TrimPrefix(path[len(sc.parsedBaseURL.Path):], "/")
 	}
 	return false, ""
+}
+
+// String returns a JSON-formatted representation of the config
+func (sc *ServerConfiguration) String() string {
+	jc, err := json.MarshalIndent(sc, "", "    ")
+	if err != nil {
+		return err.Error()
+	}
+	return string(jc)
 }
 
 // URLFor returns the complete absolute URL for the given path, with optional query params
@@ -208,12 +270,39 @@ func (sc *ServerConfiguration) Validate() error {
 	if err := util.DirExists(sc.StaticPath); err != nil {
 		return fmt.Errorf("static files directory %q: %w", sc.StaticPath, err)
 	}
-	if err := util.DirExists(sc.TemplatePath); err != nil {
-		return fmt.Errorf("template files directory %q: %w", sc.TemplatePath, err)
-	}
 
 	// Validate nested configs
-	return validate(&sc.DB, &sc.Stats, &sc.LiveUpdate, &sc.Dev)
+	return validate(&sc.Logging, &sc.DB, &sc.TLS, &sc.Stats, &sc.LiveUpdate, &sc.Dev)
+}
+
+// setupLogging sets the correct logging level and format according to this configuration
+func (sc *ServerConfiguration) setupLogging() {
+	// Create a custom backend to get rid of the default date/time format configured in the default backend
+	backend := logging.NewLogBackend(os.Stdout, "", 0)
+	formatter := logging.MustStringFormatter(
+		util.If(
+			sc.Logging.NoColour,
+			`%{time:2006-01-02 15:04:05.000} %{level:-5.5s} %{module:-11.11s} | %{message}`,
+			`%{color}%{time:2006-01-02 15:04:05.000} %{color:bold}%{level:-5.5s}%{color:reset} %{color}%{module:-11.11s} | %{message}%{color:reset}`))
+	logging.SetBackend(logging.NewBackendFormatter(backend, formatter))
+
+	// If 'verbose' is provided, it overwrites any named log level
+	switch len(sc.Verbose) {
+	case 1:
+		sc.Logging.Level = "info"
+	case 2:
+		sc.Logging.Level = "debug"
+	}
+
+	// Configure logging level
+	logLevel := logging.WARNING
+	switch sc.Logging.Level {
+	case "info":
+		logLevel = logging.INFO
+	case "debug":
+		logLevel = logging.DEBUG
+	}
+	logging.SetLevel(logLevel, "")
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -238,14 +327,9 @@ func IsXSRFSafe(r *http.Request) bool {
 }
 
 // Load all configurations (server, secrets, OAuth etc.) from the available sources: CLI options, environment, YAML files
-func Load(serverCfg any) error {
-	parser := flags.NewParser(serverCfg, flags.Default)
+func Load() error {
+	parser := flags.NewParser(ServerConfig, flags.Default)
 	parser.ShortDescription = util.ApplicationName
-
-	// Append additional configuration option groups
-	if _, err := parser.AddGroup("Comentario Options", "", ServerConfig); err != nil {
-		logger.Fatal(err)
-	}
 
 	// Parse the command line
 	if _, err := parser.Parse(); err != nil {
@@ -273,7 +357,7 @@ func Load(serverCfg any) error {
 	}
 
 	// Configure logging
-	setupLogging()
+	ServerConfig.setupLogging()
 
 	// Validate all configs
 	if err := validate(ServerConfig, SecretsConfig); err != nil {
@@ -287,6 +371,24 @@ func Load(serverCfg any) error {
 
 	// Configure mailer
 	configureMailer()
+
+	// If saving config is requested
+	if fn := ServerConfig.ConfigWriteTo; fn != "" {
+		// Marshal the config in use
+		yc, err := yaml.Marshal(ServerConfig)
+		if err != nil {
+			return err
+		}
+
+		// Write out the YAML
+		if err := os.WriteFile(fn, yc, 0660); err != nil {
+			return fmt.Errorf("failed to save configuration file %q: %w", fn, err)
+		}
+
+		// Write succeeded: exit the server
+		fmt.Printf("Saved configuration to %q (%d bytes)\n", fn, len(yc))
+		os.Exit(0)
+	}
 
 	// Succeeded
 	return nil
@@ -313,30 +415,6 @@ func configureMailer() {
 		useSSL,
 		useTLS)
 	logger.Infof("SMTP configured with server %s:%d%s", cfg.Host, cfg.Port, util.If(cfg.Insecure, " (INSECURE)", ""))
-}
-
-// setupLogging sets the correct logging level and format
-func setupLogging() {
-	// Create a custom backend to get rid of the default date/time format configured in the default backend
-	backend := logging.NewLogBackend(os.Stdout, "", 0)
-	formatter := logging.MustStringFormatter(
-		util.If(
-			ServerConfig.NoLogColours,
-			`%{time:2006-01-02 15:04:05.000} %{level:-5.5s} %{module:-11.11s} | %{message}`,
-			`%{color}%{time:2006-01-02 15:04:05.000} %{color:bold}%{level:-5.5s}%{color:reset} %{color}%{module:-11.11s} | %{message}%{color:reset}`))
-	logging.SetBackend(logging.NewBackendFormatter(backend, formatter))
-
-	// Configure logging level
-	var logLevel logging.Level
-	switch len(ServerConfig.Verbose) {
-	case 0:
-		logLevel = logging.WARNING
-	case 1:
-		logLevel = logging.INFO
-	default:
-		logLevel = logging.DEBUG
-	}
-	logging.SetLevel(logLevel, "")
 }
 
 // unmarshalFile reads in the specified YAML file at the specified path and unmarshalls it into the given variable

@@ -2,6 +2,8 @@ package util
 
 import (
 	"crypto/tls"
+	"io"
+
 	"gitlab.com/comentario/comentario/internal/intf"
 	"gopkg.in/gomail.v2"
 )
@@ -34,7 +36,7 @@ func (m *smtpMailer) Operational() bool {
 	return true
 }
 
-func (m *smtpMailer) Mail(replyTo, recipient, subject, htmlMessage string, embedFiles ...string) error {
+func (m *smtpMailer) Mail(replyTo, recipient, subject, htmlMessage string, embedFiles map[string][]byte) error {
 	// Compose an email
 	msg := gomail.NewMessage()
 	msg.SetHeader("From", m.emailFrom)
@@ -46,8 +48,13 @@ func (m *smtpMailer) Mail(replyTo, recipient, subject, htmlMessage string, embed
 	}
 
 	// Embed files
-	for _, file := range embedFiles {
-		msg.Embed(file)
+	for name, data := range embedFiles {
+		// Provide a custom data-copy routine (which simply writes out the file's data), because the default
+		// implementation reads the local filesystem and we use an embedded one
+		msg.Embed(name, gomail.SetCopyFunc(func(writer io.Writer) error {
+			_, err := writer.Write(data)
+			return err
+		}))
 	}
 
 	// Send it out

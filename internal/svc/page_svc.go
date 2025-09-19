@@ -3,6 +3,12 @@ package svc
 import (
 	"container/list"
 	"database/sql"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+
 	"github.com/avct/uasurfer"
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
@@ -10,11 +16,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"net/http"
-	"net/url"
-	"strings"
-	"sync"
-	"time"
 )
 
 // PageService is a service interface for dealing with pages
@@ -340,7 +341,7 @@ func (svc *pageService) insertPageView(pageID *uuid.UUID, req *http.Request) {
 	logger.Debugf("pageService.insertPageView(%s, ...)", pageID)
 
 	// Extract the remote IP and country
-	ip, country := util.UserIPCountry(req, !config.ServerConfig.LogFullIPs)
+	ip, country := util.UserIPCountry(req, !config.ServerConfig.Logging.FullIPs)
 
 	// Parse the User Agent header
 	ua := uasurfer.Parse(util.UserAgent(req))

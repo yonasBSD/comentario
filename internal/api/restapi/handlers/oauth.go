@@ -252,7 +252,7 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 			user = data.NewUser(fedUser.Email, fedUserName).
 				WithConfirmed(true). // Confirm the user right away as we trust the IdP
 				WithLangFromReq(params.HTTPRequest).
-				WithSignup(params.HTTPRequest, authSession.Host, !config.ServerConfig.LogFullIPs).
+				WithSignup(params.HTTPRequest, authSession.Host, !config.ServerConfig.Logging.FullIPs).
 				WithFederated(fedUser.UserID, idpID).
 				WithWebsiteURL(userWebsiteURL)
 			if err := svc.Services.UserService(tx).Create(user); err != nil {

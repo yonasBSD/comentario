@@ -42,12 +42,27 @@ Below is a list of available command-line options, with their environment equiva
 `-h`, `--help`
 : Show help message (option summary) and exit.
 
-`-c`, `--config`
+`-c` VALUE, `--config`=VALUE, `$CONFIG_FILE`
 : Path to a YAML file to load the configuration from. If provided, overrides other configuration parameters specified via the command line or environment variables.
+
+`--config-write-to`=VALUE
+: Save current config to given YAML file and exit.
 
 `--secrets`=VALUE, `$SECRETS_FILE`
 : Path to YAML file with [secrets](secrets).
 : *Default value:* `secrets.yaml`
+
+`--host`=VALUE, `$HOST`
+: The IP to listen on. If you want to accept connections from any network interface, use value `0.0.0.0`.
+: *Default value:* `localhost`
+
+`--port`=VALUE, `$PORT`
+: The port to listen on.
+: *Default value:* `8080`
+
+`--max-listen`=VALUE
+: Maximum number of outstanding requests. `0` means no limit.
+: *Default value:* `0`
 
 `--cleanup-timeout`=VALUE
 : Grace period for which to wait before killing idle connections.
@@ -61,38 +76,17 @@ Below is a list of available command-line options, with their environment equiva
 : Maximum number of bytes to read for request header (not request body).
 : *Default value:* `1MiB`
 
-`--socket-path`=VALUE
-: The unix socket to listen on.
-: *Default value:* `/var/run/comentario.sock`
-
-`--host`=VALUE, `$HOST`
-: The IP to listen on. If you want to accept connections from any network interface, use value `0.0.0.0`.
-: *Default value:* `localhost`
-
-`--port`=VALUE, `$PORT`
-: The port to listen on.
-: *Default value:* *Random port number*
-
-`--listen-limit`=VALUE
-: Limits the number of outstanding requests.
-
 `--keep-alive`=VALUE
-: Sets the TCP keep-alive timeouts on accepted connections.
+: TCP keepalive timeout on accepted connections.
 : *Default value:* `3m`
 
 `--read-timeout`=VALUE
-: Maximum duration before timing out read of the request.
+: Maximum duration before request read times out.
 : *Default value:* `30s`
 
 `--write-timeout`=VALUE
-: Maximum duration before timing out write of the response.
+: Maximum duration before response write times out.
 : *Default value:* `60s`
-
-`-v`, `--verbose`
-: Verbose logging (use `-vv` for debug logging).
-
-`--no-color`, `$NO_COLOR`
-: Disable log colouring
 
 `--base-url`=VALUE, `$BASE_URL`
 : Server's own [base URL](/kb/base-url).
@@ -120,31 +114,32 @@ Below is a list of available command-line options, with their environment equiva
 : Path to static files.
 : *Default value:* `.`
 
-`--template-path`=VALUE, `$TEMPLATE_PATH`
-: Path to template files.
-: *Default value:* `.`
-
 `--superuser`=VALUE, `$SUPERUSER`
 : UUID or email of a user to become a [superuser](/kb/permissions/superuser).
 
-`--log-full-ips`, `$LOG_FULL_IPS`
-: Log IP addresses in full. If this options is omitted, only the first two bytes of IP addresses will be stored in corresponding fields, such as user's signup IP. This applies to both IPv4 (e.g. `172.168.x.x`) and IPv6 (e.g. `692e:eace:x:x:x:x:x:x`) addresses.
-
 `--home-content-url`=VALUE, `$HOME_CONTENT_URL`
-: URL of a HTML page to display on homepage.
-
-`--gitlab-url`=VALUE, `$GITLAB_URL`
-: Custom GitLab URL for authentication.
+: URL of a HTML page to display on Comentario homepage. If not specified, the home page wil redirect the user to the login page.
 
 `--max-import-file-size`, `$MAX_IMPORT_FILE_SIZE`
 : Maximum import file size. This can be either a number of bytes, or a number followed by a unit (`B`=bytes, `KB`=kilobytes, `MB`=megabytes etc.).
 : *Default value:* `10MiB`
 
-### Database options
+### Logging options
 
-`--db.migration-path`=VALUE, `$DB_MIGRATION_PATH`
-: Path to DB migration files.
-: *Default value:* `./db`
+`-v`, `--verbose`
+: Verbose logging (use `-vv` for debug logging). If specified, overrides `--log.level`.
+
+`--log.level=[warning|info|debug]`, `$LOG_LEVEL`
+: Log verbosity level. Will be overridden to `info` if `-v` is given, or to `debug` if `-vv` is given on the command line.
+: *Default value:* `warning`
+
+`--log.no-color`, `$LOG_NO_COLOR`
+: Disable log colouring with ANSI control sequences.
+
+`--log.full-ips`, `$LOG_FULL_IPS`
+: Log IP addresses in full. If this options is omitted, only the first two bytes of IP addresses will be stored in corresponding fields, such as user's signup IP. This applies to both IPv4 (e.g. `172.168.x.x`) and IPv6 (e.g. `692e:eace:x:x:x:x:x:x`) addresses.
+
+### Database options
 
 `--db.max-idle-conns`=VALUE, `$DB_MAX_IDLE_CONNS`
 : Maximum number of idle DB connections.
@@ -162,12 +157,12 @@ Below is a list of available command-line options, with their environment equiva
 : Statistics retention and reporting period, in days.
 : *Default value:* `30`
 
-### [Live update](/kb/live-update) options
+### Live update options
 
-`--liveUpdate.disable`, `$NO_LIVE_UPDATE`
+`--lu.disable`, `$NO_LIVE_UPDATE`
 : Disable [live updates](/kb/live-update) via WebSockets.
 
-`--liveUpdate.max-clients`=VALUE, `$WS_MAX_CLIENTS`
+`--lu.max-clients`=VALUE, `$WS_MAX_CLIENTS`
 : Maximum number of WebSocket clients available for [](/kb/live-update).
 : *Default value:* `10000`
 

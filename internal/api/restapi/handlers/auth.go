@@ -237,7 +237,7 @@ func AuthSignup(params api_general.AuthSignupParams) middleware.Responder {
 	user := data.NewUser(email, data.TrimmedString(params.Body.Name)).
 		WithLangFromReq(params.HTTPRequest).
 		WithPassword(data.PasswordPtrToString(params.Body.Password)).
-		WithSignup(params.HTTPRequest, "", !config.ServerConfig.LogFullIPs)
+		WithSignup(params.HTTPRequest, "", !config.ServerConfig.Logging.FullIPs)
 
 	// If it's the first registered LOCAL user, make them a superuser
 	if cnt, err := svc.Services.UserService(nil).CountUsers(true, true, false, true, false); err != nil {
@@ -366,7 +366,7 @@ func loginUser(tx *persistence.DatabaseTx, user *data.User, host string, req *ht
 	}
 
 	// Create a new session
-	us := data.NewUserSession(&user.ID, host, req, !config.ServerConfig.LogFullIPs)
+	us := data.NewUserSession(&user.ID, host, req, !config.ServerConfig.Logging.FullIPs)
 	if err := svc.Services.UserService(tx).CreateUserSession(us); err != nil {
 		return nil, newError(err)
 	}

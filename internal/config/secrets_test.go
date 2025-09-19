@@ -52,26 +52,26 @@ func TestOIDCProvider_QualifiedID(t *testing.T) {
 }
 
 func TestOIDCProvider_Validate(t *testing.T) {
-	ksDisabled := &KeySecret{Disableable: Disableable{Disable: true}}
-	ksValid := &KeySecret{Key: "key123", Secret: "secret567"}
+	ksDisabled := &KeySecretURL{KeySecret: KeySecret{Disableable: Disableable{Disable: true}}}
+	ksValid := &KeySecretURL{KeySecret: KeySecret{Key: "key123", Secret: "secret567"}}
 	tests := []struct {
 		name string
 		cfg  OIDCProvider
 		err  string
 	}{
 		{"empty           ", OIDCProvider{}, "both provider key and secret must be specified"},
-		{"disabled        ", OIDCProvider{KeySecret: *ksDisabled}, ""},
-		{"key/secret only ", OIDCProvider{KeySecret: *ksValid}, "provider ID must be specified"},
+		{"disabled        ", OIDCProvider{KeySecretURL: *ksDisabled}, ""},
+		{"key/secret only ", OIDCProvider{KeySecretURL: *ksValid}, "provider ID must be specified"},
 		{"id only         ", OIDCProvider{ID: "foo"}, "both provider key and secret must be specified"},
-		{"id too long     ", OIDCProvider{KeySecret: *ksValid, ID: "too-long-because-max-32ch-allowed"}, "provider ID cannot exceed 32 characters (33 supplied)"},
-		{"id with _       ", OIDCProvider{KeySecret: *ksValid, ID: "fancy_id"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
-		{"id with cap char", OIDCProvider{KeySecret: *ksValid, ID: "someID"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
-		{"id with symbol  ", OIDCProvider{KeySecret: *ksValid, ID: "id!"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
-		{"no name         ", OIDCProvider{KeySecret: *ksValid, ID: "hoho"}, "provider name must be specified"},
-		{"no URL          ", OIDCProvider{KeySecret: *ksValid, ID: "hoho", Name: "bar"}, "provider server URL must be specified"},
-		{"bad URL         ", OIDCProvider{KeySecret: *ksValid, ID: "hoho", Name: "bar", URL: "this isn't a valid URL"}, "invalid provider server URL"},
-		{"insecure URL    ", OIDCProvider{KeySecret: *ksValid, ID: "hoho", Name: "bar", URL: "http://foo.bar"}, "invalid provider server URL"},
-		{"valid           ", OIDCProvider{KeySecret: *ksValid, ID: "this-id-is-exactly-32-chars-long", Name: "bar", URL: "https://foo.bar"}, ""},
+		{"id too long     ", OIDCProvider{KeySecretURL: *ksValid, ID: "too-long-because-max-32ch-allowed"}, "provider ID cannot exceed 32 characters (33 supplied)"},
+		{"id with _       ", OIDCProvider{KeySecretURL: *ksValid, ID: "fancy_id"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
+		{"id with cap char", OIDCProvider{KeySecretURL: *ksValid, ID: "someID"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
+		{"id with symbol  ", OIDCProvider{KeySecretURL: *ksValid, ID: "id!"}, "provider ID must consist of lowercase characters, digits, and dashes only"},
+		{"no name         ", OIDCProvider{KeySecretURL: *ksValid, ID: "hoho"}, "provider name must be specified"},
+		{"no URL          ", OIDCProvider{KeySecretURL: *ksValid, ID: "hoho", Name: "bar"}, "provider server URL must be specified"},
+		{"bad URL         ", OIDCProvider{KeySecretURL: KeySecretURL{KeySecret: KeySecret{Key: "key123", Secret: "secret567"}, URL: "this isn't a valid URL"}, ID: "hoho", Name: "bar"}, "invalid provider server URL"},
+		{"insecure URL    ", OIDCProvider{KeySecretURL: KeySecretURL{KeySecret: KeySecret{Key: "key123", Secret: "secret567"}, URL: "http://foo.bar"}, ID: "hoho", Name: "bar"}, "invalid provider server URL"},
+		{"valid           ", OIDCProvider{KeySecretURL: KeySecretURL{KeySecret: KeySecret{Key: "key123", Secret: "secret567"}, URL: "https://foo.bar"}, ID: "this-id-is-exactly-32-chars-long", Name: "bar"}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -363,11 +363,11 @@ func TestSMTPServerConfig_Validate(t *testing.T) {
 }
 
 func TestFederatedIdPConfig_Validate(t *testing.T) {
-	ksValid := &KeySecret{Key: "key", Secret: "secret"}
-	oidcDisabled := &OIDCProvider{KeySecret: KeySecret{Disableable: Disableable{Disable: true}}, ID: "foo"}
-	oidcIDMissing := &OIDCProvider{KeySecret: *ksValid}
-	oidcIDLong := &OIDCProvider{KeySecret: *ksValid, ID: "too-long-because-max-32ch-allowed"}
-	oidcIDInvalid := &OIDCProvider{KeySecret: *ksValid, ID: "ah-oh-BAD"}
+	ksValid := &KeySecretURL{KeySecret{Key: "key", Secret: "secret"}, ""}
+	oidcDisabled := &OIDCProvider{KeySecretURL: KeySecretURL{KeySecret: KeySecret{Disableable: Disableable{Disable: true}}}, ID: "foo"}
+	oidcIDMissing := &OIDCProvider{KeySecretURL: *ksValid}
+	oidcIDLong := &OIDCProvider{KeySecretURL: *ksValid, ID: "too-long-because-max-32ch-allowed"}
+	oidcIDInvalid := &OIDCProvider{KeySecretURL: *ksValid, ID: "ah-oh-BAD"}
 	tests := []struct {
 		name string
 		oidc []OIDCProvider

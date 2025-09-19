@@ -71,9 +71,7 @@ helm upgrade --install \
     --set "clusterIssuer=letsencrypt-staging" \         # Replace with letsencrypt-prod when you're ready for production
     --set "image.repository=registry.gitlab.com/comentario/comentario" \
     --set "image.tag=<VERSION>" \                       # Use the desired Comentario version here
-    --set "comentario.secretName=comentario-secrets" \  # This is the name of the secret from resources/k8s/comentario-secrets.yaml
-    --set "comentario.smtpHost=mail.example.com" \      # Name of the SMTP host you're using for emails
-    --set "comentario.smtpFromAddress=x@example.com" \  # Email to set in the Reply field
+    --set "secret.name=comentario-secrets" \            # This is the name of the secret from resources/k8s/comentario-secrets.yaml
     --set "ingress.host=comment.example.com" \          # Domain where your Comentario instance should be reachable on 
     my-comentario \                                     # Name of your instance (and Helm release)
     resources/helm/comentario

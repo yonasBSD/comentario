@@ -64,9 +64,6 @@ done
 # Make sure destination dir exists
 mkdir -p "$build_dir"
 
-# Remove any leftovers from previous builds
-rm -rf "$build_dir/db" "$build_dir/templates"
-
 # Build the backend
 ((do_gen))   && go generate
 ((do_build)) &&
@@ -93,10 +90,6 @@ if ((do_db)); then
     rm -f "$build_dir/comentario.sqlite"
 fi
 
-# Copy required assets
-echo "Copying assets to $build_dir"
-cp -r "$root_dir/db/" "$root_dir/templates/" "$build_dir"
-
 # Use the (local) ~secrets.yaml file if it's present, otherwise the "stock" secrets.postgres.yaml
 secrets="$root_dir/resources/k8s/~secrets.yaml"
 [[ ! -f "$secrets" ]] && secrets="$root_dir/resources/k8s/secrets.postgres.yaml"
@@ -109,11 +102,9 @@ echo "Using secrets file: $secrets"
 ((do_e2e)) && comentario_args="$comentario_args --dev.e2e"
 echo "Starting $build_dir/comentario"
 "$build_dir/comentario" $comentario_args \
-    -vv \
+    --log.level=debug \
     --port=8080 \
     --static-path="$build_dir/frontend" \
-    --db.migration-path="$build_dir/db" \
-    --template-path="$build_dir/templates" \
     --secrets="$secrets" \
     --base-docs-url="https://edge.docs.comentario.app" \
     --home-content-url="https://edge.docs.comentario.app/en/embed/front-page/" \

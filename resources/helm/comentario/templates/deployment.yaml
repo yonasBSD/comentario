@@ -34,6 +34,8 @@ spec:
           image: {{ .Values.image.repository }}:{{ .Values.image.tag | default "latest" }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           volumeMounts:
+            - name: config-volume
+              mountPath: /comentario-config
             - name: secrets-volume
               mountPath: /comentario-secrets
           {{- with .Values.comentario.args }}
@@ -41,37 +43,8 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           env:
-            - name: HOST
-              value: '0.0.0.0'
-            - name: PORT
-              value: '80'
-            - name: BASE_URL
-              value: 'https://{{ .Values.ingress.host }}/'
-            - name: BASE_DOCS_URL
-              value: '{{ .Values.comentario.baseDocsUrl }}'
-            - name: TOS_URL
-              value: '{{ .Values.comentario.tosUrl }}'
-            - name: PRIVACY_POLICY_URL
-              value: '{{ .Values.comentario.privacyPolicyUrl }}'
-            - name: HOME_CONTENT_URL
-              value: '{{ .Values.comentario.homeContentURL }}'
-            - name: SECRETS_FILE
-              value: /comentario-secrets/secrets.yaml
-            - name: SUPERUSER
-              value: '{{ .Values.comentario.superuser }}'
-            {{- if .Values.comentario.logFullIPs }}
-            - name: LOG_FULL_IPS
-              value: 'true'
-            {{- end }}
-            - name: GITLAB_URL
-              value: '{{ .Values.comentario.gitlabUrl }}'
-            {{- if .Values.comentario.liveUpdate.enabled }}
-            - name: WS_MAX_CLIENTS
-              value: '{{ .Values.comentario.liveUpdate.maxClients }}'
-            {{- else }}
-            - name: NO_LIVE_UPDATE
-              value: 'true'
-            {{- end }}
+            - name: CONFIG_FILE
+              value: /comentario-config/config.yaml
           ports:
             - name: http
               containerPort: 80
@@ -87,9 +60,12 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        - name: config-volume
+          configMap:
+            name: {{ template "comentario.configMapName" . }}
         - name: secrets-volume
           secret:
-            secretName: {{ .Values.comentario.secretName }}
+            secretName: {{ .Values.secret.name }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

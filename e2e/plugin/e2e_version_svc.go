@@ -1,9 +1,10 @@
 package main
 
 import (
-	"gitlab.com/comentario/comentario/internal/intf"
 	"strings"
 	"time"
+
+	"gitlab.com/comentario/comentario/internal/intf"
 )
 
 //----------------------------------------------------------------------------------------------------------------------

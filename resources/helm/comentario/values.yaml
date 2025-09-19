@@ -18,9 +18,18 @@ serviceAccount:
   create: true
   # Annotations to add to the service account
   annotations: {}
-  # The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
+  # Name of the service account to use. If not set and create is true, a name is generated using the fullname template
   name: ""
+
+configMap:
+  # Annotations to add to the config map
+  annotations: {}
+  # Name of the config map to use. If not set, a name is generated using the fullname template
+  name: ""
+
+secret:
+  # Name of the secret containing Comentario secrets. It must already exist
+  name: comentario-secrets
 
 podAnnotations: {}
 
@@ -47,18 +56,31 @@ ingress:
 clusterIssuer: letsencrypt-staging
 
 comentario:
-  #args: ["-vv"]
+  # args: ["-vv"]
+  # cleanupTimeout: 10s
+  # gracefulTimeout: 15s
+  # maxHeaderSize: 1MiB
+  # keepAlive: 3m0s
+  # readTimeout: 30s
+  # writeTimeout: 30s
   baseDocsUrl: 'https://docs.comentario.app/'
-  tosUrl:
-  privacyPolicyUrl:
-  homeContentURL: 'https://docs.comentario.app/en/embed/front-page/'
-  secretName: comentario-secrets
+  # tosUrl: https://docs.comentario.app/en/legal/tos/
+  # privacyPolicyUrl: https://docs.comentario.app/en/legal/privacy/
+  homeContentUrl: 'https://docs.comentario.app/en/embed/front-page/'
+  #maxImportFileSize: 10MiB
   #superuser: admin@example.com
-  logFullIPs: false
-  #gitlabUrl: https://my.gitlab.com
-  liveUpdate:
-    enabled: true
-    maxClients: 10000
+  #log:
+  #  level: debug
+  #  noColor: false
+  #  fullIPs: false
+  #db:
+  #  maxIdleConns: 10
+  #stats:
+  #  disablePageViews: false
+  #  maxDays: 30
+  #liveUpdate:
+  #  disable: false
+  #  maxClients: 10000
 
 resources:
    limits:

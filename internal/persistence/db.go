@@ -195,6 +195,9 @@ func (db *Database) Insert(table any) *goqu.InsertDataset {
 func (db *Database) Migrate(seed string) error {
 	// Read available migrations
 	available, err := db.getAvailableMigrations()
+	if err != nil {
+		return err
+	}
 
 	// Query already installed migrations
 	installed, err := db.getInstalledMigrations()
@@ -491,11 +494,10 @@ func (db *Database) connect() error {
 func (db *Database) getAvailableMigrations() ([]string, error) {
 	// Scan the migrations dir for available migration files. Files reside in a subdirectory whose name matches the DB
 	// dialect in use
-	dir := path.Join(config.ServerConfig.DB.MigrationPath, string(db.dialect))
-	files, err := os.ReadDir(dir)
+	dir := path.Join(config.EmbedDBMigrationPath, string(db.dialect))
+	files, err := config.DBMigrationsFS.ReadDir(dir)
 	if err != nil {
-		logger.Errorf("Failed to read DB migrations dir %q: %v", dir, err)
-		return nil, err
+		return nil, fmt.Errorf("failed to read DB migrations dir %q: %w", dir, err)
 	}
 
 	// Convert the list of entries into a list of file names
@@ -571,8 +573,8 @@ func (db *Database) installMigration(filename string, csExpected *[16]byte) (csA
 	status = "failed"
 
 	// Read in the content of the file
-	fullName := path.Join(config.ServerConfig.DB.MigrationPath, string(db.dialect), filename)
-	contents, err := os.ReadFile(fullName)
+	fullName := path.Join(config.EmbedDBMigrationPath, string(db.dialect), filename)
+	contents, err := config.DBMigrationsFS.ReadFile(fullName)
 	if err != nil {
 		logger.Errorf("Failed to read file %q: %v", fullName, err)
 		return
