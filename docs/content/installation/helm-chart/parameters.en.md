@@ -11,6 +11,7 @@ tags:
 seeAlso:
     - prerequisites
     - /installation/helm-chart
+    - /configuration/backend/static
     - /configuration/backend/secrets
 ---
 
