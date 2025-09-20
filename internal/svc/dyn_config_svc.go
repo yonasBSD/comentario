@@ -3,12 +3,13 @@ package svc
 import (
 	"errors"
 	"fmt"
+	"sync"
+	"time"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
-	"sync"
-	"time"
 )
 
 // DynConfigService is a service interface for dealing with dynamic instance configuration
@@ -328,6 +329,44 @@ func (svc *dynConfigService) Update(curUserID *uuid.UUID, vals map[data.DynConfi
 
 	// Flush any cached domain config to enforce any new defaults
 	Services.DomainConfigService(nil).ResetCache()
+
+	// Succeeded
+	return nil
+}
+
+// initDefaultDynConfig initialises the default dynamic configuration item, recursively diving into value maps
+func initDefaultDynConfig(key string, item any) error {
+	switch val := item.(type) {
+	// It's a map: recursively iterate its entries
+	case map[string]any:
+		if key != "" {
+			key += "."
+		}
+		for k, v := range val {
+			if err := initDefaultDynConfig(key+k, v); err != nil {
+				return err
+			}
+		}
+
+	// String value becomes the new default (after validation)
+	case string:
+		if di, ok := data.DefaultDynInstanceConfig[data.DynConfigItemKey(key)]; !ok {
+			return fmt.Errorf("unknown item key: %q", key)
+		} else if err := di.ValidateValue(val); err != nil {
+			return fmt.Errorf("failed to set item %q default: %w", key, err)
+		} else {
+			di.DefaultValue = val
+			logger.Debugf("Set dynamic item %q default value to %q", key, val)
+		}
+
+	// Convert int/bool into a string and retry
+	case int, bool:
+		return initDefaultDynConfig(key, fmt.Sprintf("%v", val))
+
+	// Something unknown
+	default:
+		return fmt.Errorf("unknown datatype (%T) for item %q", val, key)
+	}
 
 	// Succeeded
 	return nil

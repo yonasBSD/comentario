@@ -158,6 +158,9 @@ type ServerConfiguration struct {
 	LiveUpdate LiveUpdateConfiguration `group:"LiveUpdate Options"  namespace:"lu"                          yaml:"liveUpdate"`
 	Dev        DevConfiguration        `group:"Development Options" namespace:"dev"                         yaml:"dev,omitempty"`
 
+	// Dynamic config defaults
+	DynCfgDefaults map[string]any `no-flag:"true" yaml:"dynamicConfigDefaults,omitempty"`
+
 	parsedBaseURL *url.URL // The parsed base URL
 	parsedCDNURL  *url.URL // The parsed CDN URL
 	useHTTPS      bool     // Whether the base URL is an HTTPS one

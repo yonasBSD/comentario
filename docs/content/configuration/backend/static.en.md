@@ -114,3 +114,29 @@ Comentario provides users with links to the following legal policy pages in a nu
 Apart from being required by law in many countries, such a page is often mandatory when configuring [federated authentication](../idps) via an external service. By default, the above URLs on the documentation website are used.
 
 If you apply your own policies, you should reconfigure Comentario to using your own URLs. Such pages have to be hosted elsewhere as Comentario provides no means for storing them at the moment.
+
+## Dynamic configuration defaults
+
+Comentario YAML config also allows to redefine default values for [dynamic configuration](dynamic) items.
+
+In order to do that define corresponding overrides under the key `dynamicConfigDefaults`, for example:
+
+```yaml
+dynamicConfigDefaults:
+  auth:
+    signup:
+      confirm:
+        commenter: false
+        user: true
+
+  domain.defaults:
+    comments:
+      text:
+        maxLength: 417
+      enableVoting: true
+      editing:
+        author: true
+        moderator: false
+```
+
+You can find the key name on the [item page](dynamic), under the heading. Allowed value datatypes are *string*, *number*, and *boolean*.

@@ -260,6 +260,11 @@ func (m *serviceManager) Initialise() {
 		logger.Fatalf("Failed to initialise i18n: %v", err)
 	}
 
+	// Init dynamic config
+	if err = initDefaultDynConfig("", config.ServerConfig.DynCfgDefaults); err != nil {
+		logger.Fatalf("Failed to initialise dynamic config defaults: %v", err)
+	}
+
 	// Init content scanners
 	m.perlSvc.Init()
 
