@@ -58,7 +58,7 @@ context('Comment Editor', () => {
 
         beforeEach(cy.backendReset);
 
-        it('can be entered and canceled', () => {
+        it('can be entered and canceled, keeping draft', () => {
             // Visit the page as anonymous
             cy.testSiteVisit(TEST_PATHS.comments);
             EmbedUtils.makeAliases({anonymous: true, numComments: 1});
@@ -70,7 +70,7 @@ context('Comment Editor', () => {
             cy.get('@addCommentHost').focus()
                 .should('have.class', 'comentario-editor-inserted')
                 .find('form').as('editor').should('be.visible')
-                .find('textarea').should('be.focused').should('have.value', '')
+                .find('textarea').should('be.focused').and('have.value', '')
                 // Type some text, then press Esc, and the editor's gone
                 .type('Hi there{esc}');
             cy.get('@editor').should('not.exist');
@@ -82,8 +82,9 @@ context('Comment Editor', () => {
 
             // Open the editor by clicking it
             cy.get('@addCommentHost').click()
-                // The value is reset
-                .find('form textarea').as('textarea').should('be.focused').and('have.value', '')
+                // The value is kept as a draft
+                .find('form textarea').as('textarea').should('be.focused').and('have.value', 'Hi there')
+                .clear()
                 // Test validation: try to submit an empty comment
                 .type('{ctrl+enter}')
                     .should('have.class', 'comentario-touched')
@@ -102,6 +103,30 @@ context('Comment Editor', () => {
             // Still one comment
             cy.commentTree().should('have.length', 1);
             EmbedUtils.checkNumComments(1);
+
+            // Reopen the editor
+            cy.get('@addCommentHost').click();
+            cy.get('@editor').find('textarea').should('be.focused').and('have.value', 'Hey').type('-hey');
+
+            // Wait to let a (debounced) text change event to come through
+            cy.wait(600);
+
+            // Reload the page, reenter the editor: the draft text is still there
+            cy.reload();
+            EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+            cy.get('@addCommentHost').click()
+                .find('form textarea').should('be.focused').and('have.value', 'Hey-hey');
+
+            // Click on a Reply button: the draft text is in the reply editor
+            EmbedUtils.commentToolbarButton('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Reply').click();
+            cy.get('.comentario-root form.comentario-comment-editor').should('be.visible')
+                .find('textarea').should('be.focused').and('have.value', 'Hey-hey')
+                .setValue('How \'bout that?')
+                .type('{esc}');
+
+            // Reenter the root editor: it has taken the draft over
+            cy.get('@addCommentHost').click()
+                .find('form textarea').should('have.value', 'How \'bout that?');
         });
 
         context('submission', () => {

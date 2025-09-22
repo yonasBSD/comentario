@@ -477,7 +477,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private addComment(parentCard?: CommentCard) {
         // Kill any existing editor
-        this.cancelCommentEdits();
+        this.cancelCommentEdits(false);
 
         // Create a new editor
         this.editor = new CommentEditor(
@@ -486,7 +486,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             false,
             '',
             this.pageInfo!,
-            async () => this.cancelCommentEdits(),
+            async () => this.cancelCommentEdits(false),
             editor => this.submitNewComment(parentCard, editor.markdown),
             s => this.apiService.commentPreview(this.pageInfo!.domainId, s));
     }
@@ -497,7 +497,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private editComment(card: CommentCard) {
         // Kill any existing editor
-        this.cancelCommentEdits();
+        this.cancelCommentEdits(false);
 
         // Create a new editor
         this.editor = new CommentEditor(
@@ -506,7 +506,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             true,
             card.comment.markdown!,
             this.pageInfo!,
-            async () => this.cancelCommentEdits(),
+            async () => this.cancelCommentEdits(false),
             editor => this.submitCommentEdits(card, editor.markdown),
             s => this.apiService.commentPreview(this.pageInfo!.domainId, s));
     }
@@ -542,7 +542,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             this.commenters[r.commenter.id] = r.commenter;
 
             // Remove the editor
-            this.cancelCommentEdits();
+            this.cancelCommentEdits(true);
 
             // Re-render comments
             this.renderComments();
@@ -568,13 +568,17 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         card.comment = this.parentMap.replaceComment(c.id, c.parentId, {...r.comment, direction: c.direction});
 
         // Remove the editor
-        this.cancelCommentEdits();
+        this.cancelCommentEdits(true);
     }
 
     /**
      * Stop editing comment and remove any existing editor.
+     * @param clear Whether to clear the editor text prior to the removal (supposed to happen after a successful submission only).
      */
-    private cancelCommentEdits() {
+    private cancelCommentEdits(clear: boolean) {
+        if (clear) {
+            this.editor?.value('');
+        }
         this.editor?.remove();
     }
 

@@ -8,6 +8,8 @@ export type CommentEditorPreviewCallback = (markdown: string) => Promise<string>
 
 export class CommentEditor extends Wrap<HTMLFormElement>{
 
+    private static readonly StorageKey = 'comentario_editor';
+
     private readonly textarea:   Wrap<HTMLTextAreaElement>;
     private readonly preview:    Wrap<HTMLDivElement>;
     private readonly btnCancel:  Wrap<HTMLButtonElement>;
@@ -18,6 +20,8 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
 
     private previewing = false;
     private submitting = false;
+    private drafts?: Record<string, string>;
+    private textChangeTimer?: ReturnType<typeof setTimeout>;
 
     /**
      * Create a new editor for editing comment text.
@@ -33,7 +37,7 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
     constructor(
         private readonly t: TranslateFunc,
         private readonly parent: Wrap<any>,
-        isEdit: boolean,
+        private readonly isEdit: boolean,
         initialText: string,
         private readonly pageInfo: PageInfo,
         private readonly onCancel: AsyncProcWithArg<CommentEditor>,
@@ -45,6 +49,11 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
         // Render the toolbar
         this.toolbar = this.renderToolbar();
 
+        // If it's a new comment, retrieve any saved draft text
+        if (!isEdit && !initialText) {
+            initialText = this.draftText;
+        }
+
         // Set up the form
         this.classes('comment-editor')
             .append(
@@ -54,18 +63,18 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
                 this.textarea = UIToolkit.textarea(null, true, true)
                     .attr({name: 'comentario-comment-editor', maxlength: String(pageInfo.maxCommentLength)})
                     .value(initialText)
-                    .on('input', () => this.updateControls()),
+                    .on('input', () => this.textChanged()),
                 // Preview
                 this.preview = UIToolkit.div('comment-editor-preview', 'hidden'),
                 // Editor footer
                 UIToolkit.div('comment-editor-footer')
                     .append(
                         // Cancel
-                        this.btnCancel = UIToolkit.button(this.t('actionCancel'), () => onCancel(this), 'btn-link'),
+                        this.btnCancel = UIToolkit.button(this.t('actionCancel'), () => this.cancelEdit(), 'btn-link'),
                         // Preview
                         this.btnPreview = UIToolkit.button(this.t('actionPreview'), () => this.togglePreview(), 'btn-secondary'),
                         // Submit
-                        this.btnSubmit = UIToolkit.submit(this.t(isEdit ? 'actionSave' : 'actionAddComment'), false),
+                        this.btnSubmit = UIToolkit.submit(this.t(this.isEdit ? 'actionSave' : 'actionAddComment'), false),
                     ));
 
         // Install keyboard shortcuts
@@ -92,6 +101,10 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
      * Update the parent on editor removal.
      */
     override remove(): CommentEditor {
+        // Store the draft, if any
+        this.storeDraftText();
+
+        // Remove parent class
         this.parent.noClasses('editor-inserted');
         return super.remove() as CommentEditor;
     }
@@ -233,6 +246,25 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
     }
 
     /**
+     * Called whenever the comment text has (possibly) changed.
+     */
+    private textChanged() {
+        // Debounce the changes, saving the text as draft eventually
+        if (this.textChangeTimer) {
+            clearTimeout(this.textChangeTimer);
+        }
+        this.textChangeTimer = setTimeout(
+            () => {
+                this.textChangeTimer = undefined;
+                this.storeDraftText();
+            },
+            500);
+
+        // Update controls
+        this.updateControls();
+    }
+
+    /**
      * Update the editor controls' state according to the current situation.
      * @private
      */
@@ -298,8 +330,8 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
         // Apply the command
         c.apply(this.textarea.element);
 
-        // Update controls to reflect changes in the text
-        this.updateControls();
+        // Trigger a text change event
+        this.textChanged();
 
         // Re-focus the textarea
         this.textarea.focus();
@@ -339,5 +371,59 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
             this.submitting = false;
             this.updateControls();
         }
+    }
+
+    /**
+     * Retrieve all draft comment texts, organised by page path.
+     */
+    private get allDrafts(): Record<string, string> {
+        // Lazy-load all drafts
+        if (!this.drafts) {
+            this.drafts = {};
+            const s = localStorage.getItem(CommentEditor.StorageKey);
+            if (s) {
+                try {
+                    const data = JSON.parse(s);
+                    if (typeof data?.drafts === 'object') {
+                        this.drafts = data.drafts;
+                    }
+                } catch { /* Ignore */ }
+            }
+        }
+        return this.drafts!;
+    }
+
+    /**
+     * Retrieve a draft comment text for the current page path.
+     */
+    private get draftText(): string {
+        return this.allDrafts[this.pageInfo.pageId] ?? '';
+    }
+
+    /**
+     * Store a draft comment text for the current page path.
+     */
+    private storeDraftText() {
+        // Ignore unless it's a new comment
+        if (this.isEdit) {
+            return;
+        }
+
+        // Ignore if no change
+        const s = this.markdown;
+        if (s === this.draftText) {
+            return;
+        }
+
+        // Replace or delete the draft for the current page
+        const drafts = this.allDrafts;
+        if (s) {
+            drafts[this.pageInfo.pageId] = s;
+        } else {
+            delete drafts[this.pageInfo.pageId];
+        }
+
+        // Store all drafts in the localStorage
+        localStorage.setItem(CommentEditor.StorageKey, JSON.stringify({drafts}));
     }
 }
