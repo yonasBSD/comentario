@@ -134,8 +134,8 @@ context('Domain User Edit page', () => {
                     EmbedUtils.makeAliases({hasSortButtons: false});
 
                     // Open the Settings dialog
-                    cy.get('@profileBar').find('button[title="Settings"]').click();
-                    cy.get('@root').find('.comentario-dialog').as('settingsDialog').should('be.visible')
+                    EmbedUtils.profileBarBtnSettings().click();
+                    EmbedUtils.dialog().as('settingsDialog').should('be.visible')
                         .contains('.comentario-dialog-header', 'User settings').should('be.visible');
 
                     // Check the user's settings

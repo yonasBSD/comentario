@@ -22,8 +22,8 @@ context('Settings dialog', () => {
                     EmbedUtils.makeAliases();
 
                     // Open the Settings dialog
-                    cy.get('@profileBar').find('button[title="Settings"]').as('btnSettings').click();
-                    cy.get('@root').find('.comentario-dialog').as('settingsDialog').should('be.visible')
+                    EmbedUtils.profileBarBtnSettings().click();
+                    EmbedUtils.dialog().as('settingsDialog').should('be.visible')
                         .contains('.comentario-dialog-header', 'User settings').should('be.visible');
 
                     // Make aliases
@@ -56,7 +56,7 @@ context('Settings dialog', () => {
                     cy.wait('@fetchPrincipal');
 
                     // Open the dialog again and check the settings
-                    cy.get('@btnSettings').click();
+                    EmbedUtils.profileBarBtnSettings().click();
                     cy.get('@settingsDialog').should('be.visible');
                     if (test.isModerator) {
                         cy.get('@cbNotifyModerator').should('not.be.checked');
@@ -74,8 +74,8 @@ context('Settings dialog', () => {
                     EmbedUtils.makeAliases();
 
                     // Open the dialog again and check the settings
-                    cy.get('@profileBar').find('button[title="Settings"]').click();
-                    cy.get('@root').find('.comentario-dialog').as('settingsDialog').should('be.visible');
+                    EmbedUtils.profileBarBtnSettings().click();
+                    EmbedUtils.dialog().as('settingsDialog').should('be.visible');
                     if (test.isModerator) {
                         cy.get('@settingsDialog').find('#comentario-cb-notify-moderator') .should('be.checked');
                     }

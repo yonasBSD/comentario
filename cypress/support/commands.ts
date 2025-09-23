@@ -1,6 +1,7 @@
 import JQueryWithSelector = Cypress.JQueryWithSelector;
 import CommentButton = Cypress.CommentButton;
 import { COOKIES, PATHS } from './cy-utils';
+import {EmbedUtils} from "./cy-embed-utils";
 
 const { config, $ } = Cypress;
 const baseUrl = config('baseUrl');
@@ -702,7 +703,7 @@ Cypress.Commands.add('testSiteVisit', {prevSubject: false}, (path: string) =>
     cy.visit(`${testSiteUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`));
 
 Cypress.Commands.add('testSiteIsLoggedIn', {prevSubject: false}, (name: string): void =>
-    void cy.get('.comentario-root .comentario-profile-bar .comentario-name').should('have.text', name).and('be.visible'));
+    void EmbedUtils.profileBarName().should('have.text', name).and('be.visible'));
 
 Cypress.Commands.add(
     'testSiteLogin',
@@ -720,15 +721,15 @@ Cypress.Commands.add(
 
         // Click on "Sign in", if required
         if (options?.clickSignIn ?? true) {
-            cy.contains('.comentario-root .comentario-profile-bar button', 'Sign in').click();
+            EmbedUtils.profileBarBtnSignIn().click();
         }
 
         // Expect the Login popup dialog
-        cy.get('.comentario-root .comentario-dialog').should('be.visible');
+        EmbedUtils.dialog().should('be.visible');
 
         // Fill out the login form and submit
-        cy.get('.comentario-root .comentario-dialog #comentario-login-form input[name=email]')   .setValue(creds.email);
-        cy.get('.comentario-root .comentario-dialog #comentario-login-form input[name=password]').setValue(creds.password).type('{enter}');
+        EmbedUtils.dialog().find('#comentario-login-form input[name=email]')   .setValue(creds.email);
+        EmbedUtils.dialog().find('#comentario-login-form input[name=password]').setValue(creds.password).type('{enter}');
 
         // Verify the outcome
         if (options?.verify ?? true) {
@@ -784,8 +785,8 @@ Cypress.Commands.add(
 
 Cypress.Commands.add('testSiteSsoLogin', {prevSubject: false}, () => {
     // Click on "Sign in": a popup dialog appears
-    cy.contains('.comentario-root .comentario-profile-bar button', 'Sign in').click();
-    cy.get('.comentario-root .comentario-dialog').should('be.visible')
+    EmbedUtils.profileBarBtnSignIn().click();
+    EmbedUtils.dialog().should('be.visible')
         // Click on the SSO login button: the process runs in the background
         .contains('button', 'Single Sign-On').click();
 
@@ -796,14 +797,15 @@ Cypress.Commands.add('testSiteSsoLogin', {prevSubject: false}, () => {
 Cypress.Commands.add(
     'testSiteLogout',
     {prevSubject: false},
-    (): void => void cy.get('.comentario-root .comentario-profile-bar button[title="Logout"]').click());
+    (): void => void EmbedUtils.profileBarBtnLogout().click());
 
 Cypress.Commands.add(
     'testSiteCheckMessage',
     {prevSubject: false},
     (message: string, success?: boolean): void =>
-        void cy.contains('.comentario-root .comentario-message-box', message)
-            .should('be.visible')
+        void EmbedUtils.messageBox()
+            .should('contain.text', message)
+            .and('be.visible')
             .and(success ? 'not.have.class' : 'have.class', 'comentario-error'));
 
 Cypress.Commands.add('backendReset', () =>

@@ -7,7 +7,7 @@ context('RSS dialog', () => {
 
     const makeDlgAliases = (hasRepliesCB: boolean) => {
         // Check the title
-        cy.get('@root').find('.comentario-dialog').as('rssDialog').should('be.visible')
+        EmbedUtils.dialog().as('rssDialog').should('be.visible')
             .contains('.comentario-dialog-header', 'Comment RSS feed').should('be.visible');
 
         // Check the settings

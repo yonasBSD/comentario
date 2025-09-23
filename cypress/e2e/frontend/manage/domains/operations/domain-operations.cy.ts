@@ -187,7 +187,7 @@ context('Domain Operations page', () => {
 
                     // Visit the test site and get an error message
                     cy.testSiteVisit(TEST_PATHS.home);
-                    cy.contains('comentario-comments .comentario-error', 'This domain is not registered in Comentario');
+                    cy.testSiteCheckMessage('This domain is not registered in Comentario', false);
                 });
             });
         }));

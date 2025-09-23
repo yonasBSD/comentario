@@ -14,10 +14,10 @@ context('Comment threads', () => {
 
     const initComentario = () => {
         // There's comments tag but Comentario isn't running
-        cy.get('comentario-comments .comentario-root').as('root').should('exist');
-        cy.get('@root').find('.comentario-profile-bar').should('not.exist');
-        cy.get('@root').find('.comentario-main-area')  .should('not.exist');
-        cy.get('@root').find('.comentario-footer')     .should('not.exist');
+        EmbedUtils.root().should('exist');
+        EmbedUtils.profileBar().should('not.exist');
+        EmbedUtils.mainArea()  .should('not.exist');
+        EmbedUtils.footer()    .should('not.exist');
 
         // Init Comentario
         cy.contains('button', 'Run Comentario').click();
@@ -37,7 +37,7 @@ context('Comment threads', () => {
 
     const checkUnnesting = () => {
         // Verify comment styles: they must be "unnested" starting from the 2nd level
-        cy.get('comentario-comments .comentario-comments .comentario-card .comentario-card-children')
+        EmbedUtils.comments().find('.comentario-card .comentario-card-children')
             .hasClass('comentario-card-children-unnest').should('arrayMatch', [false, true, true, true, true, true]);
     };
 
@@ -53,12 +53,12 @@ context('Comment threads', () => {
             cy.testSiteVisit(TEST_PATHS.comments);
 
             // There's an error text
-            cy.get('.comentario-root').as('root').contains('Oh no, Comentario failed to start.').should('be.visible');
+            EmbedUtils.root().contains('Oh no, Comentario failed to start.').should('be.visible');
 
             // No other interface elements
-            cy.get('@root').find('.comentario-profile-bar').should('not.exist');
-            cy.get('@root').find('.comentario-main-area')  .should('not.exist');
-            cy.get('@root').find('.comentario-footer')     .should('not.exist');
+            EmbedUtils.profileBar().should('not.exist');
+            EmbedUtils.mainArea()  .should('not.exist');
+            EmbedUtils.footer()    .should('not.exist');
         });
 
         it('handles API failure', () => {
@@ -69,10 +69,9 @@ context('Comment threads', () => {
             cy.testSiteVisit(TEST_PATHS.comments);
 
             // There's an error notice
-            cy.get('.comentario-root').as('root');
-            cy.get('@root').contains('.comentario-error', 'Error: Internal Server Error').should('be.visible');
-            cy.get('@root').find('.comentario-profile-bar')                              .should('be.visible');
-            cy.get('@root').find('.comentario-footer')                                   .should('be.visible');
+            cy.testSiteCheckMessage('Error: Internal Server Error', false);
+            EmbedUtils.profileBar().should('be.visible');
+            EmbedUtils.footer()    .should('be.visible');
         });
 
         it('shows placeholders while loading', () => {
@@ -85,13 +84,12 @@ context('Comment threads', () => {
             cy.testSiteVisit(TEST_PATHS.comments);
 
             // Expect a few visible placeholders
-            cy.get('.comentario-root .comentario-main-area').as('mainArea');
-            cy.get('@mainArea').find('.comentario-main-area-placeholder').should('be.visible')
+            EmbedUtils.mainArea().find('.comentario-main-area-placeholder').should('be.visible')
                 .find('.comentario-ph-comment-card').should('have.length', 3);
 
             // After the request finished no placeholder anymore
             cy.wait('@apiComments');
-            cy.get('@mainArea').find('.comentario-main-area-placeholder').should('not.exist');
+            EmbedUtils.mainArea().find('.comentario-main-area-placeholder').should('not.exist');
 
             // Verify the regular UI elements
             EmbedUtils.makeAliases({anonymous: true, numComments: 1});

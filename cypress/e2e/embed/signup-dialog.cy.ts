@@ -26,10 +26,10 @@ context('Signup dialog', () => {
         EmbedUtils.makeAliases({anonymous: true});
 
         // Click on "Sign in" and subsequently on Signup
-        cy.get('@profileBar').contains('button', 'Sign in').click();
-        cy.get('@root').contains('.comentario-dialog button', 'Sign up here').click();
-        cy.get('@root').find('.comentario-dialog').as('signupDialog').should('be.visible');
-        cy.get('@signupDialog').contains('.comentario-dialog-header', 'Create an account').should('be.visible');
+        EmbedUtils.profileBarBtnSignIn().click();
+        EmbedUtils.dialog().contains('button', 'Sign up here').click();
+        EmbedUtils.dialog().as('signupDialog')
+            .contains('.comentario-dialog-header', 'Create an account').should('be.visible');
 
         // Signup form
         cy.get('@signupDialog').find('input[name=email]')   .as('email')   .should('be.visible').and('have.value', '').and('be.focused');
@@ -47,7 +47,7 @@ context('Signup dialog', () => {
         });
 
         it('by clicking outside', () => {
-            cy.get('@root').click('topLeft');
+            EmbedUtils.root().click('topLeft');
             cy.get('@signupDialog').should('not.exist');
         });
 

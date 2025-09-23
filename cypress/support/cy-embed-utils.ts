@@ -22,6 +22,50 @@ export interface LayoutSettings {
 
 export class EmbedUtils {
 
+    /** Root element (single <comentario-comments> element only). */
+    static readonly root = () => cy.get('.comentario-root');
+
+    /** Message box. */
+    static readonly messageBox = () => this.root().find('.comentario-message-box');
+
+    /** Profile bar. */
+    static readonly profileBar            = () => this.root().find('.comentario-profile-bar');
+    static readonly profileBarName        = () => this.profileBar().find('.comentario-name');
+    static readonly profileBarBtnSignIn   = () => this.profileBar().contains('button', 'Sign in');
+    static readonly profileBarBtnSettings = () => this.profileBar().find('button[title="Settings"]');
+    static readonly profileBarBtnLogout   = () => this.profileBar().find('button[title="Logout"]');
+
+    /** Main area */
+    static readonly mainArea         = () => this.root().find('.comentario-main-area');
+    static readonly moderationNotice = () => this.mainArea().find('.comentario-page-moderation-notice');
+    static readonly addCommentHost   = () => this.mainArea().find('.comentario-add-comment-host');
+    static readonly threadToolbar    = () => this.mainArea().find('.comentario-thread-toolbar');
+    static readonly comments         = () => this.mainArea().find('.comentario-comments');
+
+    /** Comment editor. */
+    static readonly editorForm       = () => this.mainArea().find('form.comentario-comment-editor');
+    static readonly editorToolbar    = () => this.editorForm().find('.comentario-toolbar');
+    static readonly editorTextarea   = () => this.editorForm().find('textarea');
+    static readonly editorPreview    = () => this.editorForm().find('.comentario-comment-editor-preview');
+    static readonly editorBtnCancel  = () => this.editorForm().contains('.comentario-comment-editor-footer button', 'Cancel');
+    static readonly editorBtnPreview = () => this.editorForm().contains('.comentario-comment-editor-footer button', 'Preview');
+    static readonly editorBtnSubmit  = () => this.editorForm().find('.comentario-comment-editor-footer button[type=submit]');
+
+    /** Main area */
+    static readonly footer = () => this.root().find('.comentario-footer');
+
+    /** A dialog window. */
+    static readonly dialog = () => this.root().find('.comentario-dialog');
+
+    /**
+     * Find and return a titled comment toolbar button for a comment with the given ID.
+     * @param id Comment ID.
+     * @param title Button title.
+     */
+    static commentToolbarButton(id: string, title: string) {
+        return this.root().find(`#comentario-${id} .comentario-toolbar button[title="${title}"]`);
+    }
+
     /**
      * Check comment page layout and create corresponding aliases.
      */
@@ -94,15 +138,6 @@ export class EmbedUtils {
     }
 
     /**
-     * Find and return a titled comment toolbar button for a comment with the given ID.
-     * @param id Comment ID.
-     * @param title Button title.
-     */
-    static commentToolbarButton(id: string, title: string) {
-        return cy.get(`.comentario-root #comentario-${id} .comentario-toolbar button[title="${title}"]`);
-    }
-
-    /**
      * Add a root comment or reply on the current page.
      * @param parentId Parent comment ID. If undefined, a root comment is created.
      * @param markdown Markdown text of the comment.
@@ -114,24 +149,21 @@ export class EmbedUtils {
         if (parentId) {
             this.commentToolbarButton(parentId, 'Reply').click();
         } else {
-            cy.get('.comentario-root .comentario-add-comment-host').focus();
+            this.addCommentHost().focus();
         }
 
         // Verify the editor is shown
-        cy.get('.comentario-root form.comentario-comment-editor').as('editor').should('be.visible');
+        this.editorForm().should('be.visible');
 
         // Enter comment text
-        cy.get('@editor').find('textarea').should('be.focused').setValue(markdown);
+        this.editorTextarea().should('be.focused').setValue(markdown);
 
         // Submit the comment
-        cy.get('@editor').find('.comentario-comment-editor-footer button[type=submit]')
-            .should('have.text', 'Add Comment')
-            .click();
+        this.editorBtnSubmit().should('have.text', 'Add Comment').click();
 
         // If we're to comment unregistered, the Login dialog must appear
         if (clickUnregistered) {
-            cy.get('.comentario-root .comentario-dialog #comentario-unregistered-form').as('addCommentUnregForm')
-                .should('be.visible');
+            this.dialog().find('#comentario-unregistered-form').as('addCommentUnregForm').should('be.visible');
             cy.get('@addCommentUnregForm').find('input[name=userName]').setValue(authorName ?? '');
             cy.get('@addCommentUnregForm').find('button[type=submit]').click();
         }

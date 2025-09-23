@@ -8,10 +8,10 @@ context('Login dialog', () => {
         EmbedUtils.makeAliases({anonymous: true});
 
         // Click on "Sign in"
-        cy.get('@profileBar').contains('button', 'Sign in').click();
+        EmbedUtils.profileBarBtnSignIn().click();
 
         // Aliases
-        cy.get('@root').find('.comentario-dialog').as('loginDialog').should('be.visible')
+        EmbedUtils.dialog().as('loginDialog').should('be.visible')
             .contains('.comentario-dialog-header', 'Log in').should('be.visible');
     };
 
@@ -64,12 +64,12 @@ context('Login dialog', () => {
                 cy.get('@btnSso').click();
 
                 // Click on "Logout"
-                cy.get('@profileBar').find('button[title="Logout"]').click();
+                EmbedUtils.profileBarBtnLogout().click();
 
                 // Now disable SSO signups and login again
                 cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.ssoSignupEnabled]: false});
-                cy.get('@profileBar').contains('button', 'Sign in').click();
-                cy.get('@root').contains('.comentario-dialog button', 'Single Sign-On').click();
+                EmbedUtils.profileBarBtnSignIn().click();
+                EmbedUtils.dialog().contains('button', 'Single Sign-On').click();
                 cy.testSiteIsLoggedIn(USERS.johnDoeSso.name);
             });
 
