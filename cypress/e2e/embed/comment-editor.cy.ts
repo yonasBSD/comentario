@@ -1,5 +1,5 @@
 import { DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Comment Editor', () => {
 
@@ -7,7 +7,7 @@ context('Comment Editor', () => {
 
         const addUnregisteredComments = (clickUnregistered: boolean, authorName?: string) => {
             // Submit a root comment. First time a Login dialog may appear
-            EmbedUtils.addComment(undefined, 'This is also a root', clickUnregistered, authorName);
+            EmbedPage.addComment(undefined, 'This is also a root', clickUnregistered, authorName);
 
             // New comment is added, in the Pending state since anonymous comments are to be moderated
             cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky', 'pending').should('yamlMatch',
@@ -28,7 +28,7 @@ context('Comment Editor', () => {
                 `);
 
             // Add a reply: no login dialog will appear second time
-            EmbedUtils.addComment('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'A reply here!', false, authorName);
+            EmbedPage.addComment('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'A reply here!', false, authorName);
 
             // New comment is added, also in the Pending state
             cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky', 'pending').should('yamlMatch',
@@ -61,30 +61,30 @@ context('Comment Editor', () => {
         it('can be entered and canceled, keeping draft', () => {
             // Visit the page as anonymous
             cy.testSiteVisit(TEST_PATHS.comments);
-            EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+            cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
             // Verify comments
             cy.commentTree().should('have.length', 1);
 
             // Focus the host, the editor should be inserted
-            EmbedUtils.addCommentHost().focus().should('have.class', 'comentario-editor-inserted');
-            EmbedUtils.editorForm().should('be.visible');
-            EmbedUtils.editorTextarea().should('be.focused').and('have.value', '')
+            EmbedPage.addCommentHost().focus().should('have.class', 'comentario-editor-inserted');
+            EmbedPage.editorForm().should('be.visible');
+            EmbedPage.editorTextarea().should('be.focused').and('have.value', '')
                 // Type some text, then press Esc, and the editor's gone
                 .type('Hi there{esc}');
-            EmbedUtils.editorForm().should('not.exist');
-            EmbedUtils.addCommentHost().should('not.have.class', 'comentario-editor-inserted');
+            EmbedPage.editorForm().should('not.exist');
+            EmbedPage.addCommentHost().should('not.have.class', 'comentario-editor-inserted');
 
             // Still one comment
             cy.commentTree().should('have.length', 1);
-            EmbedUtils.checkNumComments(1);
+            cy.testSiteVerifyNumComments(1);
 
             // Open the editor by clicking it: the value is kept as a draft
-            EmbedUtils.addCommentHost().click();
-            EmbedUtils.editorTextarea().should('be.focused').and('have.value', 'Hi there');
+            EmbedPage.addCommentHost().click();
+            EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hi there');
 
             // Test validation: try to submit an empty comment
-            EmbedUtils.editorTextarea().clear()
+            EmbedPage.editorTextarea().clear()
                 .type('{ctrl+enter}')
                     .should('have.class', 'comentario-touched')
                     .should('match', ':invalid')
@@ -95,36 +95,36 @@ context('Comment Editor', () => {
                     .should('match', ':valid');
 
             // Click on Cancel, the editor is gone again
-            EmbedUtils.editorBtnCancel().click();
-            EmbedUtils.editorForm().should('not.exist');
-            EmbedUtils.addCommentHost().should('not.have.class', 'comentario-editor-inserted');
+            EmbedPage.editorBtnCancel().click();
+            EmbedPage.editorForm().should('not.exist');
+            EmbedPage.addCommentHost().should('not.have.class', 'comentario-editor-inserted');
 
             // Still one comment
             cy.commentTree().should('have.length', 1);
-            EmbedUtils.checkNumComments(1);
+            cy.testSiteVerifyNumComments(1);
 
             // Reopen the editor
-            EmbedUtils.addCommentHost().click();
-            EmbedUtils.editorTextarea().should('be.focused').and('have.value', 'Hey').type('-hey');
+            EmbedPage.addCommentHost().click();
+            EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hey').type('-hey');
 
             // Wait to let a (debounced) text change event to come through
             cy.wait(600);
 
             // Reload the page, reenter the editor: the draft text is still there
             cy.reload();
-            EmbedUtils.makeAliases({anonymous: true, numComments: 1});
-            EmbedUtils.addCommentHost().click();
-            EmbedUtils.editorTextarea().should('be.focused').and('have.value', 'Hey-hey');
+            cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+            EmbedPage.addCommentHost().click();
+            EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hey-hey');
 
             // Click on a Reply button: the draft text is in the reply editor
-            EmbedUtils.commentToolbarButton('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Reply').click();
-            EmbedUtils.editorTextarea().should('be.focused').and('have.value', 'Hey-hey')
+            EmbedPage.commentToolbarButton('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Reply').click();
+            EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hey-hey')
                 .setValue('How \'bout that?')
                 .type('{esc}');
 
             // Reenter the root editor: it has taken the draft over
-            EmbedUtils.addCommentHost().click();
-            EmbedUtils.editorTextarea().should('have.value', 'How \'bout that?');
+            EmbedPage.addCommentHost().click();
+            EmbedPage.editorTextarea().should('have.value', 'How \'bout that?');
         });
 
         context('submission', () => {
@@ -132,7 +132,7 @@ context('Comment Editor', () => {
             beforeEach(() => {
                 // Open the test page
                 cy.testSiteLoginViaApi(USERS.commenterOne, TEST_PATHS.comments);
-                EmbedUtils.makeAliases();
+                cy.testSiteVerifyLayout();
             });
 
             it('disables controls while submitting', () => {
@@ -142,20 +142,20 @@ context('Comment Editor', () => {
                     req => req.continue(res => void res.setDelay(2000))).as('apiComments');
 
                 // Add a comment
-                EmbedUtils.addCommentHost().focus();
-                EmbedUtils.editorForm().should('be.visible');
-                EmbedUtils.editorTextarea().should('be.focused').setValue('Let\'s wait').type('{ctrl+enter}');
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorForm().should('be.visible');
+                EmbedPage.editorTextarea().should('be.focused').setValue('Let\'s wait').type('{ctrl+enter}');
 
                 // All controls should be disabled now
-                EmbedUtils.editorToolbar()   .should('have.class', 'comentario-disabled');
-                EmbedUtils.editorTextarea()  .should('be.disabled');
-                EmbedUtils.editorBtnCancel() .should('be.disabled');
-                EmbedUtils.editorBtnPreview().should('be.disabled');
-                EmbedUtils.editorBtnSubmit() .should('be.disabled');
+                EmbedPage.editorToolbar()   .should('have.class', 'comentario-disabled');
+                EmbedPage.editorTextarea()  .should('be.disabled');
+                EmbedPage.editorBtnCancel() .should('be.disabled');
+                EmbedPage.editorBtnPreview().should('be.disabled');
+                EmbedPage.editorBtnSubmit() .should('be.disabled');
 
                 // Wait for the request to finish: the editor's gone
                 cy.wait('@apiComments');
-                EmbedUtils.editorForm().should('not.exist');
+                EmbedPage.editorForm().should('not.exist');
             });
 
             it('re-enables controls on failure', () => {
@@ -163,9 +163,9 @@ context('Comment Editor', () => {
                 cy.intercept({method: 'PUT', url: '/api/embed/comments'}, {forceNetworkError: true}).as('apiComments');
 
                 // Add a comment
-                EmbedUtils.addCommentHost().focus();
-                EmbedUtils.editorForm().should('be.visible');
-                EmbedUtils.editorTextarea().should('be.focused')
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorForm().should('be.visible');
+                EmbedPage.editorTextarea().should('be.focused')
                     .setValue('About to crash').type('{ctrl+enter}');
 
                 // Wait for the request to finish
@@ -175,19 +175,19 @@ context('Comment Editor', () => {
                 cy.testSiteCheckMessage('Error: Unknown error.', false);
 
                 // The editor's still there and all controls re-enabled
-                EmbedUtils.editorToolbar()   .should('not.have.class', 'comentario-disabled');
-                EmbedUtils.editorTextarea()  .should('be.enabled').and('have.value', 'About to crash');
-                EmbedUtils.editorBtnCancel() .should('be.enabled');
-                EmbedUtils.editorBtnPreview().should('be.enabled');
-                EmbedUtils.editorBtnSubmit() .should('be.enabled');
+                EmbedPage.editorToolbar()   .should('not.have.class', 'comentario-disabled');
+                EmbedPage.editorTextarea()  .should('be.enabled').and('have.value', 'About to crash');
+                EmbedPage.editorBtnCancel() .should('be.enabled');
+                EmbedPage.editorBtnPreview().should('be.enabled');
+                EmbedPage.editorBtnSubmit() .should('be.enabled');
 
                 // Wait to let a (debounced) text change event to come through
                 cy.wait(600);
 
                 // Reload and see the draft is still there
                 cy.reload();
-                EmbedUtils.addCommentHost().focus();
-                EmbedUtils.editorTextarea().should('have.value', 'About to crash');
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorTextarea().should('have.value', 'About to crash');
             });
         });
 
@@ -195,9 +195,9 @@ context('Comment Editor', () => {
 
             it('submits anonymous comment, confirming in Login dialog', () => {
                 cy.testSiteVisit(TEST_PATHS.comments);
-                EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
                 addUnregisteredComments(true);
-                EmbedUtils.checkNumComments(3);
+                cy.testSiteVerifyNumComments(3);
             });
 
             it('submits anonymous comment, skipping Login dialog', () => {
@@ -206,16 +206,16 @@ context('Comment Editor', () => {
 
                 // Submit a comment: no login dialog expected and the comment is added right away
                 cy.testSiteVisit(TEST_PATHS.comments);
-                EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
                 addUnregisteredComments(false);
-                EmbedUtils.checkNumComments(3);
+                cy.testSiteVerifyNumComments(3);
             });
 
             it('submits comment with a name', () => {
                 cy.testSiteVisit(TEST_PATHS.comments);
-                EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
                 addUnregisteredComments(true, 'Bambarbia Kirgudu');
-                EmbedUtils.checkNumComments(3);
+                cy.testSiteVerifyNumComments(3);
             });
 
             it('submits comment with a name when only unregistered is enabled', () => {
@@ -225,15 +225,15 @@ context('Comment Editor', () => {
 
                 // Visit the page as anonymous
                 cy.testSiteVisit(TEST_PATHS.comments);
-                EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
                 addUnregisteredComments(true, 'Bambarbia Kirgudu');
-                EmbedUtils.checkNumComments(3);
+                cy.testSiteVerifyNumComments(3);
             });
 
             it('allows to preview comment text', () => {
                 // Visit the page as anonymous
                 cy.testSiteVisit(TEST_PATHS.comments);
-                EmbedUtils.makeAliases({anonymous: true});
+                cy.testSiteVerifyLayout({anonymous: true});
 
                 // Open editor and add text
                 const text = '## Apples and oranges\n\n' +
@@ -242,18 +242,18 @@ context('Comment Editor', () => {
                     '```bash\n' +
                     'echo "I\'m a code block"\n' +
                     '```';
-                EmbedUtils.addCommentHost().focus();
-                EmbedUtils.editorForm().should('be.visible');
-                EmbedUtils.editorTextarea().should('be.focused').setValue(text);
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorForm().should('be.visible');
+                EmbedPage.editorTextarea().should('be.focused').setValue(text);
 
                 // Click on "Preview"
-                EmbedUtils.editorBtnPreview().click()
+                EmbedPage.editorBtnPreview().click()
                     .should('have.class', 'comentario-btn-active');
 
                 // The toolbar is disabled, the textarea is gone and a preview pane is visible
-                EmbedUtils.editorToolbar().should('have.class', 'comentario-disabled');
-                EmbedUtils.editorTextarea().should('not.be.visible');
-                EmbedUtils.editorPreview().should('be.visible')
+                EmbedPage.editorToolbar().should('have.class', 'comentario-disabled');
+                EmbedPage.editorTextarea().should('not.be.visible');
+                EmbedPage.editorPreview().should('be.visible')
                     .invoke('html').should('eq',
                         '<h2>Apples and oranges</h2>\n' +
                         '<ul>\n' +
@@ -263,23 +263,23 @@ context('Comment Editor', () => {
                         '<pre><code>echo "I\'m a code block"\n</code></pre>\n');
 
                 // Deactivate the preview: the editor's back and the preview gone
-                EmbedUtils.editorBtnPreview().click().should('not.have.class', 'comentario-btn-active');
-                EmbedUtils.editorToolbar() .should('not.have.class', 'comentario-disabled');
-                EmbedUtils.editorPreview() .should('not.be.visible');
-                EmbedUtils.editorTextarea().should('be.visible').and('be.focused').and('have.value', text);
+                EmbedPage.editorBtnPreview().click().should('not.have.class', 'comentario-btn-active');
+                EmbedPage.editorToolbar() .should('not.have.class', 'comentario-disabled');
+                EmbedPage.editorPreview() .should('not.be.visible');
+                EmbedPage.editorTextarea().should('be.visible').and('be.focused').and('have.value', text);
             });
         });
 
         it('submits non-anonymous comment', () => {
             // Visit the page as commenter
             cy.testSiteLoginViaApi(USERS.commenterOne, TEST_PATHS.comments);
-            EmbedUtils.makeAliases({numComments: 1});
+            cy.testSiteVerifyLayout({numComments: 1});
 
             // Submit a root comment
-            EmbedUtils.addComment(undefined, 'Here goes', false);
+            EmbedPage.addComment(undefined, 'Here goes', false);
 
             // New comment is added, NOT in the Pending state
-            EmbedUtils.checkNumComments(2);
+            cy.testSiteVerifyNumComments(2);
             cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky', 'pending').should('yamlMatch',
                 // language=yaml
                 `
@@ -298,10 +298,10 @@ context('Comment Editor', () => {
                 `);
 
             // Add a reply
-            EmbedUtils.addComment('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'A reply *here*!', false);
+            EmbedPage.addComment('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'A reply *here*!', false);
 
             // New comment is added, also not in the Pending state
-            EmbedUtils.checkNumComments(3);
+            cy.testSiteVerifyNumComments(3);
             cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky', 'pending').should('yamlMatch',
                 // language=yaml
                 `
@@ -337,12 +337,12 @@ context('Comment Editor', () => {
             const x99999 = '9 letters'.repeat(11_111);
 
             const postComment = (text: string, extraChars: string, wantLength: number, numBefore: number, numAfter: number) => {
-                EmbedUtils.makeAliases({numComments: numBefore});
-                cy.get('@addCommentHost').click();
-                cy.get('@mainArea').find('textarea').as('textarea').setValue(text).type(extraChars)
+                cy.testSiteVerifyLayout({numComments: numBefore});
+                EmbedPage.addCommentHost().click();
+                EmbedPage.editorTextarea().setValue(text).type(extraChars)
                     .invoke('val').should('have.length', wantLength);
-                cy.get('@textarea').type('{ctrl+enter}');
-                EmbedUtils.checkNumComments(numAfter);
+                EmbedPage.editorTextarea().type('{ctrl+enter}');
+                cy.testSiteVerifyNumComments(numAfter);
             };
 
             // Input 4097 chars: the input is capped at 4096
@@ -398,7 +398,7 @@ context('Comment Editor', () => {
             cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, null, s1M);
 
             // Don't need to reload because of the Live Update
-            EmbedUtils.checkNumComments(5);
+            cy.testSiteVerifyNumComments(5);
             cy.commentTree('html', 'author').should('yamlMatch',
                 // language=yaml
                 `
@@ -500,11 +500,11 @@ context('Comment Editor', () => {
         const visitAndEdit = () => {
             // Visit the page as anonymous
             cy.testSiteVisit(TEST_PATHS.comments);
-            EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+            cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
             // Open the editor
-            EmbedUtils.addCommentHost().focus();
-            EmbedUtils.editorForm().should('be.visible');
+            EmbedPage.addCommentHost().focus();
+            EmbedPage.editorForm().should('be.visible');
         };
 
         before(cy.backendReset);
@@ -520,7 +520,7 @@ context('Comment Editor', () => {
                 // Disable the domain setting and check
                 cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[key]: false});
                 visitAndEdit();
-                EmbedUtils.editorToolbar().find('.comentario-btn').attrValues('title')
+                EmbedPage.editorToolbar().find('.comentario-btn').attrValues('title')
                     .should('arrayMatch', btns.filter(b => !b.startsWith(hidesButton)));
 
                 // Revert the domain setting
@@ -529,7 +529,7 @@ context('Comment Editor', () => {
 
             // Check titles of all buttons
             visitAndEdit();
-            EmbedUtils.editorToolbar().find('.comentario-btn').attrValues('title').should('arrayMatch', btns);
+            EmbedPage.editorToolbar().find('.comentario-btn').attrValues('title').should('arrayMatch', btns);
 
             // Disable links and the Link button is gone
             checkSetting(DomainConfigKey.markdownLinksEnabled, 'Link');
@@ -549,16 +549,16 @@ context('Comment Editor', () => {
                         visitAndEdit();
 
                         // Put the text into the editor
-                        EmbedUtils.editorTextarea().should('be.focused')
+                        EmbedPage.editorTextarea().should('be.focused')
                             .setValue(test.in)
                             // Select the required part
                             .then((ta: JQuery<HTMLInputElement>) => ta[0].setSelectionRange(test.sel[0], test.sel[1]));
 
                         // Click the button
-                        EmbedUtils.editorToolbar().find(`.comentario-btn[title^='${button}']`).click();
+                        EmbedPage.editorToolbar().find(`.comentario-btn[title^='${button}']`).click();
 
                         // Verify the editor
-                        EmbedUtils.editorTextarea()
+                        EmbedPage.editorTextarea()
                             .should('have.value', test.want)
                             .should(ta => {
                                 expect(ta[0].selectionStart).eq(test.wantSel[0]);
@@ -566,8 +566,8 @@ context('Comment Editor', () => {
                             });
 
                         // Click on "Preview" and verify its content
-                        EmbedUtils.editorBtnPreview().click();
-                        EmbedUtils.editorPreview().invoke('html')
+                        EmbedPage.editorBtnPreview().click();
+                        EmbedPage.editorPreview().invoke('html')
                             // Clean up all linebreaks as they are irrelevant in the produced HTML
                             .invoke('replaceAll', '\n', '')
                             .should('eq', test.wantHtml);
@@ -575,7 +575,7 @@ context('Comment Editor', () => {
 
         it('has Editor help button', () => {
             visitAndEdit();
-            EmbedUtils.editorToolbar().find('.comentario-btn[title="Editor help"]')
+            EmbedPage.editorToolbar().find('.comentario-btn[title="Editor help"]')
                 .should(
                     'be.anchor',
                     'https://edge.docs.comentario.app/en/kb/comment-editor/',

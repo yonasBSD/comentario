@@ -1,5 +1,5 @@
 import { DOMAINS, PATHS, TEST_PATHS, USERS } from '../../../../support/cy-utils';
-import { EmbedUtils } from '../../../../support/cy-embed-utils';
+import { EmbedPage } from '../../../../support/page-objects/embed.page';
 
 context('Domain Statistics page', () => {
 
@@ -157,7 +157,7 @@ context('Domain Statistics page', () => {
 
                     // Visit another page and leave a comment
                     cy.testSiteVisit(TEST_PATHS.noComment);
-                    EmbedUtils.addComment(undefined, 'Hey', true);
+                    EmbedPage.addComment(undefined, 'Hey', true);
                     cy.commentTree().should('have.length', 1);
 
                     // Back to the stats page

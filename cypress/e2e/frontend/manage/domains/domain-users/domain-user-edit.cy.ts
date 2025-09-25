@@ -1,5 +1,5 @@
 import { DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
-import { EmbedUtils } from '../../../../../support/cy-embed-utils';
+import { EmbedPage } from '../../../../../support/page-objects/embed.page';
 
 context('Domain User Edit page', () => {
 
@@ -131,11 +131,11 @@ context('Domain User Edit page', () => {
 
                     // Login into a comment page and check the user's settings there
                     cy.testSiteLoginViaApi(subj.user, TEST_PATHS.noComment);
-                    EmbedUtils.makeAliases({hasSortButtons: false});
+                    cy.testSiteVerifyLayout({hasSortButtons: false});
 
                     // Open the Settings dialog
-                    EmbedUtils.profileBarBtnSettings().click();
-                    EmbedUtils.dialog().as('settingsDialog').should('be.visible')
+                    EmbedPage.profileBarBtnSettings().click();
+                    EmbedPage.dialog().as('settingsDialog').should('be.visible')
                         .contains('.comentario-dialog-header', 'User settings').should('be.visible');
 
                     // Check the user's settings

@@ -1,5 +1,5 @@
 import { DomainConfigKey, DOMAINS, InstanceConfigKey, PATHS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Signup dialog', () => {
 
@@ -23,12 +23,12 @@ context('Signup dialog', () => {
     beforeEach(() => {
         cy.backendReset();
         cy.testSiteVisit(TEST_PATHS.comments);
-        EmbedUtils.makeAliases({anonymous: true});
+        cy.testSiteVerifyLayout({anonymous: true});
 
         // Click on "Sign in" and subsequently on Signup
-        EmbedUtils.profileBarBtnSignIn().click();
-        EmbedUtils.dialog().contains('button', 'Sign up here').click();
-        EmbedUtils.dialog().as('signupDialog')
+        EmbedPage.profileBarBtnSignIn().click();
+        EmbedPage.dialog().contains('button', 'Sign up here').click();
+        EmbedPage.dialog().as('signupDialog')
             .contains('.comentario-dialog-header', 'Create an account').should('be.visible');
 
         // Signup form
@@ -47,7 +47,7 @@ context('Signup dialog', () => {
         });
 
         it('by clicking outside', () => {
-            EmbedUtils.root().click('topLeft');
+            EmbedPage.root().click('topLeft');
             cy.get('@signupDialog').should('not.exist');
         });
 

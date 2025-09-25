@@ -1,5 +1,5 @@
 import { DOMAIN_PAGES, DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
-import {EmbedUtils} from "../../../../../support/cy-embed-utils";
+import {EmbedPage} from "../../../../../support/page-objects/embed.page";
 
 context('Domain Page Edit page', () => {
 
@@ -27,14 +27,14 @@ context('Domain Page Edit page', () => {
 
     const checkIsReadonly = (path: string) => {
         cy.testSiteVisit(path);
-        EmbedUtils.moderationNotice().should('have.text', 'This thread is locked. You cannot add new comments.');
-        EmbedUtils.addCommentHost().should('not.exist');
+        EmbedPage.moderationNotice().should('have.text', 'This thread is locked. You cannot add new comments.');
+        EmbedPage.addCommentHost().should('not.exist');
     };
 
     const checkNotReadonly = (path: string) => {
         cy.testSiteVisit(path);
-        EmbedUtils.moderationNotice().should('not.exist');
-        EmbedUtils.addCommentHost().should('exist');
+        EmbedPage.moderationNotice().should('not.exist');
+        EmbedPage.addCommentHost().should('exist');
     };
 
     //------------------------------------------------------------------------------------------------------------------

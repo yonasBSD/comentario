@@ -1,17 +1,17 @@
 import { DomainConfigKey, DOMAINS, InstanceConfigKey, PATHS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Login dialog', () => {
 
     const openLoginDlg = () => {
         cy.testSiteVisit(TEST_PATHS.comments);
-        EmbedUtils.makeAliases({anonymous: true});
+        cy.testSiteVerifyLayout({anonymous: true});
 
         // Click on "Sign in"
-        EmbedUtils.profileBarBtnSignIn().click();
+        EmbedPage.profileBarBtnSignIn().click();
 
         // Aliases
-        EmbedUtils.dialog().as('loginDialog').should('be.visible')
+        EmbedPage.dialog().as('loginDialog').should('be.visible')
             .contains('.comentario-dialog-header', 'Log in').should('be.visible');
     };
 
@@ -29,7 +29,7 @@ context('Login dialog', () => {
         });
 
         it('by clicking outside', () => {
-            cy.get('@root').click('topLeft');
+            EmbedPage.root().click('topLeft');
             cy.get('@loginDialog').should('not.exist');
         });
 
@@ -64,12 +64,12 @@ context('Login dialog', () => {
                 cy.get('@btnSso').click();
 
                 // Click on "Logout"
-                EmbedUtils.profileBarBtnLogout().click();
+                EmbedPage.profileBarBtnLogout().click();
 
                 // Now disable SSO signups and login again
                 cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.ssoSignupEnabled]: false});
-                EmbedUtils.profileBarBtnSignIn().click();
-                EmbedUtils.dialog().contains('button', 'Single Sign-On').click();
+                EmbedPage.profileBarBtnSignIn().click();
+                EmbedPage.dialog().contains('button', 'Single Sign-On').click();
                 cy.testSiteIsLoggedIn(USERS.johnDoeSso.name);
             });
 
@@ -232,7 +232,7 @@ context('Login dialog', () => {
         it('open Signup dialog when enabled', () => {
             openLoginDlg();
             cy.get('@loginDialog').contains('button', 'Sign up here').click();
-            cy.get('@root').contains('.comentario-dialog .comentario-dialog-header', 'Create an account').should('be.visible');
+            EmbedPage.dialog().contains('.comentario-dialog-header', 'Create an account').should('be.visible');
         });
     });
 

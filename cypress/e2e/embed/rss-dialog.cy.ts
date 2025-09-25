@@ -1,5 +1,5 @@
 import { DOMAIN_PAGES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('RSS dialog', () => {
 
@@ -7,7 +7,7 @@ context('RSS dialog', () => {
 
     const makeDlgAliases = (hasRepliesCB: boolean) => {
         // Check the title
-        EmbedUtils.dialog().as('rssDialog').should('be.visible')
+        EmbedPage.dialog().as('rssDialog').should('be.visible')
             .contains('.comentario-dialog-header', 'Comment RSS feed').should('be.visible');
 
         // Check the settings
@@ -25,10 +25,10 @@ context('RSS dialog', () => {
     it('shows RSS feed link for anonymous user', () => {
         // Visit the comment page anonymously
         cy.testSiteVisit(TEST_PATHS.comments);
-        EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+        cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
         // Open the RSS dialog
-        cy.get('@btnRss').click();
+        EmbedPage.threadToolbarBtnRss().click();
         makeDlgAliases(false);
 
         // Check the link
@@ -50,10 +50,10 @@ context('RSS dialog', () => {
     it('shows RSS feed link for logged-in user', () => {
         // Log in and visit the comment page
         cy.testSiteLoginViaApi(USERS.commenterOne, TEST_PATHS.comments);
-        EmbedUtils.makeAliases({numComments: 1});
+        cy.testSiteVerifyLayout({numComments: 1});
 
         // Open the RSS dialog
-        cy.get('@btnRss').click();
+        EmbedPage.threadToolbarBtnRss().click();
         makeDlgAliases(true);
 
         // Check the link

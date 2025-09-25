@@ -65,6 +65,7 @@ declare namespace Cypress {
         errToast?: string;
     }
 
+    /** Login options for test site (embedded Comentario comments). */
     interface TestSiteLoginOptions {
         /**
          * Whether to click the "Sign in" button in the profile bar. If false, the Login dialog must already be open.
@@ -79,6 +80,26 @@ declare namespace Cypress {
         errMessage?: string;
         /** Custom headers to use (only when logging via API). */
         headers?: Record<string, string>;
+    }
+
+    /** Settings for verifying test site (embedded Comentario) comment page layout. */
+    export interface TestSiteLayoutSettings {
+        /** Whether the user is not logged in. Defaults to false. */
+        anonymous?: boolean;
+        /** Whether login button is available (only when anonymous is true). Defaults to true. */
+        login?: boolean;
+        /** Whether the comments are read-only (also applies when no auth method is available). */
+        readonly?: boolean;
+        /** Whether root font is applied. Defaults to true. */
+        hasRootFont?: boolean;
+        /** Whether RSS button is visible in the thread toolbar. Defaults to true. */
+        hasRss?: boolean;
+        /** Whether sort buttons are visible in the thread toolbar. Defaults to true. */
+        hasSortButtons?: boolean;
+        /** Moderation notice, if any. */
+        notice?: string;
+        /** Number of comments expected. */
+        numComments?: number;
     }
 
     interface IsAtObjectWithUnderscore {
@@ -106,13 +127,6 @@ declare namespace Cypress {
          * @param loggedIn If true (the default), the user must be logged in, otherwise they must be logged out.
          */
         isLoggedIn(loggedIn?: boolean): Chainable<void>;
-
-        /**
-         * Collect page comments and return them as a tree structure. Can be chained off an element containing the
-         * desired Comentario instance, if no subject is provided, looks for the first <comentario-comments> tag.
-         * @param properties Properties to keep for each comment. If not provided, keeps all properties.
-         */
-        commentTree(...properties: (keyof Comment)[]): Chainable<Comment[]>;
 
         /**
          * Set an input's value directly.
@@ -431,6 +445,29 @@ declare namespace Cypress {
          * @param path Path to visit.
          */
         testSiteVisit(path: string): Chainable<AUTWindow>;
+
+        /**
+         * Verify the comment page layout. Can be chained off an element containing the desired Comentario instance, if
+         * no subject is provided, looks for the first <comentario-comments> tag.
+         * @param settings Layout settings to verify the page against.
+         */
+        testSiteVerifyLayout(settings?: TestSiteLayoutSettings): Chainable<void>;
+
+        /**
+         * Collect page comments and return them as a tree structure. Can be chained off an element containing the
+         * desired Comentario instance, if no subject is provided, looks for the first <comentario-comments> tag.
+         * @param properties Properties to keep for each comment. If not provided, keeps all properties.
+         */
+        commentTree(...properties: (keyof Comment)[]): Chainable<Comment[]>;
+
+
+        /**
+         * Verifies the number of comments reported in the thread toolbar is correct. Can be chained off an element
+         * containing the desired Comentario instance, if no subject is provided, looks for the first
+         * <comentario-comments> tag.
+         * @param num Expected number of comments
+         */
+        testSiteVerifyNumComments(num: number): Chainable<void>;
 
         /**
          * Verify the user is logged in on the test site.

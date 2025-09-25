@@ -1,7 +1,7 @@
 import JQueryWithSelector = Cypress.JQueryWithSelector;
 import CommentButton = Cypress.CommentButton;
 import { COOKIES, PATHS } from './cy-utils';
-import {EmbedUtils} from "./cy-embed-utils";
+import { EmbedPage } from './page-objects/embed.page';
 
 const { config, $ } = Cypress;
 const baseUrl = config('baseUrl');
@@ -49,28 +49,6 @@ const getChildComments = (root: Element, props: { [p in keyof Cypress.Comment]: 
             }
             return c;
         });
-
-Cypress.Commands.addQuery(
-    'commentTree',
-    function commentTree(...properties: (keyof Cypress.Comment)[]) {
-        // Turn the property list into an object
-        const props = properties.reduce(
-            (acc, p) => {
-                acc[p] = true;
-                return acc;
-            },
-            {} as { [p in keyof Cypress.Comment]: true });
-
-        // Recurse the comment tree
-        return (element?: JQueryWithSelector) =>
-            (element ?? $('comentario-comments')).first()
-                // Find the comment container
-                .find('.comentario-comments')
-                // Recurse into child comments
-                .map((_, c) => getChildComments(c, props))
-                // Unwrap the Comment[]
-                .get();
-    });
 
 Cypress.Commands.add('isAt', (expected: string | RegExp | Cypress.IsAtObjectWithUnderscore, options?: Cypress.IsAtOptions) => cy.url().should((url) => {
     // Strip off any parameters before comparing
@@ -702,8 +680,92 @@ Cypress.Commands.add(
 Cypress.Commands.add('testSiteVisit', {prevSubject: false}, (path: string) =>
     cy.visit(`${testSiteUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`));
 
+Cypress.Commands.add(
+    'testSiteVerifyLayout',
+    {prevSubject: 'optional'},
+    (element?: JQueryWithSelector, settings?: Cypress.TestSiteLayoutSettings) => {
+        // Find and check the root
+        const root = (element ?? $('comentario-comments')).first().find('.comentario-root');
+        cy.wrap(root)
+            .should('be.visible')
+            .and(settings?.hasRootFont === false ? 'not.have.class' : 'have.class', 'comentario-root-font');
+
+        // Check Profile bar. It won't be "visible" if has no elements because of zero height. Check login/logout buttons
+        cy.wrap(root).contains('.comentario-profile-bar button', 'Sign in').should(settings?.anonymous && (settings?.login ?? true) ? 'be.visible' : 'not.exist');
+        cy.wrap(root).find('.comentario-profile-bar button[title="Logout"]').should(settings?.anonymous ? 'not.exist' : 'be.visible');
+
+        // Check main area
+        cy.wrap(root).find('.comentario-main-area').should('be.visible')
+            // No add comment host if readonly
+            .find('.comentario-add-comment-host').should(settings?.readonly ? 'not.exist' : 'exist');
+
+        // Thread toolbar
+        cy.wrap(root).find('.comentario-main-area .comentario-thread-toolbar').should('be.visible')
+            .contains('button', 'RSS').should(settings?.hasRss ?? true ? 'be.visible' : 'not.exist');
+        cy.wrap(root).find('.comentario-main-area .comentario-thread-toolbar .comentario-sort-buttons')
+            .should((settings?.hasSortButtons ?? true) ? 'be.visible' : 'not.be.visible');
+        if (settings?.numComments !== undefined) {
+            cy.wrap(root).testSiteVerifyNumComments(settings.numComments);
+        }
+
+        // Check comments
+        cy.wrap(root).find('.comentario-main-area .comentario-comments').should('exist');
+
+        // Check footer
+        cy.wrap(root).find('.comentario-footer').should('be.visible')
+            .find('a')
+            .should('have.text', 'Powered by Comentario')
+            .should('have.attr', 'href', 'https://comentario.app/');
+
+        // Check any page moderation notice
+        cy.wrap(root).find('.comentario-main-area .comentario-page-moderation-notice').should(el => {
+            if (settings?.notice) {
+                expect(el.text()).eq(settings.notice);
+            } else {
+                expect(el).not.to.exist;
+            }
+        });
+    });
+
+Cypress.Commands.addQuery(
+    'commentTree',
+    function commentTree(...properties: (keyof Cypress.Comment)[]) {
+        // Turn the property list into an object
+        const props = properties.reduce(
+            (acc, p) => {
+                acc[p] = true;
+                return acc;
+            },
+            {} as { [p in keyof Cypress.Comment]: true });
+
+        // Recurse the comment tree
+        return (element?: JQueryWithSelector) =>
+            (element ?? $('comentario-comments')).first()
+                // Find the comment container
+                .find('.comentario-comments')
+                // Recurse into child comments
+                .map((_, c) => getChildComments(c, props))
+                // Unwrap the Comment[]
+                .get();
+    });
+
+Cypress.Commands.addQuery(
+    'testSiteVerifyNumComments',
+    function testSiteVerifyNumComments(num: number) {
+        return (element?: JQueryWithSelector) => {
+            const cc = (element ?? $('comentario-comments'))
+                .first()
+                .find('.comentario-main-area .comentario-thread-toolbar .comentario-comment-count');
+            if (num) {
+                expect(cc).text(`${num} comment(s)`);
+            } else {
+                expect(cc).has.class('comentario-hidden');
+            }
+        };
+    });
+
 Cypress.Commands.add('testSiteIsLoggedIn', {prevSubject: false}, (name: string): void =>
-    void EmbedUtils.profileBarName().should('have.text', name).and('be.visible'));
+    void EmbedPage.profileBarName().should('have.text', name).and('be.visible'));
 
 Cypress.Commands.add(
     'testSiteLogin',
@@ -721,15 +783,15 @@ Cypress.Commands.add(
 
         // Click on "Sign in", if required
         if (options?.clickSignIn ?? true) {
-            EmbedUtils.profileBarBtnSignIn().click();
+            EmbedPage.profileBarBtnSignIn().click();
         }
 
         // Expect the Login popup dialog
-        EmbedUtils.dialog().should('be.visible');
+        EmbedPage.dialog().should('be.visible');
 
         // Fill out the login form and submit
-        EmbedUtils.dialog().find('#comentario-login-form input[name=email]')   .setValue(creds.email);
-        EmbedUtils.dialog().find('#comentario-login-form input[name=password]').setValue(creds.password).type('{enter}');
+        EmbedPage.dialog().find('#comentario-login-form input[name=email]')   .setValue(creds.email);
+        EmbedPage.dialog().find('#comentario-login-form input[name=password]').setValue(creds.password).type('{enter}');
 
         // Verify the outcome
         if (options?.verify ?? true) {
@@ -785,8 +847,8 @@ Cypress.Commands.add(
 
 Cypress.Commands.add('testSiteSsoLogin', {prevSubject: false}, () => {
     // Click on "Sign in": a popup dialog appears
-    EmbedUtils.profileBarBtnSignIn().click();
-    EmbedUtils.dialog().should('be.visible')
+    EmbedPage.profileBarBtnSignIn().click();
+    EmbedPage.dialog().should('be.visible')
         // Click on the SSO login button: the process runs in the background
         .contains('button', 'Single Sign-On').click();
 
@@ -797,13 +859,13 @@ Cypress.Commands.add('testSiteSsoLogin', {prevSubject: false}, () => {
 Cypress.Commands.add(
     'testSiteLogout',
     {prevSubject: false},
-    (): void => void EmbedUtils.profileBarBtnLogout().click());
+    (): void => void EmbedPage.profileBarBtnLogout().click());
 
 Cypress.Commands.add(
     'testSiteCheckMessage',
     {prevSubject: false},
     (message: string, success?: boolean): void =>
-        void EmbedUtils.messageBox()
+        void EmbedPage.messageBox()
             .should('contain.text', message)
             .and('be.visible')
             .and(success ? 'not.have.class' : 'have.class', 'comentario-error'));

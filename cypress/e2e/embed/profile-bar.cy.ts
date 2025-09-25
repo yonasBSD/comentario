@@ -1,5 +1,5 @@
 import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 // eslint-disable-next-line pluginNoOnlyTests/no-only-tests
 const itHeaded = Cypress.browser.isHeaded ? it : it.skip;
@@ -19,10 +19,10 @@ context('Profile bar', () => {
             });
             cy.backendUpdateDomainIdps(DOMAINS.localhost.id, []);
             cy.testSiteVisit(TEST_PATHS.comments);
-            EmbedUtils.makeAliases({anonymous: true});
+            cy.testSiteVerifyLayout({anonymous: true});
 
             // Click on "Sign in" and get immediately logged in
-            cy.get('@profileBar').contains('button', 'Sign in').click();
+            EmbedPage.profileBarBtnSignIn().click();
             cy.testSiteIsLoggedIn(USERS.johnDoeSso.name);
         });
 
@@ -48,7 +48,7 @@ context('Profile bar', () => {
                     cy.backendUpdateDomainIdps(DOMAINS.localhost.id, []);
                     // Visit and check the test site
                     cy.testSiteVisit(TEST_PATHS.comments);
-                    EmbedUtils.makeAliases({anonymous: true, login: false, readonly: test.readonly, notice: test.notice});
+                    cy.testSiteVerifyLayout({anonymous: true, login: false, readonly: test.readonly, notice: test.notice});
                 }));
     });
 
@@ -68,40 +68,37 @@ context('Profile bar', () => {
                     beforeEach(() => {
                         // Make the user logged-in
                         cy.testSiteLoginViaApi(test.user, TEST_PATHS.comments);
-                        EmbedUtils.makeAliases();
+                        cy.testSiteVerifyLayout();
 
-                        // Make button aliases
+                        // Check buttons
                         if (test.isModerator) {
-                            cy.get('@profileBar').find('button[title="Lock"]').as('btnLock').should('be.visible');
+                            EmbedPage.profileBarBtnLock().should('be.visible');
                         } else {
-                            cy.get('@profileBar').find('button[title="Lock"]').should('not.exist');
+                            EmbedPage.profileBarBtnLock().should('not.exist');
                         }
-                        cy.get('@profileBar').find('button[title="Settings"]').as('btnSettings').should('be.visible');
-                        cy.get('@profileBar').find('button[title="Logout"]')  .as('btnLogout')  .should('be.visible');
+                        EmbedPage.profileBarBtnSettings().should('be.visible');
+                        EmbedPage.profileBarBtnLogout()  .should('be.visible');
                     });
 
                     it('logs user out', () => {
                         // Verify logout works
-                        cy.get('@btnLogout').click();
+                        EmbedPage.profileBarBtnLogout().click();
 
                         // Verify there's a "Sign in" button again
-                        EmbedUtils.makeAliases({anonymous: true});
+                        cy.testSiteVerifyLayout({anonymous: true});
                     });
 
                     if (test.isModerator) {
                         it('allows to toggle page lock', () => {
                             // Click on Lock and the page gets read-only
-                            cy.get('@btnLock').click();
-                            EmbedUtils.makeAliases({readonly: true, notice: 'This thread is locked. You cannot add new comments.'});
-                            cy.get('@profileBar').find('button[title="Lock"]')  .should('not.exist');
-                            cy.get('@profileBar').find('button[title="Unlock"]').should('be.visible')
-                                // Click on Unlock
-                                .click();
+                            EmbedPage.profileBarBtnLock().click();
+                            cy.testSiteVerifyLayout({readonly: true, notice: 'This thread is locked. You cannot add new comments.'});
+                            EmbedPage.profileBarBtnLock().should('not.exist');
 
-                            // Page is writable again, the notice is gone
-                            EmbedUtils.makeAliases();
-                            cy.get('@profileBar').find('button[title="Unlock"]').should('not.exist');
-                            cy.get('@profileBar').find('button[title="Lock"]')  .should('be.visible');
+                            // Click on Unlock: the page is writable again, the notice is gone
+                            EmbedPage.profileBarBtnUnlock().should('be.visible')
+                                .click().should('not.exist');
+                            EmbedPage.profileBarBtnLock().should('be.visible');
                         });
                     }
                 }));

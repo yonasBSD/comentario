@@ -1,5 +1,5 @@
 import { DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Comment threads', () => {
 
@@ -14,10 +14,10 @@ context('Comment threads', () => {
 
     const initComentario = () => {
         // There's comments tag but Comentario isn't running
-        EmbedUtils.root().should('exist');
-        EmbedUtils.profileBar().should('not.exist');
-        EmbedUtils.mainArea()  .should('not.exist');
-        EmbedUtils.footer()    .should('not.exist');
+        EmbedPage.root().should('exist');
+        EmbedPage.profileBar().should('not.exist');
+        EmbedPage.mainArea()  .should('not.exist');
+        EmbedPage.footer()    .should('not.exist');
 
         // Init Comentario
         cy.contains('button', 'Run Comentario').click();
@@ -37,7 +37,7 @@ context('Comment threads', () => {
 
     const checkUnnesting = () => {
         // Verify comment styles: they must be "unnested" starting from the 2nd level
-        EmbedUtils.comments().find('.comentario-card .comentario-card-children')
+        EmbedPage.comments().find('.comentario-card .comentario-card-children')
             .hasClass('comentario-card-children-unnest').should('arrayMatch', [false, true, true, true, true, true]);
     };
 
@@ -53,12 +53,12 @@ context('Comment threads', () => {
             cy.testSiteVisit(TEST_PATHS.comments);
 
             // There's an error text
-            EmbedUtils.root().contains('Oh no, Comentario failed to start.').should('be.visible');
+            EmbedPage.root().contains('Oh no, Comentario failed to start.').should('be.visible');
 
             // No other interface elements
-            EmbedUtils.profileBar().should('not.exist');
-            EmbedUtils.mainArea()  .should('not.exist');
-            EmbedUtils.footer()    .should('not.exist');
+            EmbedPage.profileBar().should('not.exist');
+            EmbedPage.mainArea()  .should('not.exist');
+            EmbedPage.footer()    .should('not.exist');
         });
 
         it('handles API failure', () => {
@@ -70,8 +70,8 @@ context('Comment threads', () => {
 
             // There's an error notice
             cy.testSiteCheckMessage('Error: Internal Server Error', false);
-            EmbedUtils.profileBar().should('be.visible');
-            EmbedUtils.footer()    .should('be.visible');
+            EmbedPage.profileBar().should('be.visible');
+            EmbedPage.footer()    .should('be.visible');
         });
 
         it('shows placeholders while loading', () => {
@@ -84,15 +84,15 @@ context('Comment threads', () => {
             cy.testSiteVisit(TEST_PATHS.comments);
 
             // Expect a few visible placeholders
-            EmbedUtils.mainArea().find('.comentario-main-area-placeholder').should('be.visible')
+            EmbedPage.mainArea().find('.comentario-main-area-placeholder').should('be.visible')
                 .find('.comentario-ph-comment-card').should('have.length', 3);
 
             // After the request finished no placeholder anymore
             cy.wait('@apiComments');
-            EmbedUtils.mainArea().find('.comentario-main-area-placeholder').should('not.exist');
+            EmbedPage.mainArea().find('.comentario-main-area-placeholder').should('not.exist');
 
             // Verify the regular UI elements
-            EmbedUtils.makeAliases({anonymous: true, numComments: 1});
+            cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
         });
     });
 
@@ -547,7 +547,7 @@ context('Comment threads', () => {
                         (pageTest.rootSelectors || ['comentario-comments'])
                             .forEach(rootSelector => {
                                 // Make aliases / check the layout
-                                EmbedUtils.makeAliases({rootSelector, anonymous: userTest.user.isAnonymous, ...pageTest.layoutOptions});
+                                cy.testSiteVerifyLayout({rootSelector, anonymous: userTest.user.isAnonymous, ...pageTest.layoutOptions});
 
                                 // Check the comments
                                 cy.get(rootSelector).commentTree('id', 'html', 'author', 'subtitle', 'score', 'sticky')
@@ -565,7 +565,7 @@ context('Comment threads', () => {
 
         // Go to the comments page and verify the layout
         cy.testSiteVisit(TEST_PATHS.comments);
-        EmbedUtils.makeAliases({
+        cy.testSiteVerifyLayout({
             anonymous:   true,
             login:       false,
             readonly:    true,
@@ -582,7 +582,7 @@ context('Comment threads', () => {
 
         // Check a comment page: no RSS button
         cy.testSiteVisit(TEST_PATHS.comments);
-        EmbedUtils.makeAliases({anonymous: true, hasRss: false, numComments: 1});
+        cy.testSiteVerifyLayout({anonymous: true, hasRss: false, numComments: 1});
     });
 
     context('non-interactive SSO', () => {

@@ -1,5 +1,5 @@
 import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedUtils } from '../../support/cy-embed-utils';
+import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Settings dialog', () => {
 
@@ -19,11 +19,11 @@ context('Settings dialog', () => {
                 beforeEach(() => {
                     // Make the user logged-in
                     cy.testSiteLoginViaApi(test.user, TEST_PATHS.comments);
-                    EmbedUtils.makeAliases();
+                    cy.testSiteVerifyLayout();
 
                     // Open the Settings dialog
-                    EmbedUtils.profileBarBtnSettings().click();
-                    EmbedUtils.dialog().as('settingsDialog').should('be.visible')
+                    EmbedPage.profileBarBtnSettings().click();
+                    EmbedPage.dialog().as('settingsDialog').should('be.visible')
                         .contains('.comentario-dialog-header', 'User settings').should('be.visible');
 
                     // Make aliases
@@ -56,7 +56,7 @@ context('Settings dialog', () => {
                     cy.wait('@fetchPrincipal');
 
                     // Open the dialog again and check the settings
-                    EmbedUtils.profileBarBtnSettings().click();
+                    EmbedPage.profileBarBtnSettings().click();
                     cy.get('@settingsDialog').should('be.visible');
                     if (test.isModerator) {
                         cy.get('@cbNotifyModerator').should('not.be.checked');
@@ -71,11 +71,11 @@ context('Settings dialog', () => {
                     // Now change the settings directly via API and reload
                     cy.commenterUpdateSettingsViaApi(DOMAINS.localhost.id, true, true, true);
                     cy.reload();
-                    EmbedUtils.makeAliases();
+                    cy.testSiteVerifyLayout();
 
                     // Open the dialog again and check the settings
-                    EmbedUtils.profileBarBtnSettings().click();
-                    EmbedUtils.dialog().as('settingsDialog').should('be.visible');
+                    EmbedPage.profileBarBtnSettings().click();
+                    EmbedPage.dialog().as('settingsDialog').should('be.visible');
                     if (test.isModerator) {
                         cy.get('@settingsDialog').find('#comentario-cb-notify-moderator') .should('be.checked');
                     }
