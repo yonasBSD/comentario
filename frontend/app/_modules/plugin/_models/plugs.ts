@@ -4,6 +4,8 @@ export interface UIPlug {
     pluginId: string;
     /** Plugin's path. */
     pluginPath: string;
+    /** ID of the plug, generated from plugin ID and the plug's location. */
+    id: string;
     /** Location of the plug. */
     location: string;
     /** Plug's label in the current language. */

@@ -57,7 +57,10 @@
                 }
                 <!-- Plugin items -->
                 @for (plug of plugs; track plug) {
-                    <li><a [routerLink]="[Paths.plugin, plug.pluginPath, plug.path]"  routerLinkActive="active" ariaCurrentWhenActive="page">{{ plug.label }}</a></li>
+                    <li>
+                        <a [routerLink]="[Paths.plugin, plug.pluginPath, plug.path]" [id]="'footer-plug-link-' + plug.id"
+                           routerLinkActive="active" ariaCurrentWhenActive="page">{{ plug.label }}</a>
+                    </li>
                 }
             </ul>
         </div>

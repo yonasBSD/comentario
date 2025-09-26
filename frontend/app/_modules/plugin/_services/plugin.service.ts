@@ -10,6 +10,7 @@ import { Language, PluginRouteData } from '../../../_models/models';
 import { InstanceConfig, InstancePluginConfig, PluginConfig, PluginUIPlugConfig } from '../../../../generated-api';
 import { UIPlug } from '../_models/plugs';
 import { PluginMessageService } from './plugin-message.service';
+import { Utils } from '../../../_utils/utils';
 
 /**
  * Plugin config/status entry.
@@ -100,9 +101,10 @@ export class PluginService {
             ?.flatMap(plugin =>
                 plugin.uiPlugs
                     ?.filter(plug => plug.location === location)
-                    .map(plug => ({
+                    .map((plug, idx) => ({
                         pluginId:     plugin.id,
                         pluginPath:   plugin.path,
+                        id:           Utils.makeId(plugin.id, plug.location, String(idx)),
                         location:     plug.location,
                         label:        findLabel(plug),
                         componentTag: plug.componentTag,

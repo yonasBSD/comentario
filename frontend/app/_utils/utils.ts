@@ -90,4 +90,12 @@ export class Utils {
         // "hashy"
         return new TextEncoder().encode(s).reduce((a, b) => (a * 67 + b * 31) % 2281, 0) % max;
     }
+
+    /**
+     * Combines given string parts into a syntactically-valid ID by replacing all messy chars with a '-'.
+     * @param parts Parts to build an ID from.
+     */
+    static makeId(...parts: string[]): string {
+        return parts.map(id => id.replaceAll(/[-\W]+/g, '-')).join('-');
+    }
 }

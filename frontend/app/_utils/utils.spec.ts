@@ -87,4 +87,19 @@ describe('Utils', () => {
             .forEach(test => it(`given v='${test.v}' and max=${test.max}, returns ${test.want}`, () =>
                 expect(Utils.hashString(test.v, test.max)).toBe(test.want)));
     });
+
+    describe('makeId', () => {
+        [
+            {parts: [],                                                     want: ''},
+            {parts: [''],                                                   want: ''},
+            {parts: ['', ''],                                               want: '-'},
+            {parts: ['abc'],                                                want: 'abc'},
+            {parts: ['abc', ''],                                            want: 'abc-'},
+            {parts: ['abc', 'def'],                                         want: 'abc-def'},
+            {parts: ['abc', '4_0', 'd-f'],                                  want: 'abc-4_0-d-f'},
+            {parts: ['Lorem!', '{Ipsum}', '243C@56c@V$%y2c465y======245^'], want: 'Lorem---Ipsum--243C-56c-V-y2c465y-245-'},
+        ]
+            .forEach(test => it(`given parts=${test.parts}, returns '${test.want}'`, () =>
+                expect(Utils.makeId(...test.parts)).toBe(test.want)));
+    });
 });
