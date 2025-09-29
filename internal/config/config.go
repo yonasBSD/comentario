@@ -289,14 +289,6 @@ func (sc *ServerConfiguration) setupLogging() {
 			`%{color}%{time:2006-01-02 15:04:05.000} %{color:bold}%{level:-5.5s}%{color:reset} %{color}%{module:-11.11s} | %{message}%{color:reset}`))
 	logging.SetBackend(logging.NewBackendFormatter(backend, formatter))
 
-	// If 'verbose' is provided, it overwrites any named log level
-	switch len(sc.Verbose) {
-	case 1:
-		sc.Logging.Level = "info"
-	case 2:
-		sc.Logging.Level = "debug"
-	}
-
 	// Configure logging level
 	logLevel := logging.WARNING
 	switch sc.Logging.Level {
@@ -345,6 +337,14 @@ func Load() error {
 			}
 		}
 		os.Exit(code)
+	}
+
+	// If 'verbose' is provided, it overwrites any named log level (but still can be overridden via a config file)
+	switch len(ServerConfig.Verbose) {
+	case 1:
+		ServerConfig.Logging.Level = "info"
+	case 2:
+		ServerConfig.Logging.Level = "debug"
 	}
 
 	// Load the YAML config file, if any
