@@ -40,6 +40,8 @@ type HostApp interface {
 	DomainAttrStore(tx intf.Tx) intf.AttrStore
 	// DomainStore returns an instance of the domain store
 	DomainStore(tx intf.Tx) intf.DomainStore
+	// StatsStore returns an instance of the statistics store
+	StatsStore(tx intf.Tx) intf.StatsStore
 	// UserAttrStore returns an instance of the user attributes store for the plugin
 	UserAttrStore(tx intf.Tx) intf.AttrStore
 	// UserStore returns an instance of the user store

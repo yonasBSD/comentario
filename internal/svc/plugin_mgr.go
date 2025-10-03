@@ -8,12 +8,14 @@ import (
 	"path"
 	"plugin"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/extend/intf"
 	cplugin "gitlab.com/comentario/comentario/extend/plugin"
 	"gitlab.com/comentario/comentario/internal/config"
+	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
 )
@@ -132,6 +134,10 @@ func (c *pluginConnector) DomainStore(tx intf.Tx) intf.DomainStore {
 	return &domainStore{tx: castTx(tx)}
 }
 
+func (c *pluginConnector) StatsStore(tx intf.Tx) intf.StatsStore {
+	return &statsStore{tx: castTx(tx)}
+}
+
 func (c *pluginConnector) UserAttrStore(tx intf.Tx) intf.AttrStore {
 	return &pluginAttrStore{p: c.px, s: Services.UserAttrService(castTx(tx))}
 }
@@ -221,18 +227,11 @@ type domainStore struct {
 
 func (ds *domainStore) FindAllByOwnerID(id *uuid.UUID) ([]*intf.Domain, error) {
 	// Collect domains the user owns
-	domains, _, err := Services.DomainService(ds.tx).ListOwnedBy(id)
-	if err != nil {
+	if domains, _, err := Services.DomainService(ds.tx).ListOwnedBy(id); err != nil {
 		return nil, err
+	} else {
+		return ds.convertSlice(domains), nil
 	}
-
-	// Convert the domain models
-	dd := make([]*intf.Domain, len(domains))
-	for i, d := range domains {
-		dd[i] = d.ToPluginDomain()
-
-	}
-	return dd, nil
 }
 
 func (ds *domainStore) FindDomainByHost(host string) (*intf.Domain, error) {
@@ -249,6 +248,35 @@ func (ds *domainStore) FindDomainByID(id *uuid.UUID) (*intf.Domain, error) {
 	} else {
 		return d.ToPluginDomain(), nil
 	}
+}
+
+func (ds *domainStore) ListAll() ([]*intf.Domain, error) {
+	// Collect all domains
+	if domains, err := Services.DomainService(ds.tx).ListAll(); err != nil {
+		return nil, err
+	} else {
+		return ds.convertSlice(domains), nil
+	}
+}
+
+// convertSlice converts a slice of domains into plugin domains
+func (ds *domainStore) convertSlice(domains []*data.Domain) []*intf.Domain {
+	dd := make([]*intf.Domain, len(domains))
+	for i, d := range domains {
+		dd[i] = d.ToPluginDomain()
+	}
+	return dd
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+// statsStore is an implementation of plugin.StatsStore
+type statsStore struct {
+	tx *persistence.DatabaseTx // Reference to the database transaction the store operates within
+}
+
+func (s *statsStore) GetPageViewCount(domainID *uuid.UUID, from, to time.Time) (int64, error) {
+	return Services.StatsService(s.tx).GetDomainPageViewCount(domainID, from, to)
 }
 
 //----------------------------------------------------------------------------------------------------------------------

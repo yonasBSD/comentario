@@ -4,6 +4,8 @@
 package intf
 
 import (
+	"time"
+
 	"github.com/google/uuid"
 )
 
@@ -87,6 +89,14 @@ type DomainStore interface {
 	FindDomainByHost(host string) (*Domain, error)
 	// FindDomainByID finds and returns a domain by the given ID
 	FindDomainByID(id *uuid.UUID) (*Domain, error)
+	// ListAll returns all existing domains
+	ListAll() ([]*Domain, error)
+}
+
+// StatsStore allows to retrieve Comentario statistics
+type StatsStore interface {
+	// GetPageViewCount returns total number of page views for the given domain over the given period
+	GetPageViewCount(domainID *uuid.UUID, from, to time.Time) (int64, error)
 }
 
 // Decoder allows for unmarshalling configuration into a user-defined structure
