@@ -48,6 +48,15 @@ type Domain struct {
 	IsReadonly bool      // Whether the domain is readonly (no new comments are allowed)
 }
 
+// DomainPage represents a Comentario domain page
+type DomainPage struct {
+	ID         uuid.UUID // Unique record ID
+	DomainID   uuid.UUID // ID of the domain
+	Path       string    // Page path
+	Title      string    // Page title
+	IsReadonly bool      // Whether the page is readonly (no new comments are allowed)
+}
+
 // AttrValues is a key-indexed value map
 type AttrValues = map[string]string
 

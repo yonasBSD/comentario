@@ -10,6 +10,7 @@ import (
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
+	"gitlab.com/comentario/comentario/extend/plugin"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_embed"
@@ -175,6 +176,21 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 			if _, ok, _, fidp := config.GetFederatedIdP(idpID); ok {
 				pageInfo.Idps = append(pageInfo.Idps, fidp.ToDTO())
 			}
+		}
+	}
+
+	// Fire a "before" event if the plugin manager is active
+	pMgr := svc.Services.PluginManager()
+	if pMgr.Active() {
+		if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+			e := &plugin.DomainBeforeEmbedCommentListEvent{}
+			e.SetDomain(domain.ToPluginDomain())
+			e.SetDomainPage(page.ToPluginDomainPage())
+
+			// Handle the event
+			return pMgr.HandleEvent(e, tx)
+		}); err != nil {
+			return newError(err)
 		}
 	}
 

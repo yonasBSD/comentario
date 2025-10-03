@@ -21,6 +21,14 @@ type DomainPayload interface {
 	SetDomain(*intf.Domain)
 }
 
+// DomainPagePayload is implemented by events carrying a domain page
+type DomainPagePayload interface {
+	// DomainPage payload
+	DomainPage() *intf.DomainPage
+	// SetDomainPage updates the DomainPage payload
+	SetDomainPage(*intf.DomainPage)
+}
+
 // ActivateEvent signals the plugin Comentario has readied all resources and is about to start serving the API.
 // The plugin may want to start background processes that make use of resources such as database.
 type ActivateEvent struct{}
@@ -113,15 +121,15 @@ type UserMadeSuperuserEvent struct {
 
 // DomainEvent is an event related to domain, which implements DomainPayload
 type DomainEvent struct {
-	domain *intf.Domain
+	d *intf.Domain
 }
 
 func (e *DomainEvent) Domain() *intf.Domain {
-	return e.domain
+	return e.d
 }
 
-func (e *DomainEvent) SetDomain(u *intf.Domain) {
-	e.domain = u
+func (e *DomainEvent) SetDomain(d *intf.Domain) {
+	e.d = d
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -154,4 +162,27 @@ type DomainBeforeDeleteEvent struct {
 // DomainAfterDeleteEvent is fired after domain deletion
 type DomainAfterDeleteEvent struct {
 	DomainEvent
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+// DomainPageEvent is an event related to domain page, which implements DomainPayload
+type DomainPageEvent struct {
+	DomainEvent
+	p *intf.DomainPage
+}
+
+func (e *DomainPageEvent) DomainPage() *intf.DomainPage {
+	return e.p
+}
+
+func (e *DomainPageEvent) SetDomainPage(p *intf.DomainPage) {
+	e.p = p
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+// DomainBeforeEmbedCommentListEvent is fired before serving an embedded comment list
+type DomainBeforeEmbedCommentListEvent struct {
+	DomainPageEvent
 }

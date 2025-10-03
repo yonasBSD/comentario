@@ -1132,6 +1132,17 @@ func (p *DomainPage) ToDTO() *models.DomainPage {
 	}
 }
 
+// ToPluginDomainPage returns a new plugin.DomainPage instance for this page
+func (p *DomainPage) ToPluginDomainPage() *intf.DomainPage {
+	return &intf.DomainPage{
+		ID:         p.ID,
+		DomainID:   p.DomainID,
+		Path:       p.Path,
+		Title:      p.Title,
+		IsReadonly: p.IsReadonly,
+	}
+}
+
 // WithIsReadonly sets the IsReadonly value
 func (p *DomainPage) WithIsReadonly(b bool) *DomainPage {
 	p.IsReadonly = b

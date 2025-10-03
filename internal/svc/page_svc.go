@@ -337,6 +337,8 @@ func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title stri
 }
 
 // insertPageView registers a new page visit in the database
+// NB: this runs OUTSIDE of any transaction: since this is always a background operation, by no means should the current
+// transaction (if any) be shared with it
 func (svc *pageService) insertPageView(pageID *uuid.UUID, req *http.Request) {
 	logger.Debugf("pageService.insertPageView(%s, ...)", pageID)
 
@@ -359,7 +361,7 @@ func (svc *pageService) insertPageView(pageID *uuid.UUID, req *http.Request) {
 		OSVersion:      util.FormatVersion(&ua.OS.Version),
 		Device:         ua.DeviceType.StringTrimPrefix(),
 	}
-	if err := persistence.ExecOne(svc.dbx().Insert("cm_domain_page_views").Rows(r)); err != nil {
+	if err := persistence.ExecOne(svc.db.Insert("cm_domain_page_views").Rows(r)); err != nil {
 		_ = translateDBErrors("pageService.insertPageView/Insert", err)
 	}
 }
