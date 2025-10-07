@@ -64,14 +64,28 @@ const AnonymousCommenterHexIDV1 = HexIDV1("0000000000000000000000000000000000000
 // V3 export format
 //----------------------------------------------------------------------------------------------------------------------
 
+// Avatar of a commenter
+type Avatar struct {
+	IsCustom bool   `json:"isCustom"` // Whether the user has customised their avatar
+	ImageS   []byte `json:"avatarS"`  // Small avatar image (16x16)
+	ImageM   []byte `json:"avatarM"`  // Medium-sized avatar image (32x32)
+	ImageL   []byte `json:"avatarL"`  // Large avatar image (128x128)
+}
+
+// CommenterV3 is a commenter model used for Comentario v3 exports
+type CommenterV3 struct {
+	models.Commenter `json:",inline"`
+	*Avatar          `json:"avatar,omitempty"`
+}
+
 type comentarioExportV3 struct {
 	Version    int                  `json:"version"`
 	Pages      []*models.DomainPage `json:"pages"`
 	Comments   []*models.Comment    `json:"comments"`
-	Commenters []*models.Commenter  `json:"commenters"`
+	Commenters []*CommenterV3       `json:"commenters"`
 }
 
-func comentarioExport(domainID *uuid.UUID) ([]byte, error) {
+func comentarioExport(domainID *uuid.UUID, exportAvatars bool) ([]byte, error) {
 	// Create an export data object
 	exp := comentarioExportV3{Version: 3}
 
@@ -93,12 +107,25 @@ func comentarioExport(domainID *uuid.UUID) ([]byte, error) {
 	if um, dus, err := Services.UserService(nil).ListByDomain(domainID, false, "", "", data.SortAsc, -1); err != nil {
 		return nil, err
 	} else {
-		cs := make([]*models.Commenter, 0, len(dus))
+		cs := make([]*CommenterV3, 0, len(dus))
 		for _, du := range dus {
 			// Find the related user instance
 			if u, ok := um[du.UserID]; ok {
 				// Convert the User/DomainUser combo into a commenter
-				cs = append(cs, u.ToCommenter(du.IsCommenter, du.IsModerator))
+				cr := &CommenterV3{Commenter: *u.ToCommenter(du.IsCommenter, du.IsModerator)}
+
+				// Fetch user's avatar, if needed
+				if exportAvatars && u.HasAvatar {
+					if ua, err := Services.AvatarService(nil).GetByUserID(&u.ID); err == nil {
+						cr.Avatar = &Avatar{
+							IsCustom: ua.IsCustom,
+							ImageS:   ua.AvatarS,
+							ImageM:   ua.AvatarM,
+							ImageL:   ua.AvatarL,
+						}
+					}
+				}
+				cs = append(cs, cr)
 			}
 		}
 		exp.Commenters = cs

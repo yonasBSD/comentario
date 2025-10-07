@@ -2,10 +2,11 @@ package svc
 
 import (
 	"errors"
+	"time"
+
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/data"
-	"time"
 )
 
 // ImportResult is the result of a comment import
@@ -52,7 +53,7 @@ func (ir *ImportResult) WithError(err error) *ImportResult {
 // ImportExportService is a service interface for dealing with data import/export
 type ImportExportService interface {
 	// Export exports the data for the specified domain, returning gzip-compressed binary data
-	Export(domainID *uuid.UUID) ([]byte, error)
+	Export(domainID *uuid.UUID, exportAvatars bool) ([]byte, error)
 	// Import performs data import in the native Comentario (or legacy Commento v1/Comentario v2) format from the
 	// provided data. Returns the number of imported comments: total and non-deleted
 	Import(curUser *data.User, domain *data.Domain, buf []byte) *ImportResult
@@ -74,9 +75,9 @@ func importError(err error) *ImportResult {
 	return &ImportResult{Error: err}
 }
 
-func (svc *importExportService) Export(domainID *uuid.UUID) ([]byte, error) {
-	logger.Debugf("importExportService.Export(%s)", domainID)
-	return comentarioExport(domainID)
+func (svc *importExportService) Export(domainID *uuid.UUID, exportAvatars bool) ([]byte, error) {
+	logger.Debugf("importExportService.Export(%s, %s)", domainID, exportAvatars)
+	return comentarioExport(domainID, exportAvatars)
 }
 
 func (svc *importExportService) Import(curUser *data.User, domain *data.Domain, buf []byte) *ImportResult {

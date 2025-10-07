@@ -3181,6 +3181,11 @@ paths:
         - application/gzip
       parameters:
         - $ref: "#/parameters/pathUuid"
+        - in: query
+          name: avatars
+          default: false
+          description: Whether to include user avatar data in the export
+          type: boolean
       responses:
         200:
           description: Export file

@@ -1,13 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCalendarXmark, faCircleQuestion, faClone, faEraser, faFileExport, faFileImport, faSnowflake, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { Paths } from '../../../../_utils/consts';
-import { ApiGeneralService, Domain } from '../../../../../generated-api';
+import { ApiGeneralService } from '../../../../../generated-api';
 import { ToastService } from '../../../../_services/toast.service';
 import { ProcessingStatus } from '../../../../_utils/processing-status';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
@@ -16,7 +14,6 @@ import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { ConfirmDirective } from '../../../tools/_directives/confirm.directive';
 import { DomainEventService } from '../../_services/domain-event.service';
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-operations',
     templateUrl: './domain-operations.component.html',
@@ -30,25 +27,23 @@ import { DomainEventService } from '../../_services/domain-event.service';
         ReactiveFormsModule,
     ],
 })
-export class DomainOperationsComponent implements OnInit {
+export class DomainOperationsComponent {
 
-    private readonly doc               = inject<Document>(DOCUMENT);
     private readonly router            = inject(Router);
     private readonly toastSvc          = inject(ToastService);
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
     private readonly domainEventSvc    = inject(DomainEventService);
 
-    /** Domain being displayed. */
-    domain?: Domain;
+    /** The current domain/user metadata. */
+    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
 
     isDangerZoneCollapsed = true;
 
-    readonly downloading = new ProcessingStatus();
-    readonly freezing    = new ProcessingStatus();
-    readonly purging     = new ProcessingStatus();
-    readonly clearing    = new ProcessingStatus();
-    readonly deleting    = new ProcessingStatus();
+    readonly freezing = new ProcessingStatus();
+    readonly purging  = new ProcessingStatus();
+    readonly clearing = new ProcessingStatus();
+    readonly deleting = new ProcessingStatus();
 
     readonly Paths = Paths;
 
@@ -58,96 +53,78 @@ export class DomainOperationsComponent implements OnInit {
     });
 
     // Icons
-    readonly faAngleDown       = faAngleDown;
-    readonly faCalendarXmark   = faCalendarXmark;
-    readonly faCircleQuestion  = faCircleQuestion;
-    readonly faClone           = faClone;
-    readonly faEraser          = faEraser;
-    readonly faFileExport      = faFileExport;
-    readonly faFileImport      = faFileImport;
-    readonly faSnowflake       = faSnowflake;
-    readonly faTrashAlt        = faTrashAlt;
+    readonly faAngleDown      = faAngleDown;
+    readonly faCalendarXmark  = faCalendarXmark;
+    readonly faCircleQuestion = faCircleQuestion;
+    readonly faClone          = faClone;
+    readonly faEraser         = faEraser;
+    readonly faFileExport     = faFileExport;
+    readonly faFileImport     = faFileImport;
+    readonly faSnowflake      = faSnowflake;
+    readonly faTrashAlt       = faTrashAlt;
 
     get freezeAction(): string {
-        return this.domain?.isReadonly ? $localize`Unfreeze` : $localize`Freeze`;
-    }
-
-    ngOnInit(): void {
-        // Subscribe to domain changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(untilDestroyed(this))
-            .subscribe(meta => this.domain = meta.domain);
-    }
-
-    exportData() {
-        // Trigger an export
-        this.api.domainExport(this.domain!.id!)
-            .pipe(this.downloading.processing())
-            .subscribe(b => {
-                const filename = `${this.domain!.host}-${new Date().toISOString()}.json.gz`.replaceAll(':', '');
-
-                // Create a link element
-                const a = this.doc.createElement('a');
-                a.href = URL.createObjectURL(b);
-                a.download = filename;
-
-                // "Click" the link: this should cause a file download
-                a.click();
-
-                // Cleanup
-                URL.revokeObjectURL(a.href);
-
-                // Add a toast
-                this.toastSvc.success({messageId: 'file-downloaded', details: filename});
-            });
+        return this.domainMeta()?.domain?.isReadonly ? $localize`Unfreeze` : $localize`Freeze`;
     }
 
     delete() {
-        // Run deletion with the API
-        const domain = this.domain!;
-        this.api.domainDelete(domain.id!)
-            .pipe(this.deleting.processing())
-            .subscribe(() => {
-                // Deselect the domain
-                this.domainSelectorSvc.setDomainId(undefined);
-                // Emit a domain event
-                this.domainEventSvc.events.next({kind: 'delete', domain});
-                // Add a toast
-                this.toastSvc.success({messageId: 'domain-deleted', keepOnRouteChange: true});
-                // Navigate to the domain list page
-                this.router.navigate([Paths.manage.domains]);
-            });
+        const domain = this.domainMeta()?.domain;
+        if (domain) {
+            // Run deletion with the API
+            this.api.domainDelete(domain.id!)
+                .pipe(this.deleting.processing())
+                .subscribe(() => {
+                    // Deselect the domain
+                    this.domainSelectorSvc.setDomainId(undefined);
+                    // Emit a domain event
+                    this.domainEventSvc.events.next({kind: 'delete', domain});
+                    // Add a toast
+                    this.toastSvc.success({messageId: 'domain-deleted', keepOnRouteChange: true});
+                    // Navigate to the domain list page
+                    this.router.navigate([Paths.manage.domains]);
+                });
+        }
     }
 
     purgeDomain() {
-        // Run purging with the API
-        this.api.domainPurge(this.domain!.id!, this.purgeForm.value)
-            .pipe(this.purging.processing())
-            // Add a toast
-            .subscribe(r => this.toastSvc.success({messageId: 'domain-cleared', details: $localize`Removed ${r.commentCount} comment(s)`}));
+        const domain = this.domainMeta()?.domain;
+        if (domain) {
+            // Run purging with the API
+            this.api.domainPurge(domain.id!, this.purgeForm.value)
+                .pipe(this.purging.processing())
+                // Add a toast
+                .subscribe(r =>
+                    this.toastSvc.success({messageId: 'domain-cleared', details: $localize`Removed ${r.commentCount} comment(s)`}));
+        }
     }
 
     clearDomain() {
-        // Run cleaning with the API
-        this.api.domainClear(this.domain!.id!)
-            .pipe(this.clearing.processing())
-            .subscribe(() => {
-                // Add a success toast
-                this.toastSvc.success('domain-cleared');
-                // Reload the domain to reflect updated counters
-                this.domainSelectorSvc.reload();
-            });
+        const domain = this.domainMeta()?.domain;
+        if (domain) {
+            // Run cleaning with the API
+            this.api.domainClear(domain.id!)
+                .pipe(this.clearing.processing())
+                .subscribe(() => {
+                    // Add a success toast
+                    this.toastSvc.success('domain-cleared');
+                    // Reload the domain to reflect updated counters
+                    this.domainSelectorSvc.reload();
+                });
+        }
     }
 
     toggleFrozen() {
-        // Run toggle with the API
-        this.api.domainReadonly(this.domain!.id!, {readonly: !this.domain!.isReadonly})
-            .pipe(this.freezing.processing())
-            .subscribe(() => {
-                // Add a toast
-                this.toastSvc.success('data-saved');
-                // Reload the details
-                this.domainSelectorSvc.reload();
-            });
+        const domain = this.domainMeta()?.domain;
+        if (domain) {
+            // Run toggle with the API
+            this.api.domainReadonly(domain.id!, {readonly: !domain.isReadonly})
+                .pipe(this.freezing.processing())
+                .subscribe(() => {
+                    // Add a toast
+                    this.toastSvc.success('data-saved');
+                    // Reload the details
+                    this.domainSelectorSvc.reload();
+                });
+        }
     }
 }

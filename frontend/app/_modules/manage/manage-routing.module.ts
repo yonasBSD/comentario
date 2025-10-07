@@ -30,6 +30,7 @@ import { ConfigEditComponent } from './config/config-edit/config-edit.component'
 import { EmailUpdateComponent } from './account/email-update/email-update.component';
 import { DomainPageEditComponent } from './domains/domain-pages/domain-page-edit/domain-page-edit.component';
 import { DomainPageMoveDataComponent } from './domains/domain-pages/domain-page-move-data/domain-page-move-data.component';
+import { DomainExportComponent } from './domains/domain-export/domain-export.component';
 
 const children: Routes = [
     // Default route
@@ -48,6 +49,7 @@ const children: Routes = [
             {path: '', pathMatch: 'full', component: DomainPropertiesComponent,     canActivate: [ManageGuard.isDomainSelected]},
             {path: 'edit',                component: DomainEditComponent,           canActivate: [ManageGuard.canManageDomain]},
             {path: 'clone',               component: DomainEditComponent,           canActivate: [ManageGuard.canManageDomain], data: {new: true}},
+            {path: 'export',              component: DomainExportComponent,         canActivate: [ManageGuard.canManageDomain]},
             {path: 'import',              component: DomainImportComponent,         canActivate: [ManageGuard.canManageDomain]},
             {path: 'sso',                 component: DomainSsoSecretComponent,      canActivate: [ManageGuard.canManageDomainSso]},
 

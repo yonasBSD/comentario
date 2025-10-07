@@ -1,0 +1,28 @@
+<!-- Heading `-->
+<h1 i18n="heading">Export data</h1>
+
+<div>
+    <!-- Info -->
+    <p i18n>Use this operation to download a dump file containing comments and commenters for the entire domain.</p>
+    <p i18n>This file can be imported later using the Import data operation.</p>
+    <hr>
+
+    <!-- Edit form -->
+    <form [formGroup]="form" (ngSubmit)="submit()" (keydown.control.enter)="submit()">
+        <div class="mb-3">
+            <!-- Export avatars -->
+            <div class="form-check form-switch">
+                <input formControlName="exportAvatars" type="checkbox" class="form-check-input" id="exportAvatars">
+                <label class="form-check-label" for="exportAvatars" i18n>Export avatars</label>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-footer">
+            <a routerLink="../operations" class="btn btn-link" i18n="action">Cancel</a>
+            <button [appSpinner]="exporting.active" type="submit" class="btn btn-primary">
+                <ng-container i18n="action">Export</ng-container>
+            </button>
+        </div>
+    </form>
+</div>

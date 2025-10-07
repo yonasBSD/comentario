@@ -47,6 +47,7 @@ export const PATHS = {
                 stats:      `${PATHS.manage.domains._}/${id}/stats`,
                 operations: `${PATHS.manage.domains._}/${id}/operations`,
                 clone:      `${PATHS.manage.domains._}/${id}/clone`,
+                export:     `${PATHS.manage.domains._}/${id}/export`,
                 import:     `${PATHS.manage.domains._}/${id}/import`,
             }),
             anyId: {

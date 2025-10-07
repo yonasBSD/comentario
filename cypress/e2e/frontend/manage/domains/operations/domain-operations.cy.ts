@@ -40,30 +40,16 @@ context('Domain Operations page', () => {
                 cy.get('@domainOperations').find('header app-domain-badge').should('have.text', DOMAINS.localhost.host);
             });
 
-            it('navigates to Clone domain', () => {
-                cy.get('@domainOperations').contains('button', 'Clone').click();
-                cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).clone);
-            });
-
-            it('allows to export domain', () => {
-                // Trigger export
-                cy.get('@domainOperations').contains('button', 'Export data').click();
-
-                // Read the file name from the toast details
-                cy.get('.top-toast .toast-details').should('be.visible')
-                    .invoke('text').should('match', /^\(localhost8000-.+\.json\.gz\)$/)
-                    .then(details =>
-                        // For now, check the file has been saved in the downloads directory
-                        cy.readFile(Cypress.config('downloadsFolder') + '/' + details.substring(1, details.length - 1)));
-
-                // There's a success toast
-                cy.toastCheckAndClose('file-downloaded');
-            });
-
-            it('navigates to Domain import', () => {
-                cy.get('@domainOperations').contains('button', 'Import data').click();
-                cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).import);
-            });
+            [
+                {btn: 'Clone',       path: PATHS.manage.domains.id(DOMAINS.localhost.id).clone},
+                {btn: 'Export data', path: PATHS.manage.domains.id(DOMAINS.localhost.id).export},
+                {btn: 'Import data', path: PATHS.manage.domains.id(DOMAINS.localhost.id).import},
+            ]
+                .forEach(({btn, path}) =>
+                    it(`navigates to ${btn}`, () => {
+                        cy.get('@domainOperations').contains('button', btn).click();
+                        cy.isAt(path);
+                    }));
 
             it('allows to (un)freeze domain', () => {
                 // Freeze

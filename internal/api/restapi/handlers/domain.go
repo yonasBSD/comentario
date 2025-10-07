@@ -82,7 +82,7 @@ func DomainExport(params api_general.DomainExportParams, user *data.User) middle
 	var b []byte
 	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		var err error
-		b, err = svc.Services.ImportExportService(tx).Export(&d.ID)
+		b, err = svc.Services.ImportExportService(tx).Export(&d.ID, conv.Value(params.Avatars))
 		return err
 	}); err != nil {
 		return newError(err)
