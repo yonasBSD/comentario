@@ -1,4 +1,5 @@
 import { DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../support/cy-utils';
+import { EmbedPage } from '../../../../support/page-objects/embed.page';
 
 context('User Properties page', () => {
 
@@ -484,6 +485,9 @@ context('User Properties page', () => {
             // Verify no comment at all as the root ones were by Ace
             cy.testSiteVisit(TEST_PATHS.home);
             cy.commentTree('author', 'html').should('be.empty');
+
+            // Wait for the app to settle (otherwise the next test tends to fail)
+            EmbedPage.addCommentHost().should('be.visible');
         });
     });
 
