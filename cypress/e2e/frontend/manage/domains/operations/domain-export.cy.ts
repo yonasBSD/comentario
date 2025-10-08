@@ -2,6 +2,7 @@ import { DOMAINS, PATHS, USERS } from '../../../../../support/cy-utils';
 
 context('Domain Export page', () => {
 
+    const downloadDir = Cypress.config('downloadsFolder');
     const pagePath = PATHS.manage.domains.id(DOMAINS.localhost.id).export;
 
     before(cy.backendReset);
@@ -75,13 +76,26 @@ context('Domain Export page', () => {
                         cy.get('.top-toast .toast-details').should('be.visible')
                             .invoke('text').should('match', /^\(localhost8000-.+\.json\.gz\)$/)
                             .then(details => {
-                                // Details contains file name in brackets
-                                const fn = Cypress.config('downloadsFolder') + '/' + details.substring(1, details.length - 1);
+                                // Details contains file name in brackets. Strip off the brackets and the '.gz' extension
+                                const fn = details.substring(1, details.length - 4);
 
                                 // Decompress the file, dumping the contents to stdout, then compare it against the expectation
-                                cy.exec(`gunzip -c "${fn}"`).then(data =>
-                                    cy.fixture(`export/${fixture}`).then(expected =>
-                                        expect(ignoreTimestamps(data.stdout)).eq(ignoreTimestamps(expected))));
+                                cy.exec(`gunzip -c "${downloadDir}/${fn}.gz"`).then(data =>
+                                    cy.fixture(`export/${fixture}`).then(expected => {
+                                        const actual = ignoreTimestamps(data.stdout);
+                                        expected = ignoreTimestamps(expected);
+
+                                        // Write out both files if there's a discrepancy
+                                        if (actual !== expected) {
+                                            cy.writeFile(`cypress/reports/domain-export/${fn}.expected.json`, expected);
+                                            cy.writeFile(`cypress/reports/domain-export/${fn}.actual.json`,   actual);
+
+                                            // Wrap the error into a promise to let the file-write operations above finish
+                                            cy.wrap(0).then(() => { throw new Error(`Export file ${fn} has content deviating from the expectation`); });
+                                        }
+                                    }));
+
+
                             });
 
                         // There's a success toast

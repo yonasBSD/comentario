@@ -185,8 +185,9 @@ func (svc *pageService) IncrementCounts(pageID *uuid.UUID, incComments, incViews
 func (svc *pageService) ListByDomain(domainID *uuid.UUID) ([]*data.DomainPage, error) {
 	logger.Debugf("pageService.ListByDomain(%s)", domainID)
 
+	// Fetch all domain's pages. Order by page ID for stable ordering
 	var ps []*data.DomainPage
-	if err := svc.dbx().From("cm_domain_pages").Where(goqu.Ex{"domain_id": domainID}).ScanStructs(&ps); err != nil {
+	if err := svc.dbx().From("cm_domain_pages").Where(goqu.Ex{"domain_id": domainID}).Order(goqu.I("id").Asc()).ScanStructs(&ps); err != nil {
 		return nil, translateDBErrors("pageService.ListByDomain/ScanStructs", err)
 	}
 
