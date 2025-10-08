@@ -215,7 +215,9 @@ func (svc *commentService) ListByDomain(domainID *uuid.UUID) ([]*models.Comment,
 		// Join domain
 		Join(goqu.T("cm_domains").As("d"), goqu.On(goqu.Ex{"d.id": goqu.I("p.domain_id")})).
 		// Filter by page domain
-		Where(goqu.Ex{"p.domain_id": domainID})
+		Where(goqu.Ex{"p.domain_id": domainID}).
+		// Order by comment ID for stable sorting
+		Order(goqu.I("c.id").Asc())
 
 	// Fetch the comments
 	var dbRecs []struct {
