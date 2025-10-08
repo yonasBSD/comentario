@@ -41,20 +41,22 @@
         <!-- Technical error details, if there's an error -->
         @if (t.error) {
             <div class="toast-tech-details small mt-2">
+                <!-- Collapsible technical details -->
+                <div #errDetailCollapse="ngbCollapse"
+                     [ngbCollapse]="t.id !== techDetailsOpenID"
+                     (ngbCollapseChange)="toggleDetails(t.id, $event)">
+                    <pre><code [highlight]="t.error | json" language="json"></code></pre>
+                </div>
+                <!-- Technical details collapse toggler -->
                 <div class="text-end">
                     <button [class.collapsed]="t.id !== techDetailsOpenID"
                             [attr.aria-expanded]="t.id === techDetailsOpenID"
-                            (click)="toggleDetails(t.id)"
+                            (click)="errDetailCollapse.toggle()"
                             type="button" class="btn btn-sm btn-link collapse-toggler">
                         <ng-container i18n>Technical details</ng-container>
                         <fa-icon [icon]="faChevronDown" class="ms-1"/>
                     </button>
                 </div>
-                @if (t.id === techDetailsOpenID) {
-                    <div class="mt-2 fade-in">
-                        <pre><code [highlight]="t.error | json" language="json"></code></pre>
-                    </div>
-                }
             </div>
         }
     </ngb-toast>

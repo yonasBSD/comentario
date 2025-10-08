@@ -499,13 +499,12 @@ footer {
 }
 
 // Animations
-.fade-in-1s {
-    animation: fade-in-animation 1s ease forwards 1;
+@for $i from 1 through 5 {
+    .fade-in-once-#{$i}s {
+        animation: fade-in-eased-animation #{$i}s ease forwards 1;
+    }
 }
-.fade-in-3s {
-    animation: fade-in-animation 3s ease forwards 1;
-}
-@keyframes fade-in-animation {
+@keyframes fade-in-eased-animation {
     0%   { opacity: 0; }
     50%  { opacity: 0; }
     100% { opacity: 1; }

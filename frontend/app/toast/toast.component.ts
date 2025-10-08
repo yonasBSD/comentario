@@ -3,7 +3,7 @@ import { JsonPipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faChevronDown, faCircleExclamation, faExclamation, faInfoCircle, IconDefinition } from '@fortawesome/free-solid-svg-icons';
-import { NgbToastModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbCollapse, NgbToastModule } from '@ng-bootstrap/ng-bootstrap';
 import { Highlight } from 'ngx-highlightjs';
 import { Severity, Toast, ToastService } from '../_services/toast.service';
 import { Paths } from '../_utils/consts';
@@ -21,6 +21,7 @@ import { ServerMessageComponent } from '../_modules/tools/server-message/server-
         ServerMessageComponent,
         Highlight,
         JsonPipe,
+        NgbCollapse,
     ],
 })
 export class ToastComponent {
@@ -82,8 +83,8 @@ export class ToastComponent {
     /**
      * Toggle the technical details on the toast with the given ID.
      */
-    toggleDetails(id: string) {
-        this.techDetailsOpenID = this.techDetailsOpenID === id ? undefined : id;
+    toggleDetails(id: string, collapsed: boolean) {
+        this.techDetailsOpenID = collapsed ? undefined : id;
     }
 
     /**

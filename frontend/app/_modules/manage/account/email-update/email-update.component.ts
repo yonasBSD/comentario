@@ -6,7 +6,6 @@ import { ToastService } from '../../../../_services/toast.service';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { Paths } from '../../../../_utils/consts';
 import { AuthService } from '../../../../_services/auth.service';
-import { Animations } from '../../../../_utils/animations';
 import { PasswordInputComponent } from '../../../tools/password-input/password-input.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
@@ -14,7 +13,6 @@ import { ValidatableDirective } from '../../../tools/_directives/validatable.dir
 @Component({
     selector: 'app-email-update',
     templateUrl: './email-update.component.html',
-    animations: [Animations.fadeInOut('slow')],
     imports: [
         ReactiveFormsModule,
         PasswordInputComponent,

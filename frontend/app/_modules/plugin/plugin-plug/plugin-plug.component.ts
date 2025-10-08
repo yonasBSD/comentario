@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, computed, effect, ElementRef, input, signal, ViewChild, inject } from '@angular/core';
+import { AfterContentInit, Component, computed, effect, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -10,14 +10,12 @@ import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { PluginService } from '../_services/plugin.service';
 import { PluginRouteData } from '../../../_models/models';
 import { UIPlug } from '../_models/plugs';
-import { Animations } from '../../../_utils/animations';
 import { PluginConfig } from '../../../../generated-api';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 
 @Component({
     selector: 'app-plugin-plug',
     templateUrl: './plugin-plug.component.html',
-    animations: [Animations.fadeInOut('fast')],
     imports: [
         SpinnerDirective,
         JsonPipe,

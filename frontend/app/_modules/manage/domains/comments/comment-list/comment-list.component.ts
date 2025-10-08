@@ -14,7 +14,6 @@ import { ProcessingStatus } from '../../../../../_utils/processing-status';
 import { Utils } from '../../../../../_utils/utils';
 import { Paths } from '../../../../../_utils/consts';
 import { CommentService } from '../../../_services/comment.service';
-import { Animations } from '../../../../../_utils/animations';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../../sort-selector/sort-selector.component';
 import { SortPropertyComponent } from '../../../sort-selector/sort-property/sort-property.component';
@@ -32,7 +31,6 @@ import { SortableViewSettings } from '../../../_models/view';
 @Component({
     selector: 'app-comment-list',
     templateUrl: './comment-list.component.html',
-    animations: [Animations.fadeIn('slow')],
     imports: [
         InfoBlockComponent,
         ReactiveFormsModule,

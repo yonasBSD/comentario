@@ -10,7 +10,6 @@ import { ApiGeneralService, User } from '../../../../../generated-api';
 import { Sort } from '../../_models/sort';
 import { ProcessingStatus } from '../../../../_utils/processing-status';
 import { ConfigService } from '../../../../_services/config.service';
-import { Animations } from '../../../../_utils/animations';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
 import { SortPropertyComponent } from '../../sort-selector/sort-property/sort-property.component';
@@ -28,7 +27,6 @@ import { SortableViewSettings } from '../../_models/view';
 @Component({
     selector: 'app-user-manager',
     templateUrl: './user-manager.component.html',
-    animations: [Animations.fadeIn('slow')],
     imports: [
         InfoBlockComponent,
         SortSelectorComponent,

@@ -12,7 +12,6 @@ import { Sort } from '../../../_models/sort';
 import { ProcessingStatus } from '../../../../../_utils/processing-status';
 import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
-import { Animations } from '../../../../../_utils/animations';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../../sort-selector/sort-selector.component';
@@ -26,7 +25,6 @@ import { SortableViewSettings } from '../../../_models/view';
 @Component({
     selector: 'app-domain-page-manager',
     templateUrl: './domain-page-manager.component.html',
-    animations: [Animations.fadeIn('slow')],
     imports: [
         DomainBadgeComponent,
         InfoBlockComponent,

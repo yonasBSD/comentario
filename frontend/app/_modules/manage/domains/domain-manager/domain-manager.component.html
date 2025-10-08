@@ -60,7 +60,7 @@
     @let selectedId = meta?.domain?.id;
     <div class="list-group" id="domain-list">
         @for (d of domains; track d.id) {
-            <a @fadeIn-slow [routerLink]="d.id" [class.active]="d.id === selectedId"
+            <a animate.enter="fade-in" [routerLink]="d.id" [class.active]="d.id === selectedId"
                class="list-group-item list-group-item-action">
                 <div class="row">
                     <!-- Checkmark for the selected domain -->

@@ -167,7 +167,7 @@ ol.list-motley {
     top: 0;
     left: 100%;
     transform: translate(-50%, -50%);
-    animation: fade-in-linear-animation .25s ease forwards 1;
+    animation: fade-in-animation .25s ease-in forwards 1;
 }
 
 // Detail table
@@ -382,23 +382,27 @@ dl.detail-table.dt-50 {
 //----------------------------------------------------------------------------------------------------------------------
 
 .fade-in {
+    animation: fade-in-animation 0.5s ease-in;
+}
+
+.fade-in-once {
     animation: fade-in-animation 0.5s ease forwards 1;
 }
 
 // Generate a fade-in animation classes for various delays
 @for $i from 1 through 5 {
-    .fade-in-#{$i}s {
-        animation: fade-in-animation #{$i}s ease forwards 1;
+    .fade-in-once-#{$i}s {
+        animation: fade-in-eased-animation #{$i}s ease forwards 1;
     }
 }
-@keyframes fade-in-animation {
+@keyframes fade-in-eased-animation {
     0%   { opacity: 0; }
     75%  { opacity: 0; }
     100% { opacity: 1; }
 }
-@keyframes fade-in-linear-animation {
-    0%   { opacity: 0; }
-    100% { opacity: 1; }
+@keyframes fade-in-animation {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 @keyframes fade-blink-30 {
     0%  { opacity: 1; }

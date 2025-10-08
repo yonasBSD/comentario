@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, inject } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -10,7 +10,6 @@ import { ApiGeneralService, Domain, UserGet200Response, UserSession } from '../.
 import { ProcessingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { ToastService } from '../../../../_services/toast.service';
-import { Animations } from '../../../../_utils/animations';
 import { Utils } from '../../../../_utils/utils';
 import { ConfigService } from '../../../../_services/config.service';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
@@ -28,7 +27,6 @@ import { PrincipalService } from '../../../../_services/principal.service';
 @Component({
     selector: 'app-user-properties',
     templateUrl: './user-properties.component.html',
-    animations: [Animations.fadeIn('slow')],
     imports: [
         SpinnerDirective,
         FaIconComponent,

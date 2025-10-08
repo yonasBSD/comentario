@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, merge, mergeWith, Subject, switchMap, tap } from 'rxjs';
@@ -11,7 +12,6 @@ import { ApiGeneralService, DomainUser, User } from '../../../../../../generated
 import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ProcessingStatus } from '../../../../../_utils/processing-status';
 import { ConfigService } from '../../../../../_services/config.service';
-import { Animations } from '../../../../../_utils/animations';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../../sort-selector/sort-selector.component';
@@ -23,7 +23,6 @@ import { CurrentUserBadgeComponent } from '../../../badges/current-user-badge/cu
 import { IdentityProviderIconComponent } from '../../../../tools/identity-provider-icon/identity-provider-icon.component';
 import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.component';
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
-import { DecimalPipe } from '@angular/common';
 import { LocalSettingService } from '../../../../../_services/local-setting.service';
 import { SortableViewSettings } from '../../../_models/view';
 
@@ -48,7 +47,6 @@ import { SortableViewSettings } from '../../../_models/view';
         LoaderDirective,
         DecimalPipe,
     ],
-    animations: [Animations.fadeIn('slow')],
 })
 export class DomainUserManagerComponent implements OnInit {
 

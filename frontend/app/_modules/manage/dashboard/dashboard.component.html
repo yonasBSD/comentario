@@ -80,8 +80,8 @@
 
             <!-- Steps in case the user can add a domain -->
             @if (canAddDomain === true) {
-                <p class="text-center lead fw-bold fade-in-1s" i18n>Do you want to connect Comentario to your website?</p>
-                <ol class="fade-in-3s list-motley">
+                <p class="text-center lead fw-bold fade-in-once-1s" i18n>Do you want to connect Comentario to your website?</p>
+                <ol class="fade-in-once-3s list-motley">
                     <li>
                         <div class="marker bg-motley-1">1</div>
                         <div i18n><a [routerLink]="Paths.manage.domainCreate">Add its domain</a> to Comentario in the Domain Manager.</div>
@@ -98,8 +98,8 @@
 
             <!-- Explanation in case they can't -->
             } @else {
-                <p class="text-center fade-in-1s" i18n>Since you've not written a single comment yet, it's a bit empty in here.</p>
-                <p class="text-center fade-in-2s" i18n>As soon as there's more data available, this page should prove more useful!</p>
+                <p class="text-center fade-in-once-1s" i18n>Since you've not written a single comment yet, it's a bit empty in here.</p>
+                <p class="text-center fade-in-once-2s" i18n>As soon as there's more data available, this page should prove more useful!</p>
             }
         </div>
     }

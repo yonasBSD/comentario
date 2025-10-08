@@ -48,7 +48,7 @@
     <!-- Page list -->
     <div class="list-group" id="domain-user-list">
         @for (du of domainUsers; track du.userId) {
-            <a @fadeIn-slow [routerLink]="du.userId" class="list-group-item list-group-item-action">
+            <a animate.enter="fade-in" [routerLink]="du.userId" class="list-group-item list-group-item-action">
                 @if (userMap.get(du.userId!); as u) {
                     <div class="row flex-nowrap">
                         <!-- Avatar -->

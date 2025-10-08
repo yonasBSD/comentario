@@ -14,7 +14,6 @@ import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { ConfigService } from '../../../../_services/config.service';
 import { Sort } from '../../_models/sort';
-import { Animations } from '../../../../_utils/animations';
 import { InstanceConfigItemKey } from '../../../../_models/config';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
@@ -29,7 +28,6 @@ import { SortableViewSettings } from '../../_models/view';
 @Component({
     selector: 'app-domain-manager',
     templateUrl: './domain-manager.component.html',
-    animations: [Animations.fadeIn('slow')],
     imports: [
         InfoBlockComponent,
         RouterLink,

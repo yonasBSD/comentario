@@ -35,7 +35,7 @@
     <!-- User list -->
     <div class="list-group" id="user-list">
         @for (u of users; track u.id) {
-            <a @fadeIn-slow [routerLink]="u.id" [class.text-dimmed]="u.banned || u.isLocked"
+            <a animate.enter="fade-in" [routerLink]="u.id" [class.text-dimmed]="u.banned || u.isLocked"
                class="list-group-item list-group-item-action">
                 <div class="row flex-nowrap">
                     <!-- Avatar -->

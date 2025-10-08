@@ -7,7 +7,6 @@ import { faCheck, faExclamationTriangle } from '@fortawesome/free-solid-svg-icon
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, ImportResult } from '../../../../../generated-api';
 import { ProcessingStatus } from '../../../../_utils/processing-status';
-import { Animations } from '../../../../_utils/animations';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { XtraValidators } from '../../../../_utils/xtra-validators';
@@ -21,7 +20,6 @@ import { ConfigService } from '../../../../_services/config.service';
     selector: 'app-domain-import',
     templateUrl: './domain-import.component.html',
     styleUrls: ['./domain-import.component.scss'],
-    animations: [Animations.fadeInOut('slow')],
     imports: [
         InfoIconComponent,
         FaIconComponent,

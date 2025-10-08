@@ -72,7 +72,7 @@
 
     <!-- Sign-up complete -->
     } @else if (isComplete) {
-        <div @fadeInOut-slow class="text-center" id="signup-complete">
+        <div animate.enter="fade-in" class="text-center" id="signup-complete">
             <p i18n>Your registration is almost complete!</p>
             <p><fa-icon [icon]="faCheck" size="3x" class="text-success"/></p>
             <p i18n>Please check your email and click the confirmation link in it.</p>

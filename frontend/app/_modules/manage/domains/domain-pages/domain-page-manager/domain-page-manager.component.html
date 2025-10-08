@@ -56,7 +56,7 @@
     <!-- Page list -->
     <div class="list-group" id="domain-page-list">
         @for (p of pages; track p.id) {
-            <a @fadeIn-slow [routerLink]="p.id" class="list-group-item list-group-item-action">
+            <a animate.enter="fade-in" [routerLink]="p.id" class="list-group-item list-group-item-action">
                 <div class="row flex-nowrap">
                     <!-- Host/path -->
                     <div class="col overflow-hidden">

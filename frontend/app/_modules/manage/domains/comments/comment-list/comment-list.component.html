@@ -81,7 +81,7 @@
     <!-- Comment list -->
     <div class="list-group" id="comment-list">
         @for (c of comments; track c.id) {
-            <a @fadeIn-slow
+            <a animate.enter="fade-in"
                [routerLink]="[Paths.manage.domains, domainMeta!.domain!.id!, 'comments', c.id]"
                [class.list-group-item-pending]="c.isPending"
                [class.list-group-item-rejected]="!c.isPending && !c.isApproved"

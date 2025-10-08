@@ -7,7 +7,6 @@ import { faBan, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { ProcessingStatus } from '../../../_utils/processing-status';
 import { Paths } from '../../../_utils/consts';
 import { ConfigService } from '../../../_services/config.service';
-import { Animations } from '../../../_utils/animations';
 import { ApiGeneralService } from '../../../../generated-api';
 import { ToastService } from '../../../_services/toast.service';
 import { InstanceConfigItemKey } from '../../../_models/config';
@@ -19,7 +18,6 @@ import { ValidatableDirective } from '../../tools/_directives/validatable.direct
 @Component({
     selector: 'app-signup',
     templateUrl: './signup.component.html',
-    animations: [Animations.fadeInOut('slow')],
     imports: [
         FaIconComponent,
         RouterLink,

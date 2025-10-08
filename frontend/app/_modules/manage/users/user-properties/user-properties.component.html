@@ -64,7 +64,7 @@
                 <div class="list-group">
                     @for (du of dus; track du.domainId) {
                         @if (domains().get(du.domainId!); as d) {
-                            <a @fadeIn-slow [routerLink]="[Paths.manage.domains, d.id]"
+                            <a animate.enter="fade-in" [routerLink]="[Paths.manage.domains, d.id]"
                                class="list-group-item list-group-item-action">
                                 <!-- Domain name/host -->
                                 <div>
@@ -113,7 +113,7 @@
             @if (userSessions) {
                 <div class="list-group">
                     @for (us of userSessions; track us.id) {
-                        <div @fadeIn-slow [class.text-dimmed]="isSessionExpired(us)" class="list-group-item">
+                        <div animate.enter="fade-in" [class.text-dimmed]="isSessionExpired(us)" class="list-group-item">
                             <!-- 1st line -->
                             <div>
                                 <!-- Creation time -->

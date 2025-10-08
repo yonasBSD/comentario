@@ -39,7 +39,7 @@ export class DocEmbedDirective {
                 // Update the inner HTML of the element on success
                 next: t => e.innerHTML = t,
                 // Display error on failure
-                error: (err: Error) => e.innerHTML = '<div class="container text-center alert alert-secondary fade-in">' +
+                error: (err: Error) => e.innerHTML = '<div class="container text-center alert alert-secondary fade-in-once">' +
                         `Could not load the resource at <a href="${url}" target="_blank" rel="noopener">${url}</a>:<br>` +
                         `<span class="small">${err.message}</span>` +
                     '</div>',

@@ -94,8 +94,6 @@ context('Domain Export page', () => {
                                             cy.wrap(0).then(() => { throw new Error(`Export file ${fn} has content deviating from the expectation`); });
                                         }
                                     }));
-
-
                             });
 
                         // There's a success toast

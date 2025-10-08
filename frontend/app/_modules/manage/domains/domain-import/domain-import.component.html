@@ -94,7 +94,7 @@
 
 <!-- Import complete -->
 } @else {
-    <div @fadeInOut-slow id="import-complete">
+    <div animate.enter="fade-in" id="import-complete">
         <!-- Import finished with warnings -->
         @if (result.error; as err) {
             <div class="alert alert-warning d-flex align-items-start mb-4" role="alert">
