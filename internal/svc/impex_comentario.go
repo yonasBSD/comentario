@@ -64,20 +64,13 @@ const AnonymousCommenterHexIDV1 = HexIDV1("0000000000000000000000000000000000000
 // V3 export format
 //----------------------------------------------------------------------------------------------------------------------
 
-// Avatar of a commenter
-type Avatar struct {
-	IsCustom bool   `json:"isCustom"` // Whether the user has customised their avatar
-	ImageS   []byte `json:"avatarS"`  // Small avatar image (16x16)
-	ImageM   []byte `json:"avatarM"`  // Medium-sized avatar image (32x32)
-	ImageL   []byte `json:"avatarL"`  // Large avatar image (128x128)
-}
-
 // CommenterV3 is a commenter model used for Comentario v3 exports
 type CommenterV3 struct {
 	models.Commenter `json:",inline"`
-	*Avatar          `json:"avatar,omitempty"`
+	*data.UserAvatar `json:"avatar,omitempty"`
 }
 
+// comentarioExportV3 is a complete Comentario v3 export model
 type comentarioExportV3 struct {
 	Version    int                  `json:"version"`
 	Pages      []*models.DomainPage `json:"pages"`
@@ -116,14 +109,7 @@ func comentarioExport(domainID *uuid.UUID, exportAvatars bool) ([]byte, error) {
 
 				// Fetch user's avatar, if needed
 				if exportAvatars && u.HasAvatar {
-					if ua, err := Services.AvatarService(nil).GetByUserID(&u.ID); err == nil {
-						cr.Avatar = &Avatar{
-							IsCustom: ua.IsCustom,
-							ImageS:   ua.AvatarS,
-							ImageM:   ua.AvatarM,
-							ImageL:   ua.AvatarL,
-						}
-					}
+					cr.UserAvatar, _ = Services.AvatarService(nil).GetByUserID(&u.ID)
 				}
 				cs = append(cs, cr)
 			}
@@ -386,6 +372,12 @@ func comentarioImportV3(curUser *data.User, domain *data.Domain, buf []byte) *Im
 			}
 			if domainUserAdded {
 				result.DomainUsersAdded++
+			}
+
+			// Store the user's avatar, if any, ignoring errors
+			if !commenter.UserAvatar.IsEmpty() {
+				commenter.UserAvatar.UserID = user.ID
+				_ = Services.AvatarService(nil).Set(commenter.UserAvatar)
 			}
 		}
 

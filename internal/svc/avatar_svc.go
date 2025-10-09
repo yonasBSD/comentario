@@ -11,7 +11,6 @@ import (
 	"io"
 	"net/http"
 	"sync"
-	"time"
 
 	"github.com/disintegration/imaging"
 	"github.com/doug-martin/goqu/v9"
@@ -28,16 +27,19 @@ type AvatarService interface {
 	DownloadAndUpdateByUserID(userID *uuid.UUID, avatarURL string, isCustom bool) error
 	// GetByUserID finds and returns an avatar for the given user. Returns (nil, nil) if no avatar exists
 	GetByUserID(userID *uuid.UUID) (*data.UserAvatar, error)
+	// Set saves the given user's avatar in the database. If all avatar images in ua are empty, the avatar will be
+	// removed
+	Set(ua *data.UserAvatar) error
 	// SetFromGravatar tries to download an avatar from Gravatar and, if successful, updates the user. isCustom
 	// indicates whether the avatar update was explicitly initiated by the user
 	SetFromGravatar(userID *uuid.UUID, userEmail string, isCustom bool) error
 	// SetFromGravatarAsync tries to download an avatar from Gravatar, blocking up until the standard timeout period,
 	// and proceeds in the background if didn't complete in that time. Swallows any error
 	SetFromGravatarAsync(userID *uuid.UUID, userEmail string, isCustom bool)
-	// UpdateByUserID updates the given user's avatar in the database. r can be nil to remove the avatar, or otherwise
-	// point to PNG or JPG data reader. isCustom indicates whether the avatar is customised by the user; ignored if r is
-	// nil
-	UpdateByUserID(userID *uuid.UUID, r io.Reader, isCustom bool) error
+	// SetFromReader reads image data from the provided Reader, then saves the avatar in the database
+	//  - r can be nil to remove the avatar, or otherwise point to PNG or JPG data reader
+	//  - isCustom indicates whether the avatar is customised by the user; ignored if r is nil
+	SetFromReader(userID *uuid.UUID, r io.Reader, isCustom bool) error
 }
 
 // AvatarProcessor is a generic service interface for background avatar fetchers. R is the type of avatar requests
@@ -71,24 +73,7 @@ func (svc *avatarService) DownloadAndUpdateByUserID(userID *uuid.UUID, avatarURL
 	lr := &io.LimitedReader{R: resp.Body, N: 1024 * 1024}
 
 	// Update the avatar
-	return svc.UpdateByUserID(userID, lr, isCustom)
-}
-
-func (svc *avatarService) SetFromGravatar(userID *uuid.UUID, userEmail string, isCustom bool) error {
-	logger.Debugf("avatarService.SetFromGravatar(%s, %q, %v)", userID, userEmail, isCustom)
-	return svc.DownloadAndUpdateByUserID(
-		userID,
-		fmt.Sprintf(
-			"https://gravatar.com/avatar/%x?s=%d&d=404",
-			sha256.Sum256([]byte(userEmail)),
-			data.UserAvatarSizes[data.UserAvatarSizeL]),
-		isCustom)
-}
-
-func (svc *avatarService) SetFromGravatarAsync(userID *uuid.UUID, userEmail string, isCustom bool) {
-	util.GoTimeout(
-		util.AvatarFetchTimeout,
-		func() { _ = svc.SetFromGravatar(userID, userEmail, isCustom) })
+	return svc.SetFromReader(userID, lr, isCustom)
 }
 
 func (svc *avatarService) GetByUserID(userID *uuid.UUID) (*data.UserAvatar, error) {
@@ -112,60 +97,78 @@ func (svc *avatarService) GetByUserID(userID *uuid.UUID) (*data.UserAvatar, erro
 	return &ua, nil
 }
 
-func (svc *avatarService) UpdateByUserID(userID *uuid.UUID, r io.Reader, isCustom bool) error {
-	logger.Debugf("avatarService.UpdateByUserID(%s, %v, %v)", userID, r, isCustom)
+func (svc *avatarService) Set(ua *data.UserAvatar) error {
+	logger.Debugf("avatarService.Set(%s)", ua)
 
 	// Try to find the existing avatar
-	ua, err := svc.GetByUserID(userID)
+	uaExisting, err := svc.GetByUserID(&ua.UserID)
 	if err != nil {
 		return err
 	}
 
 	// Do not let a non-custom avatar overwrite a custom one
-	if !isCustom && ua != nil && ua.IsCustom {
+	if !ua.IsCustom && uaExisting != nil && uaExisting.IsCustom {
 		return nil
 	}
 
 	// If no avatar data provided
-	if r == nil {
+	if ua.IsEmpty() {
 		// If a database record exists, delete it
-		if ua != nil {
-			if err = persistence.ExecOne(svc.dbx().Delete("cm_user_avatars").Where(goqu.Ex{"user_id": userID})); err != nil {
-				return translateDBErrors("avatarService.UpdateByUserID/Delete", err)
+		if uaExisting != nil {
+			if err := persistence.ExecOne(svc.dbx().Delete("cm_user_avatars").Where(goqu.Ex{"user_id": &ua.UserID})); err != nil {
+				return translateDBErrors("avatarService.Set/Delete", err)
 			}
 		}
 
 		// Avatar data is provided. If there's an existing avatar
-	} else if ua != nil {
-		// Update the images
-		if err = svc.readImage(r, ua); err != nil {
-			return err
-		}
-		ua.UpdatedTime = time.Now().UTC()
-		ua.IsCustom = isCustom
-
-		// Update the database record
-		if err = persistence.ExecOne(svc.dbx().Update("cm_user_avatars").Set(ua).Where(goqu.Ex{"user_id": userID})); err != nil {
-			return translateDBErrors("avatarService.UpdateByUserID/Update", err)
+	} else if uaExisting != nil {
+		// Update the database record if the data differs
+		if !ua.Equals(uaExisting) {
+			if err := persistence.ExecOne(svc.dbx().Update("cm_user_avatars").Set(ua.WithUpdatedNow()).Where(goqu.Ex{"user_id": &ua.UserID})); err != nil {
+				return translateDBErrors("avatarService.Set/Update", err)
+			}
 		}
 
-	} else {
-		// No existing avatar record. Create a new avatar image set
-		ua = &data.UserAvatar{UserID: *userID, UpdatedTime: time.Now().UTC(), IsCustom: isCustom}
-
-		// Update the images
-		if err = svc.readImage(r, ua); err != nil {
-			return err
-		}
-
-		// Insert a new avatar database record
-		if err = persistence.ExecOne(svc.dbx().Insert("cm_user_avatars").Rows(ua)); err != nil {
-			return translateDBErrors("avatarService.UpdateByUserID/Insert", err)
-		}
+		// No existing avatar record. Insert a new avatar database record
+	} else if err := persistence.ExecOne(svc.dbx().Insert("cm_user_avatars").Rows(ua.WithUpdatedNow())); err != nil {
+		return translateDBErrors("avatarService.Set/Insert", err)
 	}
 
 	// Succeeded
 	return nil
+}
+
+func (svc *avatarService) SetFromGravatar(userID *uuid.UUID, userEmail string, isCustom bool) error {
+	logger.Debugf("avatarService.SetFromGravatar(%s, %q, %v)", userID, userEmail, isCustom)
+	return svc.DownloadAndUpdateByUserID(
+		userID,
+		fmt.Sprintf(
+			"https://gravatar.com/avatar/%x?s=%d&d=404",
+			sha256.Sum256([]byte(userEmail)),
+			data.UserAvatarSizes[data.UserAvatarSizeL]),
+		isCustom)
+}
+
+func (svc *avatarService) SetFromGravatarAsync(userID *uuid.UUID, userEmail string, isCustom bool) {
+	util.GoTimeout(
+		util.AvatarFetchTimeout,
+		func() { _ = svc.SetFromGravatar(userID, userEmail, isCustom) })
+}
+
+func (svc *avatarService) SetFromReader(userID *uuid.UUID, r io.Reader, isCustom bool) error {
+	logger.Debugf("avatarService.SetFromReader(%s, %v, %v)", userID, r, isCustom)
+
+	ua := &data.UserAvatar{UserID: *userID, IsCustom: isCustom}
+
+	// Read and generate images if there's a Reader provided
+	if r != nil {
+		if err := svc.readImages(r, ua); err != nil {
+			return err
+		}
+	}
+
+	// Save the avatar image
+	return svc.Set(ua)
 }
 
 // decode turns data read from a buffer into an image
@@ -194,9 +197,9 @@ func (svc *avatarService) decode(r io.Reader) (image.Image, error) {
 	return img, nil
 }
 
-// readImage reads the image data from the given reader and builds a set of images of the provided UserAvatar instance
-func (svc *avatarService) readImage(r io.Reader, ua *data.UserAvatar) error {
-	logger.Debugf("avatarService.readImage(%v, [%s])", r, &ua.UserID)
+// readImages reads the image data from the given reader and builds a set of images of the provided UserAvatar instance
+func (svc *avatarService) readImages(r io.Reader, ua *data.UserAvatar) error {
+	logger.Debugf("avatarService.readImages(%v, [%s])", r, &ua.UserID)
 
 	// Decode the original image
 	img, err := svc.decode(r)

@@ -110,7 +110,7 @@ func CurUserSetAvatar(params api_general.CurUserSetAvatarParams, user *data.User
 	}
 
 	// Update the user's avatar, marking it as customised. No transaction required as it's an atomic update
-	if err := svc.Services.AvatarService(nil).UpdateByUserID(&user.ID, params.Data, true); err != nil {
+	if err := svc.Services.AvatarService(nil).SetFromReader(&user.ID, params.Data, true); err != nil {
 		return newError(err)
 	}
 

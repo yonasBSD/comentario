@@ -1,6 +1,7 @@
 package data
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
@@ -585,12 +586,21 @@ var UserAvatarSizes = map[UserAvatarSize]int{UserAvatarSizeS: 16, UserAvatarSize
 
 // UserAvatar represents a set of avatar images for a user
 type UserAvatar struct {
-	UserID      uuid.UUID `db:"user_id" goqu:"skipupdate"` // Unique user ID
-	UpdatedTime time.Time `db:"ts_updated"`                // When the user was last updated
-	IsCustom    bool      `db:"is_custom"`                 // Whether the user has customised their avatar, meaning it shouldn't be re-fetched from the IdP
-	AvatarS     []byte    `db:"avatar_s"`                  // Small avatar image (16x16)
-	AvatarM     []byte    `db:"avatar_m"`                  // Medium-sized avatar image (32x32)
-	AvatarL     []byte    `db:"avatar_l"`                  // Large avatar image (128x128)
+	UserID      uuid.UUID `db:"user_id"    json:"-" goqu:"skipupdate"` // Unique user ID
+	UpdatedTime time.Time `db:"ts_updated" json:"-"`                   // When the user was last updated
+	IsCustom    bool      `db:"is_custom"  json:"isCustom"`            // Whether the user has customised their avatar, meaning it shouldn't be re-fetched from the IdP
+	AvatarS     []byte    `db:"avatar_s"   json:"avatarS"`             // Small avatar image (16x16)
+	AvatarM     []byte    `db:"avatar_m"   json:"avatarM"`             // Medium-sized avatar image (32x32)
+	AvatarL     []byte    `db:"avatar_l"   json:"avatarL"`             // Large avatar image (128x128)
+}
+
+// Equals returns whether this avatar is equivalent to the given one (difference in UpdatedTime doesn't count)
+func (ua *UserAvatar) Equals(other *UserAvatar) bool {
+	return ua == other ||
+		(ua.IsCustom == other.IsCustom &&
+			bytes.Equal(ua.AvatarS, other.AvatarS) &&
+			bytes.Equal(ua.AvatarM, other.AvatarM) &&
+			bytes.Equal(ua.AvatarL, other.AvatarL))
 }
 
 // Get returns an avatar image of the given size
@@ -607,6 +617,11 @@ func (ua *UserAvatar) Get(size UserAvatarSize) []byte {
 	return ua.AvatarS
 }
 
+// IsEmpty returns whether there's no avatar data present. Accepts a nil receiver
+func (ua *UserAvatar) IsEmpty() bool {
+	return ua == nil || (len(ua.AvatarS) == 0 && len(ua.AvatarM) == 0 && len(ua.AvatarL) == 0)
+}
+
 // Set store the given avatar image with the specified size
 func (ua *UserAvatar) Set(size UserAvatarSize, data []byte) {
 	switch size {
@@ -621,6 +636,22 @@ func (ua *UserAvatar) Set(size UserAvatarSize, data []byte) {
 
 	// S is the default/fallback
 	ua.AvatarS = data
+}
+
+// String returns a string representation of this instance
+func (ua *UserAvatar) String() string {
+	if ua == nil {
+		return "*UserAvatar[nil]"
+	}
+	return fmt.Sprintf(
+		"*UserAvatar[UserID=%s, IsCustom=%v, AvatarS=(%d bytes), AvatarM=(%d bytes), AvatarL=(%d bytes)]",
+		ua.UserID, ua.IsCustom, len(ua.AvatarS), len(ua.AvatarM), len(ua.AvatarL))
+}
+
+// WithUpdatedNow sets the UpdatedTime to the current time
+func (ua *UserAvatar) WithUpdatedNow() *UserAvatar {
+	ua.UpdatedTime = time.Now().UTC()
+	return ua
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
