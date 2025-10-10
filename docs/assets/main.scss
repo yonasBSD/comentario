@@ -84,10 +84,11 @@ $mark-padding: 0;
 // Utilities
 @import "bootstrap/scss/utilities/api";
 
-// Font Awesome
-@import "@fortawesome/fontawesome-free/scss/fontawesome";
-@import "@fortawesome/fontawesome-free/scss/solid";
-@import "@fortawesome/fontawesome-free/scss/brands";
+// Font Awesome. Directly link to the compiled CSS, because Hugo's built-in SASS implementation isn't capable of modern
+// SASS syntax
+@import "@fortawesome/fontawesome-free/css/fontawesome";
+@import "@fortawesome/fontawesome-free/css/solid";
+@import "@fortawesome/fontawesome-free/css/brands";
 
 $sidebar-width: 320px;
 $sidebar-color: adjust-color($primary, $saturation: -33%, $lightness: +28%);
@@ -127,10 +128,11 @@ a {
     margin-left: 0.5rem;
     visibility: hidden;
 
+    //noinspection CssNoGenericFontName
     &:after {
         content: "\f0c1"; // fa-link
         color: adjust-color($primary, $alpha: -0.75);
-        font-family: $fa-style-family;
+        font-family: "Font Awesome 7 Free";
     }
 }
 

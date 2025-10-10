@@ -14,7 +14,7 @@
     </button>
 
     <!-- Sort buttons -->
-    <div ngbDropdownMenu aria-labelledby="sortByDropdown">
+    <div ngbDropdownMenu class="fade-in-once" aria-labelledby="sortByDropdown">
         <div class="p-3 flex-column flex-md-row btn-group text-nowrap" role="group">
             @for (p of items; track p.by()) {
                 @let curr = prop === p.by();

@@ -17,7 +17,7 @@
                     <div ngbDropdown class="d-inline-block">
                         <button ngbDropdownToggle type="button" class="btn btn-outline-secondary"
                                 id="scheme">{{ isHttps ? 'https' : 'http' }}://</button>
-                        <div ngbDropdownMenu aria-labelledby="scheme">
+                        <div ngbDropdownMenu class="fade-in-once" aria-labelledby="scheme">
                             <button ngbDropdownItem (click)="isHttps = false" type="button">http://</button>
                             <button ngbDropdownItem (click)="isHttps = true"  type="button">https://</button>
                         </div>
