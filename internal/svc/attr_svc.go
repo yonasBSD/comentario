@@ -58,7 +58,7 @@ func newAttrStore(ownerKind, tableName, keyColName string, checkAnonymous bool) 
 
 // findByAttrValue finds and returns owner IDs that have the given attribute key-value pair
 func (as *attrStore) findByAttrValue(dbx persistence.DBX, key, value string) ([]uuid.UUID, error) {
-	logger.Debugf("attrStore.findByAttrValue(%v, %q, %q)", dbx, key, value)
+	logger.Debugf("attrStore.findByAttrValue(%T, %q, %q)", dbx, key, value)
 	var res []uuid.UUID
 	if err := dbx.From(as.tableName).Select(as.keyColName).Where(goqu.Ex{"key": key, "value": value}).ScanVals(&res); err != nil {
 		return nil, translateDBErrors("attrStore.findByAttrValue/ScanVals", err)
@@ -68,7 +68,7 @@ func (as *attrStore) findByAttrValue(dbx persistence.DBX, key, value string) ([]
 
 // getAll returns all attributes of an owner with the given ID
 func (as *attrStore) getAll(dbx persistence.DBX, ownerID *uuid.UUID) (intf.AttrValues, error) {
-	logger.Debugf("attrStore.getAll(%v, %s)", dbx, ownerID)
+	logger.Debugf("attrStore.getAll(%T, %s)", dbx, ownerID)
 
 	// Anonymous owner has no attributes
 	if as.checkAnon && *ownerID == uuid.Nil {
@@ -110,7 +110,7 @@ func (as *attrStore) resetCache(ownerID *uuid.UUID) {
 
 // set given attribute values for the given owner by key
 func (as *attrStore) set(dbx persistence.DBX, ownerID *uuid.UUID, attr intf.AttrValues) error {
-	logger.Debugf("attrStore.set(%v, %s, %v)", dbx, ownerID, attr)
+	logger.Debugf("attrStore.set(%T, %s, %v)", dbx, ownerID, attr)
 
 	// Anonymous owner cannot have attributes
 	if as.checkAnon && *ownerID == uuid.Nil {

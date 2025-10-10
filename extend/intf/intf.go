@@ -77,7 +77,7 @@ type AttrStore interface {
 
 // UserStore allows to retrieve Comentario users
 type UserStore interface {
-	// FindUserByID finds and returns a user by the given user ID
+	// FindUserByID finds and returns a user by the given user ID. If no user found with that ID, returns (nil, nil)
 	FindUserByID(id *uuid.UUID) (*User, error)
 }
 
@@ -85,9 +85,9 @@ type UserStore interface {
 type DomainStore interface {
 	// FindAllByOwnerID finds and returns all domains owned by a user with the given ID
 	FindAllByOwnerID(id *uuid.UUID) ([]*Domain, error)
-	// FindDomainByHost finds and returns a domain by the given host
+	// FindDomainByHost finds and returns a domain by the given host. If no domain found, returns (nil, nil)
 	FindDomainByHost(host string) (*Domain, error)
-	// FindDomainByID finds and returns a domain by the given ID
+	// FindDomainByID finds and returns a domain by the given ID. If no domain found, returns (nil, nil)
 	FindDomainByID(id *uuid.UUID) (*Domain, error)
 	// ListAll returns all existing domains
 	ListAll() ([]*Domain, error)

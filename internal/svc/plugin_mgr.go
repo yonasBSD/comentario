@@ -1,6 +1,7 @@
 package svc
 
 import (
+	"errors"
 	"fmt"
 	"iter"
 	"net/http"
@@ -211,10 +212,12 @@ type userStore struct {
 }
 
 func (us *userStore) FindUserByID(id *uuid.UUID) (*intf.User, error) {
-	if u, err := Services.UserService(us.tx).FindUserByID(id); err != nil {
-		return nil, err
-	} else {
+	if u, err := Services.UserService(us.tx).FindUserByID(id); err == nil {
 		return u.ToPluginUser(), nil
+	} else if errors.Is(err, ErrNotFound) {
+		return nil, nil
+	} else {
+		return nil, err
 	}
 }
 
@@ -235,18 +238,22 @@ func (ds *domainStore) FindAllByOwnerID(id *uuid.UUID) ([]*intf.Domain, error) {
 }
 
 func (ds *domainStore) FindDomainByHost(host string) (*intf.Domain, error) {
-	if d, err := Services.DomainService(ds.tx).FindByHost(host); err != nil {
-		return nil, err
-	} else {
+	if d, err := Services.DomainService(ds.tx).FindByHost(host); err == nil {
 		return d.ToPluginDomain(), nil
+	} else if errors.Is(err, ErrNotFound) {
+		return nil, nil
+	} else {
+		return nil, err
 	}
 }
 
 func (ds *domainStore) FindDomainByID(id *uuid.UUID) (*intf.Domain, error) {
-	if d, err := Services.DomainService(ds.tx).FindByID(id); err != nil {
-		return nil, err
-	} else {
+	if d, err := Services.DomainService(ds.tx).FindByID(id); err == nil {
 		return d.ToPluginDomain(), nil
+	} else if errors.Is(err, ErrNotFound) {
+		return nil, nil
+	} else {
+		return nil, err
 	}
 }
 
