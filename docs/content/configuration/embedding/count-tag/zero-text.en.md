@@ -17,7 +17,7 @@ The `zero-text` attribute of the [count tag](../count-tag) can be used to overri
 
 <!--more-->
 
-When the comment count returned by the server is zero:
+When the comment count returned by the server is zero, or the provided page [path](path) is unknown (no domain page at that path is registered yet):
 
 * If `zero-text` is omitted, the [count widget](../count-tag) will display a literal zero (`0`) combined with any [prefix](prefix) and/or [suffix](suffix) values.
 * If the attribute has a value (which can also be an empty string), that text will be displayed instead, and no prefix or suffix used.

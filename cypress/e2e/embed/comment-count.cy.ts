@@ -50,27 +50,26 @@ context('Comment count widget', () => {
         {attr: {path: TEST_PATHS.home, 'error-text': '',      placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: '',         fail},
         {attr: {path: TEST_PATHS.home, 'error-text': 'Boom!', placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: 'Boom!',    fail},
         // Nonexistent path
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': null}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: null, 'zero-text': null}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: '}',  'zero-text': null}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: '}',  'zero-text': null}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': 'No'}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: '}',  'zero-text': 'No'}, want: '?'},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': null}, want: '...',  delay},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': null}, want: '?',    delay}, // Same as previous, but text changes after a while
-        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': null}, want: '?',    delay}, // Idem
-        {attr: {path: '/nope', 'error-text': 'Zero', placeholder: '...', prefix: null, suffix: null, 'zero-text': null}, want: 'Zero', delay}, // Idem
-        {attr: {path: '/nope', 'error-text': '',     placeholder: '...', prefix: null, suffix: null, 'zero-text': null}, want: '',     delay}, // Idem
-        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': null}, want: '',     delay},
-        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': null}, want: '?',    delay}, // Same as previous, but text changes after a while
-        {attr: {path: '/nope', 'error-text': '11',   placeholder: '',    prefix: null, suffix: null, 'zero-text': null}, want: '11',   delay}, // Idem
-        {attr: {path: '/nope', 'error-text': '',     placeholder: '',    prefix: null, suffix: null, 'zero-text': null}, want: '',     delay}, // Idem
-        {attr: {path: '/nope', 'error-text': 'No',   placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': null}, want: '123',  delay},
-        {attr: {path: '/nope', 'error-text': 'No',   placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': null}, want: 'No',   delay}, // Same as previous, but text changes after a while
-        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': null}, want: '?',    fail},
-        {attr: {path: '/nope', 'error-text': '',     placeholder: null,  prefix: null, suffix: null, 'zero-text': null}, want: '',     fail},
-        {attr: {path: '/nope', 'error-text': 'ouch', placeholder: null,  prefix: null, suffix: null, 'zero-text': null}, want: 'ouch', fail},
-        {attr: {path: '/nope', 'error-text': '!!!',  placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': 'No'}, want: '!!!',  fail},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': null},   want: '0'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: null, 'zero-text': null},   want: '{0'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: '}',  'zero-text': null},   want: '0}'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: '}',  'zero-text': null},   want: '{0}'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': 'No'},   want: 'No'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: '{',  suffix: '}',  'zero-text': 'No'},   want: 'No'},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': null},   want: '...',  delay},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': null},   want: '0',    delay}, // Same as previous, but text changes after a while
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': 'Zero'}, want: 'Zero', delay}, // Idem
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '...', prefix: null, suffix: null, 'zero-text': ''},     want: '',     delay}, // Idem
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': null},   want: '',     delay},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': null},   want: '0',    delay}, // Same as previous, but text changes after a while
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': '11'},   want: '11',   delay}, // Idem
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '',    prefix: null, suffix: null, 'zero-text': ''},     want: '',     delay}, // Idem
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': 'No'},   want: '123',  delay},
+        {attr: {path: '/nope', 'error-text': null,   placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': 'No'},   want: 'No',   delay}, // Same as previous, but text changes after a while
+        {attr: {path: '/nope', 'error-text': null,   placeholder: null,  prefix: null, suffix: null, 'zero-text': null},   want: '?',    fail},
+        {attr: {path: '/nope', 'error-text': '',     placeholder: null,  prefix: null, suffix: null, 'zero-text': null},   want: '',     fail},
+        {attr: {path: '/nope', 'error-text': 'ouch', placeholder: null,  prefix: null, suffix: null, 'zero-text': null},   want: 'ouch', fail},
+        {attr: {path: '/nope', 'error-text': '!!!',  placeholder: '123', prefix: '{',  suffix: '}',  'zero-text': 'No'},   want: '!!!',  fail},
     ]
         .forEach(test => {
             // Prepare test name

@@ -86,15 +86,12 @@ export class ComentarioCount extends ComentarioBase implements WebComponent {
         try {
             const path = this.getAttribute('path') || this.location.pathname;
             const r = await this.apiService.commentCount(this.location.host, [path]);
-            const cnt = r.commentCounts[path];
-            if (cnt != null) {
-                this._count = cnt;
-                return;
-            }
+
+            // Treat paths missing from the response as zero comments (probably, no page created at that path yet)
+            this._count = path in r.commentCounts ? r.commentCounts[path] : 0;
         } catch {
-            // Ignore
+            this._count = undefined;
         }
-        this._count = undefined;
     }
 
     /**
