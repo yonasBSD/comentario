@@ -1,4 +1,4 @@
-import { Component, computed, model, TemplateRef, ViewChild, inject } from '@angular/core';
+import { Component, computed, inject, model, TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -36,14 +36,14 @@ export class ConfirmDialogComponent {
     /** Name of the icon. */
     readonly icon = model<IconDefinition>(faExclamationTriangle);
 
+    /** Template embedding text content (as opposed to a template content). */
+    private readonly textTempl = viewChild.required<TemplateRef<any>>('textTempl');
+
     readonly safeHtml    = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(this.content()?.toString() || ''));
     readonly textClass   = computed(() => `text-${this.actionType()}`);
     readonly buttonClass = computed(() => `btn-${this.actionType()}`);
     readonly template    = computed<TemplateRef<any> | null>(() => {
         const c = this.content();
-        return (typeof c === 'string' ? this.textTempl : c) || null;
+        return (typeof c === 'string' ? this.textTempl() : c) || null;
     });
-
-    @ViewChild('textTempl', {static: true})
-    textTempl?: TemplateRef<any>;
 }

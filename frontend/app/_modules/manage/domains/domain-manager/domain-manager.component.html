@@ -19,7 +19,7 @@
 }
 
 <!-- Toolbar. Hide when no domains are available and none can be added -->
-@if (canAdd() || domains?.length || filterActive()) {
+@if (canAdd() || domains.length || filterActive()) {
     <div class="mb-3">
         <div class="row g-2 flex-grow-1">
             <!-- New domain button -->
@@ -45,9 +45,9 @@
 
             <!-- Filter form -->
             <form [formGroup]="filterForm" class="col-12 col-sm-auto">
-                <!-- Substring filter -->
+                <!-- Pattern -->
                 <div class="col-sm-auto">
-                    <input formControlName="filter" id="filter-string" class="form-control" type="search"
+                    <input formControlName="pattern" id="filterPattern" class="form-control" type="search"
                            placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
                 </div>
             </form>
@@ -55,7 +55,7 @@
     </div>
 }
 
-<div *appLoader="(!domains && domainsLoading.active) || domainLoading.active">
+<div *appLoader="(!domains.length && domainsLoading.active) || domainLoading.active">
     <!-- Domain list -->
     @let selectedId = meta?.domain?.id;
     <div class="list-group" id="domain-list">
@@ -106,7 +106,7 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [count]="domains?.length" [loading]="domainsLoading.active" (loadMore)="load.next(false)">
+    <app-list-footer [canLoadMore]="canLoadMore" [count]="domains.length" [loading]="domainsLoading.active" (loadMore)="loadMore()">
         <!-- No data placeholder -->
         @if (!domainsLoading.active && !filterActive()) {
             <div>

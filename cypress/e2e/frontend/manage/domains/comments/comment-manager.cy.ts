@@ -59,7 +59,7 @@ context('Comment Manager', () => {
 
         // Filter
         cy.get('@commentManager').find('#sortByDropdown') .as('sortDropdown');
-        cy.get('@commentManager').find('#filter-string')  .as('filterString').should('have.value', '');
+        cy.get('@commentManager').find('#filterPattern')  .as('filterString').should('have.value', '');
         if (hasFilterButtons) {
             cy.get('@commentManager').find('#comments-quick-filter')   .as('quickFilter')         .should('be.visible');
             cy.get('@quickFilter').contains('button', 'Undeleted')     .as('quickFilterUndeleted').should('be.visible');

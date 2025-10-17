@@ -1,15 +1,12 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, effect, inject, linkedSignal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, merge, mergeWith, Subject, switchMap, tap } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Sort } from '../../../_models/sort';
 import { ApiGeneralService, DomainUser, User } from '../../../../../../generated-api';
-import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
+import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ProcessingStatus } from '../../../../../_utils/processing-status';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
@@ -23,10 +20,15 @@ import { CurrentUserBadgeComponent } from '../../../badges/current-user-badge/cu
 import { IdentityProviderIconComponent } from '../../../../tools/identity-provider-icon/identity-provider-icon.component';
 import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.component';
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
-import { LocalSettingService } from '../../../../../_services/local-setting.service';
-import { SortableViewSettings } from '../../../_models/view';
+import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
+import { Utils } from '../../../../../_utils/utils';
 
-@UntilDestroy()
+/** Criteria used to filter the list. */
+interface DomainUserManagerFilter {
+    /** Search substring. */
+    pattern?: string;
+}
+
 @Component({
     selector: 'app-domain-user-manager',
     templateUrl: './domain-user-manager.component.html',
@@ -48,18 +50,32 @@ import { SortableViewSettings } from '../../../_models/view';
         DecimalPipe,
     ],
 })
-export class DomainUserManagerComponent implements OnInit {
+export class DomainUserManagerComponent {
 
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
     private readonly configSvc         = inject(ConfigService);
-    private readonly localSettingSvc   = inject(LocalSettingService);
 
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+
+    /** Sort used for ordering items. */
+    readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
+
+    readonly domainUsersLoading = new ProcessingStatus();
+
+    readonly filterForm = inject(FormBuilder).nonNullable.group({
+        pattern: '',
+    });
+
+    /** Create a filter signal. */
+    readonly filter = inject(ViewFilterSortService).filterSignal<DomainUserManagerFilter>('domainUserManager', this.filterForm, this.sort);
+
+    /** Current page number, reset on filter/sort change. */
+    readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
     /** Loaded list of domain users. */
-    domainUsers?: DomainUser[];
+    readonly domainUsers: DomainUser[] = [];
 
     /** Whether there are more results to load. */
     canLoadMore = true;
@@ -67,71 +83,46 @@ export class DomainUserManagerComponent implements OnInit {
     /** Map of users for the loaded domain users. */
     readonly userMap = new Map<string, User>();
 
-    /** Observable triggering a data load, while indicating whether a result reset is needed. */
-    readonly load = new Subject<boolean>();
-
-    readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
-    readonly loading = new ProcessingStatus();
-
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
-        filter: '',
-    });
-
-    private loadedPageNum = 0;
-
     // Icons
     readonly faBan      = faBan;
     readonly faUserLock = faUserLock;
 
     constructor() {
-        // Restore the view settings
-        this.localSettingSvc.load<SortableViewSettings>('domainUserManager').subscribe(s => s?.sort && (this.sort.asString = s.sort));
+        // Reload on sort/filter/page changes
+        effect(() => this.reload());
     }
 
-    ngOnInit(): void {
-        merge(
-            // Subscribe to domain changes. This will also trigger an initial load
-            this.domainSelectorSvc.domainMeta(true)
-                .pipe(
-                    untilDestroyed(this),
-                    tap(meta => this.domainMeta = meta)),
-            // Subscribe to sort changes
-            this.sort.changes,
-            // Subscribe to filter changes
-            this.filterForm.valueChanges.pipe(untilDestroyed(this), debounceTime(500), distinctUntilChanged()))
-            .pipe(
-                // Map any of the above to true (= reset)
-                map(() => true),
-                // Subscribe to load requests
-                mergeWith(this.load),
-                // Reset the content/page if needed
-                tap(reset => {
-                    if (reset) {
-                        this.domainUsers = undefined;
-                        this.userMap.clear();
-                        this.loadedPageNum = 0;
-                    }
-                }),
-                // Nothing can be loaded unless a domain is selected
-                filter(() => !!this.domainMeta?.domain),
-                // Load the page list
-                switchMap(() =>
-                    this.api.domainUserList(
-                        this.domainMeta!.domain!.id!,
-                        this.filterForm.controls.filter.value,
-                        ++this.loadedPageNum,
-                        this.sort.property as any,
-                        this.sort.descending)
-                        .pipe(this.loading.processing())))
+    loadMore() {
+        this.pageNum.update(i => i+1);
+    }
+
+    private reload() {
+        // Nothing can be loaded unless a domain is selected
+        const domain = this.domainMeta()?.domain;
+        if (!domain) {
+            return;
+        }
+
+        // Reset the list on the first page
+        const pageNum = this.pageNum();
+        if (pageNum === 1) {
+            this.domainUsers.splice(0);
+            this.userMap.clear();
+        }
+
+        // Load the domain user list
+        const filter = this.filter();
+        const sort   = this.sort.spec();
+        this.api.domainUserList(domain.id!, filter.pattern, pageNum, sort.property, sort.descending)
+            .pipe(this.domainUsersLoading.processing())
             .subscribe(r => {
-                this.domainUsers = [...this.domainUsers || [], ...r.domainUsers || []];
+                if (r.domainUsers) {
+                    this.domainUsers.push(...r.domainUsers);
+                }
                 this.canLoadMore = this.configSvc.canLoadMore(r.domainUsers);
 
                 // Make a map of user ID => user
                 r.users?.forEach(u => this.userMap.set(u.id!, u));
-
-                // Persist view settings
-                this.localSettingSvc.storeValue<SortableViewSettings>('domainUserManager', {sort: this.sort.asString});
             });
     }
 }

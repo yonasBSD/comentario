@@ -5,7 +5,7 @@ context('Domain Manager', () => {
     const noData = 'You have no connected domains.';
     const makeDMAliases = (canAdd: boolean, hasItems: boolean, canLoadMore = false) => {
         cy.get('app-domain-manager')                    .as('domainManager');
-        cy.get('@domainManager').find('#filter-string') .as('filterString');
+        cy.get('@domainManager').find('#filterPattern') .as('filterString');
 
         if (canAdd) {
             cy.get('@domainManager').contains('button', 'New domain').as('newDomain');
@@ -333,7 +333,13 @@ context('Domain Manager', () => {
             // Go back to the Domain Manager
             cy.go('back');
             cy.isAt(PATHS.manage.domains);
-            cy.get('@filterString').should('have.value', '');
+
+            // Filter pattern is restored
+            cy.get('@filterString').should('have.value', 'lo');
+            cy.get('@domainManager').verifyListFooter(2, false);
+
+            // Remove pattern
+            filterOn('');
 
             // The selected domain is on the top, followed by the rest
             cy.get('@domainManager').verifyListFooter(25, true);

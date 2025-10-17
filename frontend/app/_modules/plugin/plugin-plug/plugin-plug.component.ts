@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, computed, effect, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
+import { AfterContentInit, Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -27,6 +27,8 @@ export class PluginPlugComponent implements AfterContentInit {
 
     private readonly route         = inject(ActivatedRoute);
     private readonly pluginService = inject(PluginService);
+
+    private readonly elementHost = viewChild.required<ElementRef<HTMLDivElement>>('elementHost');
 
     /** Plug to create a component for. If empty, assumes the current RouteData is to be used. */
     readonly plug = input<UIPlug>();
@@ -59,9 +61,6 @@ export class PluginPlugComponent implements AfterContentInit {
     /** Plugin load error, if any. */
     readonly pluginError = signal<any>(undefined);
 
-    @ViewChild('elementHost', {static: true})
-    elementHost?: ElementRef<HTMLDivElement>;
-
     /** Whether technical error details are collapsed. */
     collapseErrorDetails = true;
 
@@ -85,8 +84,8 @@ export class PluginPlugComponent implements AfterContentInit {
      * @private
      */
     private removeElement(): void {
-        if (this.plugElement && this.elementHost) {
-            this.elementHost.nativeElement.removeChild(this.plugElement);
+        if (this.plugElement) {
+            this.elementHost().nativeElement.removeChild(this.plugElement);
             this.plugElement = undefined;
         }
     }
@@ -103,8 +102,8 @@ export class PluginPlugComponent implements AfterContentInit {
         this.removeElement();
 
         // Recreate the element, if the plugin is operational
-        if (tag && avail && this.elementHost) {
-            this.plugElement = this.pluginService.insertElement(this.elementHost.nativeElement, tag);
+        if (tag && avail) {
+            this.plugElement = this.pluginService.insertElement(this.elementHost().nativeElement, tag);
         }
     }
 

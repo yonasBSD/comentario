@@ -20,9 +20,7 @@
                 <fa-icon [icon]="faAngleDown"/>
             </button>
             <div #errDetails="ngbCollapse" [(ngbCollapse)]="collapseErrorDetails" id="pluginErrorDetails">
-                <div animate.enter="fade-in">
-                    <code><pre>{{ err | json }}</pre></code>
-                </div>
+                <code><pre>{{ err | json }}</pre></code>
             </div>
         </div>
     </div>

@@ -1,13 +1,9 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, merge, mergeWith, of, Subject, switchMap, tap } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, DomainUser } from '../../../../../generated-api';
 import { ProcessingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
@@ -21,10 +17,15 @@ import { DomainUserRoleBadgeComponent } from '../../badges/domain-user-role-badg
 import { ListFooterComponent } from '../../../tools/list-footer/list-footer.component';
 import { SortPropertyComponent } from '../../sort-selector/sort-property/sort-property.component';
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
-import { LocalSettingService } from '../../../../_services/local-setting.service';
-import { SortableViewSettings } from '../../_models/view';
+import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
+import { Utils } from '../../../../_utils/utils';
 
-@UntilDestroy()
+/** Criteria used to filter the list. */
+interface DomainManagerFilter {
+    /** Search substring. */
+    pattern?: string;
+}
+
 @Component({
     selector: 'app-domain-manager',
     templateUrl: './domain-manager.component.html',
@@ -41,21 +42,14 @@ import { SortableViewSettings } from '../../_models/view';
         LoaderDirective,
     ],
 })
-export class DomainManagerComponent implements OnInit {
+export class DomainManagerComponent {
 
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
     private readonly configSvc         = inject(ConfigService);
-    private readonly localSettingSvc   = inject(LocalSettingService);
 
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
-
-    /** Loaded list of domains. */
-    domains?: Domain[];
-
-    /** Whether there are more results to load. */
-    canLoadMore = true;
 
     /** Whether the user is allowed to add a domain. */
     readonly canAdd = computed<boolean>(() => {
@@ -66,74 +60,68 @@ export class DomainManagerComponent implements OnInit {
             !!this.configSvc.dynamicConfigSignal()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;
     });
 
-    /** Map that connects domain IDs to domain users. */
-    readonly domainUsers = new Map<string, DomainUser>();
-
-    /** Observable triggering a data load, while indicating whether a result reset is needed. */
-    readonly load = new Subject<boolean>();
-
+    /** Sort used for ordering items. */
     readonly sort = new Sort(['name', 'host', 'created', 'countComments', 'countViews'], 'host', false);
+
     readonly domainsLoading = new ProcessingStatus();
     readonly domainLoading = this.domainSelectorSvc.domainLoading;
-    readonly Paths = Paths;
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({
-        filter: '',
+        pattern: '',
     });
 
-    /** Value of the filter substring. */
-    readonly filterValue = toSignal(this.filterForm.controls.filter.valueChanges, {initialValue: ''});
+    /** Create a filter signal. */
+    readonly filter = inject(ViewFilterSortService).filterSignal<DomainManagerFilter>('domainManager', this.filterForm, this.sort);
 
     /** Whether a filter is currently active. */
-    readonly filterActive = computed<boolean>(() => !!this.filterValue());
+    readonly filterActive = computed<boolean>(() => !!this.filter().pattern);
+
+    /** Current page number, reset on filter/sort change. */
+    readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
+
+    readonly Paths = Paths;
+
+    /** Loaded list of domains. */
+    readonly domains: Domain[] = [];
+
+    /** Whether there are more results to load. */
+    canLoadMore = true;
+
+    /** Map that connects domain IDs to domain users. */
+    readonly domainUsers = new Map<string, DomainUser>();
 
     // Icons
     readonly faCheck = faCheck;
     readonly faPlus  = faPlus;
 
-    private loadedPageNum = 0;
-
     constructor() {
-        // Restore the view settings
-        this.localSettingSvc.load<SortableViewSettings>('domainManager').subscribe(s => s?.sort && (this.sort.asString = s.sort));
+        // Reload on sort/filter/page changes
+        effect(() => this.reload());
     }
 
-    ngOnInit(): void {
-        merge(
-                // Trigger an initial load
-                of(undefined),
-                // Subscribe to sort changes
-                this.sort.changes,
-                // Subscribe to filter changes
-                this.filterForm.controls.filter.valueChanges.pipe(debounceTime(500), distinctUntilChanged()))
-            .pipe(
-                // Map any of the above to true (= reset)
-                map(() => true),
-                // Subscribe to load requests
-                mergeWith(this.load),
-                // Reset the content/page if needed
-                tap(reset => {
-                    if (reset) {
-                        this.domains = undefined;
-                        this.domainUsers.clear();
-                        this.loadedPageNum = 0;
-                    }
-                }),
-                // Load the domain list
-                switchMap(() =>
-                    this.api.domainList(
-                            this.filterValue(),
-                            ++this.loadedPageNum,
-                            this.sort.property as any,
-                            this.sort.descending)
-                        .pipe(this.domainsLoading.processing())))
-            .subscribe(r => {
-                this.domains ??= [];
+    loadMore() {
+        this.pageNum.update(i => i+1);
+    }
 
+    private reload() {
+        // Reset the list on the first page
+        const pageNum = this.pageNum();
+        if (pageNum === 1) {
+            this.domains.splice(0);
+            this.domainUsers.clear();
+        }
+
+        // Fetch domain list
+        const filter = this.filter();
+        const sort   = this.sort.spec();
+        this.api.domainList(filter.pattern, pageNum, sort.property, sort.descending)
+            .pipe(this.domainsLoading.processing())
+            .subscribe(r => {
                 // Add all loaded domains
                 if (r.domains) {
                     this.domains.push(...r.domains);
                 }
+                this.canLoadMore = this.configSvc.canLoadMore(r.domains);
 
                 // If there's a selected domain, add it to the list
                 const curDomain = this.domainMeta()?.domain;
@@ -144,16 +132,14 @@ export class DomainManagerComponent implements OnInit {
                     }
 
                     // Make sure it isn't duplicated on the list
-                    this.domains = this.domains.filter((d, i) => i === 0 || d.id !== curDomain.id);
+                    const idx = this.domains.findIndex((d, i) => i > 0 && d.id === curDomain.id);
+                    if (idx > 0) {
+                        this.domains.splice(idx, 1);
+                    }
                 }
-
-                this.canLoadMore = this.configSvc.canLoadMore(r.domains);
 
                 // Make a map of domain ID => domain users
                 r.domainUsers?.forEach(du => this.domainUsers.set(du.domainId!, du));
-
-                // Persist view settings
-                this.localSettingSvc.storeValue<SortableViewSettings>('domainManager', {sort: this.sort.asString});
             });
     }
 }

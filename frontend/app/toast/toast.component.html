@@ -1,4 +1,4 @@
-@for (t of toasts; track t.id; let idx = $index) {
+@for (t of toasts(); track t.id; let idx = $index) {
     <ngb-toast [ngClass]="BgClassBySeverity[t.severity]" [class.top-toast]="idx === 0" [id]="'toast-' + t.id"
                [autohide]="autohide"
                (mouseenter)="autohide = false" (mouseleave)="autohide = true" (hidden)="remove(t.id)">
@@ -6,7 +6,7 @@
         <!-- Toast heading -->
         <ng-template ngbToastHeader>
             <strong class="me-auto">
-                @switch (t.severity){
+                @switch (t.severity) {
                     @case ('info')    { <ng-container i18n>Info</ng-container> }
                     @case ('success') { <ng-container i18n>Success</ng-container> }
                     @case ('warning') { <ng-container i18n>Warning</ng-container> }

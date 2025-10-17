@@ -3,12 +3,10 @@ import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockComponents, MockProvider } from 'ng-mocks';
+import { MockProvider } from 'ng-mocks';
 import { DomainManagerComponent } from './domain-manager.component';
 import { ApiGeneralService } from '../../../../../generated-api';
-import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
-import { SortPropertyComponent } from '../../sort-selector/sort-property/sort-property.component';
-import { mockConfigService, mockDomainSelector, mockLocalSettingService } from '../../../../_utils/_mocks.spec';
+import { mockConfigService, mockDomainSelector, mockViewFilterSortService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainManagerComponent', () => {
 
@@ -22,11 +20,10 @@ describe('DomainManagerComponent', () => {
                     ReactiveFormsModule,
                     FontAwesomeTestingModule,
                     DomainManagerComponent,
-                    MockComponents(SortSelectorComponent, SortPropertyComponent),
                 ],
                 providers: [
                     MockProvider(ApiGeneralService, {domainList: () => of({domains: []} as any)}),
-                    mockLocalSettingService(),
+                    mockViewFilterSortService(),
                     mockConfigService(),
                     mockDomainSelector(),
                 ],

@@ -1,7 +1,10 @@
+@let meta = domainMeta();
+@let mod = !!meta?.canModerateDomain;
+
 <!-- Info block -->
-@if (domainMeta?.userKind) {
+@if (meta?.userKind; as uk) {
     <app-info-block>
-        @switch (domainMeta!.userKind) {
+        @switch (uk) {
             @case ('superuser') {
                 <ng-container i18n>As a superuser, you see all comments on the domain, just like domain owners and moderators.</ng-container>
             }
@@ -25,7 +28,7 @@
         <!-- Placeholder to push other items to the right -->
         <div class="col-12 col-md">
             <!-- Quick filters: moderator+ -->
-            @if (domainMeta?.canModerateDomain) {
+            @if (mod) {
                 <div class="d-flex align-items-center" id="comments-quick-filter">
                     <span class="small" i18n>Quick filters:</span>
                     <button type="button" class="btn btn-link btn-sm" (click)="filterUndeleted()" i18n>Undeleted</button>
@@ -43,7 +46,7 @@
             </app-sort-selector>
 
             <!-- Status filter buttons: moderator+ -->
-            @if (domainMeta?.canModerateDomain) {
+            @if (mod) {
                 <div class="btn-group ms-2" role="group">
                     <!-- Show approved -->
                     <input formControlName="approved" type="checkbox" class="btn-check" id="comments-filter-approved" autocomplete="off">
@@ -69,20 +72,20 @@
             }
         </div>
 
-        <!-- Substring filter -->
+        <!-- Pattern -->
         <div class="col-12 col-sm-auto">
-            <input formControlName="filter" id="filter-string" class="form-control" type="search"
+            <input formControlName="pattern" id="filterPattern" class="form-control" type="search"
                    placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
         </div>
     </form>
 </div>
 
-<div *appLoader="(!comments && commentsLoading.active) || commentUpdating.active">
+<div *appLoader="(!comments.length && commentsLoading.active) || commentUpdating.active">
     <!-- Comment list -->
     <div class="list-group" id="comment-list">
         @for (c of comments; track c.id) {
             <a animate.enter="fade-in"
-               [routerLink]="[Paths.manage.domains, domainMeta!.domain!.id!, 'comments', c.id]"
+               [routerLink]="[Paths.manage.domains, meta?.domain!.id!, 'comments', c.id]"
                [class.list-group-item-pending]="c.isPending"
                [class.list-group-item-rejected]="!c.isPending && !c.isApproved"
                [class.list-group-item-deleted]="c.isDeleted"
@@ -129,17 +132,17 @@
                     }
 
                     <!-- Action buttons: non-deleted, moderators or own comments only -->
-                    @if (!c.isDeleted && (domainMeta?.canModerateDomain || c.userCreated === domainMeta?.principal?.id)) {
+                    @if (!c.isDeleted && (mod || c.userCreated === meta?.principal?.id)) {
                         <div class="mt-3 col-12 col-sm-auto btn-group btn-group-sm" role="group">
                             <!-- Approve -->
-                            @if (domainMeta?.canModerateDomain) {
+                            @if (mod) {
                                 <button [class.active]="!c.isPending && c.isApproved" (click)="moderateComment($event, c, true)"
                                         class="btn btn-light text-success flex-grow-0" type="button" title="Approve" i18n-title>
                                     <fa-icon [icon]="faCheck"/>
                                 </button>
                             }
                             <!-- Reject -->
-                            @if (domainMeta?.canModerateDomain) {
+                            @if (mod) {
                                 <button [class.active]="!c.isPending && !c.isApproved" (click)="moderateComment($event, c, false)"
                                         class="btn btn-light text-warning flex-grow-0" type="button" title="Reject" i18n-title>
                                     <fa-icon [icon]="faXmark"/>
@@ -161,6 +164,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="commentsLoading.active" [count]="comments?.length"
-                     (loadMore)="loadMore.next()"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="commentsLoading.active" [count]="comments.length" (loadMore)="loadMore()"/>
 </div>

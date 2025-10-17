@@ -1,4 +1,5 @@
 import { AbstractControl } from '@angular/forms';
+import { Signal } from '@angular/core';
 
 export class Utils {
 
@@ -97,5 +98,16 @@ export class Utils {
      */
     static makeId(...parts: string[]): string {
         return parts.map(id => id.replaceAll(/[-\W]+/g, '-')).join('-');
+    }
+
+    /**
+     * Returns the passed constant value, declaring a dependency on the passed signals beforehand.
+     * @param value Value to return.
+     * @param deps Signals to declare a dependency on.
+     */
+    static dependentValue<T>(value: T, ...deps: Signal<any>[]): T {
+        // Declare explicit dependencies on passed signals
+        deps.forEach(s => s());
+        return value;
     }
 }

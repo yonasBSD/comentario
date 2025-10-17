@@ -7,6 +7,7 @@ import { HighlightLoader } from 'ngx-highlightjs';
 import { ConfigService } from '../_services/config.service';
 import { DynamicConfig } from '../_models/config';
 import { LocalSettingService } from '../_services/local-setting.service';
+import { ViewFilterSortService } from '../_services/view-filter-sort.service';
 
 export const mockConfigService = () => MockProvider(
     ConfigService, {
@@ -50,6 +51,10 @@ export const mockDomainSelector = (domainEmitter?: Observable<DomainMeta>) => Mo
 export const mockLocalSettingService = () => MockProvider(
     LocalSettingService,
     {load: () => of(undefined)});
+
+export const mockViewFilterSortService = () => MockProvider(
+    ViewFilterSortService,
+    {filterSignal: (key, form, sort) => signal({sort}) as any});
 
 @Directive({
     // eslint-disable-next-line @angular-eslint/directive-selector

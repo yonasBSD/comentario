@@ -1,13 +1,10 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, linkedSignal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged, merge, mergeWith, Subject, switchMap, tap } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faQuestion, faTrashAlt, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, Comment, Commenter } from '../../../../../../generated-api';
-import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
+import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { Sort } from '../../../_models/sort';
 import { ProcessingStatus } from '../../../../../_utils/processing-status';
@@ -24,10 +21,22 @@ import { DatetimePipe } from '../../../_pipes/datetime.pipe';
 import { ConfirmDirective } from '../../../../tools/_directives/confirm.directive';
 import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.component';
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
-import { LocalSettingService } from '../../../../../_services/local-setting.service';
-import { SortableViewSettings } from '../../../_models/view';
+import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 
-@UntilDestroy()
+/** Criteria used to filter the list. */
+interface CommentListFilter {
+    /** Whether to display approved comments. */
+    approved: boolean;
+    /** Whether to display pending comments. */
+    pending: boolean;
+    /** Whether to display rejected comments. */
+    rejected: boolean;
+    /** Whether to display deleted comments. */
+    deleted: boolean;
+    /** Search substring. */
+    pattern?: string;
+}
+
 @Component({
     selector: 'app-comment-list',
     templateUrl: './comment-list.component.html',
@@ -52,7 +61,6 @@ export class CommentListComponent {
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
     private readonly configSvc         = inject(ConfigService);
-    private readonly localSettingSvc   = inject(LocalSettingService);
     private readonly commentService    = inject(CommentService);
 
     /** Optional page ID to load comments for. If not provided, all comments for the current domain will be loaded. */
@@ -62,22 +70,11 @@ export class CommentListComponent {
     readonly userId = input<string>();
 
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
 
-    /** Loaded list of comments. */
-    comments?: Comment[];
-
-    /** Whether there are more results to load. */
-    canLoadMore = true;
-
-    /** Loaded commenters. */
-    readonly commenters = new Map<string, Commenter>();
-
-    /** Observable triggering a next page load. */
-    readonly loadMore = new Subject<void>();
-
-    readonly Paths = Paths;
+    /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
+
     readonly commentsLoading = new ProcessingStatus();
     readonly commentUpdating = new ProcessingStatus();
 
@@ -86,8 +83,25 @@ export class CommentListComponent {
         pending:  true,
         rejected: true,
         deleted:  false,
-        filter:   '',
+        pattern:  '',
     });
+
+    /** Create a filter signal. */
+    readonly filter = inject(ViewFilterSortService).filterSignal<CommentListFilter>('commentList', this.filterForm, this.sort);
+
+    /** Current page number, reset on filter/sort change. */
+    readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
+
+    /** Loaded list of comments. */
+    readonly comments: Comment[] = [];
+
+    /** Whether there are more results to load. */
+    canLoadMore = true;
+
+    /** Loaded commenters. */
+    readonly commenters = new Map<string, Commenter>();
+
+    readonly Paths = Paths;
 
     // Icons
     readonly faCheck    = faCheck;
@@ -95,14 +109,23 @@ export class CommentListComponent {
     readonly faTrashAlt = faTrashAlt;
     readonly faXmark    = faXmark;
 
-    private loadedPageNum = 0;
-
     constructor() {
-        // Restore the view settings
-        this.localSettingSvc.load<SortableViewSettings>('commentList').subscribe(s => s?.sort && (this.sort.asString = s.sort));
+        // If the user is not a moderator, disable the status filter
+        effect(() => {
+            Utils.enableControls(
+                !!this.domainMeta()?.canModerateDomain,
+                this.filterForm.controls.approved,
+                this.filterForm.controls.pending,
+                this.filterForm.controls.rejected,
+                this.filterForm.controls.deleted);
+        });
 
-        // Reload on property changes
+        // Reload on sort/filter/page changes
         effect(() => this.reload());
+    }
+
+    loadMore() {
+        this.pageNum.update(i => i+1);
     }
 
     deleteComment(c: Comment) {
@@ -111,15 +134,15 @@ export class CommentListComponent {
             .pipe(this.commentUpdating.processing())
             .subscribe(() => {
                 // If deleted comments are to be shown, mark comment deleted
-                if (!this.domainMeta?.canModerateDomain || this.filterForm.controls.deleted.value) {
+                if (!this.domainMeta()?.canModerateDomain || this.filterForm.controls.deleted.value) {
                     c.isDeleted = true;
                     c.html = '';
 
                 // Remove the comment from the list otherwise
                 } else {
-                    const i = this.comments?.findIndex(item => item.id === c.id);
-                    if (i && i >= 0) {
-                        this.comments!.splice(i, 1);
+                    const i = this.comments.findIndex(item => item.id === c.id);
+                    if (i >= 0) {
+                        this.comments.splice(i, 1);
                     }
                 }
 
@@ -161,7 +184,7 @@ export class CommentListComponent {
             pending:  true,
             rejected: true,
             deleted:  true,
-            filter:   '',
+            pattern:  '',
         });
     }
 
@@ -171,7 +194,7 @@ export class CommentListComponent {
             pending:  true,
             rejected: false,
             deleted:  false,
-            filter:   '',
+            pattern:  '',
         });
     }
 
@@ -181,7 +204,7 @@ export class CommentListComponent {
             pending:  true,
             rejected: true,
             deleted:  false,
-            filter:   '',
+            pattern:  '',
         });
     }
 
@@ -190,70 +213,48 @@ export class CommentListComponent {
      * @private
      */
     private reload() {
-        merge(
-            // Subscribe to domain changes. This will also trigger an initial load
-            this.domainSelectorSvc.domainMeta(true)
-                .pipe(
-                    untilDestroyed(this),
-                    // Store the domain and the user
-                    tap(meta => {
-                        this.domainMeta = meta;
-                        // If the user is not a moderator, disable the status filter
-                        Utils.enableControls(
-                            this.domainMeta?.canModerateDomain,
-                            this.filterForm.controls.approved,
-                            this.filterForm.controls.pending,
-                            this.filterForm.controls.rejected,
-                            this.filterForm.controls.deleted);
-                    })),
-            // Subscribe to sort changes
-            this.sort.changes,
-            // Subscribe to filter changes
-            this.filterForm.valueChanges.pipe(untilDestroyed(this), debounceTime(500), distinctUntilChanged()))
-            .pipe(
-                // Map any of the above to true (= reset)
-                map(() => true),
-                // Subscribe to load requests
-                mergeWith(this.loadMore),
-                // Reset the content/page if needed
-                tap(reset => {
-                    if (reset) {
-                        this.comments = undefined;
-                        this.commenters.clear();
-                        this.loadedPageNum = 0;
-                    }
-                }),
-                // Nothing can be loaded unless a domain is selected
-                filter(() => !!this.domainMeta?.domain),
-                // Load the comment list
-                switchMap(() => {
-                    const f = this.filterForm.value;
-                    const isMod = !!this.domainMeta?.canModerateDomain;
-                    return this.api.commentList(
-                            this.domainMeta!.domain!.id!,
-                            this.pageId(),
-                            // If no user explicitly provided and the current user isn't a moderator, limit the comment
-                            // list to their comments only
-                            this.userId() || (isMod ? undefined : this.domainMeta?.principal?.id),
-                            !isMod || f.approved,
-                            !isMod || f.pending,
-                            !isMod || f.rejected,
-                            !isMod || f.deleted,
-                            f.filter,
-                            ++this.loadedPageNum,
-                            this.sort.property as any,
-                            this.sort.descending)
-                        .pipe(this.commentsLoading.processing());
-                }))
+        // Nothing can be loaded unless there's a user and a domain is selected
+        const meta = this.domainMeta();
+        const principal = meta?.principal;
+        const domain = meta?.domain;
+        if (!meta || !principal || !domain) {
+            return;
+        }
+
+        // Reset the list on the first page
+        const pageNum = this.pageNum();
+        if (pageNum === 1) {
+            this.comments.splice(0);
+            this.commenters.clear();
+        }
+
+        // Load comment list
+        const filter = this.filter();
+        const sort   = this.sort.spec();
+        const isMod  = meta.canModerateDomain;
+        this.api.commentList(
+                domain.id!,
+                this.pageId(),
+                // If no user explicitly provided and the current user isn't a moderator, limit the comment list to their
+                // comments only
+                this.userId() || (isMod ? undefined : principal.id),
+                !isMod || filter.approved,
+                !isMod || filter.pending,
+                !isMod || filter.rejected,
+                !isMod || filter.deleted,
+                filter.pattern,
+                pageNum,
+                sort.property,
+                sort.descending)
+            .pipe(this.commentsLoading.processing())
             .subscribe(r => {
-                this.comments = [...this.comments || [], ...r.comments || []];
+                if (r.comments) {
+                    this.comments.push(...r.comments);
+                }
                 this.canLoadMore = this.configSvc.canLoadMore(r.comments);
 
                 // Make a map of user ID => commenter
                 r.commenters?.forEach(cr => this.commenters.set(cr.id!, cr));
-
-                // Persist view settings
-                this.localSettingSvc.storeValue<SortableViewSettings>('commentList', {sort: this.sort.asString});
             });
     }
 }

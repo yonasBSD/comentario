@@ -22,16 +22,16 @@
 
         <!-- Filter form -->
         <form [formGroup]="filterForm" class="col-12 col-sm-auto">
-            <!-- Substring filter -->
+            <!-- Pattern -->
             <div class="col-sm-auto">
-                <input formControlName="filter" id="filter-string" class="form-control" type="search"
+                <input formControlName="pattern" id="filterPattern" class="form-control" type="search"
                        placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
             </div>
         </form>
     </div>
 </div>
 
-<div *appLoader="!users && usersLoading.active">
+<div *appLoader="!users.length && usersLoading.active">
     <!-- User list -->
     <div class="list-group" id="user-list">
         @for (u of users; track u.id) {
@@ -99,5 +99,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="usersLoading.active" [count]="users?.length" (loadMore)="load.next(false)"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="usersLoading.active" [count]="users.length" (loadMore)="loadMore()"/>
 </div>

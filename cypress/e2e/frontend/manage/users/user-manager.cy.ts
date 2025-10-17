@@ -38,7 +38,7 @@ context('User Manager', () => {
 
         // Filter
         cy.get('@userManager').find('#sortByDropdown').as('sortDropdown');
-        cy.get('@userManager').find('#filter-string').as('filterString').should('have.value', '');
+        cy.get('@userManager').find('#filterPattern').as('filterString').should('have.value', '');
 
         // Users
         cy.get('@userManager').find('#user-list').as('userList')

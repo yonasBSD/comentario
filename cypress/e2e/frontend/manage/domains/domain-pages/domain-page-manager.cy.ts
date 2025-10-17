@@ -37,7 +37,7 @@ context('Domain Page Manager', () => {
 
         // Filter
         cy.get('@pageManager').find('#sortByDropdown').as('sortDropdown');
-        cy.get('@pageManager').find('#filter-string') .as('filterString').should('have.value', '');
+        cy.get('@pageManager').find('#filterPattern') .as('filterString').should('have.value', '');
         cy.get('@pageManager').find('#domain-page-list').as('pageList')
             .find('.list-group-item').should(hasItems ? 'have.length.above' : 'have.length', 0);
     };

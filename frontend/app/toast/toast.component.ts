@@ -3,9 +3,9 @@ import { JsonPipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faChevronDown, faCircleExclamation, faExclamation, faInfoCircle, IconDefinition } from '@fortawesome/free-solid-svg-icons';
-import { NgbCollapse, NgbToastModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbCollapse, NgbToast, NgbToastHeader } from '@ng-bootstrap/ng-bootstrap';
 import { Highlight } from 'ngx-highlightjs';
-import { Severity, Toast, ToastService } from '../_services/toast.service';
+import { Severity, ToastService } from '../_services/toast.service';
 import { Paths } from '../_utils/consts';
 import { AuthService } from '../_services/auth.service';
 import { ServerMessageComponent } from '../_modules/tools/server-message/server-message.component';
@@ -15,13 +15,14 @@ import { ServerMessageComponent } from '../_modules/tools/server-message/server-
     templateUrl: './toast.component.html',
     styleUrls: ['./toast.component.scss'],
     imports: [
-        NgbToastModule,
-        NgClass,
         FaIconComponent,
-        ServerMessageComponent,
         Highlight,
         JsonPipe,
         NgbCollapse,
+        NgbToast,
+        NgbToastHeader,
+        NgClass,
+        ServerMessageComponent,
     ],
 })
 export class ToastComponent {
@@ -30,11 +31,11 @@ export class ToastComponent {
     private readonly toastSvc = inject(ToastService);
     private readonly authSvc  = inject(AuthService);
 
+    /** List of toasts, as a signal. */
+    readonly toasts = this.toastSvc.toasts;
+
     /** Whether toasts are to be automatically hidden after a timeout. */
     autohide = true;
-
-    /** Toast list. */
-    toasts: Toast[] = [];
 
     /** ID of the toast that has technical details open. If undefined, no technical details is open at all. */
     techDetailsOpenID?: string;
@@ -67,10 +68,6 @@ export class ToastComponent {
 
     // Icons
     readonly faChevronDown = faChevronDown;
-
-    constructor() {
-        this.toastSvc.toastsChanges.subscribe(ts => this.toasts = ts);
-    }
 
     /**
      * Remove the toast from the list by its unique ID.

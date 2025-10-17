@@ -1,13 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MockComponents, MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
+import { MockProvider } from 'ng-mocks';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { UserManagerComponent } from './user-manager.component';
-import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
-import { SortPropertyComponent } from '../../sort-selector/sort-property/sort-property.component';
-import { IdentityProviderIconComponent } from '../../../tools/identity-provider-icon/identity-provider-icon.component';
 import { ApiGeneralService } from '../../../../../generated-api';
-import { mockConfigService, mockLocalSettingService } from '../../../../_utils/_mocks.spec';
+import { mockConfigService, mockViewFilterSortService } from '../../../../_utils/_mocks.spec';
 
 describe('UserManagerComponent', () => {
 
@@ -20,11 +18,10 @@ describe('UserManagerComponent', () => {
                     ReactiveFormsModule,
                     FontAwesomeTestingModule,
                     UserManagerComponent,
-                    MockComponents(SortSelectorComponent, SortPropertyComponent, IdentityProviderIconComponent),
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    mockLocalSettingService(),
+                    MockProvider(ApiGeneralService, {userList: () => of({}) as any}),
+                    mockViewFilterSortService(),
                     mockConfigService(),
                 ],
             })

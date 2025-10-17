@@ -21,7 +21,7 @@ context('Domain User Manager', () => {
 
         // Filter
         cy.get('@domainUserManager').find('#sortByDropdown').as('sortDropdown');
-        cy.get('@domainUserManager').find('#filter-string').as('filterString').should('have.value', '');
+        cy.get('@domainUserManager').find('#filterPattern').as('filterString').should('have.value', '');
 
         // Users
         cy.get('@domainUserManager').find('#domain-user-list').as('domainUserList')

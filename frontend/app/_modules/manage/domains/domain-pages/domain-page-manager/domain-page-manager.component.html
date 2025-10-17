@@ -1,3 +1,6 @@
+@let meta = domainMeta();
+@let domain = meta?.domain;
+
 <!-- Header with the badge -->
 <header class="d-flex flex-wrap align-items-center">
     <h1 class="mb-0 me-2" i18n="heading">Domain pages</h1>
@@ -5,9 +8,9 @@
 </header>
 
 <!-- Info block -->
-@if (domainMeta?.userKind) {
+@if (meta?.userKind; as uk) {
     <app-info-block>
-        @switch (domainMeta!.userKind) {
+        @switch (uk) {
             @case ('superuser') {
                 <ng-container i18n>As a superuser, you see all pages of the domain, just like domain owners and moderators.</ng-container>
             }
@@ -43,26 +46,26 @@
 
         <!-- Filter form -->
         <form [formGroup]="filterForm" class="col-12 col-sm-auto">
-            <!-- Substring filter -->
+            <!-- Pattern -->
             <div class="col-sm-auto">
-                <input formControlName="filter" id="filter-string" class="form-control" type="search"
+                <input formControlName="pattern" id="filterPattern" class="form-control" type="search"
                        placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
             </div>
         </form>
     </div>
 </div>
 
-<div *appLoader="!pages && pagesLoading.active">
+<div *appLoader="!domainPages.length && pagesLoading.active">
     <!-- Page list -->
     <div class="list-group" id="domain-page-list">
-        @for (p of pages; track p.id) {
+        @for (p of domainPages; track p.id) {
             <a animate.enter="fade-in" [routerLink]="p.id" class="list-group-item list-group-item-action">
                 <div class="row flex-nowrap">
                     <!-- Host/path -->
                     <div class="col overflow-hidden">
                         <div style="word-break: break-word">
                             <!-- Domain host (sm+) -->
-                            <span class="text-black-50 d-none d-sm-inline domain-page-domain">{{ domainMeta?.domain?.host }}</span>
+                            <span class="text-black-50 d-none d-sm-inline domain-page-domain">{{ domain?.host }}</span>
                             <!-- Page path -->
                             <span class="fw-bold domain-page-path">{{ p.path }}</span>
                             <!-- Readonly badge -->
@@ -83,7 +86,7 @@
                     </div>
                     <!-- Open page in new tab button -->
                     <div class="col-auto">
-                        <a class="btn btn-sm btn-outline-secondary" [href]="domainMeta?.domain?.rootUrl! + p.path"
+                        <a class="btn btn-sm btn-outline-secondary" [href]="domain?.rootUrl! + p.path"
                            (click)="$event.stopPropagation()"
                            target="_blank" rel="nofollow noopener noreferrer" title="Open in new tab" i18n-title>
                             <fa-icon [icon]="faUpRightFromSquare"/>
@@ -109,6 +112,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="pagesLoading.active" [count]="pages?.length"
-                     (loadMore)="load.next(false)"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="pagesLoading.active" [count]="domainPages.length" (loadMore)="loadMore()"/>
 </div>

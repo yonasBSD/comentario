@@ -1,6 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { Subject } from 'rxjs';
 
 export enum Severity {
     INFO    = 'info',
@@ -54,11 +53,7 @@ export class Toast {
 })
 export class ToastService {
 
-    /** Observable emitting on toast list change. */
-    readonly toastsChanges = new Subject<Toast[]>();
-
-    /** Internal list of toasts. */
-    private _toasts: Toast[] = [];
+    readonly toasts = signal<Toast[]>([]);
 
     constructor() {
         // Remove toasts on route change
@@ -69,7 +64,7 @@ export class ToastService {
      * Remove all toasts.
      */
     clear(): void {
-        this.setToasts([]);
+        this.toasts.set([]);
     }
 
     /**
@@ -77,7 +72,7 @@ export class ToastService {
      * @param uid Toast ID to remove
      */
     removeByUid(uid: string) {
-        this.setToasts(this._toasts.filter(t => t.id !== uid));
+        this.toasts.update(tt => tt.filter(t => t.id !== uid));
     }
 
     /**
@@ -117,9 +112,7 @@ export class ToastService {
      * @param props New toast properties.
      */
     add(props: ToastInitProps): void {
-        this.setToasts([
-            new Toast(props),
-            ...this._toasts.filter(t => t.severity !== (props.severity || Severity.INFO))]);
+        this.toasts.update(tt => [new Toast(props), ...tt.filter(t => t.severity !== (props.severity || Severity.INFO))]);
     }
 
     /**
@@ -127,7 +120,7 @@ export class ToastService {
      */
     private clearOnRouteChange(): void {
         // Remove all toasts not having the keep-on-route-change flag set, then reset the flag
-        this.setToasts(this._toasts.filter(t => t.keepOnRouteChange && !(t.keepOnRouteChange = false)));
+        this.toasts.update(tt => tt.filter(t => t.keepOnRouteChange && !(t.keepOnRouteChange = false)));
     }
 
     /**
@@ -140,14 +133,5 @@ export class ToastService {
             propsOrMsgId = {messageId: propsOrMsgId};
         }
         this.add({severity, ...propsOrMsgId});
-    }
-
-    /**
-     * Store the given toast list and fire a change event.
-     * @private
-     */
-    private setToasts(ts: Toast[]): void {
-        this._toasts = ts;
-        this.toastsChanges.next(ts);
     }
 }

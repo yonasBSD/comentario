@@ -136,7 +136,7 @@ context('Domain Import page', () => {
                             // Click on Comments
                             cy.get('@btnComments').click();
                             cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).comments);
-                            cy.get('app-comment-list #filter-string').setValue('yay');
+                            cy.get('app-comment-list #filterPattern').setValue('yay');
                             cy.get('app-comment-list').verifyListFooter(count, false);
                             if (count) {
                                 cy.get('app-comment-list #comment-list').texts('app-user-link .user-name').should('arrayMatch', ['Bugs Bunny']);
@@ -201,7 +201,7 @@ context('Domain Import page', () => {
                             // Click on Comments
                             cy.get('@btnComments').click();
                             cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).comments);
-                            cy.get('app-comment-list #filter-string').setValue('yay');
+                            cy.get('app-comment-list #filterPattern').setValue('yay');
                             cy.get('app-comment-list').verifyListFooter(count, false);
                             if (count) {
                                 cy.get('app-comment-list #comment-list').texts('app-user-link .user-name').should('arrayMatch', ['Bugs Bunny']);
@@ -265,7 +265,7 @@ context('Domain Import page', () => {
                             // Click on Comments
                             cy.get('@btnComments').click();
                             cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).comments);
-                            cy.get('app-comment-list #filter-string').setValue('yay');
+                            cy.get('app-comment-list #filterPattern').setValue('yay');
                             cy.get('app-comment-list').verifyListFooter(count, false);
                             if (count) {
                                 cy.get('app-comment-list #comment-list').texts('app-user-link .user-name').should('arrayMatch', ['Luke Skywalker']);

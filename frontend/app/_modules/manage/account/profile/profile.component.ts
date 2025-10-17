@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { concat, EMPTY, first, Observable } from 'rxjs';
@@ -54,8 +54,7 @@ export class ProfileComponent {
     private readonly api = inject(ApiGeneralService);
     private readonly cfgSvc = inject(ConfigService);
 
-    @ViewChild('avatarFileInput')
-    avatarFileInput?: ElementRef<HTMLInputElement>;
+    private readonly avatarFileInput = viewChild<ElementRef<HTMLInputElement>>('avatarFileInput');
 
     /** Whether the avatar has been changed by the user. */
     avatarChanged = false;
@@ -224,7 +223,7 @@ export class ProfileComponent {
     }
 
     uploadAvatar() {
-        this.avatarFileInput?.nativeElement.click();
+        this.avatarFileInput()?.nativeElement.click();
     }
 
     downloadGravatar() {
@@ -245,7 +244,7 @@ export class ProfileComponent {
 
     avatarSelected() {
         // Get the file
-        const files = this.avatarFileInput?.nativeElement.files;
+        const files = this.avatarFileInput()?.nativeElement.files;
         const f = files && files.length > 0 ? files[0] : undefined;
 
         // Verify its format and size
@@ -265,7 +264,7 @@ export class ProfileComponent {
      */
     private clearAvatar(forceRemove: boolean, changed: boolean) {
         this.avatarFile = forceRemove ? null : undefined;
-        this.avatarFileInput!.nativeElement.value = '';
+        this.avatarFileInput()!.nativeElement.value = '';
         this.avatarChanged = changed;
     }
 

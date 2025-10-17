@@ -1,12 +1,11 @@
 <div ngbDropdown class="d-inline-block" placement="bottom-end">
-    @let prop = sort().property;
-    @let desc = sort().descending;
+    @let spec = sort().spec();
 
     <!-- Dropdown toggle -->
-    <button [class.sort-asc]="!desc" [class.sort-desc]="desc"
+    <button [class.sort-asc]="!spec.descending" [class.sort-desc]="spec.descending"
             type="button" class="btn btn-outline-secondary" id="sortByDropdown" title="Sort" ngbDropdownToggle i18n-title>
-        @if (itemTitle; as s) {
-            <fa-icon [icon]="itemIcon" class="me-1"/>
+        @if (itemTitle(); as s) {
+            <fa-icon [icon]="itemIcon()" class="me-1"/>
             <ng-container>{{ s }}</ng-container>
         } @else {
             <ng-container i18n>Sort</ng-container>
@@ -16,13 +15,17 @@
     <!-- Sort buttons -->
     <div ngbDropdownMenu class="fade-in-once" aria-labelledby="sortByDropdown">
         <div class="p-3 flex-column flex-md-row btn-group text-nowrap" role="group">
-            @for (p of items; track p.by()) {
-                @let curr = prop === p.by();
-                <button [class.active]="curr" [class.sort-asc]="curr && !desc" [class.sort-desc]="curr && desc"
-                        [attr.aria-checked]="curr" [attr.id]="p.id()" (click)="applyProperty(p)"
+            @for (p of items(); track p.by()) {
+                @let curr = spec.property === p.by();
+                <button [class.active]="curr"
+                        [class.sort-asc]="curr && !spec.descending"
+                        [class.sort-desc]="curr && spec.descending"
+                        [attr.aria-checked]="curr"
+                        [attr.id]="p.id()"
+                        (click)="applyProperty(p)"
                         class="btn btn-outline-secondary" type="button">
                     @if (curr) {
-                        <fa-icon [icon]="itemIcon" class="me-1"/>
+                        <fa-icon [icon]="itemIcon()" class="me-1"/>
                     }
                     <ng-container>{{ p.label() }}</ng-container>
                 </button>

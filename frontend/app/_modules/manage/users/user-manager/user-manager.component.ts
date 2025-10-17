@@ -1,9 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, effect, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, merge, mergeWith, Subject, switchMap, tap } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faLock, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, User } from '../../../../../generated-api';
@@ -19,11 +17,15 @@ import { CurrentUserBadgeComponent } from '../../badges/current-user-badge/curre
 import { IdentityProviderIconComponent } from '../../../tools/identity-provider-icon/identity-provider-icon.component';
 import { ListFooterComponent } from '../../../tools/list-footer/list-footer.component';
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
-import { DecimalPipe } from '@angular/common';
-import { LocalSettingService } from '../../../../_services/local-setting.service';
-import { SortableViewSettings } from '../../_models/view';
+import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
+import { Utils } from '../../../../_utils/utils';
 
-@UntilDestroy()
+/** Criteria used to filter the list. */
+interface UserManagerFilter {
+    /** Search substring. */
+    pattern?: string;
+}
+
 @Component({
     selector: 'app-user-manager',
     templateUrl: './user-manager.component.html',
@@ -43,74 +45,62 @@ import { SortableViewSettings } from '../../_models/view';
         DecimalPipe,
     ],
 })
-export class UserManagerComponent implements OnInit {
+export class UserManagerComponent {
 
-    private readonly api             = inject(ApiGeneralService);
-    private readonly configSvc       = inject(ConfigService);
-    private readonly localSettingSvc = inject(LocalSettingService);
+    private readonly api       = inject(ApiGeneralService);
+    private readonly configSvc = inject(ConfigService);
+
+    /** Sort used for ordering items. */
+    readonly sort = new Sort(['email', 'name', 'created', 'federatedIdP'], 'email', false);
+
+    readonly usersLoading = new ProcessingStatus();
+    readonly filterForm = inject(FormBuilder).nonNullable.group({
+        pattern: '',
+    });
+
+    /** Create a filter signal. */
+    readonly filter = inject(ViewFilterSortService).filterSignal<UserManagerFilter>('userManager', this.filterForm, this.sort);
+
+    /** Current page number, reset on filter/sort change. */
+    readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
     /** Loaded list of users. */
-    users?: User[];
+    readonly users: User[] = [];
 
     /** Whether there are more results to load. */
     canLoadMore = true;
-
-    /** Observable triggering a data load, while indicating whether a result reset is needed. */
-    readonly load = new Subject<boolean>();
-
-    readonly sort = new Sort(['email', 'name', 'created', 'federatedIdP'], 'email', false);
-    readonly usersLoading = new ProcessingStatus();
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
-        filter: '',
-    });
 
     // Icons
     readonly faBan      = faBan;
     readonly faLock     = faLock;
     readonly faUserLock = faUserLock;
 
-    private loadedPageNum = 0;
-
     constructor() {
-        // Restore the view settings
-        this.localSettingSvc.load<SortableViewSettings>('userManager').subscribe(s => s?.sort && (this.sort.asString = s.sort));
+        // Reload on sort/filter/page changes
+        effect(() => this.reload());
     }
 
-    ngOnInit(): void {
-        // Subscribe to sort/filter changes
-        merge(
-                this.sort.changes,
-                this.filterForm.controls.filter.valueChanges
-                    .pipe(untilDestroyed(this), debounceTime(500), distinctUntilChanged()))
-            .pipe(
-                // Map any of the above to true (= reset)
-                map(() => true),
-                // Subscribe to load requests
-                mergeWith(this.load),
-                // Reset the content/page if needed
-                tap(reset => {
-                    if (reset) {
-                        this.users = undefined;
-                        this.loadedPageNum = 0;
-                    }
-                }),
-                // Load the domain list
-                switchMap(() =>
-                    this.api.userList(
-                        this.filterForm.controls.filter.value,
-                        ++this.loadedPageNum,
-                        this.sort.property as any,
-                        this.sort.descending)
-                    .pipe(this.usersLoading.processing())))
+    loadMore() {
+        this.pageNum.update(i => i+1);
+    }
+
+    private reload() {
+        // Reset the list on the first page
+        const pageNum = this.pageNum();
+        if (pageNum === 1) {
+            this.users.splice(0);
+        }
+
+        // Fetch user list
+        const filter = this.filter();
+        const sort   = this.sort.spec();
+        this.api.userList(filter.pattern, pageNum, sort.property, sort.descending)
+            .pipe(this.usersLoading.processing())
             .subscribe(r => {
-                this.users = [...this.users || [], ...r.users || []];
+                if (r.users) {
+                    this.users.push(...r.users);
+                }
                 this.canLoadMore = this.configSvc.canLoadMore(r.users);
-
-                // Persist view settings
-                this.localSettingSvc.storeValue<SortableViewSettings>('userManager', {sort: this.sort.asString});
             });
-
-        // Trigger an initial load
-        this.load.next(true);
     }
 }
