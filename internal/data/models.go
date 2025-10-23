@@ -190,7 +190,7 @@ type User struct {
 	UserCreated         uuid.NullUUID  `db:"user_created"`                                    // Reference to the user who created this one. null if the used signed up themselves
 	SignupIP            string         `db:"signup_ip"`                                       // IP address the user signed up or was created from
 	SignupCountry       string         `db:"signup_country"`                                  // 2-letter country code matching the SignupIP
-	SignupHost          string         `db:"signup_host"`                                     // Host the user signed up on (only for commenter signup, empty for UI signup)
+	SignupURL           string         `db:"signup_host"`                                     // URL the user signed up on (only for commenter signup, empty for UI signup). DB field's called "signup_host" for historical reasons
 	Banned              bool           `db:"banned"`                                          // Whether the user is banned
 	BannedTime          sql.NullTime   `db:"ts_banned"`                                       // When the user was banned
 	UserBanned          uuid.NullUUID  `db:"user_banned"`                                     // Reference to the user who banned this one
@@ -252,7 +252,7 @@ func (u *User) CloneWithClearance(isSuperuser, isOwner, isModerator bool) *User 
 		user.FederatedIdP = u.FederatedIdP
 		user.FederatedSSO = u.FederatedSSO
 		user.LangID = u.LangID
-		user.SignupHost = u.SignupHost
+		user.SignupURL = u.SignupURL
 
 		// Owner
 		if isOwner {
@@ -350,7 +350,7 @@ func (u *User) ToDTO() *models.User {
 		PasswordChangeTime:  strfmt.DateTime(u.PasswordChangeTime),
 		Remarks:             u.Remarks,
 		SignupCountry:       u.SignupCountry,
-		SignupHost:          u.SignupHost,
+		SignupURL:           strfmt.URI(u.SignupURL),
 		SignupIP:            u.SignupIP,
 		SystemAccount:       u.SystemAccount,
 		UserBanned:          NullUUIDStr(&u.UserBanned),
@@ -548,7 +548,7 @@ func (u *User) WithRemarks(s string) *User {
 // the IP
 func (u *User) WithSignup(req *http.Request, url string, maskIP bool) *User {
 	u.SignupIP, u.SignupCountry = util.UserIPCountry(req, maskIP)
-	u.SignupHost = url
+	u.SignupURL = url
 	return u
 }
 

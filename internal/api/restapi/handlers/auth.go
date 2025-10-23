@@ -34,15 +34,19 @@ func AuthConfirm(_ api_general.AuthConfirmParams, user *data.User) middleware.Re
 		}
 	}
 
-	// Determine the redirect location: if there's a signup URL, use it
-	loc := user.SignupHost
-	if loc == "" {
-		// Redirect to the UI login page otherwise
-		loc = svc.Services.I18nService().FrontendURL(user.LangID, "auth/login", map[string]string{"confirmed": "true"})
+	// Determine the redirect location
+	u := user.SignupURL
+	if u == "" {
+		// Redirect to the UI login page if none
+		u = svc.Services.I18nService().FrontendURL(user.LangID, "auth/login", map[string]string{"confirmed": "true"})
+
+		// If there's a signup URL, make sure it's a valid URL and redirect to it
+	} else if !util.IsValidURL(u, true) {
+		return exmodels.ErrorInvalidPropertyValue.WithDetailsf("SignupURL=%q", u)
 	}
 
 	// Redirect the user's browser
-	return api_general.NewAuthConfirmTemporaryRedirect().WithLocation(loc)
+	return api_general.NewAuthConfirmTemporaryRedirect().WithLocation(u)
 }
 
 func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.User) middleware.Responder {

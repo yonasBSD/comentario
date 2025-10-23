@@ -1423,10 +1423,11 @@ definitions:
         type: string
         readOnly: true
         description: 2-letter country code matching the signupIP
-      signupHost:
+      signupUrl:
         type: string
+        format: uri
         readOnly: true
-        description: Host the user signed up on (only for commenter signup, empty for UI signup)
+        description: URL the user signed up on (only for commenter signup, empty for UI signup)
       banned:
         type: boolean
         readOnly: true
