@@ -1,6 +1,6 @@
 ---
-title: Cloud version
-description: Using Comentario cloud-hosted (SaaS) version
+title: Cloud versions
+description: Using Comentario cloud-hosted version
 weight: 10
 tags:
     - getting started
@@ -9,12 +9,20 @@ tags:
     - TODO
 ---
 
-{{< div "opacity-50" >}}
-This option is currently not available because Comentario is quite young; we expect a cloud version to arrive at a later moment. Please stay tuned!
-{{< /div >}}
+If you cannot [self-host](self-host) Comentario, you can make use of a turnkey cloud solution.
 
 <!--more-->
 
-<p class="mt-4">
-{{< button "https://demo.comentario.app" "Cloud version — on its way" "outline-secondary" "BFORD" >}}
-</p>
+## Comentario Cloud
+
+This option is currently not available, but coming up soon — stay tuned!
+{.opacity-50}
+
+(Or see below for alternatives.)
+
+## Other cloud providers
+
+You can deploy Comentario using one of the following cloud providers:
+
+* [**Cloudron**](https://www.cloudron.io/store/app.comentario.cloudronapp.html)
+* [**Railway**](https://railway.com/new/template/comentario) (*unofficial* template by [@ThallesP](https://github.com/ThallesP/comentario-on-railway))

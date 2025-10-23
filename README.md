@@ -6,7 +6,12 @@
 
 **[Comentario](https://comentario.app)** is an open-source web comment engine, which adds discussion functionality to plain, boring web pages.
 
-Available features:
+## Cloud services
+
+Deploy Comentario using a cloud provider:
+
+* [**Cloudron**](https://www.cloudron.io/store/app.comentario.cloudronapp.html)
+* [**Railway**](https://railway.com/new/template/comentario) (*unofficial* template by [@ThallesP](https://github.com/ThallesP/comentario-on-railway))
 
 ## Features in a nutshell
 
