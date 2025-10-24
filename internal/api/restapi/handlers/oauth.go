@@ -368,13 +368,23 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 
 // AuthOauthInit initiates a federated authentication process
 func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder {
-	// SSO authentication is a special case
+	// Fetch the domain if its ID is provided via a query parameter
+	var domain *data.Domain
+	var host string
+	if dID := conv.Value(params.Domain); dID != "" {
+		var errm *exmodels.Error
+		domain, errm = domainGet(dID)
+		if errm != nil {
+			return oauthFailureInternal(false, errm.Error())
+		}
+		host = domain.Host
+	}
+
+	// SSO authentication is a special case, It requires a domain in order to derive its SSO configuration
 	var provider goth.Provider
-	host := conv.Value(params.Host)
 	if params.Provider == "sso" {
-		// Verify there's a host specified
-		if host == "" {
-			return oauthFailure(false, exmodels.ErrorInvalidPropertyValue.WithDetails("host").String(), nil)
+		if domain == nil {
+			return oauthFailure(false, exmodels.ErrorInvalidPropertyValue.WithDetails("domain").String(), nil)
 		}
 
 	} else {
@@ -402,17 +412,12 @@ func AuthOauthInit(params api_general.AuthOauthInitParams) middleware.Responder 
 	var authURL, sessionData string
 	nonIntSSO := false
 	if provider == nil {
-		// Find the domain the user is authenticating on
-		domain, err := svc.Services.DomainService(nil).FindByHost(host)
-		if err != nil {
-			return oauthFailureInternal(false, err)
-		}
-
 		// Validate domain SSO config
 		if errm := Verifier.DomainSSOConfig(domain); errm != nil {
 			return errm
 		}
 
+		//goland:noinspection GoMaybeNil
 		nonIntSSO = domain.SSONonInteractive
 
 		// Parse the SSO URL

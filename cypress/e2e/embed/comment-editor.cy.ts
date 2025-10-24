@@ -3,6 +3,8 @@ import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Comment Editor', () => {
 
+    const domainId = DOMAINS.localhost.id;
+
     context('comment editing', () => {
 
         const addUnregisteredComments = (clickUnregistered: boolean, authorName?: string) => {
@@ -202,7 +204,7 @@ context('Comment Editor', () => {
 
             it('submits anonymous comment, skipping Login dialog', () => {
                 // Turn off the login dialog for unauthenticated user
-                cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.showLoginForUnauth]: false});
+                cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.showLoginForUnauth]: false});
 
                 // Submit a comment: no login dialog expected and the comment is added right away
                 cy.testSiteVisit(TEST_PATHS.comments);
@@ -220,8 +222,8 @@ context('Comment Editor', () => {
 
             it('submits comment with a name when only unregistered is enabled', () => {
                 // Allow only anonymous comments
-                cy.backendPatchDomain(DOMAINS.localhost.id, {authLocal: false, authSso: false});
-                cy.backendUpdateDomainIdps(DOMAINS.localhost.id, []);
+                cy.backendPatchDomain(domainId, {authLocal: false, authSso: false});
+                cy.backendUpdateDomainIdps(domainId, []);
 
                 // Visit the page as anonymous
                 cy.testSiteVisit(TEST_PATHS.comments);
@@ -357,7 +359,7 @@ context('Comment Editor', () => {
                 `);
 
             // Lower the limit of the comment length
-            cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.maxCommentLength]: 140});
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.maxCommentLength]: 140});
             cy.reload();
 
             // Input 141 chars: the input is capped at 140
@@ -374,7 +376,7 @@ context('Comment Editor', () => {
                 `);
 
             // Now raise the limit
-            cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.maxCommentLength]: 100_000});
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.maxCommentLength]: 100_000});
             cy.reload();
 
             // Input 100K+1 chars: the input is capped at 100K
@@ -394,8 +396,8 @@ context('Comment Editor', () => {
 
             // Stress test: raise the limit to the maximum 1M, and submit a comment directly via API
             const s1M = 'abcdefghi '.repeat(104_857) + '123456';
-            cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.maxCommentLength]: 1_048_576});
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, null, s1M);
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.maxCommentLength]: 1_048_576});
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, null, s1M);
 
             // Don't need to reload because of the Live Update
             cy.testSiteVerifyNumComments(5);
@@ -518,13 +520,13 @@ context('Comment Editor', () => {
             /** Disable the given config value, visit the site and check the toolbar buttons. */
             const checkSetting = (key: string, hidesButton: string) => {
                 // Disable the domain setting and check
-                cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[key]: false});
+                cy.backendUpdateDomainConfig(domainId, {[key]: false});
                 visitAndEdit();
                 EmbedPage.editorToolbar().find('.comentario-btn').attrValues('title')
                     .should('arrayMatch', btns.filter(b => !b.startsWith(hidesButton)));
 
                 // Revert the domain setting
-                cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[key]: true});
+                cy.backendUpdateDomainConfig(domainId, {[key]: true});
             };
 
             // Check titles of all buttons

@@ -2,7 +2,7 @@ import { COOKIES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 
 context('Live comment update', () => {
 
-    const host = DOMAINS.localhost.host;
+    const domainId = DOMAINS.localhost.id;
     const pagePath = TEST_PATHS.comments;
 
     beforeEach(cy.backendReset);
@@ -22,7 +22,7 @@ context('Live comment update', () => {
 
         // Add a comment via API and expect a new comment to arrive
         cy.testSiteLoginViaApi(USERS.ace);
-        cy.commentAddViaApi(host, pagePath, null, 'New comment');
+        cy.commentAddViaApi(domainId, pagePath, null, 'New comment');
         cy.testSiteVerifyNumComments(2);
         cy.commentTree('html', 'author', 'score', 'sticky')
             .should('yamlMatch',
@@ -40,7 +40,7 @@ context('Live comment update', () => {
 
         // Now add a child comment
         cy.testSiteLoginViaApi(USERS.king);
-        cy.commentAddViaApi(host, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Another comment');
+        cy.commentAddViaApi(domainId, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Another comment');
         cy.testSiteVerifyNumComments(3);
         cy.commentTree('html', 'author', 'score', 'sticky')
             .should('yamlMatch',
@@ -78,7 +78,7 @@ context('Live comment update', () => {
 
         // Add a child comment
         cy.testSiteLoginViaApi(USERS.king);
-        cy.commentAddViaApi(host, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Foo comment');
+        cy.commentAddViaApi(domainId, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Foo comment');
         cy.testSiteVerifyNumComments(2);
         cy.commentTree('html', 'author', 'score', 'sticky', 'pending')
             .should('yamlMatch',
@@ -99,7 +99,7 @@ context('Live comment update', () => {
 
         // Add an anonymous comment
         cy.clearCookie(COOKIES.embedCommenterSession);
-        cy.commentAddViaApi(host, pagePath, null, 'Bar comment').its('body.comment.id').as('anonCommentId');
+        cy.commentAddViaApi(domainId, pagePath, null, 'Bar comment').its('body.comment.id').as('anonCommentId');
         cy.testSiteVerifyNumComments(3);
         cy.commentTree('html', 'author', 'score', 'sticky', 'pending')
             .should('yamlMatch',
@@ -244,7 +244,7 @@ context('Live comment update', () => {
         cy.commentTree().should('be.empty');
 
         // Submit a comment via API
-        cy.commentAddViaApi(host, TEST_PATHS.attr.noLiveUpdate, null, 'Phew!');
+        cy.commentAddViaApi(domainId, TEST_PATHS.attr.noLiveUpdate, null, 'Phew!');
 
         // Wait 2 seconds and there's still no comment
         cy.wait(2000);

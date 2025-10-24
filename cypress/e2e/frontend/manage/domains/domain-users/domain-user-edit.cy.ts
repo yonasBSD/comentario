@@ -73,7 +73,7 @@ context('Domain User Edit page', () => {
                     // If it's root self-user test, first leave a comment to create a domain user for it
                     if (subj.selfUser && subj.user.isSuper) {
                         cy.testSiteLoginViaApi(test.user);
-                        cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, null, 'I am root');
+                        cy.commentAddViaApi(DOMAINS.localhost.id, TEST_PATHS.comments, null, 'I am root');
                     }
 
                     // Login

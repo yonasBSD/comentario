@@ -353,55 +353,56 @@ context('Domain Edit page', () => {
                     const id = int.response.body.id;
                     cy.log('New domain ID', id);
                     cy.isAt(PATHS.manage.domains.id(id).props);
-                });
 
-                // Verify properties
-                cy.contains('app-domain-properties header app-domain-badge', 'google.com');
-                cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
-                    ['Host',                                                    'google.com'],
-                    ['Read-only',                                               ''],
-                    ['Default comment sort',                                    'Newest first'],
-                    ['Authentication'],
-                        ['Show login dialog for unauthenticated users',         '✔'],
-                        ['Enable commenter registration via external provider', '✔'],
-                        ['Enable local commenter registration',                 '✔'],
-                        ['Enable commenter registration via SSO',               '✔'],
-                    ['Comments'],
-                        ['Allow comment authors to delete comments',            '✔'],
-                        ['Allow moderators to delete comments',                 '✔'],
-                        ['Allow comment authors to edit comments',              '✔'],
-                        ['Allow moderators to edit comments',                   '✔'],
-                        ['Enable voting on comments',                           '✔'],
-                        ['Enable comment RSS feeds',                            '✔'],
-                        ['Show deleted comments',                               '✔'],
-                        ['Maximum comment text length',                         '1,024'],
-                    ['Markdown'],
-                        ['Enable images in comments',                           '✔'],
-                        ['Enable links in comments',                            '✔'],
-                        ['Enable tables in comments',                           '✔'],
-                    ['Authentication methods',
-                        [
-                            'Local (password-based)',
-                            'Facebook',
-                            'GitHub',
-                            'GitLab',
-                            'Google',
-                            'Twitter',
+                    // Verify properties
+                    cy.contains('app-domain-properties header app-domain-badge', 'google.com');
+                    cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+                        ['ID',                                                      id],
+                        ['Host',                                                    'google.com'],
+                        ['Read-only',                                               ''],
+                        ['Default comment sort',                                    'Newest first'],
+                        ['Authentication'],
+                            ['Show login dialog for unauthenticated users',         '✔'],
+                            ['Enable commenter registration via external provider', '✔'],
+                            ['Enable local commenter registration',                 '✔'],
+                            ['Enable commenter registration via SSO',               '✔'],
+                        ['Comments'],
+                            ['Allow comment authors to delete comments',            '✔'],
+                            ['Allow moderators to delete comments',                 '✔'],
+                            ['Allow comment authors to edit comments',              '✔'],
+                            ['Allow moderators to edit comments',                   '✔'],
+                            ['Enable voting on comments',                           '✔'],
+                            ['Enable comment RSS feeds',                            '✔'],
+                            ['Show deleted comments',                               '✔'],
+                            ['Maximum comment text length',                         '1,024'],
+                        ['Markdown'],
+                            ['Enable images in comments',                           '✔'],
+                            ['Enable links in comments',                            '✔'],
+                            ['Enable tables in comments',                           '✔'],
+                        ['Authentication methods',
+                            [
+                                'Local (password-based)',
+                                'Facebook',
+                                'GitHub',
+                                'GitLab',
+                                'Google',
+                                'Twitter',
+                            ],
                         ],
-                    ],
-                    ['Require moderator approval on comment, if',
-                        [
-                            'Author is unregistered',
-                            'Comment contains link',
-                            'Comment contains image',
+                        ['Require moderator approval on comment, if',
+                            [
+                                'Author is unregistered',
+                                'Comment contains link',
+                                'Comment contains image',
+                            ],
                         ],
-                    ],
-                    ['Email moderators',   'For comments pending moderation'],
-                    ['Created',            REGEXES.datetime],
-                    ['Number of comments', '0'],
-                    ['Number of views',    '0'],
-                    ['Comment RSS feed',   null],
-                ]);
+                        ['Email moderators',   'For comments pending moderation'],
+                        ['Created',            REGEXES.datetime],
+                        ['Number of comments', '0'],
+                        ['Number of views',    '0'],
+                        ['Comment RSS feed',   null],
+                    ]);
+                });
 
                 // Go to the domain list and verify there's a new domain
                 cy.sidebarClick('Domains', PATHS.manage.domains);
@@ -411,6 +412,9 @@ context('Domain Edit page', () => {
             });
 
             it('allows to add domain with custom settings', () => {
+                // Intercept the HTTP request to detect the new domain's ID
+                cy.intercept('POST', '/api/domains').as('postDomain');
+
                 // General
                 cy.get('@host').setValue('facebook.com:4551');
                 cy.get('@name').setValue('Face Book');
@@ -480,60 +484,67 @@ context('Domain Edit page', () => {
                 // Save the new domain
                 cy.get('app-domain-edit button[type=submit]').click();
                 cy.toastCheckAndClose('data-saved');
-                cy.isAt(PATHS.manage.domains.anyId.props);
 
-                // Verify properties
-                cy.contains('app-domain-properties header app-domain-badge', 'facebook.com:4551');
-                cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
-                    ['Host',                                                    'facebook.com:4551'],
-                    ['Name',                                                    'Face Book'],
-                    ['Read-only',                                               ''],
-                    ['Default comment sort',                                    'Most upvoted first'],
-                    ['Authentication'],
-                        ['Show login dialog for unauthenticated users',         ''],
-                        ['Enable commenter registration via external provider', ''],
-                        ['Enable local commenter registration',                 ''],
-                        ['Enable commenter registration via SSO',               ''],
-                    ['Comments'],
-                        ['Allow comment authors to delete comments',            ''],
-                        ['Allow moderators to delete comments',                 ''],
-                        ['Allow comment authors to edit comments',              ''],
-                        ['Allow moderators to edit comments',                   ''],
-                        ['Enable voting on comments',                           ''],
-                        ['Enable comment RSS feeds',                            ''],
-                        ['Show deleted comments',                               ''],
-                        ['Maximum comment text length',                         '8,987'],
-                    ['Markdown'],
-                        ['Enable images in comments',                           ''],
-                        ['Enable links in comments',                            ''],
-                        ['Enable tables in comments',                           ''],
-                    ['Authentication methods',
-                        [
-                            'Commenting without registration',
-                            'Non-interactive Single Sign-On',
-                                'via https://sso.facebook.com',
+                // Wait for the HTTP request: we should land in the new domain properties
+                cy.wait('@postDomain').then(int => {
+                    const id = int.response.body.id;
+                    cy.log('New domain ID', id);
+                    cy.isAt(PATHS.manage.domains.id(id).props);
+
+                    // Verify properties
+                    cy.contains('app-domain-properties header app-domain-badge', 'facebook.com:4551');
+                    cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+                        ['ID',                                                      id],
+                        ['Host',                                                    'facebook.com:4551'],
+                        ['Name',                                                    'Face Book'],
+                        ['Read-only',                                               ''],
+                        ['Default comment sort',                                    'Most upvoted first'],
+                        ['Authentication'],
+                            ['Show login dialog for unauthenticated users',         ''],
+                            ['Enable commenter registration via external provider', ''],
+                            ['Enable local commenter registration',                 ''],
+                            ['Enable commenter registration via SSO',               ''],
+                        ['Comments'],
+                            ['Allow comment authors to delete comments',            ''],
+                            ['Allow moderators to delete comments',                 ''],
+                            ['Allow comment authors to edit comments',              ''],
+                            ['Allow moderators to edit comments',                   ''],
+                            ['Enable voting on comments',                           ''],
+                            ['Enable comment RSS feeds',                            ''],
+                            ['Show deleted comments',                               ''],
+                            ['Maximum comment text length',                         '8,987'],
+                        ['Markdown'],
+                            ['Enable images in comments',                           ''],
+                            ['Enable links in comments',                            ''],
+                            ['Enable tables in comments',                           ''],
+                        ['Authentication methods',
+                            [
+                                'Commenting without registration',
+                                'Non-interactive Single Sign-On',
+                                    'via https://sso.facebook.com',
+                            ],
                         ],
-                    ],
-                    ['Require moderator approval on comment, if',
-                        [
-                            'Author is authenticated',
-                            'Author has less than 42 approved comments',
-                            'Author is registered less than 47 days ago',
+                        ['Require moderator approval on comment, if',
+                            [
+                                'Author is authenticated',
+                                'Author has less than 42 approved comments',
+                                'Author is registered less than 47 days ago',
+                            ],
                         ],
-                    ],
-                    ['Email moderators', 'Don\'t email'],
-                    ['Extensions',
-                        [
-                            'Akismet',
-                            'APILayer SpamChecker',
-                            'Perspective',
+                        ['Email moderators', 'Don\'t email'],
+                        ['Extensions',
+                            [
+                                'Akismet',
+                                'APILayer SpamChecker',
+                                'Perspective',
+                            ],
                         ],
-                    ],
-                    ['Created',            REGEXES.datetime],
-                    ['Number of comments', '0'],
-                    ['Number of views',    '0'],
-                    ['Comment RSS feed',   null],
-                ]);
+                        ['Created',            REGEXES.datetime],
+                        ['Number of comments', '0'],
+                        ['Number of views',    '0'],
+                        ['Comment RSS feed',   null],
+                    ]);
+                });
 
                 // Go to the domain list and verify there's a new domain
                 cy.sidebarClick('Domains', PATHS.manage.domains);
@@ -729,6 +740,7 @@ context('Domain Edit page', () => {
 
                 // Verify properties
                 cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+                    ['ID',                                                      DOMAINS.localhost.id],
                     ['Host',                                                    DOMAINS.localhost.host],
                     ['Name',                                                    'Big Time'],
                     ['Read-only',                                               ''],

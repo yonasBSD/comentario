@@ -76,6 +76,9 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private ignoreApiErrors = false;
 
+    /** ID of the domain for loading comments. If not provided, the current page's host is used. */
+    private readonly domainId = this.getAttribute('domain-id') || undefined;
+
     /** Path of the page for loading comments. Defaults to the actual path on the host. */
     private readonly pagePath = this.getAttribute('page-id') || this.location.pathname;
 
@@ -527,7 +530,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         if (this.principal || this.localConfig.unregisteredCommenting) {
             // Submit the comment to the backend
             const r = await this.apiService.commentNew(
-                this.location.host,
+                this.pageInfo!.domainId,
                 this.pagePath,
                 !this.principal,
                 this.localConfig.unregisteredName,
@@ -630,7 +633,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private async authenticateLocally(email: string, password: string): Promise<void> {
         // Log the user in
-        await this.apiService.authLogin(email, password, this.location.host);
+        await this.apiService.authLogin(email, password, this.pageInfo!.domainId);
 
         // Refresh the auth status
         await this.updateAuthStatus();
@@ -650,10 +653,10 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private async oAuthLogin(idp: string): Promise<void> {
         // Request a new, anonymous login token
         const token = await this.apiService.authNewLoginToken(true);
-        const url = this.apiService.getOAuthInitUrl(idp, this.location.host, token);
+        const url = this.apiService.getOAuthInitUrl(idp, this.pageInfo!.domainId, token);
 
         // If non-interactive SSO is triggered
-        if (idp === 'sso' && this.pageInfo?.hasNonInteractiveSso) {
+        if (idp === 'sso' && this.pageInfo!.hasNonInteractiveSso) {
             await this.loginSsoNonInteractive(url);
 
         } else {
@@ -662,7 +665,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         }
 
         // If the authentication was successful, the token is supposed to be bound to the user now. Use it for login
-        await this.apiService.authLoginToken(token, this.location.host);
+        await this.apiService.authLoginToken(token, this.pageInfo!.domainId);
 
         // Refresh the auth status
         await this.updateAuthStatus();
@@ -767,7 +770,10 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // Retrieve page settings and a comment list from the backend
         let r: ApiCommentListResponse;
         try {
-            r = await this.apiService.commentList(this.location.host, this.pagePath);
+            r = await this.apiService.commentList(
+                this.domainId,
+                this.domainId ? undefined : this.location.host,
+                this.pagePath);
 
             // Store page- and backend-related properties
             this.pageInfo = new PageInfo(r.pageInfo);

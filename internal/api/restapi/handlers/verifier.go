@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"errors"
+	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/go-openapi/swag/conv"
@@ -24,6 +26,8 @@ type VerifierService interface {
 	DomainConfigItems(items []*models.DynamicConfigItem) *exmodels.Error
 	// DomainHostCanBeAdded verifies the given host is valid and not existing yet
 	DomainHostCanBeAdded(host string) *exmodels.Error
+	// DomainOrigin verifies the given domain allows serving the provided request (based on its Origin header)
+	DomainOrigin(domain *data.Domain, req *http.Request) *exmodels.Error
 	// DomainPageCanUpdatePathTo verifies the given domain page is allowed to change its path to the provided new value
 	DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error
 	// DomainSSOConfig verifies the given domain is properly configured for SSO authentication
@@ -86,6 +90,24 @@ func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) *exmodel
 	return nil
 }
 
+func (v *verifier) DomainOrigin(domain *data.Domain, req *http.Request) *exmodels.Error {
+	// Fetch the Origin header
+	if o := req.Header.Get("Origin"); o == "" {
+		return exmodels.ErrorDomainVerification.WithDetails("missing Origin header")
+
+		// Parse the origin
+	} else if u, err := url.Parse(o); err != nil {
+		return exmodels.ErrorDomainVerification.WithDetailsf("invalid Origin header value: %q", o)
+
+		// Validate the origin's host
+	} else if u.Host != domain.Host {
+		return exmodels.ErrorDomainVerification.WithDetailsf("Origin header (%q) doesn't match domain host (%q)", u.Host, domain.Host)
+	}
+
+	// Succeeded
+	return nil
+}
+
 func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error {
 	// If the path isn't changing, it's always okay
 	if page.Path == newPath {
@@ -126,8 +148,12 @@ func (v *verifier) DomainHostCanBeAdded(host string) *exmodels.Error {
 }
 
 func (v *verifier) DomainSSOConfig(domain *data.Domain) *exmodels.Error {
-	// Verify SSO is at all enabled
-	if !domain.AuthSSO {
+	// Verify there's a domain
+	if domain == nil {
+		exmodels.ErrorMissingPropertyValue.WithDetails("domain")
+
+		// Verify SSO is at all enabled
+	} else if !domain.AuthSSO {
 		exmodels.ErrorSSOMisconfigured.WithDetails("SSO isn't enabled")
 
 		// Verify SSO URL is set

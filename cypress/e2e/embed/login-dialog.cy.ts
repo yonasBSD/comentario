@@ -3,6 +3,8 @@ import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Login dialog', () => {
 
+    const domainId = DOMAINS.localhost.id;
+
     const openLoginDlg = () => {
         cy.testSiteVisit(TEST_PATHS.comments);
         cy.testSiteVerifyLayout({anonymous: true});
@@ -42,7 +44,7 @@ context('Login dialog', () => {
     context('SSO auth', () => {
 
         it('shows no login button when disabled', () => {
-            cy.backendPatchDomain(DOMAINS.localhost.id, {authSso: false});
+            cy.backendPatchDomain(domainId, {authSso: false});
             openLoginDlg();
             cy.get('@loginDialog').contains('button', 'Single Sign-On').should('not.exist');
         });
@@ -67,7 +69,7 @@ context('Login dialog', () => {
                 EmbedPage.profileBarBtnLogout().click();
 
                 // Now disable SSO signups and login again
-                cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.ssoSignupEnabled]: false});
+                cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.ssoSignupEnabled]: false});
                 EmbedPage.profileBarBtnSignIn().click();
                 EmbedPage.dialog().contains('button', 'Single Sign-On').click();
                 cy.testSiteIsLoggedIn(USERS.johnDoeSso.name);
@@ -78,7 +80,7 @@ context('Login dialog', () => {
                 Cypress.on('uncaught:exception', () => false);
 
                 // Disable SSO signups for the domain, try to register and fail
-                cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.ssoSignupEnabled]: false});
+                cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.ssoSignupEnabled]: false});
                 cy.get('@btnSso').click();
                 cy.testSiteCheckMessage('New signups are forbidden');
             });
@@ -96,7 +98,7 @@ context('Login dialog', () => {
         ];
 
         it('shows no login buttons when no IdP enabled', () => {
-            cy.backendUpdateDomainIdps(DOMAINS.localhost.id, []);
+            cy.backendUpdateDomainIdps(domainId, []);
             openLoginDlg();
             knownIdps.forEach(idp => cy.get('@loginDialog').contains('button', idp.label).should('not.exist'));
         });
@@ -109,7 +111,7 @@ context('Login dialog', () => {
 
         knownIdps.forEach(idp =>
             it(`shows login button for ${idp.label} only`, () => {
-                cy.backendUpdateDomainIdps(DOMAINS.localhost.id, [idp.id]);
+                cy.backendUpdateDomainIdps(domainId, [idp.id]);
                 openLoginDlg();
                 cy.get('@loginDialog').texts('.comentario-oauth-buttons button')
                     .should('arrayMatch', ['Single Sign-On', idp.label]);
@@ -119,7 +121,7 @@ context('Login dialog', () => {
     context('local auth', () => {
 
         it('shows no login form when disabled', () => {
-            cy.backendPatchDomain(DOMAINS.localhost.id, {authLocal: false});
+            cy.backendPatchDomain(domainId, {authLocal: false});
             openLoginDlg();
             cy.get('@loginDialog').find('#comentario-login-form').should('not.exist');
         });
@@ -224,7 +226,7 @@ context('Login dialog', () => {
     context('switching to Sign-up', () => {
 
         it('shows no button when disabled', () => {
-            cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.localSignupEnabled]: false});
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.localSignupEnabled]: false});
             openLoginDlg();
             cy.get('@loginDialog').contains('button', 'Sign up here').should('not.exist');
         });
@@ -239,7 +241,7 @@ context('Login dialog', () => {
     context('unregistered commenting', () => {
 
         it('shows no button when disabled', () => {
-            cy.backendPatchDomain(DOMAINS.localhost.id, {authAnonymous: false});
+            cy.backendPatchDomain(domainId, {authAnonymous: false});
             openLoginDlg();
             cy.get('@loginDialog').find('#comentario-unregistered-form').should('not.exist');
         });

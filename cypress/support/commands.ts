@@ -1,6 +1,6 @@
 import JQueryWithSelector = Cypress.JQueryWithSelector;
 import CommentButton = Cypress.CommentButton;
-import { COOKIES, PATHS } from './cy-utils';
+import { COOKIES, DOMAINS, PATHS } from './cy-utils';
 import { EmbedPage } from './page-objects/embed.page';
 
 const { config, $ } = Cypress;
@@ -8,7 +8,6 @@ const baseUrl = config('baseUrl');
 
 /** The base URL for the test site. */
 const testSiteUrl = Cypress.env('TEST_SITE_URL') || 'http://localhost:8000/';
-const testSiteHost = new URL(testSiteUrl).host;
 
 const getChildComments = (root: Element, props: { [p in keyof Cypress.Comment]: true }): Cypress.Comment[] =>
     // Query comment cards
@@ -595,14 +594,14 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'commentAddViaApi',
     {prevSubject: false},
-    (host: string, path: string, parentId: string | null | undefined, markdown: string, authorName?: string) =>
+    (domainId: string, path: string, parentId: string | null | undefined, markdown: string, authorName?: string) =>
         // Try to fetch the user session cookie
         cy.getCookie(COOKIES.embedCommenterSession)
             // Then issue an API request
             .then(token => cy.request({
                 method:  'PUT',
                 url:     '/api/embed/comments',
-                body:    {host, path, parentId, markdown, unregistered: !token?.value, authorName},
+                body:    {domainId, path, parentId, markdown, unregistered: !token?.value, authorName},
                 headers: token ? {'X-User-Session': token.value} : undefined,
             })));
 
@@ -812,7 +811,7 @@ Cypress.Commands.add(
         cy.request<{sessionToken: string; principal: Cypress.CredentialsWithName}>({
                 method:           'POST',
                 url:              '/api/embed/auth/login',
-                body:             {email: creds.email, password: creds.password, host: testSiteHost},
+                body:             {email: creds.email, password: creds.password, domainId: DOMAINS.localhost.id /* Hardcode localhost for now */},
                 failOnStatusCode: options?.succeeds ?? true,
                 headers:          options?.headers,
             })

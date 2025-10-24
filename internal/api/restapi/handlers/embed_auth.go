@@ -17,6 +17,12 @@ import (
 )
 
 func EmbedAuthLogin(params api_embed.EmbedAuthLoginParams) middleware.Responder {
+	// Find the domain the user is signing in on
+	domain, errm := domainGet(params.Body.DomainID)
+	if errm != nil {
+		return errm
+	}
+
 	// Log the user in
 	var user *data.User
 	var us *data.UserSession
@@ -28,7 +34,7 @@ func EmbedAuthLogin(params api_embed.EmbedAuthLoginParams) middleware.Responder 
 			tx,
 			data.EmailPtrToString(params.Body.Email),
 			conv.Value(params.Body.Password),
-			string(params.Body.Host),
+			domain.Host,
 			params.HTTPRequest,
 		); e != nil {
 			return e
@@ -41,7 +47,7 @@ func EmbedAuthLogin(params api_embed.EmbedAuthLoginParams) middleware.Responder 
 		}
 
 		// Find the domain user, creating one if necessary
-		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByHost(string(params.Body.Host), &user.ID, true); err != nil {
+		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByID(&domain.ID, &user.ID, true); err != nil {
 			return newError(err)
 		}
 		return nil
@@ -84,14 +90,19 @@ func EmbedAuthLoginTokenNew(params api_embed.EmbedAuthLoginTokenNewParams) middl
 }
 
 func EmbedAuthLoginTokenRedeem(params api_embed.EmbedAuthLoginTokenRedeemParams, user *data.User) middleware.Responder {
+	// Find the domain the user is signing in on
+	domain, errm := domainGet(params.Body.DomainID)
+	if errm != nil {
+		return errm
+	}
+
 	// Verify the user can log in and create a new session
-	host := string(params.Body.Host)
 	var us *data.UserSession
 	var attr intf.AttrValues
 	var du *data.DomainUser
 	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
 		var e *exmodels.Error
-		if us, e = loginUser(tx, user, host, params.HTTPRequest); e != nil {
+		if us, e = loginUser(tx, user, domain.Host, params.HTTPRequest); e != nil {
 			return e
 		}
 
@@ -103,7 +114,7 @@ func EmbedAuthLoginTokenRedeem(params api_embed.EmbedAuthLoginTokenRedeemParams,
 		}
 
 		// Find the domain user, creating one if necessary
-		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByHost(host, &user.ID, true); err != nil {
+		if _, du, err = svc.Services.DomainService(tx).FindDomainUserByID(&domain.ID, &user.ID, true); err != nil {
 			return newError(err)
 		}
 		return nil

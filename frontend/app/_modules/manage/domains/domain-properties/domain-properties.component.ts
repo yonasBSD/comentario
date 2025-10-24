@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { DecimalPipe, KeyValuePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { combineLatestWith, first } from 'rxjs';
@@ -25,6 +25,7 @@ import { DatetimePipe } from '../../_pipes/datetime.pipe';
 import { AttributeTableComponent } from '../../attribute-table/attribute-table.component';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
 import { DomainRssLinkComponent } from '../domain-rss-link/domain-rss-link.component';
+import { CopyTextDirective } from '../../../tools/_directives/copy-text.directive';
 
 @UntilDestroy()
 @Component({
@@ -51,6 +52,7 @@ import { DomainRssLinkComponent } from '../domain-rss-link/domain-rss-link.compo
         AttributeTableComponent,
         NoDataComponent,
         DomainRssLinkComponent,
+        CopyTextDirective,
     ],
 })
 export class DomainPropertiesComponent implements OnInit {

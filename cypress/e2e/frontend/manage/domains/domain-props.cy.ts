@@ -47,6 +47,7 @@ context('Domain Properties page', () => {
     const checkAllProperties = (user: Cypress.User) => {
         cy.contains('h2', 'Properties').should('be.visible');
         cy.get('@domainProps').find('#domainDetailTable').dlTexts().should('matrixMatch', [
+            ['ID',                                                      DOMAINS.localhost.id],
             ['Host',                                                    DOMAINS.localhost.host],
             ['Name',                                                    DOMAINS.localhost.name],
             ['Read-only',                                               ''],
@@ -121,6 +122,7 @@ context('Domain Properties page', () => {
         cy.loginViaApi(USERS.king, PATHS.manage.domains.id(DOMAINS.spirit.id).props);
         makeAliases(DOMAINS.spirit.host, false, false, false);
         cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+            ['ID',                                                      DOMAINS.spirit.id],
             ['Host',                                                    DOMAINS.spirit.host],
             ['Read-only',                                               ''],
             ['Default comment sort',                                    'Oldest first'],
@@ -152,6 +154,7 @@ context('Domain Properties page', () => {
         cy.loginViaApi(USERS.king, PATHS.manage.domains.id(DOMAINS.market.id).props);
         makeAliases(DOMAINS.market.host, false, false, false);
         cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+            ['ID',                                                      DOMAINS.market.id],
             ['Host',                                                    DOMAINS.market.host],
             ['Read-only',                                               '✔'],
             ['Default comment sort',                                    'Most upvoted first'],
@@ -186,6 +189,7 @@ context('Domain Properties page', () => {
         cy.loginViaApi(USERS.king, localhostPagePath);
         makeAliases(DOMAINS.localhost.host, false, false, false);
         cy.get('#domainDetailTable').dlTexts().should('matrixMatch', [
+            ['ID',                                                      DOMAINS.localhost.id],
             ['Host',                                                    DOMAINS.localhost.host],
             ['Read-only',                                               ''],
             ['Default comment sort',                                    'Oldest first'],

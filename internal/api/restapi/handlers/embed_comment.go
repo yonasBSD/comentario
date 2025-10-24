@@ -110,13 +110,15 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		user = data.AnonymousUser
 	}
 
-	// Fetch the domain and the user (don't create one yet if there's none)
-	domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByHost(string(params.Body.Host), &user.ID, false)
-	if errors.Is(err, svc.ErrNotFound) {
-		// No domain found for this host
-		return exmodels.ErrorUnknownHost
-	} else if err != nil {
-		return newError(err)
+	// Fetch the domain and its user either by domain ID or host
+	domain, domainUser, errm := embedDomainGet(params.Body.DomainID, string(params.Body.Host), &user.ID)
+	if errm != nil {
+		return errm
+	}
+
+	// Validate the domain host: it must match the request origin
+	if errm := Verifier.DomainOrigin(domain, params.HTTPRequest); errm != nil {
+		return errm
 	}
 
 	// Fetch the page, registering a new pageview
@@ -238,9 +240,14 @@ func EmbedCommentModerate(params api_embed.EmbedCommentModerateParams, user *dat
 }
 
 func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responder {
-	user := data.AnonymousUser
+	// Extract domain ID
+	domainID, errm := parseUUID(params.Body.DomainID)
+	if errm != nil {
+		return errm
+	}
 
 	// If the comment isn't submitted as a unregistered, authenticate the user
+	user := data.AnonymousUser
 	if !params.Body.Unregistered {
 		if u, _, err := svc.Services.AuthService(nil).GetUserSessionBySessionHeader(params.HTTPRequest); err != nil {
 			return exmodels.ErrorUnauthenticated
@@ -251,7 +258,7 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	}
 
 	// Fetch the domain and the user, creating one if necessary
-	domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByHost(string(params.Body.Host), &user.ID, true)
+	domain, domainUser, err := svc.Services.DomainService(nil).FindDomainUserByID(domainID, &user.ID, true)
 	if errors.Is(err, svc.ErrNotFound) {
 		// No domain found for this host
 		return exmodels.ErrorUnknownHost
@@ -485,4 +492,37 @@ func EmbedCommentVote(params api_embed.EmbedCommentVoteParams, user *data.User) 
 
 	// Succeeded
 	return api_embed.NewEmbedCommentVoteOK().WithPayload(&api_embed.EmbedCommentVoteOKBody{Score: int64(score)})
+}
+
+// embedDomainGet fetches a domain (and a corresponding user) by domain ID, if provided, otherwise by host
+func embedDomainGet(domainUUID strfmt.UUID, host string, userID *uuid.UUID) (*data.Domain, *data.DomainUser, *exmodels.Error) {
+	// Use domain ID whenever provided
+	if domainUUID != "" {
+		if dID, errm := parseUUID(domainUUID); errm != nil {
+			return nil, nil, errm
+		} else if d, du, err := svc.Services.DomainService(nil).FindDomainUserByID(dID, userID, false); err != nil {
+			return nil, nil, newError(err)
+		} else {
+			// Succeeded
+			return d, du, nil
+		}
+	}
+
+	// No domain ID. It means the host is mandatory
+	if host == "" {
+		return nil, nil, exmodels.ErrorMissingPropertyValue.WithDetails("host")
+	}
+
+	// Fetch the domain and its user using the host value
+	if d, du, err := svc.Services.DomainService(nil).FindDomainUserByHost(host, userID, false); errors.Is(err, svc.ErrNotFound) {
+		// No domain found for this host
+		return nil, nil, exmodels.ErrorUnknownHost
+
+	} else if err != nil {
+		// Any other error
+		return nil, nil, newError(err)
+	} else {
+		// Succeeded
+		return d, du, nil
+	}
 }

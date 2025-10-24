@@ -2,6 +2,8 @@ import { COOKIES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 
 context('Email notifications', () => {
 
+    const domainId = DOMAINS.localhost.id;
+
     /** Assert there's no email sent. */
     const noEmail = () => cy.backendGetSentEmails().should('be.empty');
 
@@ -11,10 +13,10 @@ context('Email notifications', () => {
 
         it('doesn\'t notify when disabled for domain', () => {
             // Disable moderator emails
-            cy.backendPatchDomain(DOMAINS.localhost.id, {modNotifyPolicy: 'none'});
+            cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'});
 
             // Add an anonymous root comment
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'Blah');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'Blah');
 
             // Expect no email
             noEmail();
@@ -23,11 +25,11 @@ context('Email notifications', () => {
         it('doesn\'t notify when disabled for moderator', () => {
             // Disable notifications for Ace
             cy.testSiteLoginViaApi(USERS.ace);
-            cy.commenterUpdateSettingsViaApi(DOMAINS.localhost.id, true, false, true);
+            cy.commenterUpdateSettingsViaApi(domainId, true, false, true);
 
             // Add an anonymous root comment
             cy.clearCookie(COOKIES.embedCommenterSession);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'Blah');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'Blah');
 
             // Expect 3 emails for other moderators
             cy.backendGetSentEmails()
@@ -39,14 +41,14 @@ context('Email notifications', () => {
         it('notifies of pending comments', () => {
             // Add a comment by registered user
             cy.testSiteLoginViaApi(USERS.commenterOne);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'My comment');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'My comment');
 
             // Expect no email
             noEmail();
 
             // Add an anonymous root comment
             cy.clearCookie(COOKIES.embedCommenterSession);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'Blah');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'Blah');
 
             // Expect 4 emails: 1 for owner + 3 moderators
             cy.backendGetSentEmails()
@@ -57,11 +59,11 @@ context('Email notifications', () => {
 
         it('notifies of every comment', () => {
             // Set moderator emails to 'all'
-            cy.backendPatchDomain(DOMAINS.localhost.id, {modNotifyPolicy: 'all'});
+            cy.backendPatchDomain(domainId, {modNotifyPolicy: 'all'});
 
             // Add a comment by registered user
             cy.testSiteLoginViaApi(USERS.commenterOne);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'My comment');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'My comment');
 
             // Expect 4 emails: 1 for owner + 3 moderators
             cy.backendGetSentEmails()
@@ -71,7 +73,7 @@ context('Email notifications', () => {
 
             // Add an anonymous root comment
             cy.clearCookie(COOKIES.embedCommenterSession);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'Blah');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'Blah');
 
             // Expect 8 emails now
             cy.backendGetSentEmails().should('have.length', 8);
@@ -81,12 +83,12 @@ context('Email notifications', () => {
     context('reply notifications', () => {
 
         // Get moderator emails out of the way
-        beforeEach(() => cy.backendPatchDomain(DOMAINS.localhost.id, {modNotifyPolicy: 'none'}));
+        beforeEach(() => cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'}));
 
         it('doesn\'t notify Anonymous', () => {
             // Reply on an anonymous comment
             cy.testSiteLoginViaApi(USERS.commenterOne);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'It is a reply');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'It is a reply');
 
             // Expect no email
             noEmail();
@@ -95,11 +97,11 @@ context('Email notifications', () => {
         it('doesn\'t notify when disabled', () => {
             // Disable reply notifications for Commenter Two
             cy.testSiteLoginViaApi(USERS.commenterTwo);
-            cy.commenterUpdateSettingsViaApi(DOMAINS.localhost.id, false, true, true);
+            cy.commenterUpdateSettingsViaApi(domainId, false, true, true);
 
             // Reply on Commenter Two's comment as Commenter One
             cy.testSiteLoginViaApi(USERS.commenterOne);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Chihuahua');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Chihuahua');
 
             // Expect no email
             noEmail();
@@ -108,7 +110,7 @@ context('Email notifications', () => {
         it('notifies the author', () => {
             // Reply on Commenter Two's comment
             cy.testSiteLoginViaApi(USERS.commenterOne);
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Chihuahua');
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Chihuahua');
 
             // Expect one email
             cy.backendGetSentEmails()
@@ -124,11 +126,11 @@ context('Email notifications', () => {
     context('comment status notifications', () => {
 
         // Get moderator emails out of the way
-        beforeEach(() => cy.backendPatchDomain(DOMAINS.localhost.id, {modNotifyPolicy: 'none'}));
+        beforeEach(() => cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'}));
 
         it('doesn\'t notify Anonymous', () => {
             // Write an anonymous comment
-            cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'Pending comment')
+            cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'Pending comment')
                 .then(r => {
                     expect(r.body.comment.isPending).true;
                     return r.body.comment;
@@ -153,13 +155,13 @@ context('Email notifications', () => {
             .forEach(test => {
 
                 // Make all new comments be marked pending
-                beforeEach(() => cy.backendPatchDomain(DOMAINS.localhost.id, {modAuthenticated: true}));
+                beforeEach(() => cy.backendPatchDomain(domainId, {modAuthenticated: true}));
 
                 it(`doesn't notify of ${test.status} comment when disabled`, () => {
                     // Disable comment status notifications for Commenter One and write a comment
                     cy.testSiteLoginViaApi(USERS.commenterOne);
-                    cy.commenterUpdateSettingsViaApi(DOMAINS.localhost.id, true, true, false);
-                    cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'This is new')
+                    cy.commenterUpdateSettingsViaApi(domainId, true, true, false);
+                    cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'This is new')
                         .its('body.comment').as('comment')
                         .should('have.a.property', 'isPending', true);
 
@@ -177,7 +179,7 @@ context('Email notifications', () => {
                 it(`notifies of ${test.status} comment when enabled`, () => {
                     // Write a comment as Commenter One
                     cy.testSiteLoginViaApi(USERS.commenterOne);
-                    cy.commentAddViaApi(DOMAINS.localhost.host, TEST_PATHS.comments, undefined, 'This is new')
+                    cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'This is new')
                         .its('body.comment').as('comment');
 
                     // Expect no email yet

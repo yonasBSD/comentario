@@ -118,11 +118,11 @@ export class ApiService {
     /**
      * Return the URL for initiating OAuth login flow using the given identity provider.
      * @param idp Identity provider to initiate authentication with.
-     * @param host Host the user is signing in on.
+     * @param domainId ID of the domain the user is signing in on.
      * @param token Anonymous token to bind to the user session.
      */
-    getOAuthInitUrl(idp: string, host: string, token: string): string {
-        return Utils.joinUrl(this.baseUrl, 'oauth', idp) + '?' + new URLSearchParams({host, token}).toString();
+    getOAuthInitUrl(idp: string, domainId: string, token: string): string {
+        return Utils.joinUrl(this.baseUrl, 'oauth', idp) + '?' + new URLSearchParams({domain: domainId, token}).toString();
     }
 
     /**
@@ -180,20 +180,20 @@ export class ApiService {
      * Sign a commenter in using local (password-based) authentication.
      * @param email Commenter's email.
      * @param password Commenter's password.
-     * @param host Host the commenter is signing in on.
+     * @param domainId ID of the domain the commenter is signing in on.
      */
-    async authLogin(email: string, password: string, host: string): Promise<void> {
-        const r = await this.httpClient.post<ApiAuthLoginResponse>('embed/auth/login', {email, password, host});
+    async authLogin(email: string, password: string, domainId: string): Promise<void> {
+        const r = await this.httpClient.post<ApiAuthLoginResponse>('embed/auth/login', {email, password, domainId});
         this.storeAuth(r.principal, r.sessionToken);
     }
 
     /**
      * Sign a commenter in using token authentication (after a successful federated authentication).
      * @param token Token.
-     * @param host Host the commenter is signing in on.
+     * @param domainId ID of the domain the commenter is signing in on.
      */
-    async authLoginToken(token: string, host: string): Promise<void> {
-        const r = await this.httpClient.put<ApiAuthLoginResponse>('embed/auth/login/token', {host}, {Authorization: `Bearer ${token}`});
+    async authLoginToken(token: string, domainId: string): Promise<void> {
+        const r = await this.httpClient.put<ApiAuthLoginResponse>('embed/auth/login/token', {domainId}, {Authorization: `Bearer ${token}`});
         this.storeAuth(r.principal, r.sessionToken);
     }
 
@@ -274,11 +274,12 @@ export class ApiService {
 
     /**
      * Get a list of comments and commenters for the given host/path combination.
-     * @param host Host the comments reside on.
+     * @param domainId ID of the domain the comments reside on.
+     * @param host Host the comments reside on. Ignored if domainId is provided, otherwise mandatory.
      * @param path Path of the page the comments reside on.
      */
-    async commentList(host: string, path: string): Promise<ApiCommentListResponse> {
-        return this.httpClient.post<ApiCommentListResponse>('embed/comments', {host, path}, this.addAuth());
+    async commentList(domainId: UUID | undefined, host: string | undefined, path: string): Promise<ApiCommentListResponse> {
+        return this.httpClient.post<ApiCommentListResponse>('embed/comments', {domainId, host, path}, this.addAuth());
     }
 
     /**
@@ -292,17 +293,17 @@ export class ApiService {
 
     /**
      * Add a new comment.
-     * @param host Host the page resides on.
+     * @param domainId ID of the domain the page resides on.
      * @param path Path to the page to create a comment on.
      * @param unregistered Whether the user chose to comment without registration.
      * @param authorName Name of the author in case unregistered is true.
      * @param parentId Optional ID of the parent comment for the new one. If omitted, a root comment will be added.
      * @param markdown Comment text in the Markdown format.
      */
-    async commentNew(host: string, path: string, unregistered: boolean, authorName: string | undefined, parentId: UUID | undefined, markdown: string): Promise<ApiCommentNewResponse> {
+    async commentNew(domainId: UUID, path: string, unregistered: boolean, authorName: string | undefined, parentId: UUID | undefined, markdown: string): Promise<ApiCommentNewResponse> {
         return this.httpClient.put<ApiCommentNewResponse>(
             'embed/comments',
-            {host, path, unregistered, authorName, parentId, markdown},
+            {domainId, path, unregistered, authorName, parentId, markdown},
             this.addAuth());
     }
 

@@ -1689,16 +1689,6 @@ parameters:
     type: string
     format: uuid
 
-  queryOptionalHost:
-    name: host
-    in: query
-    required: false
-    description: Optional host query parameter
-    type: string
-    minLength: 1
-    maxLength: 259
-    pattern: "[-.a-z0-9]{1,253}(:[0-9]{1-5})?"
-
   querySortDesc:
     name: sortDesc
     in: query
@@ -2055,7 +2045,7 @@ paths:
         - text/html # For an error response only, otherwise a redirect is issued
       parameters:
         - $ref: "#/parameters/federatedIdpId"
-        - $ref: "#/parameters/queryOptionalHost"
+        - $ref: "#/parameters/queryOptionalDomain"
         - $ref: "#/parameters/queryToken"
       responses:
         307:
@@ -2288,7 +2278,7 @@ paths:
             required:
               - email
               - password
-              - host
+              - domainId
             properties:
               email:
                 type: string
@@ -2299,9 +2289,11 @@ paths:
                 minLength: 1
                 maxLength: 63
                 description: Commenter's password
-              host:
-                $ref: "#/definitions/host"
-                description: Host the commenter is signing in on
+              domainId:
+                type: string
+                format: uuid
+                description: ID of the domain the commenter is signing in on
+                x-isnullable: false
       responses:
         200:
           description: Logged in successfully
@@ -2351,11 +2343,13 @@ paths:
           schema:
             type: object
             required:
-              - host
+              - domainId
             properties:
-              host:
-                $ref: "#/definitions/host"
-                description: Host the commenter is signing in on
+              domainId:
+                type: string
+                format: uuid
+                description: ID of the domain the commenter is signing in on
+                x-isnullable: false
       responses:
         200:
           description: Logged in successfully
@@ -2503,12 +2497,15 @@ paths:
           schema:
             type: object
             required:
-              - host
               - path
             properties:
+              domainId:
+                type: string
+                format: uuid
+                description: ID of the domain the comments reside on. Optional, if not provided, host must be given
               host:
                 $ref: "#/definitions/host"
-                description: Host the comments reside on
+                description: Host the comments reside on. Ignored if domainId is specified, otherwise mandatory
               path:
                 $ref: "#/definitions/path"
                 description: Path of the page the comments reside on
@@ -2546,13 +2543,15 @@ paths:
           schema:
             type: object
             required:
-              - host
+              - domainId
               - path
               - markdown
             properties:
-              host:
-                description: Host the page resides on
-                $ref: "#/definitions/host"
+              domainId:
+                type: string
+                format: uuid
+                description: ID of the domain the page resides on
+                x-isnullable: false
               path:
                 description: Path to the page to create a comment on
                 $ref: "#/definitions/path"

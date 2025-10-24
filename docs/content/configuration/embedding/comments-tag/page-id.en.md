@@ -8,6 +8,7 @@ tags:
     - HTML
 seeAlso:
     - ../comments-tag
+    - /kb/domain-page
 ---
 
 The `page-id` attribute of the [comments tag](../comments-tag) can be used to provide a mapping between path(s) and a page that displays embedded comments.

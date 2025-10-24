@@ -5,6 +5,8 @@ context('RSS dialog', () => {
 
     before(cy.backendReset);
 
+    const domainId = DOMAINS.localhost.id;
+
     const makeDlgAliases = (hasRepliesCB: boolean) => {
         // Check the title
         EmbedPage.dialog().as('rssDialog').should('be.visible')
@@ -32,15 +34,15 @@ context('RSS dialog', () => {
         makeDlgAliases(false);
 
         // Check the link
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, page: DOMAIN_PAGES.comments.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, page: DOMAIN_PAGES.comments.id});
 
         // Uncheck the "this page" checkbox
         cy.get('@cbThisPage').click().should('not.be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId});
 
         // Enable it again and come back to the previous URL
         cy.get('@cbThisPage').click().should('be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, page: DOMAIN_PAGES.comments.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, page: DOMAIN_PAGES.comments.id});
 
         // Close the dialog with Esc
         cy.get('@cbThisPage').type('{esc}');
@@ -57,23 +59,23 @@ context('RSS dialog', () => {
         makeDlgAliases(true);
 
         // Check the link
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, page: DOMAIN_PAGES.comments.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, page: DOMAIN_PAGES.comments.id});
 
         // Uncheck the "this page" checkbox
         cy.get('@cbThisPage').click().should('not.be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId});
 
         // Check the "replies" checkbox
         cy.get('@cbReplies').click().should('be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, replyToUser: USERS.commenterOne.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, replyToUser: USERS.commenterOne.id});
 
         // Enable "this page" again
         cy.get('@cbThisPage').click().should('be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, page: DOMAIN_PAGES.comments.id, replyToUser: USERS.commenterOne.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, page: DOMAIN_PAGES.comments.id, replyToUser: USERS.commenterOne.id});
 
         // Uncheck the "replies" checkbox
         cy.get('@cbReplies').click().should('not.be.checked');
-        cy.get('@rssLink').should('be.rssLink', {domain: DOMAINS.localhost.id, page: DOMAIN_PAGES.comments.id});
+        cy.get('@rssLink').should('be.rssLink', {domain: domainId, page: DOMAIN_PAGES.comments.id});
 
         // Close the dialog with Esc
         cy.get('@cbThisPage').type('{esc}');
