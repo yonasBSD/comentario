@@ -151,8 +151,9 @@ func DynConfigDTOsToMap(items []*models.DynamicConfigItem) map[DynConfigItemKey]
 }
 
 const (
-	ConfigDatatypeBool DynConfigItemDatatype = "bool"
-	ConfigDatatypeInt  DynConfigItemDatatype = "int"
+	ConfigDatatypeBool   DynConfigItemDatatype = "bool"
+	ConfigDatatypeInt    DynConfigItemDatatype = "int"
+	ConfigDatatypeString DynConfigItemDatatype = "string"
 )
 
 // Item section keys
@@ -192,6 +193,7 @@ const (
 	DomainConfigKeyLocalSignupEnabled       DynConfigItemKey = "signup.enableLocal"
 	DomainConfigKeyFederatedSignupEnabled   DynConfigItemKey = "signup.enableFederated"
 	DomainConfigKeySsoSignupEnabled         DynConfigItemKey = "signup.enableSso"
+	DomainConfigKeyEmbedOriginsAllowed      DynConfigItemKey = "embed.origins.allowed"
 )
 
 // ConfigKeyDomainDefaultsPrefix is a prefix given to domain setting keys that turn them into global domain defaults keys
@@ -221,4 +223,5 @@ var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyLocalSignupEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyFederatedSignupEnabled:   {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeySsoSignupEnabled:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyEmbedOriginsAllowed:      {DefaultValue: "$", Datatype: ConfigDatatypeString, Section: DynConfigItemSectionMisc},
 }

@@ -188,10 +188,27 @@ export enum DomainConfigKey {
     localSignupEnabled       = 'signup.enableLocal',
     federatedSignupEnabled   = 'signup.enableFederated',
     ssoSignupEnabled         = 'signup.enableSso',
+    embedOriginsAllowed      = 'embed.origins.allowed',
 }
 
-/** Config keys representing integer values (as opposed to boolean). */
-export const IntegerDomainConfigKeys = new Set<DomainConfigKey>([DomainConfigKey.maxCommentLength]);
+export const DomainConfigItemDatatypes: Record<DomainConfigKey, 'bool' | 'int' | 'string'> = {
+    [DomainConfigKey.commentDeletionAuthor]:    'bool',
+    [DomainConfigKey.commentDeletionModerator]: 'bool',
+    [DomainConfigKey.commentEditingAuthor]:     'bool',
+    [DomainConfigKey.commentEditingModerator]:  'bool',
+    [DomainConfigKey.enableCommentVoting]:      'bool',
+    [DomainConfigKey.enableRss]:                'bool',
+    [DomainConfigKey.showDeletedComments]:      'bool',
+    [DomainConfigKey.maxCommentLength]:         'int',
+    [DomainConfigKey.markdownImagesEnabled]:    'bool',
+    [DomainConfigKey.markdownLinksEnabled]:     'bool',
+    [DomainConfigKey.markdownTablesEnabled]:    'bool',
+    [DomainConfigKey.showLoginForUnauth]:       'bool',
+    [DomainConfigKey.localSignupEnabled]:       'bool',
+    [DomainConfigKey.federatedSignupEnabled]:   'bool',
+    [DomainConfigKey.ssoSignupEnabled]:         'bool',
+    [DomainConfigKey.embedOriginsAllowed]:      'string',
+};
 
 /** Instance dynamic config item keys. */
 export enum InstanceConfigKey {
@@ -218,6 +235,7 @@ export enum InstanceConfigKey {
     domainDefaultsLocalSignupEnabled       = ConfigKeyDomainDefaultsPrefix + DomainConfigKey.localSignupEnabled,
     domainDefaultsFederatedSignupEnabled   = ConfigKeyDomainDefaultsPrefix + DomainConfigKey.federatedSignupEnabled,
     domainDefaultsSsoSignupEnabled         = ConfigKeyDomainDefaultsPrefix + DomainConfigKey.ssoSignupEnabled,
+    domainDefaultsEmbedOriginsAllowed      = ConfigKeyDomainDefaultsPrefix + DomainConfigKey.embedOriginsAllowed,
 }
 
 /** Predefined domains, declared in "creation order", i.e. ordered by ts_created. */

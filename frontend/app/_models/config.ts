@@ -21,6 +21,7 @@ export enum DomainConfigItemKey {
     localSignupEnabled       = 'signup.enableLocal',
     federatedSignupEnabled   = 'signup.enableFederated',
     ssoSignupEnabled         = 'signup.enableSso',
+    embedOriginsAllowed      = 'embed.origins.allowed',
 }
 
 /** Instance dynamic config item keys. */
@@ -48,6 +49,7 @@ export enum InstanceConfigItemKey {
     domainDefaultsLocalSignupEnabled       = ConfigKeyDomainDefaultsPrefix + DomainConfigItemKey.localSignupEnabled,
     domainDefaultsFederatedSignupEnabled   = ConfigKeyDomainDefaultsPrefix + DomainConfigItemKey.federatedSignupEnabled,
     domainDefaultsSsoSignupEnabled         = ConfigKeyDomainDefaultsPrefix + DomainConfigItemKey.ssoSignupEnabled,
+    domainDefaultsEmbedOriginsAllowed      = ConfigKeyDomainDefaultsPrefix + DomainConfigItemKey.embedOriginsAllowed,
 }
 
 /**

@@ -70,6 +70,8 @@ context('Domain Properties page', () => {
                 ['Enable images in comments',                           '✔'],
                 ['Enable links in comments',                            '✔'],
                 ['Enable tables in comments',                           '✔'],
+            ['Miscellaneous'],
+                ['Allowed origins for embedded Comentario',             '$'],
             ['Authentication methods',
                 [
                     'Commenting without registration',
@@ -144,6 +146,8 @@ context('Domain Properties page', () => {
                 ['Enable images in comments',                           '✔'],
                 ['Enable links in comments',                            '✔'],
                 ['Enable tables in comments',                           '✔'],
+            ['Miscellaneous'],
+                ['Allowed origins for embedded Comentario',             '$,null'],
             ['Authentication methods',                                  ['Commenting without registration', 'Local (password-based)']],
             ['Comment RSS feed',                                        null],
         ]);
@@ -176,6 +180,8 @@ context('Domain Properties page', () => {
                 ['Enable images in comments',                           '✔'],
                 ['Enable links in comments',                            '✔'],
                 ['Enable tables in comments',                           '✔'],
+            ['Miscellaneous'],
+                ['Allowed origins for embedded Comentario',             '$,null'],
             ['Authentication methods',                                  'Local (password-based)'],
             ['Comment RSS feed',                                        null], // Checked separately below
         ]);
@@ -211,6 +217,8 @@ context('Domain Properties page', () => {
                 ['Enable images in comments',                           '✔'],
                 ['Enable links in comments',                            '✔'],
                 ['Enable tables in comments',                           '✔'],
+            ['Miscellaneous'],
+                ['Allowed origins for embedded Comentario',             '$'],
             ['Authentication methods',
                 [
                     'Commenting without registration',

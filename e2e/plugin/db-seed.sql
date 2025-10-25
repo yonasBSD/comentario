@@ -1,27 +1,28 @@
 insert into cm_configuration(key, value, ts_updated)
 values
-    ('auth.emailUpdate.enabled',                    'false', '0001-01-01 00:00:00.000000'),
-    ('auth.login.local.maxAttempts',                '5',     '0001-01-01 00:00:00.000000'),
-    ('auth.signup.confirm.commenter',               'false', '0001-01-01 00:00:00.000000'),
-    ('auth.signup.confirm.user',                    'true',  '0001-01-01 00:00:00.000000'),
-    ('auth.signup.enabled',                         'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.deletion.author',    'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.deletion.moderator', 'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.editing.author',     'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.editing.moderator',  'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.enableVoting',       'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.rss.enabled',        'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.showDeleted',        'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.comments.text.maxLength',     '1024',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.markdown.images.enabled',     'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.markdown.links.enabled',      'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.markdown.tables.enabled',     'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.signup.login.showForUnauth',  'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.signup.enableFederated',      'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.signup.enableLocal',          'true',  '0001-01-01 00:00:00.000000'),
-    ('domain.defaults.signup.enableSso',            'true',  '0001-01-01 00:00:00.000000'),
-    ('integrations.useGravatar',                    'false', '0001-01-01 00:00:00.000000'), -- We don't want to involve Gravatar during e2e tests
-    ('operation.newOwner.enabled',                  'false', '0001-01-01 00:00:00.000000'); -- It's the default
+    ('auth.emailUpdate.enabled',                    'false',  '0001-01-01 00:00:00.000000'),
+    ('auth.login.local.maxAttempts',                '5',      '0001-01-01 00:00:00.000000'),
+    ('auth.signup.confirm.commenter',               'false',  '0001-01-01 00:00:00.000000'),
+    ('auth.signup.confirm.user',                    'true',   '0001-01-01 00:00:00.000000'),
+    ('auth.signup.enabled',                         'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.deletion.author',    'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.deletion.moderator', 'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.editing.author',     'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.editing.moderator',  'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.enableVoting',       'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.rss.enabled',        'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.showDeleted',        'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.comments.text.maxLength',     '1024',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.embed.origins.allowed',       '$,null', '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.markdown.images.enabled',     'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.markdown.links.enabled',      'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.markdown.tables.enabled',     'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.signup.login.showForUnauth',  'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.signup.enableFederated',      'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.signup.enableLocal',          'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.signup.enableSso',            'true',   '0001-01-01 00:00:00.000000'),
+    ('integrations.useGravatar',                    'false',  '0001-01-01 00:00:00.000000'), -- We don't want to involve Gravatar during e2e tests
+    ('operation.newOwner.enabled',                  'false',  '0001-01-01 00:00:00.000000'); -- It's the default
 
 insert into cm_users (id, email, name, lang_id, password_hash, system_account, is_superuser, confirmed, ts_confirmed, ts_created, user_created, signup_ip, signup_country, signup_host, banned, ts_banned, user_banned, remarks, federated_idp, federated_sso, federated_id, website_url, secret_token, ts_last_login, ts_last_failed_login, failed_login_attempts, is_locked, ts_locked)
 values
@@ -148,21 +149,22 @@ values
 
 insert into cm_domain_configuration (domain_id, key, value, ts_updated, user_updated)
 values
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.editing.moderator',  'true', '2024-04-01 10:11:46.816200', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.deletion.moderator', 'true', '2024-04-01 10:11:46.816201', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'login.showForUnauth',         'true', '2024-04-01 10:11:46.816202', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableSso',            'true', '2024-04-01 10:11:46.816203', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableLocal',          'true', '2024-04-01 10:11:46.816204', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.editing.author',     'true', '2024-04-01 10:11:46.816205', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.links.enabled',      'true', '2024-04-01 10:11:46.816206', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.tables.enabled',     'true', '2024-04-01 10:11:46.816207', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableFederated',      'true', '2024-04-01 10:11:46.816208', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.showDeleted',        'true', '2024-04-01 10:11:46.816209', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.images.enabled',     'true', '2024-04-01 10:11:46.816210', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.deletion.author',    'true', '2024-04-01 10:11:46.816211', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.enableVoting',       'true', '2024-04-01 10:11:46.816212', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.rss.enabled',        'true', '2024-04-01 10:11:46.816213', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.text.maxLength',     '4096', '2024-04-01 10:11:46.816214', '00000000-0000-0000-0000-000000000001');
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.deletion.author',    'true', '2024-04-01 10:11:46.816201', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.deletion.moderator', 'true', '2024-04-01 10:11:46.816202', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.editing.author',     'true', '2024-04-01 10:11:46.816203', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.editing.moderator',  'true', '2024-04-01 10:11:46.816204', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.enableVoting',       'true', '2024-04-01 10:11:46.816205', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.rss.enabled',        'true', '2024-04-01 10:11:46.816206', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.showDeleted',        'true', '2024-04-01 10:11:46.816207', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'comments.text.maxLength',     '4096', '2024-04-01 10:11:46.816208', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'embed.origins.allowed',       '$',    '2024-04-01 10:11:46.816209', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'login.showForUnauth',         'true', '2024-04-01 10:11:46.816210', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.images.enabled',     'true', '2024-04-01 10:11:46.816211', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.links.enabled',      'true', '2024-04-01 10:11:46.816212', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.tables.enabled',     'true', '2024-04-01 10:11:46.816213', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableFederated',      'true', '2024-04-01 10:11:46.816214', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableLocal',          'true', '2024-04-01 10:11:46.816215', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableSso',            'true', '2024-04-01 10:11:46.816216', '00000000-0000-0000-0000-000000000001');
 
 insert into cm_domains_idps (domain_id, fed_idp_id)
 values

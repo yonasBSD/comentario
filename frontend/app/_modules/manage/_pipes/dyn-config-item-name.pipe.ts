@@ -30,6 +30,7 @@ export class DynConfigItemNamePipe implements PipeTransform {
         [InstanceConfigItemKey.domainDefaultsLocalSignupEnabled]:       $localize`Enable local commenter registration`,
         [InstanceConfigItemKey.domainDefaultsFederatedSignupEnabled]:   $localize`Enable commenter registration via external provider`,
         [InstanceConfigItemKey.domainDefaultsSsoSignupEnabled]:         $localize`Enable commenter registration via SSO`,
+        [InstanceConfigItemKey.domainDefaultsEmbedOriginsAllowed]:      $localize`Allowed origins for embedded Comentario`,
     };
 
     transform(key: string | null | undefined): string {

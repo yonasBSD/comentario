@@ -39,6 +39,7 @@ describe('DynConfigItemNamePipe', () => {
         {in: 'domain.defaults.signup.enableLocal',          want: 'Enable local commenter registration'},
         {in: 'domain.defaults.signup.enableFederated',      want: 'Enable commenter registration via external provider'},
         {in: 'domain.defaults.signup.enableSso',            want: 'Enable commenter registration via SSO'},
+        {in: 'domain.defaults.embed.origins.allowed',       want: 'Allowed origins for embedded Comentario'},
         // Domain settings
         {in: 'comments.deletion.author',                    want: 'Allow comment authors to delete comments'},
         {in: 'comments.deletion.moderator',                 want: 'Allow moderators to delete comments'},
@@ -52,6 +53,7 @@ describe('DynConfigItemNamePipe', () => {
         {in: 'signup.enableLocal',                          want: 'Enable local commenter registration'},
         {in: 'signup.enableFederated',                      want: 'Enable commenter registration via external provider'},
         {in: 'signup.enableSso',                            want: 'Enable commenter registration via SSO'},
+        {in: 'embed.origins.allowed',                       want: 'Allowed origins for embedded Comentario'},
     ]
         .forEach(test =>
             it(`transforms '${test.in}' into '${test.want}'`, () =>

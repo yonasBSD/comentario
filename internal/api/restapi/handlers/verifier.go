@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/go-openapi/swag/conv"
@@ -91,21 +92,50 @@ func (v *verifier) DomainConfigItems(items []*models.DynamicConfigItem) *exmodel
 }
 
 func (v *verifier) DomainOrigin(domain *data.Domain, req *http.Request) *exmodels.Error {
-	// Fetch the Origin header
-	if o := req.Header.Get("Origin"); o == "" {
-		return exmodels.ErrorDomainVerification.WithDetails("missing Origin header")
-
-		// Parse the origin
-	} else if u, err := url.Parse(o); err != nil {
-		return exmodels.ErrorDomainVerification.WithDetailsf("invalid Origin header value: %q", o)
-
-		// Validate the origin's host
-	} else if u.Host != domain.Host {
-		return exmodels.ErrorDomainVerification.WithDetailsf("Origin header (%q) doesn't match domain host (%q)", u.Host, domain.Host)
+	// Fetch and extract host from the Origin header
+	var host string
+	if o := req.Header.Get("Origin"); o != "" && o != "null" {
+		if u, err := url.Parse(o); err != nil {
+			return exmodels.ErrorDomainVerification.WithDetailsf("invalid Origin header value: %q", o)
+		} else {
+			host = u.Host
+		}
 	}
 
-	// Succeeded
-	return nil
+	// Fetch allowed origins for the domain and split them on ","
+	allowed := svc.Services.DomainConfigService(nil).GetString(&domain.ID, data.DomainConfigKeyEmbedOriginsAllowed)
+	for _, s := range strings.Split(allowed, ",") {
+		switch strings.TrimSpace(s) {
+		// "*" means no origin check is necessary (any origin will do)
+		case "*":
+			return nil
+
+		// A single "$" means the domain's host
+		case "$":
+			if host == domain.Host {
+				return nil
+			}
+
+		// "null" means empty origin is allowed
+		case "null":
+			if host == "" {
+				return nil
+			}
+
+		// Match against the host (unless it's an empty string)
+		case host:
+			if host != "" {
+				return nil
+			}
+		}
+	}
+
+	// No match
+	if host == "" {
+		return exmodels.ErrorDomainVerification.WithDetails("missing Origin header")
+	} else {
+		return exmodels.ErrorDomainVerification.WithDetailsf("failed check for origin host %q", host)
+	}
 }
 
 func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error {

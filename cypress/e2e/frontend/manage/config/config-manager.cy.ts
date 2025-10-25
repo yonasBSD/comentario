@@ -163,6 +163,7 @@ context('Config Manager', () => {
                     ['Enable links in comments',                            '✔'],
                     ['Enable tables in comments',                           '✔'],
                 ['Miscellaneous'],
+                    ['Allowed origins for embedded Comentario',             '$,null'],
                     ['Non-owner users can add domains',                     ''],
             ]);
 
@@ -198,6 +199,7 @@ context('Config Manager', () => {
             cy.get('@configEdit').find('#domain_defaults_signup_enableFederated')     .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_signup_enableSso')           .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#integrations_useGravatar')                   .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#domain_defaults_embed_origins_allowed')      .should('have.value', '$,null').setValue('null,*');
             cy.get('@configEdit').find('#operation_newOwner_enabled')                 .should('not.be.checked').clickLabel().should('be.checked');
 
             // Check reset buttons
@@ -239,6 +241,7 @@ context('Config Manager', () => {
                     ['Enable links in comments',                            ''],
                     ['Enable tables in comments',                           ''],
                 ['Miscellaneous'],
+                    ['Allowed origins for embedded Comentario',             'null,*'],
                     ['Non-owner users can add domains',                     '✔'],
             ]);
 
@@ -273,6 +276,7 @@ context('Config Manager', () => {
                     ['Enable links in comments',                            '✔'],
                     ['Enable tables in comments',                           '✔'],
                 ['Miscellaneous'],
+                    ['Allowed origins for embedded Comentario',             '$'],
                     ['Non-owner users can add domains',                     ''],
             ]);
 
@@ -298,6 +302,7 @@ context('Config Manager', () => {
                 [InstanceConfigKey.domainDefaultsLocalSignupEnabled]:       false,
                 [InstanceConfigKey.domainDefaultsFederatedSignupEnabled]:   false,
                 [InstanceConfigKey.domainDefaultsSsoSignupEnabled]:         false,
+                [InstanceConfigKey.domainDefaultsEmbedOriginsAllowed]:      'whatever.org',
                 [InstanceConfigKey.integrationsUseGravatar]:                false,
                 [InstanceConfigKey.operationNewOwnerEnabled]:               true,
             });
@@ -331,6 +336,7 @@ context('Config Manager', () => {
                     ['Enable links in comments',                            ''],
                     ['Enable tables in comments',                           ''],
                 ['Miscellaneous'],
+                    ['Allowed origins for embedded Comentario',             'whatever.org'],
                     ['Non-owner users can add domains',                     '✔'],
             ]);
         });

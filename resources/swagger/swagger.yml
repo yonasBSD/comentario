@@ -532,6 +532,7 @@ definitions:
     enum:
       - bool
       - int
+      - string
 
   federatedIdentityProvider:
     description: Federated identity provider info

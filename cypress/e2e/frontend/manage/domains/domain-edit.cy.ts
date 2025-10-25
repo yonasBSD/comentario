@@ -1,11 +1,4 @@
-import {
-    ConfigKeyDomainDefaultsPrefix,
-    DomainConfigKey,
-    DOMAINS, IntegerDomainConfigKeys,
-    PATHS,
-    REGEXES,
-    USERS,
-} from '../../../../support/cy-utils';
+import { ConfigKeyDomainDefaultsPrefix, DomainConfigItemDatatypes, DomainConfigKey, DOMAINS, PATHS, REGEXES, USERS } from '../../../../support/cy-utils';
 
 context('Domain Edit page', () => {
 
@@ -43,6 +36,8 @@ context('Domain Edit page', () => {
         cy.get('@domainEdit').find('#markdown_images_enabled').as('cfgMarkdownImagesEnabled');
         cy.get('@domainEdit').find('#markdown_links_enabled') .as('cfgMarkdownLinksEnabled');
         cy.get('@domainEdit').find('#markdown_tables_enabled').as('cfgMarkdownTablesEnabled');
+        // Config - Misc
+        cy.get('@domainEdit').find('#embed_origins_allowed').as('cfgEmbedOriginsAllowed');
     };
 
     const makeAuthAliases = (sso: boolean) => {
@@ -196,10 +191,21 @@ context('Domain Edit page', () => {
             /** General tab params (those not in the Auth list). */
             const paramsGeneral = params.filter(k => !paramsAuth.includes(k));
 
-            /** Object with every instance domain default set to false (for boolean params) or 1000 (for integer ones). */
+            /** Object with every instance domain default set to false/1000/$. */
             const allDefaultParams = params.reduce(
                 (acc, k) => {
-                    acc[ConfigKeyDomainDefaultsPrefix + k] = IntegerDomainConfigKeys.has(k) ? 1000 : false;
+                    let v: any;
+                    switch (DomainConfigItemDatatypes[k]) {
+                        case 'bool':
+                            v = false;
+                            break;
+                        case 'int':
+                            v = 1000;
+                            break;
+                        default:
+                            v = '$';
+                    }
+                    acc[ConfigKeyDomainDefaultsPrefix + k] = v;
                     return acc;
                 },
                 {} as any);
@@ -207,19 +213,32 @@ context('Domain Edit page', () => {
             const checkParamValues = (list: DomainConfigKey[], curKey: string) => {
                 list.forEach(k =>
                     cy.get('@domainEdit').find(`#${k.replaceAll('.', '_')}`).should(el => {
-                        // Integer param
-                        if (IntegerDomainConfigKeys.has(k)) {
-                            expect(el.val()).eq(k === curKey ? '15987' : '1000');
-                        // Boolean param
-                        } else {
-                            expect(el.is(':checked')).eq(k === curKey);
+                        switch (DomainConfigItemDatatypes[k]) {
+                            case 'bool':
+                                expect(el.is(':checked')).eq(k === curKey);
+                                break;
+                            case 'int':
+                                expect(el.val()).eq(k === curKey ? '15987' : '1000');
+                                break;
+                            default:
+                                expect(el.val()).eq(k === curKey ? 'foo' : '$');
                         }
                     }));
             };
 
             // Iterate every param
             params.forEach(key => {
-                const newVal = IntegerDomainConfigKeys.has(key) ? 15987 : true;
+                let newVal: any;
+                switch (DomainConfigItemDatatypes[key]) {
+                    case 'bool':
+                        newVal = true;
+                        break;
+                    case 'int':
+                        newVal = 15987;
+                        break;
+                    default:
+                        newVal = 'foo';
+                }
                 it(`when parameter ${key} is ${newVal}`, () => {
                     // Set the param in question globally to the new value, and every other to the default
                     cy.backendUpdateDynConfig({...allDefaultParams, [ConfigKeyDomainDefaultsPrefix + key]: newVal});
@@ -271,6 +290,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgMarkdownImagesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')     .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')      .should('be.visible').and('be.enabled').and('have.value', '$,null');
 
                 // Authentication
                 cy.get('@tabAuth').click();
@@ -312,7 +332,6 @@ context('Domain Edit page', () => {
                 cy.get('@extAkismetEnabled')    .should('be.visible').and('be.enabled').and('not.be.checked');
                 cy.get('@extApiLayerEnabled')   .should('be.visible').and('be.enabled').and('not.be.checked');
                 cy.get('@extPerspectiveEnabled').should('be.visible').and('be.enabled').and('not.be.checked');
-
 
                 // Back to General
                 cy.get('@tabGeneral').click();
@@ -379,6 +398,8 @@ context('Domain Edit page', () => {
                             ['Enable images in comments',                           '✔'],
                             ['Enable links in comments',                            '✔'],
                             ['Enable tables in comments',                           '✔'],
+                        ['Miscellaneous'],
+                            ['Allowed origins for embedded Comentario',             '$,null'],
                         ['Authentication methods',
                             [
                                 'Local (password-based)',
@@ -431,6 +452,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgMarkdownImagesEnabled')    .clickLabel();
                 cy.get('@cfgMarkdownLinksEnabled')     .clickLabel();
                 cy.get('@cfgMarkdownTablesEnabled')    .clickLabel();
+                cy.get('@cfgEmbedOriginsAllowed')      .setValue('foo,bar');
                 // -- Check reset button
                 cy.get('@domainEdit').find('#markdown_tables_enabled-revert').should('be.visible').click().should('not.exist');
                 cy.get('@cfgMarkdownTablesEnabled').should('be.checked').clickLabel();
@@ -517,6 +539,8 @@ context('Domain Edit page', () => {
                             ['Enable images in comments',                           ''],
                             ['Enable links in comments',                            ''],
                             ['Enable tables in comments',                           ''],
+                        ['Miscellaneous'],
+                            ['Allowed origins for embedded Comentario',             'foo,bar'],
                         ['Authentication methods',
                             [
                                 'Commenting without registration',
@@ -607,6 +631,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgMarkdownImagesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')     .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')      .should('be.visible').and('be.enabled').and('have.value', '$');
 
                 // Authentication
                 cy.get('@tabAuth').click();
@@ -683,6 +708,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgMarkdownImagesEnabled')    .clickLabel();
                 cy.get('@cfgMarkdownLinksEnabled')     .clickLabel();
                 cy.get('@cfgMarkdownTablesEnabled')    .clickLabel();
+                cy.get('@cfgEmbedOriginsAllowed')      .setValue('bar,$');
                 // -- Check reset button
                 cy.get('@domainEdit').find('#markdown_links_enabled-revert').should('be.visible').click().should('not.exist');
                 cy.get('@cfgMarkdownLinksEnabled').should('be.checked').clickLabel();
@@ -763,6 +789,8 @@ context('Domain Edit page', () => {
                         ['Enable images in comments',                           ''],
                         ['Enable links in comments',                            ''],
                         ['Enable tables in comments',                           ''],
+                    ['Miscellaneous'],
+                        ['Allowed origins for embedded Comentario',             'bar,$'],
                     ['Authentication methods',                                  'Local (password-based)'],
                     ['Require moderator approval on comment, if',
                         [
@@ -807,6 +835,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgMarkdownImagesEnabled')    .should('not.be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')     .should('not.be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')    .should('not.be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')      .should('have.value', 'bar,$');
 
                 // Auth
                 cy.contains('app-domain-edit li[ngbnavitem]', 'Authentication').click();

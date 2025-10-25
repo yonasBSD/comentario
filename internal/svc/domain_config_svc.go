@@ -3,6 +3,8 @@ package svc
 import (
 	"context"
 	"fmt"
+	"strings"
+
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"github.com/jellydator/ttlcache/v3"
@@ -10,7 +12,6 @@ import (
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
-	"strings"
 )
 
 // DomainConfigService is a service interface for dealing with dynamic domain configuration
@@ -23,6 +24,8 @@ type DomainConfigService interface {
 	GetBool(domainID *uuid.UUID, key data.DynConfigItemKey) bool
 	// GetInt returns the int value of a configuration item by its key, or the default value on error
 	GetInt(domainID *uuid.UUID, key data.DynConfigItemKey) int
+	// GetString returns the string value of a configuration item by its key, or the default value on error
+	GetString(domainID *uuid.UUID, key data.DynConfigItemKey) string
 	// ResetCache empties the config cache
 	ResetCache()
 	// Update the values of the configuration items with the given keys and persist the changes. curUserID can be nil
@@ -227,6 +230,16 @@ func (svc *domainConfigService) GetInt(domainID *uuid.UUID, key data.DynConfigIt
 
 	// Fall back to the instance default on error
 	return Services.DynConfigService().GetInt(data.ConfigKeyDomainDefaultsPrefix + key)
+}
+
+func (svc *domainConfigService) GetString(domainID *uuid.UUID, key data.DynConfigItemKey) string {
+	// First try to fetch the actual value
+	if i, err := svc.Get(domainID, key); err == nil {
+		return i.Value
+	}
+
+	// Fall back to the instance default on error
+	return Services.DynConfigService().GetString(data.ConfigKeyDomainDefaultsPrefix + key)
 }
 
 func (svc *domainConfigService) ResetCache() {
