@@ -16,7 +16,7 @@ seeAlso:
     - /kb/comment-tree
 ---
 
-This [dynamic configuration](/configuration/backend/dynamic) parameter defines which domains are allowed to [embed](/configuration/embedding/comments-tag) Comentario comments.
+This [dynamic configuration](/configuration/backend/dynamic) parameter defines which sources (domains, file URLs) are allowed to [embed](/configuration/embedding/comments-tag) Comentario comments.
 
 <!--more-->
 
@@ -42,10 +42,10 @@ A more concrete example:
 
 * You have configured domain `example.com` in Comentario.
 * You've set the *Allowed origins for embedded Comentario* to a single `$`.
-* It means that only pages from these URLs will be able to display comments:
+* It means that only pages with URLs starting with these will be able to display comments:
     * `http://example.com`
     * `https://example.com`
-* But not pages from these URLs:
+* But not pages under these URLs:
     * `http://subdomain.example.com`
     * `https://example.org`
 
