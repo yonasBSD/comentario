@@ -2639,11 +2639,15 @@ paths:
           schema:
             type: object
             required:
-              - host
               - paths
             properties:
+              domainId:
+                type: string
+                format: uuid
+                description: ID of the domain the comments reside on. Optional, if not provided, host must be given
               host:
                 $ref: "#/definitions/host"
+                description: Host the comments reside on. Ignored if domainId is specified, otherwise mandatory
               paths:
                 type: array
                 items:

@@ -26,21 +26,23 @@ You can further customise this element by adding attributes to the `<comentario-
 
 <div class="table-responsive">
 
-| Attribute                    | Description                                                | Default value               |
-|------------------------------|------------------------------------------------------------|-----------------------------|
-| [`error-text`](error-text)   | Text to display if fetching the count fails for any reason | `"?"`                       |
-| [`path`](path)               | Path (URL) of the page to display comment count for        | Current page's path         |
-| [`placeholder`](placeholder) | Text to display before the count becomes available         | `""`                        |
-| [`prefix`](prefix)           | Text that prefixes a successfully fetched, non-zero count  | `""`                        |
-| [`suffix`](suffix)           | Text that suffixes a successfully fetched, non-zero count  | `""`                        |
-| [`zero-text`](zero-text)     | Text to display if count is zero                           | `prefix` + `"0"` + `suffix` |
+| Attribute                    | Description                                                     | Default value               |
+|------------------------------|-----------------------------------------------------------------|-----------------------------|
+| [`domain-id`](domain-id)     | Overrides the [domain](/kb/domain) to display comment count for |                             |
+| [`error-text`](error-text)   | Text to display if fetching the count fails for any reason      | `"?"`                       |
+| [`path`](path)               | Path (URL) of the page to display comment count for             | Current page's path         |
+| [`placeholder`](placeholder) | Text to display before the count becomes available              | `""`                        |
+| [`prefix`](prefix)           | Text that prefixes a successfully fetched, non-zero count       | `""`                        |
+| [`suffix`](suffix)           | Text that suffixes a successfully fetched, non-zero count       | `""`                        |
+| [`zero-text`](zero-text)     | Text to display if count is zero                                | `prefix` + `"0"` + `suffix` |
 {.table .table-striped}
 </div>
 
 Here's an example of a customised `<comentario-count>` tag:
 
 ```html
-<comentario-count path="/blog/post/123" 
+<comentario-count domain-id="f9136ff9-9a2c-46ac-96c1-e3753ae23984"
+                  path="/blog/post/123" 
                   placeholder="..."
                   error-text="ERR"
                   zero-text=""

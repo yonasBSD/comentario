@@ -55,22 +55,37 @@ context('API / Embed', () => {
 
     context('EmbedCommentCount', () => {
 
-        it('returns comment counts for existing paths', () => {
-            cy.request({
-                method: 'POST',
-                url:    '/api/embed/comments/counts',
-                body:   {
-                    host:  DOMAINS.localhost.host,
-                    paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
-                },
-            }).then(r => {
-                expect(r.status).eq(200);
-                expect(r.body.commentCounts).deep.eq({
-                    [TEST_PATHS.home]:      17,
-                    [TEST_PATHS.comments]:  1,
-                    [TEST_PATHS.noComment]: 0,
-                });
-            });
-        });
+        [
+            {
+                name: 'using host',
+                host:  DOMAINS.localhost.host,
+                paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+            },
+            {
+                name:     'using domainId',
+                domainId: DOMAINS.localhost.id,
+                paths:    [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+            },
+        ]
+            .forEach(test =>
+                it(`returns comment counts for existing paths ${test.name}`, () =>
+                    cy.request({
+                        method: 'POST',
+                        url:    '/api/embed/comments/counts',
+                        body:   {
+                            host:  DOMAINS.localhost.host,
+                            paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+                        },
+                        headers: {
+                            origin: `http://${DOMAINS.localhost.host}`,
+                        },
+                    }).then(r => {
+                        expect(r.status).eq(200);
+                        expect(r.body.commentCounts).deep.eq({
+                            [TEST_PATHS.home]:      17,
+                            [TEST_PATHS.comments]:  1,
+                            [TEST_PATHS.noComment]: 0,
+                        });
+                    })));
     });
 });

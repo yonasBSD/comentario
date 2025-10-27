@@ -4,17 +4,18 @@ import { UIToolkit } from './ui-toolkit';
 
 /**
  * Web component implementing the <comentario-count> element. It recognises the following optional attributes:
+ * * `domain-id`   ID of the domain to fetch comment count for. If not provided, the current URL's host is used to look it up.
  * * `path`        path on the current domain to fetch comment count for. Defaults to the current page's path.
  * * `placeholder` text to display before the count becomes available. Defaults to an empty string.
- * * `error-text`   text to display if fetching the count fails for any reason. Defaults to `'?'`.
- * * `zero-text`    text to display if count is zero. Defaults to the actual number (i.e. `'0'`) with any prefix/suffix.
+ * * `error-text`  text to display if fetching the count fails for any reason. Defaults to `'?'`.
+ * * `zero-text`   text to display if count is zero. Defaults to the actual number (i.e. `'0'`) with any prefix/suffix.
  * * `prefix`      text that prefixes a successfully fetched, non-zero count. Defaults to an empty string.
  * * `suffix`      text that suffixes a successfully fetched, non-zero count. Defaults to an empty string.
  */
 export class ComentarioCount extends ComentarioBase implements WebComponent {
 
     // noinspection JSUnusedGlobalSymbols - part of the WebComponent implementation
-    static observedAttributes = ['path', 'placeholder', 'error-text', 'zero-text', 'prefix', 'suffix'];
+    static observedAttributes = ['domain-id', 'path', 'placeholder', 'error-text', 'zero-text', 'prefix', 'suffix'];
 
     /** The root element fo the component. */
     private root?: Wrap<HTMLSpanElement>;

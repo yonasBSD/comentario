@@ -22,14 +22,40 @@ import (
 )
 
 func EmbedCommentCount(params api_embed.EmbedCommentCountParams) middleware.Responder {
-	// Fetch the domain for the given host
-	d, err := svc.Services.DomainService(nil).FindByHost(string(params.Body.Host))
-	if err != nil {
-		return newError(err)
+	// Use domain ID whenever provided
+	var domain *data.Domain
+	var err error
+	if id := params.Body.DomainID; id != "" {
+		if dID, errm := parseUUID(id); errm != nil {
+			return errm
+		} else if domain, err = svc.Services.DomainService(nil).FindByID(dID); err != nil {
+			return newError(err)
+		}
+	}
+
+	// If no domain ID, tt means the host is mandatory
+	if domain == nil {
+		if host := string(params.Body.Host); host == "" {
+			return exmodels.ErrorMissingPropertyValue.WithDetails("host")
+
+			// Fetch the domain and its user using the host value
+		} else if domain, err = svc.Services.DomainService(nil).FindByHost(host); errors.Is(err, svc.ErrNotFound) {
+			// No domain found for this host
+			return exmodels.ErrorUnknownHost
+
+		} else if err != nil {
+			// Any other error
+			return newError(err)
+		}
+	}
+
+	// Validate domain host against the request origin
+	if errm := Verifier.DomainOrigin(domain, params.HTTPRequest); errm != nil {
+		return errm
 	}
 
 	// Fetch comment counts
-	cc, err := svc.Services.PageService(nil).CommentCounts(&d.ID, util.ToStringSlice(params.Body.Paths))
+	cc, err := svc.Services.PageService(nil).CommentCounts(&domain.ID, util.ToStringSlice(params.Body.Paths))
 	if err != nil {
 		return newError(err)
 	}
@@ -116,7 +142,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		return errm
 	}
 
-	// Validate the domain host: it must match the request origin
+	// Validate domain host against the request origin
 	if errm := Verifier.DomainOrigin(domain, params.HTTPRequest); errm != nil {
 		return errm
 	}
