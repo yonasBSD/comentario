@@ -20,7 +20,7 @@ export class ComentarioCount extends ComentarioBase implements WebComponent {
     /** The root element fo the component. */
     private root?: Wrap<HTMLSpanElement>;
 
-    /** Number of comments retrieved from Comentario. */
+    /** Number of comments retrieved from Comentario. `undefined` means an error occurred while fetching the figure. */
     private _count?: number;
 
     /** Delay timer for rendering attribute changes. */
@@ -44,9 +44,11 @@ export class ComentarioCount extends ComentarioBase implements WebComponent {
         // Kill the delay timer, if any
         this.killTimer();
 
-        // Schedule an update after a short delay, to minimise flicker and content reflows. We only need to refetch if
-        // the path attribute has changed
-        this._timer = setTimeout(() => this.update(name === 'path'), 100);
+        // We only need to refetch if domain or path attribute is changed
+        const refetch = name === 'domain-id' || name === 'path';
+
+        // Schedule an update after a short delay, to minimise flicker and content reflows
+        this._timer = setTimeout(() => this.update(refetch), 100);
     }
 
     /**
@@ -85,8 +87,9 @@ export class ComentarioCount extends ComentarioBase implements WebComponent {
      */
     private async fetchCount(): Promise<void> {
         try {
+            const domainId = this.getAttribute('domain-id') || undefined;
             const path = this.getAttribute('path') || this.location.pathname;
-            const r = await this.apiService.commentCount(this.location.host, [path]);
+            const r = await this.apiService.commentCount(domainId, domainId ? undefined : this.location.host, [path]);
 
             // Treat paths missing from the response as zero comments (probably, no page created at that path yet)
             this._count = path in r.commentCounts ? r.commentCounts[path] : 0;

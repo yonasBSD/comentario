@@ -249,11 +249,12 @@ export class ApiService {
 
     /**
      * Fetch the count of comments on the given page paths.
-     * @param host Host the comments reside on.
+     * @param domainId ID of the domain the comments reside on.
+     * @param host Host the comments reside on. Ignored if domainId is provided, otherwise mandatory.
      * @param paths Paths of the pages to retrieve comment counts for. A maximum of 32 elements is supported.
      */
-    async commentCount(host: string, paths: string[]): Promise<ApiCommentCountsResponse> {
-        return this.httpClient.post<ApiCommentCountsResponse>('embed/comments/counts', {host, paths});
+    async commentCount(domainId: UUID | undefined, host: string | undefined, paths: string[]): Promise<ApiCommentCountsResponse> {
+        return this.httpClient.post<ApiCommentCountsResponse>('embed/comments/counts', {domainId, host, paths});
     }
 
     /**

@@ -33,7 +33,7 @@ func EmbedCommentCount(params api_embed.EmbedCommentCountParams) middleware.Resp
 		}
 	}
 
-	// If no domain ID, tt means the host is mandatory
+	// If no domain ID, it means the host is mandatory
 	if domain == nil {
 		if host := string(params.Body.Host); host == "" {
 			return exmodels.ErrorMissingPropertyValue.WithDetails("host")
@@ -49,7 +49,7 @@ func EmbedCommentCount(params api_embed.EmbedCommentCountParams) middleware.Resp
 		}
 	}
 
-	// Validate domain host against the request origin
+	// Validate the request origin against the domain's allowed origins
 	if errm := Verifier.DomainOrigin(domain, params.HTTPRequest); errm != nil {
 		return errm
 	}
@@ -142,7 +142,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		return errm
 	}
 
-	// Validate domain host against the request origin
+	// Validate the request origin against the domain's allowed origins
 	if errm := Verifier.DomainOrigin(domain, params.HTTPRequest); errm != nil {
 		return errm
 	}

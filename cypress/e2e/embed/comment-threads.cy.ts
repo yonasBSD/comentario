@@ -547,7 +547,7 @@ context('Comment threads', () => {
                         (pageTest.rootSelectors || ['comentario-comments'])
                             .forEach(rootSelector => {
                                 // Make aliases / check the layout
-                                cy.testSiteVerifyLayout({rootSelector, anonymous: userTest.user.isAnonymous, ...pageTest.layoutOptions});
+                                cy.get(rootSelector).testSiteVerifyLayout({anonymous: userTest.user.isAnonymous, ...pageTest.layoutOptions});
 
                                 // Check the comments
                                 cy.get(rootSelector).commentTree('id', 'html', 'author', 'subtitle', 'score', 'sticky')
