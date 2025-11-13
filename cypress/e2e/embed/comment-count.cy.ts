@@ -1,8 +1,17 @@
-import { TEST_PATHS } from '../../support/cy-utils';
+import { DomainConfigKey, DOMAINS, TEST_PATHS } from '../../support/cy-utils';
 
 context('Comment count widget', () => {
 
     before(cy.backendReset);
+
+    /** Insert a new <comment-count id="counter" ...> element into the DOM. */
+    const insertCounter = (attrs: Record<string, string | null>) =>
+        cy.document().then(doc => {
+            const el = doc.createElement('comentario-count');
+            el.id = 'counter';
+            Object.entries(attrs).forEach(([k, v]) => v === null ? el.removeAttribute(k) : el.setAttribute(k, v));
+            doc.body.insertAdjacentElement('afterbegin', el);
+        });
 
     const delay = true;
     const fail  = true;
@@ -88,15 +97,47 @@ context('Comment count widget', () => {
                 cy.testSiteVisit(TEST_PATHS.noComment);
 
                 // Insert the element into the DOM
-                cy.document().then(doc => {
-                    const el = doc.createElement('comentario-count');
-                    el.id = 'counter';
-                    Object.entries(test.attr).forEach(([k, v]) => v === null ? el.removeAttribute(k) : el.setAttribute(k, v));
-                    doc.body.insertAdjacentElement('afterbegin', el);
-                });
+                insertCounter(test.attr);
 
                 // Verify the displayed text
                 cy.get('#counter').should('have.text', test.want);
             });
         });
+
+    context('origin check', () => {
+
+        const localHost = DOMAINS.localhost.host;
+
+        [
+            {origins: '$',                  domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: '*',                  domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: 'bar,*',              domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: '*,bar,*',            domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: '$,foo',              domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: 'foo,$',              domainId: DOMAINS.localhost.id,                        want: '1'},
+            {origins: '',                   domainId: DOMAINS.localhost.id,                        want: 'FAIL'},
+            {origins: '*',                  domainId: DOMAINS.localhost.id, domainAttr: 'rubbish', want: 'FAIL'},
+            {origins: '$',                  domainId: DOMAINS.market.id,                           want: 'FAIL'},
+            {origins: '*',                  domainId: DOMAINS.market.id,                           want: '0'},
+            {origins: localHost,            domainId: DOMAINS.market.id,                           want: '0'},
+            {origins: 'foo,bar,'+localHost, domainId: DOMAINS.market.id,                           want: '0'},
+            {origins: '*,whatever,123',     domainId: DOMAINS.market.id,                           want: '0'},
+            {origins: 'whatever,123,*',     domainId: DOMAINS.market.id,                           want: '0'},
+        ]
+            .forEach(test => {
+                const attr = test.domainAttr ? `, domain-id='${test.domainAttr}'` : '';
+
+                it(`given allowed origin='${test.origins}' for domain ${test.domainId}${attr}, displays '${test.want}'`, () => {
+                    // Update the allowed origins
+                    cy.backendUpdateDomainConfig(test.domainId, {[DomainConfigKey.embedOriginsAllowed]: test.origins});
+
+                    // Insert a counter widget on comment page
+                    cy.testSiteVisit(TEST_PATHS.comments);
+                    insertCounter({'domain-id': test.domainAttr ?? test.domainId, 'error-text': 'FAIL'});
+
+                    // Verify the displayed text
+                    cy.get('#counter').should('have.text', test.want);
+                });
+            });
+    });
 });
