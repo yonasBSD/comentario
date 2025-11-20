@@ -574,6 +574,61 @@ context('Comment threads', () => {
         });
     });
 
+    context('origin check', () => {
+
+        beforeEach(cy.backendReset);
+
+        [
+            '$',
+            'localhost',
+            'localhost:8000',
+            '127.0.0.1',
+            '127.0.0.1,$,localhost:8000',
+        ]
+            .forEach(origins =>
+                it(`disallows comment load from 127.0.0.1:8000 when allowed origins='${origins}'`, () => {
+                    // Update the allowed origins
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.embedOriginsAllowed]: origins});
+
+                    // Navigate to a localhost page that provides a custom domain-id
+                    cy.visit('http://127.0.0.1:8000/attr/domain-id-unreg/');
+
+                    // Verify there's an error message
+                    EmbedPage.messageBox()
+                        .should('have.class', 'comentario-error')
+                        .and('contain.text', 'Error: Domain verification failed (failed check for origin host "127.0.0.1:8000").');
+                }));
+
+        [
+            '*',
+            '127.0.0.1:8000',
+            '$,localhost:8000,127.0.0.1,127.0.0.1:8000',
+            '$,localhost:8000,127.0.0.1,*',
+        ]
+            .forEach(origins =>
+                it(`allows comment load from 127.0.0.1:8000 when allowed origins='${origins}'`, () => {
+                    // Update the allowed origins
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.embedOriginsAllowed]: origins});
+
+                    // Navigate to a localhost page that provides a custom domain-id
+                    cy.visit('http://127.0.0.1:8000/attr/domain-id-unreg/');
+
+                    // Verify Comentario loads
+                    EmbedPage.messageBox().should('not.exist');
+                    EmbedPage.addCommentHost().should('be.visible');
+
+                    // Add a comment
+                    EmbedPage.addComment(undefined, 'Beestje-boompje', true);
+                    cy.commentTree('html', 'author', 'pending').should('yamlMatch',
+                        // language=yaml
+                        `
+                        - author: Anonymous
+                          html: <p>Beestje-boompje</p>
+                          pending: true
+                        `);
+                }));
+    });
+
     it('hides RSS button when RSS is disabled', () => {
         cy.backendReset();
 
