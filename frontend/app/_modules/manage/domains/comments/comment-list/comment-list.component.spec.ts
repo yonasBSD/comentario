@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockProvider } from 'ng-mocks';
 import { CommentListComponent } from './comment-list.component';
-import { ApiGeneralService } from '../../../../../../generated-api';
-import { mockConfigService, mockDomainSelector, mockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
 
 describe('CommentListComponent', () => {
 
@@ -19,10 +17,10 @@ describe('CommentListComponent', () => {
                     CommentListComponent,
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    mockConfigService(),
-                    mockDomainSelector(),
-                    mockViewFilterSortService(),
+                    provideMockApiGeneralService(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
+                    provideMockViewFilterSortService(),
                 ],
             })
             .compileComponents();

@@ -2,21 +2,49 @@ import { Component, DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ValidatableDirective } from './validatable.directive';
+import { AbstractControl } from '@angular/forms';
 
-class KindaControl {
+class KindaControl extends AbstractControl {
+
     constructor(
-        public touched: boolean,
-        public valid:   boolean,
-        public invalid: boolean,
-    ) {}
+        public _touched: boolean,
+        public _valid:   boolean,
+        public _invalid: boolean,
+    ) {
+        super(null, null);
+    }
+
+    override get touched(): boolean {
+        return this._touched;
+    }
+
+    override get valid(): boolean {
+        return this._valid;
+    }
+
+    override get invalid(): boolean {
+        return this._invalid;
+    }
+
+    override setValue(): void {
+        // Stub
+    }
+
+    override patchValue(): void {
+        // Stub
+    }
+
+    override reset(): void {
+        // Stub
+    }
 }
 
 @Component({
     template: `
         <input appValidatable type="text" id="inp1">
         <input appValidatable [validateUntouched]="true" type="text" id="inp2">
-        <input [appValidatable]="control" type="text" id="inp3">
-        <input [appValidatable]="control" [validateUntouched]="true" type="text" id="inp4">
+        <input appValidatable [validityFrom]="control" type="text" id="inp3">
+        <input appValidatable [validityFrom]="control" [validateUntouched]="true" type="text" id="inp4">
     `,
     imports: [ValidatableDirective],
 })

@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
 import { PluginService } from './plugin.service';
 import { LANGUAGE } from '../../../../environments/languages';
-import { PluginMessageService } from './plugin-message.service';
-import { mockConfigService } from '../../../_utils/_mocks.spec';
+import { provideMockConfigService, provideMockPluginMessageService } from '../../../_utils/_mocks.spec';
 
 describe('PluginService', () => {
 
@@ -13,8 +11,8 @@ describe('PluginService', () => {
         TestBed.configureTestingModule({
             providers:[
                 {provide: LANGUAGE, useValue: {}},
-                mockConfigService(),
-                MockProvider(PluginMessageService),
+                provideMockConfigService(),
+                provideMockPluginMessageService(),
             ],
         });
         service = TestBed.inject(PluginService);

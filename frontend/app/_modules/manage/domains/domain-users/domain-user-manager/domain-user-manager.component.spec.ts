@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockProvider } from 'ng-mocks';
 import { DomainUserManagerComponent } from './domain-user-manager.component';
-import { ApiGeneralService } from '../../../../../../generated-api';
-import { mockConfigService, mockDomainSelector, mockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainUserManagerComponent', () => {
 
@@ -19,10 +17,10 @@ describe('DomainUserManagerComponent', () => {
                     DomainUserManagerComponent,
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    mockViewFilterSortService(),
-                    mockConfigService(),
-                    mockDomainSelector(),
+                    provideMockApiGeneralService(),
+                    provideMockViewFilterSortService(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

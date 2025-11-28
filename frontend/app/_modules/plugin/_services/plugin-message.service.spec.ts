@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { MockProviders } from 'ng-mocks';
 import { PluginMessageService } from './plugin-message.service';
-import { AuthService } from '../../../_services/auth.service';
+import { provideMockAuthService } from '../../../_utils/_mocks.spec';
 
 describe('PluginMessageService', () => {
 
@@ -9,7 +8,9 @@ describe('PluginMessageService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [MockProviders(AuthService)],
+            providers: [
+                provideMockAuthService(),
+            ],
         });
         service = TestBed.inject(PluginMessageService);
     });

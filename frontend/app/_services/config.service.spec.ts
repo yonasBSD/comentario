@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { MockProvider } from 'ng-mocks';
 import { ConfigService } from './config.service';
-import { ApiGeneralService } from '../../generated-api';
+import { provideMockApiGeneralService } from '../_utils/_mocks.spec';
 
 describe('ConfigService', () => {
 
@@ -11,10 +9,7 @@ describe('ConfigService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
-                MockProvider(ApiGeneralService, {
-                    configGet:           () => of({staticConfig: {}, pluginConfig: {}}) as any,
-                    configExtensionsGet: () => of({extensions: undefined}) as any,
-                }),
+                provideMockApiGeneralService(),
             ],
         });
         window.Cypress = undefined;

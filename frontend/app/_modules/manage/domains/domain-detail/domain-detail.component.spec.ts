@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { DomainDetailComponent } from './domain-detail.component';
-import { mockDomainSelector } from '../../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainDetailComponent', () => {
 
@@ -12,7 +12,7 @@ describe('DomainDetailComponent', () => {
         await TestBed.configureTestingModule({
                 imports: [RouterModule.forRoot([]), DomainDetailComponent],
                 providers: [
-                    mockDomainSelector(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

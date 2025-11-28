@@ -70,7 +70,7 @@
                 <label for="import-file-select" class="col-sm-2 col-form-label colon" i18n>Data file</label>
                 <div class="col-sm-10">
                     @let c = form.controls.file;
-                    <input [appValidatable]="c" (change)="onFileSelected($event)" type="file" class="form-control"
+                    <input appValidatable [validityFrom]="c" (change)="onFileSelected($event)" type="file" class="form-control"
                            id="import-file-select">
                     <!-- Invalid feedback -->
                     <div class="invalid-feedback">

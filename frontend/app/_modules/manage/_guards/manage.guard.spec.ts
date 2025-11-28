@@ -5,7 +5,7 @@ import { Observable, Subject } from 'rxjs';
 import { ManageGuard } from './manage.guard';
 import { DomainMeta } from '../_services/domain-selector.service';
 import { Domain } from '../../../../generated-api';
-import { mockDomainSelector } from '../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
 
 describe('ManageGuard', () => {
 
@@ -23,7 +23,7 @@ describe('ManageGuard', () => {
             providers: [
                 // Need to explicitly declare as provider because it's scoped to the module
                 ManageGuard,
-                mockDomainSelector(domainEmitter),
+                provideMockDomainSelectorService(domainEmitter),
             ],
         });
     });

@@ -1,12 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MockComponents, MockDirective, MockProviders } from 'ng-mocks';
-import { AuthService } from '../../../_services/auth.service';
-import { PasswordInputComponent } from '../../tools/password-input/password-input.component';
-import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { LoginComponent } from './login.component';
-import { FederatedLoginComponent } from '../federated-login/federated-login.component';
+import { provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration, provideMockToastService } from '../../../_utils/_mocks.spec';
 
 describe('LoginComponent', () => {
     let component: LoginComponent;
@@ -18,10 +14,13 @@ describe('LoginComponent', () => {
                     RouterModule.forRoot([]),
                     ReactiveFormsModule,
                     LoginComponent,
-                    MockComponents(PasswordInputComponent, FederatedLoginComponent),
-                    MockDirective(SpinnerDirective),
                 ],
-                providers: [MockProviders(AuthService)],
+                providers: [
+                    provideMockApiGeneralService(),
+                    provideMockConfiguration(),
+                    provideMockToastService(),
+                    provideMockAuthService(),
+                ],
             })
             .compileComponents();
 

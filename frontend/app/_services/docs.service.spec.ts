@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LOCALE_ID } from '@angular/core';
 import { DocsService } from './docs.service';
-import { mockConfigService } from '../_utils/_mocks.spec';
+import { provideMockConfigService } from '../_utils/_mocks.spec';
 
 describe('DocsService', () => {
 
@@ -11,7 +11,7 @@ describe('DocsService', () => {
         TestBed.configureTestingModule({
             providers: [
                 {provide: LOCALE_ID, useValue: 'it'},
-                mockConfigService(),
+                provideMockConfigService(),
             ],
         });
         service = TestBed.inject(DocsService);

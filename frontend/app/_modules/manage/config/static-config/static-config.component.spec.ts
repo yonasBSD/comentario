@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockPipes } from 'ng-mocks';
 import { StaticConfigComponent } from './static-config.component';
-import { DatetimePipe } from '../../_pipes/datetime.pipe';
-import { mockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockConfigService } from '../../../../_utils/_mocks.spec';
 
 describe('StaticConfigComponent', () => {
 
@@ -11,9 +9,9 @@ describe('StaticConfigComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [StaticConfigComponent, MockPipes(DatetimePipe)],
+                imports: [StaticConfigComponent],
                 providers: [
-                    mockConfigService(),
+                    provideMockConfigService(),
                 ],
             })
             .compileComponents();

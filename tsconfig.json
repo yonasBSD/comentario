@@ -14,7 +14,7 @@
         "declaration": false,
         "downlevelIteration": true,
         "useDefineForClassFields": false,
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "importHelpers": true,
         "allowSyntheticDefaultImports": true,
         "target": "ES6",

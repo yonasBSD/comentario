@@ -180,11 +180,14 @@ func serveFileWithPlaceholders(filePath string, w http.ResponseWriter, r *http.R
 	// Pass the file through the replacements, if there's a placeholder found
 	s := string(b)
 	if strings.Contains(s, "[[[.") {
+		origin := strings.TrimSuffix(config.ServerConfig.ParsedBaseURL().String(), "/")
+		originPath := strings.TrimSuffix(strings.TrimPrefix(config.ServerConfig.ParsedBaseURL().Path, "/"), "/")
+		cdn := strings.TrimSuffix(config.ServerConfig.ParsedCDNURL().String(), "/")
 		b = []byte(
 			strings.Replace(strings.Replace(strings.Replace(s,
-				"[[[.Origin]]]", strings.TrimSuffix(config.ServerConfig.ParsedBaseURL().String(), "/"), -1),
-				"[[[.OriginPath]]]", strings.TrimSuffix(config.ServerConfig.ParsedBaseURL().Path, "/"), -1),
-				"[[[.CdnPrefix]]]", strings.TrimSuffix(config.ServerConfig.ParsedCDNURL().String(), "/"), -1))
+				"[[[.Origin]]]", origin, -1),
+				"/[[[.OriginPath]]]", originPath, -1), // Angular forces a "/" prefix in the <base href="...">, so we include that
+				"[[[.CdnPrefix]]]", cdn, -1))
 	}
 
 	// Determine content type

@@ -1,20 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { MockComponents } from 'ng-mocks';
 import { AppComponent } from './app.component';
-import { ToastComponent } from '../toast/toast.component';
-import { NavbarComponent } from '../navbar/navbar.component';
-import { FooterComponent } from '../footer/footer.component';
+import { provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration } from '../_utils/_mocks.spec';
+import { LANGUAGE } from '../../environments/languages';
 
 describe('AppComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    AppComponent, MockComponents(NavbarComponent, ToastComponent, FooterComponent),
-                ],
-            })
+            imports: [
+                RouterModule.forRoot([]),
+                AppComponent,
+            ],
+            providers: [
+                provideMockConfiguration(),
+                provideMockApiGeneralService(),
+                provideMockAuthService(),
+                {provide: LANGUAGE, useValue: 'en'},
+            ],
+        })
             .compileComponents();
     });
 

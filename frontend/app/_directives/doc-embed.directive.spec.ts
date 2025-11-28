@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DocEmbedDirective } from './doc-embed.directive';
-import { mockConfigService } from '../_utils/_mocks.spec';
+import { provideMockConfigService } from '../_utils/_mocks.spec';
 
 @Component({
     template: '<div appDocEmbed="https://page.url/test"><p>Content <span>Subcontent</span></p></div>',
@@ -26,7 +26,7 @@ describe('DocEmbedDirective', () => {
                 providers: [
                     provideHttpClient(),
                     provideHttpClientTesting(),
-                    mockConfigService(),
+                    provideMockConfigService(),
                 ],
             })
         .createComponent(TestComponent);

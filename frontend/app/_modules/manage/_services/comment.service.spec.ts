@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
 import { CommentService } from './comment.service';
-import { ApiGeneralService } from '../../../../generated-api';
-import { mockDomainSelector } from '../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
 
 describe('CommentService', () => {
 
@@ -11,8 +9,8 @@ describe('CommentService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
-                MockProvider(ApiGeneralService),
-                mockDomainSelector(),
+                provideMockApiGeneralService(),
+                provideMockDomainSelectorService(),
             ],
         });
         service = TestBed.inject(CommentService);

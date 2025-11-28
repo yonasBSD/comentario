@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponents, MockProvider } from 'ng-mocks';
 import { CommentManagerComponent } from './comment-manager.component';
-import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
-import { CommentListComponent } from '../comment-list/comment-list.component';
-import { CommentService } from '../../../_services/comment.service';
+import { provideMockApiGeneralService, provideMockCommentService, provideMockConfigService, provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
 
 describe('CommentManagerComponent', () => {
 
@@ -12,8 +9,13 @@ describe('CommentManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [CommentManagerComponent, MockComponents(DomainBadgeComponent, CommentListComponent)],
-                providers: [MockProvider(CommentService)],
+                imports: [CommentManagerComponent],
+                providers: [
+                    provideMockApiGeneralService(),
+                    provideMockCommentService(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
+                ],
             })
             .compileComponents();
         fixture = TestBed.createComponent(CommentManagerComponent);

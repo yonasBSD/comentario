@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { MockProvider } from 'ng-mocks';
 import { DialogService } from './dialog.service';
+import { provideMockNgbModal } from '../../../_utils/_mocks.spec';
 
 describe('DialogService', () => {
     let service: DialogService;
@@ -9,7 +8,7 @@ describe('DialogService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
-                MockProvider(NgbModal),
+                provideMockNgbModal(),
             ],
         });
         service = TestBed.inject(DialogService);

@@ -3,7 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DomainInstallComponent } from './domain-install.component';
-import { mockConfigService, MockHighlightDirective, mockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
+import { provideMockConfigService, MockHighlightDirective, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainInstallComponent', () => {
 
@@ -20,8 +20,8 @@ describe('DomainInstallComponent', () => {
                     MockHighlightDirective,
                 ],
                 providers: [
-                    mockHighlightLoaderStub(),
-                    mockConfigService(),
+                    provideMockHighlightLoaderStub(),
+                    provideMockConfigService(),
                 ],
             })
             .compileComponents();

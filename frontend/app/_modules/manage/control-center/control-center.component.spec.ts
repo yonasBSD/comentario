@@ -1,14 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { of } from 'rxjs';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockComponents, MockDirective, MockProvider } from 'ng-mocks';
 import { ControlCenterComponent } from './control-center.component';
-import { ConfirmDirective } from '../../tools/_directives/confirm.directive';
-import { CommentService } from '../_services/comment.service';
-import { UserAvatarComponent } from '../../tools/user-avatar/user-avatar.component';
-import { mockConfigService, mockDomainSelector } from '../../../_utils/_mocks.spec';
-import { AuthService } from '../../../_services/auth.service';
+import { provideMockApiGeneralService, provideMockAuthService, provideMockCommentService, provideMockConfigService, provideMockConfiguration, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
 
 describe('ControlCenterComponent', () => {
 
@@ -21,14 +15,14 @@ describe('ControlCenterComponent', () => {
                     RouterModule.forRoot([]),
                     FontAwesomeTestingModule,
                     ControlCenterComponent,
-                    MockDirective(ConfirmDirective),
-                    MockComponents(UserAvatarComponent),
                 ],
                 providers: [
-                    mockDomainSelector(),
-                    mockConfigService(),
-                    MockProvider(AuthService),
-                    MockProvider(CommentService, {countPending: of(0)}),
+                    provideMockConfiguration(),
+                    provideMockApiGeneralService(),
+                    provideMockDomainSelectorService(),
+                    provideMockConfigService(),
+                    provideMockAuthService(),
+                    provideMockCommentService(),
                 ],
             })
             .compileComponents();

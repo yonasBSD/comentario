@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ViewFilterSortService } from './view-filter-sort.service';
-import { mockLocalSettingService } from '../_utils/_mocks.spec';
+import { provideMockLocalSettingService } from '../_utils/_mocks.spec';
 
 describe('ViewFilterSortService', () => {
 
@@ -9,7 +9,7 @@ describe('ViewFilterSortService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
-                mockLocalSettingService(),
+                provideMockLocalSettingService(),
             ],
         });
         service = TestBed.inject(ViewFilterSortService);

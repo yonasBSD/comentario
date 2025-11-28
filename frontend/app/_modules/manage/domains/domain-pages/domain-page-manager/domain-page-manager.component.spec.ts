@@ -1,11 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
-import { MockProvider } from 'ng-mocks';
 import { DomainPageManagerComponent } from './domain-page-manager.component';
-import { ApiGeneralService } from '../../../../../../generated-api';
-import { mockConfigService, mockDomainSelector, mockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainPageManagerComponent', () => {
 
@@ -20,10 +17,10 @@ describe('DomainPageManagerComponent', () => {
                     DomainPageManagerComponent,
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService, {domainPageList: () => of({pages: []} as any)}),
-                    mockViewFilterSortService(),
-                    mockConfigService(),
-                    mockDomainSelector(),
+                    provideMockApiGeneralService(),
+                    provideMockViewFilterSortService(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

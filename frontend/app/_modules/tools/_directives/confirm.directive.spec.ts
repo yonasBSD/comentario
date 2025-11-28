@@ -4,9 +4,9 @@ import { By } from '@angular/platform-browser';
 import { Component, DebugElement, signal, TemplateRef } from '@angular/core';
 import { noop } from 'rxjs';
 import { faExclamationTriangle, faKey, IconDefinition } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { MockProvider } from 'ng-mocks';
+import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { provideMockNgbModal } from '../../../_utils/_mocks.spec';
 
 @Component({
     template: `
@@ -53,7 +53,9 @@ describe('ConfirmDirective', () => {
         opened = false;
         fixture = TestBed.configureTestingModule({
                 imports: [ConfirmDirective, TestComponent],
-                providers: [MockProvider(NgbModal, {open: getModalRef})],
+                providers: [
+                    provideMockNgbModal(getModalRef),
+                ],
             })
             .createComponent(TestComponent);
         fixture.detectChanges();

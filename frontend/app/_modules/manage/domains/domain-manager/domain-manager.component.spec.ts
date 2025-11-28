@@ -1,12 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockProvider } from 'ng-mocks';
 import { DomainManagerComponent } from './domain-manager.component';
-import { ApiGeneralService } from '../../../../../generated-api';
-import { mockConfigService, mockDomainSelector, mockViewFilterSortService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainManagerComponent', () => {
 
@@ -22,10 +19,10 @@ describe('DomainManagerComponent', () => {
                     DomainManagerComponent,
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService, {domainList: () => of({domains: []} as any)}),
-                    mockViewFilterSortService(),
-                    mockConfigService(),
-                    mockDomainSelector(),
+                    provideMockApiGeneralService(),
+                    provideMockViewFilterSortService(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

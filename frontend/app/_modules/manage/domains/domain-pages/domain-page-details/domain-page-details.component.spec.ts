@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainPageDetailsComponent } from './domain-page-details.component';
-import { mockDomainSelector } from '../../../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainPageDetailsComponent', () => {
 
@@ -11,7 +11,7 @@ describe('DomainPageDetailsComponent', () => {
         await TestBed.configureTestingModule({
                 imports: [DomainPageDetailsComponent],
                 providers: [
-                    mockDomainSelector(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

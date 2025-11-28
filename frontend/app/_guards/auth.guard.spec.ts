@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { MockProviders } from 'ng-mocks';
+import { provideMockAuthService, provideMockPrincipalService } from '../_utils/_mocks.spec';
 import { AuthGuard } from './auth.guard';
-import { AuthService } from '../_services/auth.service';
-import { PrincipalService } from '../_services/principal.service';
 
 describe('AuthGuard', () => {
 
@@ -12,7 +10,10 @@ describe('AuthGuard', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [RouterModule.forRoot([])],
-            providers: [MockProviders(AuthService, PrincipalService)],
+            providers: [
+                provideMockAuthService(),
+                provideMockPrincipalService(),
+            ],
         });
         guard = TestBed.inject(AuthGuard);
     });

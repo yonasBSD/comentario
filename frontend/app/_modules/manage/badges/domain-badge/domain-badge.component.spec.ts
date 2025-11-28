@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainBadgeComponent } from './domain-badge.component';
-import { mockDomainSelector } from '../../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainBadgeComponent', () => {
 
@@ -11,7 +11,7 @@ describe('DomainBadgeComponent', () => {
         await TestBed.configureTestingModule({
                 imports: [DomainBadgeComponent],
                 providers: [
-                    mockDomainSelector(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

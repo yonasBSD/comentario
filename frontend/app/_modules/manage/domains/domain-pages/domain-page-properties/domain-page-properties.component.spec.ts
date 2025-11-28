@@ -1,11 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { MockComponents, MockProvider } from 'ng-mocks';
 import { DomainPagePropertiesComponent } from './domain-page-properties.component';
-import { ApiGeneralService } from '../../../../../../generated-api';
-import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
-import { mockDomainSelector } from '../../../../../_utils/_mocks.spec';
-import { DomainRssLinkComponent } from '../../domain-rss-link/domain-rss-link.component';
+import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainPagePropertiesComponent', () => {
 
@@ -17,11 +13,10 @@ describe('DomainPagePropertiesComponent', () => {
                 imports: [
                     RouterModule.forRoot([]),
                     DomainPagePropertiesComponent,
-                    MockComponents(NoDataComponent, DomainRssLinkComponent),
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    mockDomainSelector(),
+                    provideMockApiGeneralService(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

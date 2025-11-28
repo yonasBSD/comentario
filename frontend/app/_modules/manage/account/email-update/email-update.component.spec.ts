@@ -1,10 +1,8 @@
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
 import { EmailUpdateComponent } from './email-update.component';
-import { ApiGeneralService } from '../../../../../generated-api';
-import { AuthService } from '../../../../_services/auth.service';
+import { provideMockApiGeneralService, provideMockAuthService } from '../../../../_utils/_mocks.spec';
 
 describe('EmailUpdateComponent', () => {
 
@@ -19,8 +17,8 @@ describe('EmailUpdateComponent', () => {
                     EmailUpdateComponent,
                 ],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    MockProvider(AuthService),
+                    provideMockApiGeneralService(),
+                    provideMockAuthService(),
                 ],
             })
             .compileComponents();

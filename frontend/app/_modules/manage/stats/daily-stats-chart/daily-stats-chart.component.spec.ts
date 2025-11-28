@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponents } from 'ng-mocks';
 import { DailyStatsChartComponent } from './daily-stats-chart.component';
-import { MetricCardComponent } from '../../dashboard/metric-card/metric-card.component';
 
 describe('DailyStatsChartComponent', () => {
 
@@ -10,7 +8,7 @@ describe('DailyStatsChartComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DailyStatsChartComponent, MockComponents(MetricCardComponent)],
+                imports: [DailyStatsChartComponent],
             })
             .compileComponents();
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DomainRssLinkComponent } from './domain-rss-link.component';
-import { mockConfigService, mockDomainSelector } from '../../../../_utils/_mocks.spec';
+import { provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainRssLinkComponent', () => {
 
@@ -15,8 +15,8 @@ describe('DomainRssLinkComponent', () => {
                     DomainRssLinkComponent,
                 ],
                 providers: [
-                    mockConfigService(),
-                    mockDomainSelector(),
+                    provideMockConfigService(),
+                    provideMockDomainSelectorService(),
                 ],
             })
             .compileComponents();

@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockProvider } from 'ng-mocks';
 import { InfoIconComponent } from './info-icon.component';
-import { DocsService } from '../../../_services/docs.service';
+import { provideMockDocsService } from '../../../_utils/_mocks.spec';
 
 describe('InfoIconComponent', () => {
 
@@ -14,7 +13,7 @@ describe('InfoIconComponent', () => {
         await TestBed.configureTestingModule({
                 imports: [NgbTooltipModule, FontAwesomeTestingModule, InfoIconComponent],
                 providers: [
-                    MockProvider(DocsService),
+                    provideMockDocsService(),
                 ],
             })
             .compileComponents();

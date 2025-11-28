@@ -1,11 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MockProvider } from 'ng-mocks';
 import { ConfigEditComponent } from './config-edit.component';
-import { ApiGeneralService } from '../../../../../generated-api';
-import { ToastService } from '../../../../_services/toast.service';
-import { mockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockToastService } from '../../../../_utils/_mocks.spec';
 
 describe('ConfigEditComponent', () => {
 
@@ -16,9 +13,9 @@ describe('ConfigEditComponent', () => {
         await TestBed.configureTestingModule({
                 imports: [RouterModule.forRoot([]), ReactiveFormsModule, ConfigEditComponent],
                 providers: [
-                    MockProvider(ApiGeneralService),
-                    MockProvider(ToastService),
-                    mockConfigService(),
+                    provideMockApiGeneralService(),
+                    provideMockToastService(),
+                    provideMockConfigService(),
                 ],
             })
             .compileComponents();

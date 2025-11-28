@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
-import { MockComponents } from 'ng-mocks';
 import { DomainEditModerationComponent } from './domain-edit-moderation.component';
-import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
 
 describe('DomainEditModerationComponent', () => {
 
@@ -16,7 +14,7 @@ describe('DomainEditModerationComponent', () => {
                     FontAwesomeTestingModule,
                     ReactiveFormsModule,
                     DomainEditModerationComponent,
-                    MockComponents(InfoIconComponent)],
+                ],
             })
             .compileComponents();
 

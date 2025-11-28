@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponents } from 'ng-mocks';
 import { ListFooterComponent } from './list-footer.component';
-import { NoDataComponent } from '../no-data/no-data.component';
 
 describe('ListFooterComponent', () => {
 
@@ -10,7 +8,7 @@ describe('ListFooterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ListFooterComponent, MockComponents(NoDataComponent)],
+                imports: [ListFooterComponent],
             })
             .compileComponents();
         fixture = TestBed.createComponent(ListFooterComponent);

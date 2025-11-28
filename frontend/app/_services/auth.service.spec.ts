@@ -2,16 +2,16 @@
 
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
-import { MockProvider } from 'ng-mocks';
 import { AuthService } from './auth.service';
-import { ApiGeneralService, Configuration, Principal } from '../../generated-api';
+import { ApiGeneralService, Principal } from '../../generated-api';
 import { PrincipalService } from './principal.service';
+import { provideMockApiGeneralService, provideMockConfiguration, provideMockPrincipalService } from '../_utils/_mocks.spec';
 
 describe('AuthService', () => {
 
     let service: AuthService;
-    let api: ApiGeneralService;
-    let principalSvc: PrincipalService;
+    let api: jasmine.SpyObj<ApiGeneralService>;
+    let principalSvc: jasmine.SpyObj<PrincipalService>;
     let principalResponse: Observable<Principal | undefined>;
     let principals: (Principal | undefined)[];
 
@@ -26,15 +26,15 @@ describe('AuthService', () => {
         principals = [];
         TestBed.configureTestingModule({
             providers: [
-                MockProvider(ApiGeneralService),
-                MockProvider(PrincipalService),
-                MockProvider(Configuration),
+                provideMockApiGeneralService(),
+                provideMockPrincipalService(),
+                provideMockConfiguration(),
             ],
         });
-        api = TestBed.inject(ApiGeneralService);
-        principalSvc = TestBed.inject(PrincipalService);
-        spyOn(api, 'curUserGet').and.callFake(() => principalResponse as Observable<any>);
-        spyOn(principalSvc, 'setPrincipal').and.callFake(p => principals.push(p));
+        api = TestBed.inject(ApiGeneralService) as jasmine.SpyObj<any>;
+        principalSvc = TestBed.inject(PrincipalService) as jasmine.SpyObj<any>;
+        api.curUserGet.and.callFake(() => principalResponse as Observable<any>);
+        principalSvc.setPrincipal.and.callFake(p => principals.push(p));
     });
 
     it('is created', () => {
@@ -99,7 +99,7 @@ describe('AuthService', () => {
         it('returns updated principal after successful login', (done) => {
             // Prepare
             principalResponse = of(principal1);
-            spyOn(api, 'authLogin').and.returnValue(of(principal2) as any);
+            api.authLogin.and.returnValue(of(principal2) as any);
 
             // Test
             service = TestBed.inject(AuthService);
@@ -118,7 +118,7 @@ describe('AuthService', () => {
         it('errors on failed login', (done) => {
             // Prepare
             principalResponse = of(principal1);
-            spyOn(api, 'authLogin').and.returnValue(throwError(() => 'Bad blood'));
+            api.authLogin.and.returnValue(throwError(() => 'Bad blood'));
 
             // Test
             service = TestBed.inject(AuthService);
@@ -140,7 +140,7 @@ describe('AuthService', () => {
         it('logs user out', (done) => {
             // Prepare
             principalResponse = of(principal1);
-            spyOn(api, 'authLogout').and.returnValue(of(undefined) as any);
+            api.authLogout.and.returnValue(of(undefined) as any);
 
             // Test
             service = TestBed.inject(AuthService);
@@ -156,7 +156,7 @@ describe('AuthService', () => {
         it('errors on failed logout', (done) => {
             // Prepare
             principalResponse = of(principal1);
-            spyOn(api, 'authLogout').and.returnValue(throwError(() => 'ouch!'));
+            api.authLogout.and.returnValue(throwError(() => 'ouch!'));
 
             // Test
             service = TestBed.inject(AuthService);

@@ -532,7 +532,7 @@ Cypress.Commands.add(
     'verifyPasswordInputValidation',
     {prevSubject: 'element'},
     (element: JQueryWithSelector, options?: {required?: boolean, strong?: boolean}) => {
-        const el = cy.wrap(element).clear();
+        const el = cy.wrap(element).type('x').clear();
 
         // Check required
         if (options?.required) {

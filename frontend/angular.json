@@ -27,7 +27,7 @@
                             "browser": ""
                         },
                         "index": "./index.html",
-                        "baseHref": "[[[.OriginPath]]]",
+                        "baseHref": "/[[[.OriginPath]]]",
                         "polyfills": [
                             "zone.js"
                         ],

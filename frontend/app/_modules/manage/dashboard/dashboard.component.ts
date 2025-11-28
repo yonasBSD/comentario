@@ -56,7 +56,7 @@ export class DashboardComponent implements OnInit {
         // Fetch dynamic config
         this.configSvc.dynamicConfig
             .pipe(first())
-            .subscribe(dc => this.canAddDomain = !!dc.get(InstanceConfigItemKey.operationNewOwnerEnabled).val);
+            .subscribe(dc => this.canAddDomain = !!dc.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val);
 
         // Fetch the totals from the backend. Serialise data fetching to unburden the backend
         this.api.dashboardTotals()
