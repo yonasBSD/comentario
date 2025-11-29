@@ -1,8 +1,6 @@
-import { computed, Directive, ElementRef, inject, input, signal } from '@angular/core';
-import { AbstractControl } from '@angular/forms';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs/operators';
-import { EMPTY } from 'rxjs';
+import { computed, Directive, effect, ElementRef, inject, input, OnDestroy, signal } from '@angular/core';
+import { AbstractControl, FormControlStatus, StatusChangeEvent, TouchedChangeEvent } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 /**
  * Directive that "converts" Angular validation classes (ng-valid, ng-invalid) to Bootstrap validation classes
@@ -15,45 +13,75 @@ import { EMPTY } from 'rxjs';
         '[class.is-invalid]': 'stateInvalid()',
     },
 })
-export class ValidatableDirective {
+export class ValidatableDirective implements OnDestroy {
 
-    private readonly el = inject(ElementRef);
+    /** Signal reflecting the host's classes. */
     private readonly classes = signal<string[]>([]);
 
     /** Observer monitoring changes in the host's class list. */
-    private readonly observer = new MutationObserver(() => this.classes.set(Array.from(this.el.nativeElement.classList)));
+    private readonly observer = new MutationObserver(mm =>
+        mm.forEach(m => this.classes.set(Array.from((m.target as HTMLElement).classList))));
+
+    /** Signal reflecting the validityFrom's touched state. */
+    private readonly vfTouched = signal<boolean | undefined>(undefined);
+
+    /** Signal reflecting the validityFrom's validity state. */
+    private readonly vfStatus = signal<FormControlStatus | undefined>(undefined);
 
     /**
-     * Reference control or directive to take the validity state from. It has to provide properties `valid` and/or
-     * `invalid`, which will then translate to classes `is-valid` and `is-invalid`, respectively.
-     *
-     * If not provided, the directive will use classes `ng-valid`/`ng-invalid` on the host element.
+     * Reference control to take the validity state from, which is taken from the the `events` observable. If not
+     * provided, the directive will use classes `ng-valid`/`ng-invalid` on the host element.
      */
     readonly validityFrom = input<AbstractControl | null>();
 
     /** Whether to apply validity classes only when the control is touched. */
     readonly validateUntouched = input(false);
 
-    /** Signal that's triggered whenever the linked control changes status. */
-    readonly controlStatus = toSignal(toObservable(this.validityFrom).pipe(switchMap(c => c?.statusChanges || EMPTY)));
-
     /** Whether the control state is to be taken into account at all. */
     readonly shouldValidate = computed<boolean>(() =>
-        this.validateUntouched() || this.validityFrom()?.touched || this.classes().includes('ng-touched'));
+        this.validateUntouched() || this.vfTouched() || this.classes().includes('ng-touched'));
 
     /**
      * Whether the control is in the valid state.
      */
     readonly stateValid = computed<boolean>(() =>
-        this.shouldValidate() && (this.controlStatus() === 'VALID' || this.classes().includes('ng-valid')));
+        this.shouldValidate() && (this.vfStatus() === 'VALID' || this.classes().includes('ng-valid')));
 
     /**
      * Whether the control is in the invalid state.
      */
     readonly stateInvalid = computed<boolean>(() =>
-        this.shouldValidate() && (this.controlStatus() === 'INVALID' || this.classes().includes('ng-invalid')));
+        this.shouldValidate() && (this.vfStatus() === 'INVALID' || this.classes().includes('ng-invalid')));
+
+    private vfSub?: Subscription;
 
     constructor() {
-        this.observer.observe(this.el.nativeElement, {attributes: true, attributeFilter: ['class']});
+        // Start the observer
+        this.observer.observe(inject(ElementRef).nativeElement, {attributes: true, attributeFilter: ['class']});
+        effect(() => {
+            // If there's a reference control
+            const c = this.validityFrom();
+            if (c) {
+                // (Re)subscribe to its events
+                this.vfSub?.unsubscribe();
+                this.vfSub = c.events.subscribe(evt => {
+                    // Update the control state signal depending on the event
+                    if (evt instanceof StatusChangeEvent) {
+                        this.vfStatus.set(evt.status);
+                    } else if (evt instanceof TouchedChangeEvent) {
+                        this.vfTouched.set(evt.touched);
+                    }
+                });
+            }
+
+            // Initialise or remove the related values
+            this.vfStatus.set(c?.status);
+            this.vfTouched.set(c?.touched);
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.vfSub?.unsubscribe();
+        this.observer.disconnect();
     }
 }

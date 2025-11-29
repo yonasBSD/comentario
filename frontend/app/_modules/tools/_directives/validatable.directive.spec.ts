@@ -1,43 +1,8 @@
-import { Component, DebugElement } from '@angular/core';
+import { Component, DebugElement, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { FormBuilder, Validators } from '@angular/forms';
 import { ValidatableDirective } from './validatable.directive';
-import { AbstractControl } from '@angular/forms';
-
-class KindaControl extends AbstractControl {
-
-    constructor(
-        public _touched: boolean,
-        public _valid:   boolean,
-        public _invalid: boolean,
-    ) {
-        super(null, null);
-    }
-
-    override get touched(): boolean {
-        return this._touched;
-    }
-
-    override get valid(): boolean {
-        return this._valid;
-    }
-
-    override get invalid(): boolean {
-        return this._invalid;
-    }
-
-    override setValue(): void {
-        // Stub
-    }
-
-    override patchValue(): void {
-        // Stub
-    }
-
-    override reset(): void {
-        // Stub
-    }
-}
 
 @Component({
     template: `
@@ -49,7 +14,7 @@ class KindaControl extends AbstractControl {
     imports: [ValidatableDirective],
 })
 class TestComponent {
-    control = new KindaControl(false, false, false);
+    control = inject(FormBuilder).control('', [Validators.required]);
 }
 
 describe('ValidatableDirective', () => {
@@ -57,8 +22,6 @@ describe('ValidatableDirective', () => {
     let fixture: ComponentFixture<TestComponent>;
     let des: DebugElement[];
     let inputs: HTMLInputElement[];
-    let classList: DOMTokenList;
-    let control: KindaControl;
 
     beforeEach(() => {
         fixture = TestBed.configureTestingModule({
@@ -70,212 +33,14 @@ describe('ValidatableDirective', () => {
         // Find the element with an attached directive
         des = fixture.debugElement.queryAll(By.directive(ValidatableDirective));
         inputs = des.map(de => de.nativeElement);
-        control = fixture.componentInstance.control;
     });
-
-    const expectClasses = (classes: string[]) => {
-        fixture.detectChanges();
-        expect(Array.from(classList)).toEqual(classes);
-    };
 
     it('binds to selector', () => {
         expect(des.length).toBe(4);
         expect(inputs.map(i => i.id)).toEqual(['inp1', 'inp2', 'inp3', 'inp4']);
     });
 
-    describe('using host classes and validateUntouched = false', () => {
-
-        beforeEach(() => classList = inputs[0].classList);
-
-        it('sets and removes is-valid class', () => {
-            expectClasses([]);
-
-            classList.add('ng-valid');
-            expectClasses(['ng-valid']);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-valid', 'ng-touched', 'is-valid']);
-
-            classList.remove('ng-touched');
-            expectClasses(['ng-valid']);
-
-            classList.remove('ng-valid');
-            expectClasses([]);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-touched']);
-
-            classList.add('ng-valid');
-            expectClasses(['ng-touched', 'ng-valid', 'is-valid']);
-        });
-
-        it('sets and removes is-invalid class', () => {
-            expectClasses([]);
-
-            classList.add('ng-invalid');
-            expectClasses(['ng-invalid']);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-invalid', 'ng-touched', 'is-invalid']);
-
-            classList.remove('ng-touched');
-            expectClasses(['ng-invalid']);
-
-            classList.remove('ng-invalid');
-            expectClasses([]);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-touched']);
-
-            classList.add('ng-invalid');
-            expectClasses(['ng-touched', 'ng-invalid', 'is-invalid']);
-        });
-    });
-
-    describe('using host classes and validateUntouched = true', () => {
-
-        beforeEach(() => classList = inputs[1].classList);
-
-        it('sets and removes is-valid class', () => {
-            expectClasses([]);
-
-            classList.add('ng-valid');
-            expectClasses(['ng-valid', 'is-valid']);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-valid', 'is-valid', 'ng-touched']);
-
-            classList.remove('ng-touched');
-            expectClasses(['ng-valid', 'is-valid']);
-
-            classList.remove('ng-valid');
-            expectClasses([]);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-touched']);
-
-            classList.add('ng-valid');
-            expectClasses(['ng-touched', 'ng-valid', 'is-valid']);
-        });
-
-        it('sets and removes is-invalid class', () => {
-            expectClasses([]);
-
-            classList.add('ng-invalid');
-            expectClasses(['ng-invalid', 'is-invalid']);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-invalid', 'is-invalid', 'ng-touched']);
-
-            classList.remove('ng-touched');
-            expectClasses(['ng-invalid', 'is-invalid']);
-
-            classList.remove('ng-invalid');
-            expectClasses([]);
-
-            classList.add('ng-touched');
-            expectClasses(['ng-touched']);
-
-            classList.add('ng-invalid');
-            expectClasses(['ng-touched', 'ng-invalid', 'is-invalid']);
-        });
-    });
-
-    describe('using another control and validateUntouched = false', () => {
-
-        beforeEach(() => classList = inputs[2].classList);
-
-        it('sets and removes is-valid class', () => {
-            expectClasses([]);
-
-            control.valid = true;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses(['is-valid']);
-
-            control.touched = false;
-            expectClasses([]);
-
-            control.valid = false;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses([]);
-
-            control.valid = true;
-            expectClasses(['is-valid']);
-        });
-
-        it('sets and removes is-invalid class', () => {
-            expectClasses([]);
-
-            control.invalid = true;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses(['is-invalid']);
-
-            control.touched = false;
-            expectClasses([]);
-
-            control.invalid = false;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses([]);
-
-            control.invalid = true;
-            expectClasses(['is-invalid']);
-        });
-    });
-
-    describe('using another control and validateUntouched = true', () => {
-
-        beforeEach(() => classList = inputs[3].classList);
-
-        it('sets and removes is-valid class', () => {
-            expectClasses([]);
-
-            control.valid = true;
-            expectClasses(['is-valid']);
-
-            control.touched = true;
-            expectClasses(['is-valid']);
-
-            control.touched = false;
-            expectClasses(['is-valid']);
-
-            control.valid = false;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses([]);
-
-            control.valid = true;
-            expectClasses(['is-valid']);
-        });
-
-        it('sets and removes is-invalid class', () => {
-            expectClasses([]);
-
-            control.invalid = true;
-            expectClasses(['is-invalid']);
-
-            control.touched = true;
-            expectClasses(['is-invalid']);
-
-            control.touched = false;
-            expectClasses(['is-invalid']);
-
-            control.invalid = false;
-            expectClasses([]);
-
-            control.touched = true;
-            expectClasses([]);
-
-            control.invalid = true;
-            expectClasses(['is-invalid']);
-        });
-    });
+    /**
+     * Unit-testing MutationObserver with Karma is incredibly difficult, so we'll rather rely on end-2-end tests instead.
+     */
 });

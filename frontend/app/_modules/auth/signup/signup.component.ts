@@ -56,7 +56,7 @@ export class SignupComponent {
     constructor() {
         this.cfgSvc.dynamicConfig
             .pipe(first())
-            .subscribe(dc => this.signupAllowed = dc.get(InstanceConfigItemKey.authSignupEnabled).val as boolean);
+            .subscribe(dc => this.signupAllowed = dc.get(InstanceConfigItemKey.authSignupEnabled)?.val as boolean);
     }
 
     submit(): void {
