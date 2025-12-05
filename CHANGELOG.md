@@ -1,5 +1,51 @@
 # Comentario changelog
 
+## v3.15.0 Iveagh
+
+In this release we added support for YAML (file-based) Comentario configuration, domain override and aliasing, `Origin` header enforcement, persisted comment drafts.
+
+### Changes
+
+* `domain-id` attribute and origin enforcement (#109, #204) - 9ee40197, e7462d8c, 6c71653a, 6d5a41b2, 3c9dfe0a, cda5f99d, 6592f328
+* implement avatar data export and import (#188) - 38047874, 29d2cddd
+* YAML-based configuration, including dynamic config default overrides (reimplements !23) - 73cf8040, 56cfe766, d499a391, 2000c0ed
+* Embed: comment count widget: translate nonexistent path into 0 comments (#202) - a3e3bf40
+* Embed: fix rendering users with empty name (#183) - b69f079b
+* Embed: store comment draft (#169) - 77a1375d
+* Admin UI: refactor list views: filtering, sorting, pagination - bfd24f08
+* Admin UI: refactor to use more signals - cd33c71c
+* Admin UI: replace deprecated animations with animate.* - b15a9fd4
+* Admin UI: sidebar: fix screenreader class ("Domain" was visible) - 7380d558
+* Admin UI: tidy up nav/footer links - 6c422dde
+* Admin UI: minor fixes - 374cb74e
+* Backend: add `--max-import-file-size` CLI parameter (#186) - d678f74d
+* Backend: domain export: sort comments, pages by ID - 5bcccfe4, 49478818
+* Backend: fix "Concurrent map writes error in embed_i18n.go" (#198) - d79035b4
+* Backend: fix remaining services requiring transaction - 1cbe8352
+* Backend: fix stale transaction in PageService.insertPageView() - 9abced81 
+* Backend: get rid of "generic error" endpoints - 65aec73d
+* Backend: implement background avatar fetching (#185, obsoletes !22) - 9a7ea1c2
+* Backend: logging improvements - 991ebfba
+* Backend: refactor config; embed migrations/templates - 07c9b0b5, 6d8b8ce9
+* Backend: refactor error handling - 90773f97
+* Backend: sqlite3: make all operations transactionless due to lacking writeable tx support - 34336637
+* Backend: XSRF handler: fix potential nil deref - 4086e326
+* Helm: use ConfigMap instead of env. vars - 6d8b8ce9
+* Docs: add Cloudron, Railway links (#63) - 93f4d459
+* Docs: add mention that sqlite isn't transactional - 759e2ca9
+* Docs: add OIDC examples page + Discord config (#180) - 08be995a
+* Docs: format CLI options as definition list - beda0132
+* Docs: i18n: mention the need for language key ordering (!25) - a1e28a9e
+* Docs: remove obsolete SQLite3 warning (#201) - 625a8105, 429b0378
+* Docs: update links to Angular - 4db1bef0
+* I18n: add Korean translation - ad0aacdf
+* Plugin subsystem updates - 9abced81, 65dcd269, c464c038, 1472b47c, 9edf6db9, 6baf9e70, 4f493bb2
+* CI: build static executable with `CGO_ENABLED=1` (#201) - 2b553f85, 9dcb37a6
+* Code: migrate to Go 1.25.5, Angular 21, bump deps - 4abffe7c, 9e10e522, 415a7432, 0ab86817, e6b50544, 9e2f3c9d, 734157ba, be3c1dd3, 53988ea7, 8161c776, 0229a898, a64c9b7a, 0c17e67b, 7a9d2c04, c3065eaa, 7728b072, a4216d36, 041f2957, fe13023a
+* Code: migrate build to Yarn Berry - 63a8cfbc
+* DB: add missing primary keys on `cm_domains_idps`, `cm_domains_extensions` (#179) - 36ca6973
+* Docker: fix default static path value - 982a5210
+
 ## v3.14.0 Hamiltonsbawn
 
 This version introduces database transaction support, which ensures DB integrity after each operation, domain page delete and merge functions, persisted sort settings in lists, configurable statistics retention period, and numerous UI improvements.
