@@ -32,7 +32,7 @@ export class ResetPasswordComponent implements OnDestroy {
 
     constructor() {
         // Set the auth token in the API config to be used for the password change
-        this.apiConfig.credentials.token = this.router.getCurrentNavigation()?.extras?.state?.token;
+        this.apiConfig.credentials.token = this.router.currentNavigation()?.extras?.state?.token;
     }
 
     ngOnDestroy(): void {

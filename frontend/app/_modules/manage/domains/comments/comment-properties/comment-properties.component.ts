@@ -1,4 +1,4 @@
-import { Component, effect, input, OnInit, inject } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BehaviorSubject, EMPTY, from, switchMap } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -43,13 +43,15 @@ import { DialogService } from '../../../_services/dialog.service';
         NoDataComponent,
     ],
 })
-export class CommentPropertiesComponent implements OnInit {
+export class CommentPropertiesComponent {
 
-    private readonly route             = inject(ActivatedRoute);
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
     private readonly dialogService     = inject(DialogService);
     private readonly commentService    = inject(CommentService);
+
+    /** Optional action extracted from query param. */
+    private action = inject(ActivatedRoute).snapshot.queryParamMap.get('action') ?? undefined;
 
     /** ID of the comment to load properties for. */
     readonly id = input<string>();
@@ -87,9 +89,6 @@ export class CommentPropertiesComponent implements OnInit {
     /** Domain/user metadata. */
     domainMeta?: DomainMeta;
 
-    /** Optional action extracted from query param. */
-    action?: string;
-
     readonly Paths = Paths;
     readonly AnonymousUser = AnonymousUser;
 
@@ -107,11 +106,6 @@ export class CommentPropertiesComponent implements OnInit {
     constructor() {
         // Load the comment properties initially, and reload on changes
         effect(() => this.reload());
-    }
-
-    ngOnInit(): void {
-        // Check of there's an action passed in
-        this.action = this.route.snapshot.queryParamMap.get('action') ?? undefined;
     }
 
     delete() {

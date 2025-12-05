@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { IdentityProviderIconComponent } from './identity-provider-icon.component';
 
 describe('IdentityProviderIconComponent', () => {
@@ -9,7 +8,7 @@ describe('IdentityProviderIconComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, IdentityProviderIconComponent],
+                imports: [IdentityProviderIconComponent],
             })
             .compileComponents();
 

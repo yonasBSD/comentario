@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { ConfigManagerComponent } from './config-manager.component';
+import { provideMockActivatedRoute } from '../../../../_utils/_mocks.spec';
 
 describe('ConfigManagerComponent', () => {
 
@@ -10,7 +9,10 @@ describe('ConfigManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), NgbNavModule, ConfigManagerComponent],
+                imports: [ConfigManagerComponent],
+                providers: [
+                    provideMockActivatedRoute(),
+                ],
             })
             .compileComponents();
         fixture = TestBed.createComponent(ConfigManagerComponent);

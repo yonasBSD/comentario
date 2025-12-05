@@ -64,7 +64,10 @@ export class DomainEditComponent implements OnInit {
     private readonly domainEventSvc    = inject(DomainEventService);
 
     /** Whether the page is about creating a new instance (rather than editing an existing one). */
-    isNew = true;
+    readonly isNew = !!this.route.snapshot.data.new;
+
+    /** Whether the domain is being created from scratch (as opposed to being cloned from the current one). */
+    readonly isClean = !!this.route.snapshot.data.clean;
 
     /** Domain/user metadata. */
     domainMeta?: DomainMeta;
@@ -132,14 +135,12 @@ export class DomainEditComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.isNew = this.route.snapshot.data.new;
-
         // Init the form
         this.initForm()
             .pipe(
                 // If it isn't creating from scratch, fetch the domain data
                 switchMap(() =>
-                    this.route.snapshot.data.clean ?
+                    this.isClean ?
                         of(undefined) :
                         this.domainSelectorSvc.domainMeta(true).pipe(this.loading.processing(), first())),
                 // Process domain metadata

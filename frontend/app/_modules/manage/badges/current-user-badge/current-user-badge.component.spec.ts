@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { CurrentUserBadgeComponent } from './current-user-badge.component';
 import { provideMockPrincipalService } from '../../../../_utils/_mocks.spec';
 
@@ -10,7 +9,7 @@ describe('CurrentUserBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, CurrentUserBadgeComponent],
+                imports: [CurrentUserBadgeComponent],
                 providers: [
                     provideMockPrincipalService(),
                 ],

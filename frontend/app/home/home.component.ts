@@ -18,7 +18,7 @@ import { PrincipalService } from '../_services/principal.service';
 })
 export class HomeComponent {
 
-    private readonly route        = inject(ActivatedRoute);
+    private readonly routeParams  = inject(ActivatedRoute).snapshot.queryParamMap;
     private readonly router       = inject(Router);
     private readonly authSvc      = inject(AuthService);
     private readonly principalSvc = inject(PrincipalService);
@@ -46,7 +46,9 @@ export class HomeComponent {
             // Handle any startup parameters, once
             if (!this.paramsProcessed) {
                 this.paramsProcessed = true;
-                this.processParams();
+                Object.entries(this.paramHandlers)
+                    .find(([key, handler]) =>
+                        this.routeParams.has(key) && (handler(this.routeParams.get(key)!, this.routeParams) || true /* Stop on first match */));
             }
 
             // If no upcoming redirect and no embed either
@@ -55,15 +57,6 @@ export class HomeComponent {
                 this.router.navigate([auth ? Paths.manage.dashboard : Paths.auth.login]);
             }
         });
-    }
-
-    /**
-     * Processes parameters passed to the component.
-     */
-    private processParams() {
-        // Check if there's a specific parameter passed to the Home component
-        const params = this.route.snapshot.queryParamMap;
-        Object.entries(this.paramHandlers).find(([k, v]) => params.has(k) && (v(params.get(k)!, params) || true /* Stop on first match */));
     }
 
     /**

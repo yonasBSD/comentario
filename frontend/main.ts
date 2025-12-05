@@ -1,6 +1,6 @@
 /// <reference types="@angular/localize" />
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { inject, LOCALE_ID, provideAppInitializer, Provider, provideZoneChangeDetection } from '@angular/core';
+import { inject, provideAppInitializer, Provider, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { PlatformLocation } from '@angular/common';
@@ -10,7 +10,7 @@ import { environment } from './environments/environment';
 import { Configuration } from './generated-api';
 import { httpErrorHandlerInterceptor } from './app/_services/http-error-handler.interceptor';
 import { Utils } from './app/_utils/utils';
-import { LANGUAGE, provideLanguage } from './environments/languages';
+import { provideLanguage } from './environments/languages';
 import { ConfigService } from './app/_services/config.service';
 import { PluginService } from './app/_modules/plugin/_services/plugin.service';
 import { provideRouting } from './app/provide-routing';
@@ -45,7 +45,7 @@ bootstrapApplication(AppComponent, {
         }),
         // API configuration
         provideApiConfig(),
-        {provide: LANGUAGE, useFactory: provideLanguage, deps: [LOCALE_ID]},
+        provideLanguage(),
         // ng2-charts
         provideCharts(withDefaultRegisterables()),
         // Initialise the services

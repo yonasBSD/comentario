@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DynamicConfigComponent } from './dynamic-config.component';
-import { provideMockApiGeneralService, provideMockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService } from '../../../../_utils/_mocks.spec';
 
 describe('DynamicConfigComponent', () => {
 
@@ -11,10 +9,11 @@ describe('DynamicConfigComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), FontAwesomeTestingModule, DynamicConfigComponent],
+                imports: [DynamicConfigComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockConfigService(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

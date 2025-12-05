@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { ControlCenterComponent } from './control-center.component';
-import { provideMockApiGeneralService, provideMockAuthService, provideMockCommentService, provideMockConfigService, provideMockConfiguration, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockCommentService, provideMockConfigService, provideMockConfiguration, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
 
 describe('ControlCenterComponent', () => {
 
@@ -11,11 +9,7 @@ describe('ControlCenterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    FontAwesomeTestingModule,
-                    ControlCenterComponent,
-                ],
+                imports: [ControlCenterComponent],
                 providers: [
                     provideMockConfiguration(),
                     provideMockApiGeneralService(),
@@ -23,6 +17,7 @@ describe('ControlCenterComponent', () => {
                     provideMockConfigService(),
                     provideMockAuthService(),
                     provideMockCommentService(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

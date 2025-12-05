@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, NgControl } from '@angular/forms';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
+import { NgControl } from '@angular/forms';
 import { PasswordInputComponent } from './password-input.component';
 
 describe('PasswordInputComponent', () => {
@@ -9,7 +8,7 @@ describe('PasswordInputComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FormsModule, FontAwesomeTestingModule, PasswordInputComponent],
+                imports: [PasswordInputComponent],
                 providers: [
                     {provide: NgControl, useValue: {touched: false, valid: false, invalid: false}},
                 ],

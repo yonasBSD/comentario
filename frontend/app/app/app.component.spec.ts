@@ -1,22 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
-import { provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration } from '../_utils/_mocks.spec';
-import { LANGUAGE } from '../../environments/languages';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration } from '../_utils/_mocks.spec';
+import { provideLanguage } from '../../environments/languages';
 
 describe('AppComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                RouterModule.forRoot([]),
-                AppComponent,
-            ],
+            imports: [AppComponent],
             providers: [
                 provideMockConfiguration(),
                 provideMockApiGeneralService(),
                 provideMockAuthService(),
-                {provide: LANGUAGE, useValue: 'en'},
+                provideLanguage(),
+                provideMockActivatedRoute(),
             ],
         })
             .compileComponents();

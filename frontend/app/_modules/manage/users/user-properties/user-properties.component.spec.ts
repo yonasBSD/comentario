@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
 import { UserPropertiesComponent } from './user-properties.component';
 import { provideMockApiGeneralService, provideMockConfigService, provideMockPrincipalService, provideMockToastService } from '../../../../_utils/_mocks.spec';
 
@@ -10,10 +9,7 @@ describe('UserPropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    ReactiveFormsModule,
-                    UserPropertiesComponent,
-                ],
+                imports: [UserPropertiesComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockToastService(),

@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
 import { DomainPageManagerComponent } from './domain-page-manager.component';
 import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
 
@@ -11,11 +9,7 @@ describe('DomainPageManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    ReactiveFormsModule,
-                    DomainPageManagerComponent,
-                ],
+                imports: [DomainPageManagerComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockViewFilterSortService(),

@@ -24,7 +24,7 @@ describe('CopyTextDirective', () => {
 
     beforeEach(() => {
         fixture = TestBed.configureTestingModule({
-                imports: [NgbTooltipModule, CopyTextDirective, TestComponent],
+                imports: [CopyTextDirective, TestComponent],
             })
             .createComponent(TestComponent);
         fixture.detectChanges();

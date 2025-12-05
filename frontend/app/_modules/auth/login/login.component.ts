@@ -24,10 +24,11 @@ import { ValidatableDirective } from '../../tools/_directives/validatable.direct
 })
 export class LoginComponent implements OnInit {
 
-    private readonly route    = inject(ActivatedRoute);
     private readonly router   = inject(Router);
     private readonly authSvc  = inject(AuthService);
     private readonly toastSvc = inject(ToastService);
+
+    private readonly emailConfirmed = inject(ActivatedRoute).snapshot.queryParamMap.has('confirmed');
 
     submitting = new ProcessingStatus();
 
@@ -39,7 +40,7 @@ export class LoginComponent implements OnInit {
 
     ngOnInit(): void {
         // If there's the 'confirmed' parameter in the URL, display a toast
-        if (this.route.snapshot.queryParamMap.has('confirmed')) {
+        if (this.emailConfirmed) {
             this.toastSvc.success('email-confirmed');
         }
     }

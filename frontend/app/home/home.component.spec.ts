@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
 import { HomeComponent } from './home.component';
-import { provideMockAuthService, provideMockConfigService, provideMockPrincipalService } from '../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockAuthService, provideMockConfigService, provideMockPrincipalService } from '../_utils/_mocks.spec';
 
 describe('HomeComponent', () => {
 
@@ -10,10 +9,11 @@ describe('HomeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), HomeComponent],
+                imports: [HomeComponent],
                 providers: [
                     provideMockConfigService(),
                     provideMockAuthService(),
+                    provideMockActivatedRoute(),
                     provideMockPrincipalService(),
                 ],
             })

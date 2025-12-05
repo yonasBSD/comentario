@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StaticConfigComponent } from './static-config.component';
 import { provideMockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideLanguage } from '../../../../../environments/languages';
 
 describe('StaticConfigComponent', () => {
 
@@ -12,6 +13,7 @@ describe('StaticConfigComponent', () => {
                 imports: [StaticConfigComponent],
                 providers: [
                     provideMockConfigService(),
+                    provideLanguage(),
                 ],
             })
             .compileComponents();

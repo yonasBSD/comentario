@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { InfoBlockComponent } from './info-block.component';
 
 describe('InfoBlockComponent', () => {
@@ -9,7 +8,7 @@ describe('InfoBlockComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, InfoBlockComponent],
+                imports: [InfoBlockComponent],
             })
             .compileComponents();
         fixture = TestBed.createComponent(InfoBlockComponent);

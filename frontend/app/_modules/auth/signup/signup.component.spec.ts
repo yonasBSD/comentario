@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { SignupComponent } from './signup.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockToastService } from '../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService, provideMockToastService } from '../../../_utils/_mocks.spec';
 
 describe('SignupComponent', () => {
 
@@ -11,15 +9,12 @@ describe('SignupComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    FontAwesomeTestingModule,
-                    SignupComponent,
-                ],
+                imports: [SignupComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockToastService(),
                     provideMockConfigService(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

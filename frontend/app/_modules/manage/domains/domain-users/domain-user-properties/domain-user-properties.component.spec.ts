@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DomainUserPropertiesComponent } from './domain-user-properties.component';
 import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
 
@@ -10,10 +9,7 @@ describe('DomainUserPropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    FontAwesomeTestingModule,
-                    DomainUserPropertiesComponent,
-                ],
+                imports: [DomainUserPropertiesComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockDomainSelectorService(),

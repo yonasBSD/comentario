@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { CommentPropertiesComponent } from './comment-properties.component';
-import { MockHighlightDirective, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
+import { MockHighlightDirective, provideMockActivatedRoute, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
 
 describe('CommentPropertiesComponent', () => {
 
@@ -11,17 +9,13 @@ describe('CommentPropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    FontAwesomeTestingModule,
-                    CommentPropertiesComponent,
-                    MockHighlightDirective,
-                ],
+                imports: [CommentPropertiesComponent, MockHighlightDirective],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockDialogService(),
                     provideMockDomainSelectorService(),
                     provideMockHighlightLoaderStub(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

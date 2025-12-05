@@ -1,27 +1,17 @@
 import { DatetimePipe } from './datetime.pipe';
 import { TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
 import { FederatedLoginComponent } from '../../auth/federated-login/federated-login.component';
-import { LANGUAGE } from '../../../../environments/languages';
-import { Language } from '../../../_models/models';
+import { provideLanguage } from '../../../../environments/languages';
 
 describe('DatetimePipe', () => {
 
     let pipe: DatetimePipe;
 
     beforeEach(() => {
-        const lang: Language = {
-            nativeName: 'English',
-            code: 'en',
-            dateFormat: 'M/d/yyyy',
-            datetimeFormat: 'M/d/yyyy, h:mm a',
-            weight: 1,
-        };
-
         TestBed.configureTestingModule({
-            imports: [RouterModule.forRoot([]), FederatedLoginComponent],
+            imports: [FederatedLoginComponent],
             providers: [
-                {provide: LANGUAGE, useValue: lang},
+                provideLanguage()
             ],
         });
         pipe = TestBed.runInInjectionContext(() => new DatetimePipe());
@@ -49,7 +39,7 @@ describe('DatetimePipe', () => {
         {in: new Date(2021, 0, 2, 3, 4, 5, 6), format: 'WHATEVER', out: '1/2/2021, 3:04 AM'},
         {in: new Date(2021, 0, 2, 3, 4, 5, 6), format: 'date',     out: '1/2/2021'},
     ]
-        .forEach(test => it(`formats '${test.in}' with format '${test.format}' as '${test.out}'`, () => {
-            expect(pipe.transform(test.in, test.format)).toEqual(test.out);
-        }));
+        .forEach(test =>
+            it(`formats '${test.in}' with format '${test.format}' as '${test.out}'`, () =>
+                expect(pipe.transform(test.in, test.format)).toEqual(test.out)));
 });

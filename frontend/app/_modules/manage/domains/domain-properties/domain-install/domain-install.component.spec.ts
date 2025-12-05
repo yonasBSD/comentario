@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DomainInstallComponent } from './domain-install.component';
-import { provideMockConfigService, MockHighlightDirective, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
+import { MockHighlightDirective, provideMockConfigService, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainInstallComponent', () => {
 
@@ -12,13 +9,7 @@ describe('DomainInstallComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    ReactiveFormsModule,
-                    NgbCollapseModule,
-                    FontAwesomeTestingModule,
-                    DomainInstallComponent,
-                    MockHighlightDirective,
-                ],
+                imports: [DomainInstallComponent, MockHighlightDirective],
                 providers: [
                     provideMockHighlightLoaderStub(),
                     provideMockConfigService(),

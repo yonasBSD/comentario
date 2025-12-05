@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
 import { ForgotPasswordComponent } from './forgot-password.component';
 import { provideMockApiGeneralService, provideMockToastService } from '../../../_utils/_mocks.spec';
 
@@ -11,7 +9,7 @@ describe('ForgotPasswordComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), ReactiveFormsModule, ForgotPasswordComponent],
+                imports: [ForgotPasswordComponent],
                 providers: [
                     provideMockToastService(),
                     provideMockApiGeneralService(),

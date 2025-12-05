@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
 import { ServerMessageComponent } from './server-message.component';
 
 describe('ServerMessageComponent', () => {
@@ -9,7 +8,7 @@ describe('ServerMessageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), ServerMessageComponent],
+                imports: [ServerMessageComponent],
             })
             .compileComponents();
     });

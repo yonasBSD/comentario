@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
 import { DomainRssLinkComponent } from './domain-rss-link.component';
 import { provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
 
@@ -10,10 +9,7 @@ describe('DomainRssLinkComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    ReactiveFormsModule,
-                    DomainRssLinkComponent,
-                ],
+                imports: [DomainRssLinkComponent],
                 providers: [
                     provideMockConfigService(),
                     provideMockDomainSelectorService(),

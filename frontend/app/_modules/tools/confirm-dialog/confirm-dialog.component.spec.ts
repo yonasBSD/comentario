@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 describe('ConfirmDialogComponent', () => {
@@ -10,7 +9,7 @@ describe('ConfirmDialogComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, ConfirmDialogComponent],
+                imports: [ConfirmDialogComponent],
                 providers: [NgbActiveModal],
             })
             .compileComponents();

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { UpdatesBadgeComponent } from './updates-badge.component';
 
 describe('UpdatesBadgeComponent', () => {
@@ -9,7 +8,7 @@ describe('UpdatesBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, UpdatesBadgeComponent],
+                imports: [UpdatesBadgeComponent],
             })
             .compileComponents();
 

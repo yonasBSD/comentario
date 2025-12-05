@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, LOCALE_ID, Provider } from '@angular/core';
 import { Language } from '../app/_models/models';
 
 // Available UI languages
@@ -15,8 +15,11 @@ export const LANGUAGE = new InjectionToken<Language>('appLanguage');
 /**
  * Provider for the LANGUAGE injection token.
  */
-export const provideLanguage = (localeId: string): Language => {
+export const provideLanguage = (): Provider =>
     // Try to find the language that corresponds to the current locale by its code, falling back to the first language
     // (with the highest priority)
-    return languages.find(l => l.code === localeId) ?? languages[0];
-};
+    ({
+        provide:    LANGUAGE,
+        useFactory: (localeId: string) => languages.find(l => l.code === localeId) ?? languages[0],
+        deps:       [LOCALE_ID],
+    });

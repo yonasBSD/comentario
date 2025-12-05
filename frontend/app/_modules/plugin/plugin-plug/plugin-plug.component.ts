@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -23,24 +23,23 @@ import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
         FaIconComponent,
     ],
 })
-export class PluginPlugComponent implements AfterContentInit {
+export class PluginPlugComponent {
 
-    private readonly route         = inject(ActivatedRoute);
     private readonly pluginService = inject(PluginService);
 
     private readonly elementHost = viewChild.required<ElementRef<HTMLDivElement>>('elementHost');
 
+    /** Plugin route data, optionally provided on the current route. */
+    private readonly routeData = inject(ActivatedRoute).snapshot.data as PluginRouteData | undefined;
+
     /** Plug to create a component for. If empty, assumes the current RouteData is to be used. */
     readonly plug = input<UIPlug>();
 
-    /** Plugin route data, optionally provided on the current route. */
-    readonly routeData = signal<PluginRouteData | undefined>(undefined);
-
     /** Plugin ID to use. */
-    readonly pluginId = computed(() => this.plug()?.pluginId ?? this.routeData()?.plugin?.id);
+    readonly pluginId = computed(() => this.plug()?.pluginId ?? this.routeData?.plugin?.id);
 
     /** Plug component tag to use. */
-    readonly plugTag = computed(() => this.plug()?.componentTag ?? this.routeData()?.plug?.componentTag);
+    readonly plugTag = computed(() => this.plug()?.componentTag ?? this.routeData?.plug?.componentTag);
 
     /** Configuration of the plugin. */
     readonly pluginConfig = computed<PluginConfig | undefined>(() => {
@@ -72,11 +71,6 @@ export class PluginPlugComponent implements AfterContentInit {
 
     constructor() {
         effect(() => this.load());
-    }
-
-    ngAfterContentInit(): void {
-        // Route data must be available at this point
-        this.routeData.set(this.route.snapshot.data as PluginRouteData | undefined);
     }
 
     /**

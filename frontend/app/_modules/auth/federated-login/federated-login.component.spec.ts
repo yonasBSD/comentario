@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
 import { FederatedLoginComponent } from './federated-login.component';
 import { provideMockApiGeneralService, provideMockAuthService, provideMockConfigService, provideMockConfiguration, provideMockToastService } from '../../../_utils/_mocks.spec';
 
@@ -10,7 +9,7 @@ describe('FederatedLoginComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), FederatedLoginComponent],
+                imports: [FederatedLoginComponent],
                 providers: [
                     provideMockConfiguration(),
                     provideMockApiGeneralService(),

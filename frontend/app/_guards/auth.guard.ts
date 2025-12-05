@@ -22,15 +22,15 @@ export class AuthGuard {
     private readonly principal = inject(PrincipalService).principal$;
 
     static readonly hasTokenInNavigation:    CanActivateFn = () => inject(AuthGuard).hasTokenInNavigation();
-    static readonly isAuthenticatedMatch:    CanMatchFn    = (route, segments) => inject(AuthGuard).isAuthenticated(segments.map(u => u.path).join('/'));
-    static readonly isAuthenticatedActivate: CanActivateFn = (route, state) => inject(AuthGuard).isAuthenticated(state.url);
+    static readonly isAuthenticatedMatch:    CanMatchFn    = (_route, segments) => inject(AuthGuard).isAuthenticated(segments.map(u => u.path).join('/'));
+    static readonly isAuthenticatedActivate: CanActivateFn = (_route, state) => inject(AuthGuard).isAuthenticated(state.url);
     static readonly isUnauthenticated:       CanActivateFn = () => inject(AuthGuard).isUnauthenticated();
 
     /**
      * Redirect to home unless there's a token available in the current navigation state.
      */
     hasTokenInNavigation(): true | UrlTree {
-        if (!Utils.isHexToken(this.router.getCurrentNavigation()?.extras?.state?.token)) {
+        if (!Utils.isHexToken(this.router.currentNavigation()?.extras?.state?.token)) {
             // Add a toast
             this.toastSvc.error({messageId: 'bad-token', keepOnRouteChange: true});
             // Redirect to home

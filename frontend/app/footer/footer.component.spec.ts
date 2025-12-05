@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { FooterComponent } from './footer.component';
-import { provideMockConfigService, provideMockDocsService, provideMockPluginService, provideMockPrincipalService } from '../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockConfigService, provideMockDocsService, provideMockPluginService, provideMockPrincipalService } from '../_utils/_mocks.spec';
 
 describe('FooterComponent', () => {
 
@@ -11,12 +9,13 @@ describe('FooterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), FontAwesomeTestingModule, FooterComponent],
+                imports: [FooterComponent],
                 providers: [
                     provideMockDocsService(),
                     provideMockPluginService(),
                     provideMockPrincipalService(),
                     provideMockConfigService(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

@@ -1,5 +1,5 @@
 import { Directive, input, signal, ValueProvider } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { Observable, of, Subject } from 'rxjs';
 import { HighlightLoader } from 'ngx-highlightjs';
 import { DomainMeta, DomainSelectorService } from '../_modules/manage/_services/domain-selector.service';
@@ -53,6 +53,19 @@ export const mockClass = <T>(instance: any, props?: Record<string, any>, methods
 
 export const mockProvider = (provide: any, props?: Record<string, any>, methods?: string[]): ValueProvider =>
     ({provide, useValue: mockClass(provide, props, methods)});
+
+export const mockParamMap = (values: Record<string, string>): ParamMap => {
+    const pm: ParamMap = {
+        ...values,
+        has: (name: string): boolean => name in pm,
+        get: (name: string): string | null => (pm as any)[name] ?? null,
+        getAll: (name: string): string[] => [(pm as any)[name]],
+        get keys() {
+            return Object.keys(pm);
+        },
+    };
+    return pm;
+};
 
 export const provideMockConfiguration = () => ({provide: Configuration, useValue: new Configuration()});
 
@@ -170,9 +183,14 @@ export const provideMockApiGeneralService = () => mockProvider(
         userList:            () => of({}),
     });
 
-export const provideMockActivatedRoute = () => mockProvider(
+export const provideMockActivatedRoute = (params: Record<string, string> = {}) => mockProvider(
     ActivatedRoute,
-    {snapshot: {data: {plug: {componentTag: 'p'}}}});
+    {
+        snapshot: {
+            data:          {plug: {componentTag: 'p'}},
+            queryParamMap: mockParamMap(params),
+        },
+    });
 
 @Directive({
     // eslint-disable-next-line @angular-eslint/directive-selector
@@ -186,7 +204,9 @@ export class MockHighlightDirective {
 
 export const provideMockHighlightLoaderStub = () => mockProvider(
     HighlightLoader,
-    {ready: new Promise(resolve => resolve({}))});
+    {
+        ready: new Promise(resolve => resolve({highlight: () => ({})})),
+    });
 
 
 export const provideMockNgbModal = (getRef?: () => NgbModalRef) => mockProvider(

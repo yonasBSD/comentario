@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DomainExportComponent } from './domain-export.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
 
 describe('DomainExportComponent', () => {
 
@@ -12,16 +9,12 @@ describe('DomainExportComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    ReactiveFormsModule,
-                    FontAwesomeTestingModule,
-                    DomainExportComponent,
-                ],
+                imports: [DomainExportComponent],
                 providers: [
                     provideMockApiGeneralService(),
                     provideMockDomainSelectorService(),
                     provideMockConfigService(),
+                    provideMockActivatedRoute(),
                 ],
             })
             .compileComponents();

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { CheckmarkComponent } from './checkmark.component';
 
 describe('CheckmarkComponent', () => {
@@ -10,7 +9,7 @@ describe('CheckmarkComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, CheckmarkComponent],
+                imports: [CheckmarkComponent],
             })
             .compileComponents();
     });

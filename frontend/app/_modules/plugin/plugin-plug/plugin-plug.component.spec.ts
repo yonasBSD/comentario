@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { PluginPlugComponent } from './plugin-plug.component';
 import { provideMockActivatedRoute, provideMockPluginService } from '../../../_utils/_mocks.spec';
 
@@ -11,7 +9,7 @@ describe('PluginPlugComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [RouterModule.forRoot([]), FontAwesomeTestingModule, PluginPlugComponent],
+                imports: [PluginPlugComponent],
                 providers: [
                     provideMockActivatedRoute(),
                     provideMockPluginService(),

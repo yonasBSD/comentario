@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
 import { ResetPasswordComponent } from './reset-password.component';
 import { Configuration } from '../../../../generated-api';
 import { provideMockApiGeneralService, provideMockToastService } from '../../../_utils/_mocks.spec';
@@ -12,11 +10,7 @@ describe('ResetPasswordComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    RouterModule.forRoot([]),
-                    ReactiveFormsModule,
-                    ResetPasswordComponent,
-                ],
+                imports: [ResetPasswordComponent],
                 providers: [
                     {provide: Configuration, useValue: new Configuration()},
                     provideMockApiGeneralService(),

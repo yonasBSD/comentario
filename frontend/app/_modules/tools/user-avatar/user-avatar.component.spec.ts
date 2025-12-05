@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserAvatarComponent } from './user-avatar.component';
 import { Configuration } from '../../../../generated-api';
-import { HashColourPipe } from '../_pipes/hash-colour.pipe';
 
 describe('UserAvatarComponent', () => {
 
@@ -10,7 +9,7 @@ describe('UserAvatarComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [UserAvatarComponent, HashColourPipe],
+                imports: [UserAvatarComponent],
                 providers: [
                     {provide: Configuration, useValue: {}},
                 ],

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
+import { FormControl, FormGroup } from '@angular/forms';
 import { DomainEditModerationComponent } from './domain-edit-moderation.component';
+import { provideMockDocsService } from '../../../../../_utils/_mocks.spec';
 
 describe('DomainEditModerationComponent', () => {
 
@@ -10,10 +10,9 @@ describe('DomainEditModerationComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [
-                    FontAwesomeTestingModule,
-                    ReactiveFormsModule,
-                    DomainEditModerationComponent,
+                imports: [DomainEditModerationComponent],
+                providers: [
+                    provideMockDocsService(),
                 ],
             })
             .compileComponents();

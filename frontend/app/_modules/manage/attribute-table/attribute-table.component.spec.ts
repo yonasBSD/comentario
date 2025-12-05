@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { AttributeTableComponent } from './attribute-table.component';
 
 describe('AttributeTableComponent', () => {
@@ -10,7 +8,7 @@ describe('AttributeTableComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [NgbCollapseModule, FontAwesomeTestingModule, AttributeTableComponent],
+                imports: [AttributeTableComponent],
             })
             .compileComponents();
 

@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { FontAwesomeTestingModule } from '@fortawesome/angular-fontawesome/testing';
 import { DomainEditExtensionsComponent } from './domain-edit-extensions.component';
 
 describe('DomainEditExtensionsComponent', () => {
@@ -10,7 +8,7 @@ describe('DomainEditExtensionsComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FontAwesomeTestingModule, ReactiveFormsModule, DomainEditExtensionsComponent],
+                imports: [DomainEditExtensionsComponent],
             })
             .compileComponents();
 

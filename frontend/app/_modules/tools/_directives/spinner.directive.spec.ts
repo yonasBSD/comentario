@@ -1,17 +1,17 @@
-import { Component, DebugElement } from '@angular/core';
+import { Component, DebugElement, input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective, SpinnerSize } from './spinner.directive';
 
 @Component({
-    template: '<button [appSpinner]="spinner" [spinnerSize]="size" [spinnerText]="text" [disable]="disable">text</button>',
+    template: '<button [appSpinner]="spinner()" [spinnerSize]="size()" [spinnerText]="text()" [disable]="disable()">text</button>',
     imports: [SpinnerDirective],
 })
 class TestComponent {
-    spinner = false;
-    size: SpinnerSize = 'sm';
-    text?: string;
-    disable = false;
+    readonly spinner = input(false);
+    readonly size = input<SpinnerSize>('sm');
+    readonly text = input<string>();
+    readonly disable = input(false);
 }
 
 describe('SpinnerDirective', () => {
@@ -54,7 +54,7 @@ describe('SpinnerDirective', () => {
 
     it('updates disabled', fakeAsync(() => {
         // Enable spinning: initially not disabled
-        fixture.componentInstance.spinner = true;
+        fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
         expect(button.disabled).toBeFalse();
 
@@ -64,24 +64,24 @@ describe('SpinnerDirective', () => {
         expect(button.disabled).toBeTrue();
 
         // Disable spinning
-        fixture.componentInstance.spinner = false;
+        fixture.componentRef.setInput('spinner', false);
         fixture.detectChanges();
         expect(button.disabled).toBeFalse();
 
         // Now set the disabled state explicitly
-        fixture.componentInstance.disable = true;
+        fixture.componentRef.setInput('disable', true);
         fixture.detectChanges();
         expect(button.disabled).toBeTrue();
 
         // Remove the explicit disabled state
-        fixture.componentInstance.disable = false;
+        fixture.componentRef.setInput('disable', false);
         fixture.detectChanges();
         expect(button.disabled).toBeFalse();
     }));
 
     it('starts spinner with size "sm"', fakeAsync(() => {
         // Enable spinning
-        fixture.componentInstance.spinner = true;
+        fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
 
         // No spinner and not disabled
@@ -96,8 +96,8 @@ describe('SpinnerDirective', () => {
 
     it('starts spinner with size "lg"', fakeAsync(() => {
         // Enable spinning
-        fixture.componentInstance.size    = 'lg';
-        fixture.componentInstance.spinner = true;
+        fixture.componentRef.setInput('size',    'lg');
+        fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
 
         // No spinner and not disabled
@@ -115,17 +115,17 @@ describe('SpinnerDirective', () => {
         expect(button.getAttribute('data-spinner-text')).toBeNull();
 
         // Set the spinner text
-        fixture.componentInstance.text = 'Spinning';
+        fixture.componentRef.setInput('text', 'Spinning');
         fixture.detectChanges();
         expect(button.getAttribute('data-spinner-text')).toBe('Spinning');
 
         // Update spinner text
-        fixture.componentInstance.text = '';
+        fixture.componentRef.setInput('text', '');
         fixture.detectChanges();
         expect(button.getAttribute('data-spinner-text')).toBe('');
 
         // Remove spinner text
-        fixture.componentInstance.text = undefined;
+        fixture.componentRef.setInput('text', undefined);
         fixture.detectChanges();
         expect(button.getAttribute('data-spinner-text')).toBeNull();
     });
