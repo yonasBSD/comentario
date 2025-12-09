@@ -1,6 +1,6 @@
 ---
 title: Maximum comment text length
-description: comments.text.maxLength
+description: domain.defaults.comments.text.maxLength
 tags:
     - configuration
     - dynamic configuration
