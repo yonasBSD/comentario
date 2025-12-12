@@ -26,6 +26,14 @@ services:
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   app:
     image: registry.gitlab.com/comentario/comentario
@@ -34,6 +42,9 @@ services:
       SECRETS_FILE: "/secrets.yaml"
     ports:
       - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - ./secrets.yaml:/secrets.yaml:ro
 ```
