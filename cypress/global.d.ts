@@ -428,13 +428,13 @@ declare namespace Cypress {
          * Update the setting of the currently logged-in commenter (domain user) for a specific domain directly via
          * API.
          * The user must be authenticated (i.e. session cookie must be present).
-         * @param domainId ID of the domain to apply user notification settings on.
-         * @param notifyReplies Whether the user is to be notified about replies to their comments.
-         * @param notifyModerator Whether the user is to receive moderator notifications.
-         * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of
-         *     their comments.
+         * @param pageId ID of the domain page to apply user notification settings on.
+         * @param notifyReplies Whether the user is to be notified about replies to their comments (domain-wide).
+         * @param notifyModerator Whether the user is to receive moderator notifications (domain-wide).
+         * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide).
+         * @param notifyNewCommentsOnPage Whether the user is to be notified about new comments for this particular page.
          */
-        commenterUpdateSettingsViaApi(domainId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean): Chainable<Response<void>>;
+        commenterUpdateSettingsViaApi(pageId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean): Chainable<Response<void>>;
 
         /***************************************************************************************************************
           Test site

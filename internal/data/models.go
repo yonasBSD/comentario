@@ -1194,6 +1194,25 @@ func (p *DomainPage) WithTitle(s string) *DomainPage {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
+// DomainPageUser represents user configuration for a specific domain page
+type DomainPageUser struct {
+	PageID            uuid.UUID `db:"page_id" goqu:"skipupdate"` // Reference to the page
+	UserID            uuid.UUID `db:"user_id" goqu:"skipupdate"` // Reference to the user
+	NotifyNewComments bool      `db:"notify_new_comments"`       // Whether the user is to be notified about new comments on the page
+	UpdatedTime       time.Time `db:"ts_updated"`                // When the record was last updated in the database
+}
+
+// DefaultDomainPageUser fabricates default user settings object for a domain page
+func DefaultDomainPageUser(pageID, userID *uuid.UUID) *DomainPageUser {
+	return &DomainPageUser{
+		PageID:      *pageID,
+		UserID:      *userID,
+		UpdatedTime: time.Now().UTC(),
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
 // DomainPageView is a domain page view database record
 type DomainPageView struct {
 	PageID         uuid.UUID `db:"page_id"`            // Reference to the page

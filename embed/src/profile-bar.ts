@@ -144,6 +144,7 @@ export class ProfileBar extends Wrap<HTMLDivElement> {
             this.root,
             {ref: this._btnSettings!, placement: 'bottom-end'},
             this._principal!,
+            this._pageInfo!,
             us => this.onSaveSettings(us),
             this.onOpenProfile);
     }

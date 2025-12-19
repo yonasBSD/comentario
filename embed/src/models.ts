@@ -140,12 +140,14 @@ export interface PageInfo {
     readonly markdownLinksEnabled: boolean;
     /** Whether tables are enabled in Markdown */
     readonly markdownTablesEnabled: boolean;
+    /** Whether the current user is to be notified about new comments on the page */
+    readonly notifyNewComments: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class PageInfo {
 
-    constructor(src: PageInfo) {
+    constructor(src: Partial<PageInfo>) {
         Object.assign(this, src);
     }
 
@@ -214,9 +216,10 @@ export interface SignupData {
 }
 
 export interface UserSettings {
-    notifyModerator:     boolean; // Whether to send moderator notifications to the user
-    notifyReplies:       boolean; // Whether to send reply notifications to the user
-    notifyCommentStatus: boolean; // Whether to send comment status notifications to the user
+    notifyModerator:         boolean; // Whether to send moderator notifications to the user (domain-wide)
+    notifyReplies:           boolean; // Whether to send reply notifications to the user (domain-wide)
+    notifyCommentStatus:     boolean; // Whether to send comment status notifications to the user (domain-wide)
+    notifyNewCommentsOnPage: boolean; // Whether the user is to be notified about new comments for this particular page
 }
 
 export const ANONYMOUS_ID: UUID = '00000000-0000-0000-0000-000000000000';

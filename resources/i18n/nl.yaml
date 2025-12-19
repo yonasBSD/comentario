@@ -72,6 +72,7 @@
 - {id: error,                       translation: 'Fout'}
 - {id: errorUnknown,                translation: 'Onbekende fout'}
 - {id: errorUnknownHost,            translation: 'Dit domein is niet geregistreerd in Comentario'}
+- {id: fieldComNewNotifications,    translation: 'Notificaties over nieuwe comments'}
 - {id: fieldComStatusNotifications, translation: 'Commentstatus-notificaties'}
 - {id: fieldModNotifications,       translation: 'Moderator-notificaties'}
 - {id: fieldOnlyThisPage,           translation: 'Alleen deze pagina'}
@@ -84,7 +85,9 @@
 - {id: forgotPasswordLink,          translation: 'Wachtwoord vergeten?'}
 - {id: helloName,                   translation: 'Hallo {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Als je dit niet hebt gedaan, negeer dan deze e-mail.'}
+- {id: labelThisPage,               translation: 'Deze pagina'}
 - {id: labelUseRssLink,             translation: 'Gebruik deze link voor je RSS-reader'}
+- {id: labelWebsite,                translation: 'Website'}
 - {id: loginViaLocalAuth,           translation: 'Log in met je e-mailadres en wachtwoord'}
 - {id: loginWith,                   translation: 'Log in met'}
 - {id: newComment,                  translation: 'Nieuw comment'}
@@ -96,7 +99,7 @@
 - {id: notificationNewReply,        translation: 'Je hebt deze e-mail ontvangen omdat je ervoor hebt gekozen om e-mailnotificaties te ontvangen voor reacties op comments.'}
 - {id: notWillingToSignup,          translation: 'Wil je je niet aanmelden? Je kunt reageren zonder te registreren'}
 - {id: pageIsReadonly,              translation: 'Deze thread is vergrendeld. Er kan geen nieuw comment worden toegevoegd.'}
-- {id: popupWasBlocked,             translation: 'Het popupvenster is geblokkeerd door jouw browser. Sta pop-ups toe op deze website en klik op de knop Opnieuw proberen hieronder.'}
+- {id: popupWasBlocked,             translation: 'Het pop-upvenster is geblokkeerd door jouw browser. Sta pop-ups toe op deze website en klik op de knop Opnieuw proberen hieronder.'}
 - {id: poweredBy,                   translation: 'Mogelijk gemaakt door Comentario'}
 - {id: previewFailed,               translation: 'Tonen voorbeeld mislukt'}
 - {id: pwdResetExplanation,         translation: 'Je hebt deze e-mail ontvangen omdat jij (of iemand anders) een wachtwoordreset hebt aangevraagd in onze service.'}

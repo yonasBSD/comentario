@@ -75,6 +75,7 @@
 - {id: error,                       translation: 'Error'}
 - {id: errorUnknown,                translation: 'Unknown error'}
 - {id: errorUnknownHost,            translation: 'This domain is not registered in Comentario'}
+- {id: fieldComNewNotifications,    translation: 'Notifications about new comments'}
 - {id: fieldComStatusNotifications, translation: 'Comment status notifications'}
 - {id: fieldModNotifications,       translation: 'Moderator notifications'}
 - {id: fieldOnlyThisPage,           translation: 'Only this page'}
@@ -87,7 +88,9 @@
 - {id: forgotPasswordLink,          translation: 'Forgot your password?'}
 - {id: helloName,                   translation: 'Hello {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'If you didn''t do this, please ignore this email.'}
+- {id: labelThisPage,               translation: 'This page'}
 - {id: labelUseRssLink,             translation: 'Use this link for your RSS reader'}
+- {id: labelWebsite,                translation: 'Website'}
 - {id: loginViaLocalAuth,           translation: 'Log in with your email and password'}
 - {id: loginWith,                   translation: 'Log in with'}
 - {id: newComment,                  translation: 'New comment'}

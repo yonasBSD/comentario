@@ -1,13 +1,14 @@
 import { Wrap } from './element-wrap';
 import { UIToolkit } from './ui-toolkit';
 import { Dialog, DialogPositioning } from './dialog';
-import { AsyncProc, AsyncProcWithArg, Principal, TranslateFunc, UserSettings } from './models';
+import { AsyncProc, AsyncProcWithArg, PageInfo, Principal, TranslateFunc, UserSettings } from './models';
 
 export class SettingsDialog extends Dialog {
 
     private _cbNotifyModerator?: Wrap<HTMLInputElement>;
     private _cbNotifyReplies?: Wrap<HTMLInputElement>;
     private _cbNotifyCommentStatus?: Wrap<HTMLInputElement>;
+    private _cbNotifyNewCommentsOnPage?: Wrap<HTMLInputElement>;
     private _btnSave?: Wrap<HTMLButtonElement>;
 
     private constructor(
@@ -15,6 +16,7 @@ export class SettingsDialog extends Dialog {
         parent: Wrap<any>,
         pos: DialogPositioning,
         private readonly principal: Principal,
+        private readonly pageInfo: PageInfo,
         private readonly onSave: AsyncProcWithArg<UserSettings>,
         private readonly onOpenProfile: AsyncProc,
     ) {
@@ -27,11 +29,12 @@ export class SettingsDialog extends Dialog {
      * @param parent Parent element for the dialog.
      * @param pos Positioning options.
      * @param principal Principal whose settings are being edited.
+     * @param pageInfo Current page data.
      * @param onSave Callback for applying the changed settings.
      * @param onOpenProfile Callback for Edit Comentario profile click.
      */
-    static run(t: TranslateFunc, parent: Wrap<any>, pos: DialogPositioning, principal: Principal, onSave: AsyncProcWithArg<UserSettings>, onOpenProfile: AsyncProc): Promise<SettingsDialog> {
-        const dlg = new SettingsDialog(t, parent, pos, principal, onSave, onOpenProfile);
+    static run(t: TranslateFunc, parent: Wrap<any>, pos: DialogPositioning, principal: Principal, pageInfo: PageInfo, onSave: AsyncProcWithArg<UserSettings>, onOpenProfile: AsyncProc): Promise<SettingsDialog> {
+        const dlg = new SettingsDialog(t, parent, pos, principal, pageInfo, onSave, onOpenProfile);
         return dlg.run(dlg);
     }
 
@@ -39,7 +42,19 @@ export class SettingsDialog extends Dialog {
         const isModerator = this.principal && (this.principal.isSuperuser || this.principal.isOwner || this.principal.isModerator);
         return UIToolkit.form(() => this.save(), () => this.dismiss())
             .append(
-                // Checkboxes
+                // Page settings
+                UIToolkit.div('py-2', 'fw-bold').inner(this.t('labelThisPage')),
+                UIToolkit.div('checkbox-group').append(
+                    // New comment notifications checkbox
+                    UIToolkit.div('checkbox-container')
+                        .append(
+                            this._cbNotifyNewCommentsOnPage = Wrap.new('input')
+                                .id('cb-notify-new-comments-on-page')
+                                .attr({type: 'checkbox'})
+                                .checked(this.pageInfo.notifyNewComments),
+                            Wrap.new('label').attr({for: this._cbNotifyNewCommentsOnPage.getAttr('id')}).inner(this.t('fieldComNewNotifications')))),
+                // Domain settings
+                UIToolkit.div('py-2', 'fw-bold').inner(this.t('labelWebsite')),
                 UIToolkit.div('checkbox-group').append(
                     // Moderator notifications checkbox (only if the current commenter is a moderator)
                     isModerator && UIToolkit.div('checkbox-container')
@@ -93,9 +108,10 @@ export class SettingsDialog extends Dialog {
     private async save() {
         // Show a spinner on the button while invoking the save callback
         await this._btnSave!.spin(() => this.onSave({
-                notifyModerator:     !!this._cbNotifyModerator?.isChecked,
-                notifyReplies:       !!this._cbNotifyReplies?.isChecked,
-                notifyCommentStatus: !!this._cbNotifyCommentStatus?.isChecked,
+                notifyModerator:         !!this._cbNotifyModerator?.isChecked,
+                notifyReplies:           !!this._cbNotifyReplies?.isChecked,
+                notifyCommentStatus:     !!this._cbNotifyCommentStatus?.isChecked,
+                notifyNewCommentsOnPage: !!this._cbNotifyNewCommentsOnPage?.isChecked,
             }));
 
         // Close the dialog

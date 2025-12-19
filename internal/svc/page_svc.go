@@ -31,6 +31,8 @@ type PageService interface {
 	FindByDomainPath(domainID *uuid.UUID, path string) (*data.DomainPage, error)
 	// FindByID finds and returns a page by its ID
 	FindByID(id *uuid.UUID) (*data.DomainPage, error)
+	// GetUserSettings returns user's settings for a particular page in the database
+	GetUserSettings(pageID, userID *uuid.UUID) (*data.DomainPageUser, error)
 	// IncrementCounts increments (or decrements if the value is negative) the page's comment/view counts
 	IncrementCounts(pageID *uuid.UUID, incComments, incViews int) error
 	// ListByDomain fetches and returns a list of all pages in the specified domain.
@@ -50,6 +52,8 @@ type PageService interface {
 	// new pageview (if req is not nil), returning whether the page was added. title is an optional page title, if not
 	// provided, it will be fetched from the URL in the background
 	UpsertByDomainPath(domain *data.Domain, path, title string, req *http.Request) (*data.DomainPage, bool, error)
+	// UpdateUserSettings updates user's settings for a particular page in the database
+	UpdateUserSettings(pageID, userID *uuid.UUID, notifyNewComments bool) error
 }
 
 // PageTitleFetcher is a service for background page title fetching
@@ -161,6 +165,23 @@ func (svc *pageService) FindByID(id *uuid.UUID) (*data.DomainPage, error) {
 
 	// Succeeded
 	return &p, nil
+}
+
+func (svc *pageService) GetUserSettings(pageID, userID *uuid.UUID) (*data.DomainPageUser, error) {
+	logger.Debugf("pageService.GetUserSettings(%s, %s)", pageID, userID)
+
+	// Start with all defaults
+	dpu := data.DefaultDomainPageUser(pageID, userID)
+
+	// Query a row (don't bother if the user is anonymous)
+	if *userID != data.AnonymousUser.ID {
+		if _, err := svc.dbx().From("cm_domain_pages_users").Where(goqu.Ex{"page_id": pageID, "user_id": userID}).ScanStruct(dpu); err != nil {
+			return nil, translateDBErrors("pageService.GetUserSettings/Scan", err)
+		}
+	}
+
+	// Succeeded
+	return dpu, nil
 }
 
 func (svc *pageService) IncrementCounts(pageID *uuid.UUID, incComments, incViews int) error {
@@ -335,6 +356,24 @@ func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title stri
 
 	// Succeeded
 	return &pResult, added, nil
+}
+
+func (svc *pageService) UpdateUserSettings(pageID, userID *uuid.UUID, notifyNewComments bool) error {
+	logger.Debugf("pageService.UpdateUserSettings(%s, %s, %s)", pageID, userID, notifyNewComments)
+
+	// Insert or update the record
+	dpu := &data.DomainPageUser{
+		PageID:            *pageID,
+		UserID:            *userID,
+		NotifyNewComments: notifyNewComments,
+		UpdatedTime:       time.Now().UTC(),
+	}
+	if err := persistence.ExecOne(svc.dbx().Insert("cm_domain_pages_users").Rows(dpu).OnConflict(goqu.DoUpdate("page_id, user_id", dpu))); err != nil {
+		return translateDBErrors("pageService.UpdateUserSettings/Insert", err)
+	}
+
+	// Succeeded
+	return nil
 }
 
 // insertPageView registers a new page visit in the database

@@ -576,7 +576,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
 
     /**
      * Stop editing comment and remove any existing editor.
-     * @param clear Whether to clear the editor text prior to the removal (supposed to happen after a successful submission only).
+     * @param clear Whether to clear the editor text prior to the removal (supposed to happen after a successful
+     *     submission only).
      */
     private cancelCommentEdits(clear: boolean) {
         if (clear) {
@@ -941,7 +942,16 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private async saveUserSettings(data: UserSettings): Promise<void> {
         // Run the update with the backend
-        await this.apiService.authUserSettingsUpdate(this.pageInfo!.domainId, data.notifyReplies, data.notifyModerator, data.notifyCommentStatus);
+        await this.apiService.authUserSettingsUpdate(
+            this.pageInfo!.pageId,
+            data.notifyReplies,
+            data.notifyModerator,
+            data.notifyCommentStatus,
+            data.notifyNewCommentsOnPage);
+
+        // Update page settings
+        this.pageInfo = new PageInfo({...this.pageInfo, notifyNewComments: data.notifyNewCommentsOnPage});
+        this.profileBar!.pageInfo = this.pageInfo;
 
         // Refresh the principal (it holds the profile settings) and update the profile bar
         await this.updateAuthStatus();

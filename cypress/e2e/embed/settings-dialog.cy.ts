@@ -1,4 +1,4 @@
-import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { DOMAIN_PAGES, TEST_PATHS, USERS } from '../../support/cy-utils';
 import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Settings dialog', () => {
@@ -69,7 +69,7 @@ context('Settings dialog', () => {
                     cy.get('@settingsDialog').should('not.exist');
 
                     // Now change the settings directly via API and reload
-                    cy.commenterUpdateSettingsViaApi(DOMAINS.localhost.id, true, true, true);
+                    cy.commenterUpdateSettingsViaApi(DOMAIN_PAGES.comments.id, true, true, true, false);
                     cy.reload();
                     cy.testSiteVerifyLayout();
 

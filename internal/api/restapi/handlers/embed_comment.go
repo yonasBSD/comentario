@@ -148,9 +148,17 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 	}
 
 	// Fetch the page, registering a new pageview
-	page, _, err := svc.Services.PageService(nil).UpsertByDomainPath(domain, data.PathToString(params.Body.Path), "", params.HTTPRequest)
+	page, pageAdded, err := svc.Services.PageService(nil).UpsertByDomainPath(domain, data.PathToString(params.Body.Path), "", params.HTTPRequest)
 	if err != nil {
 		return newError(err)
+	}
+
+	// Fetch user's settings, unless it's a new page; use the default settings otherwise
+	dpu := data.DefaultDomainPageUser(&page.ID, &user.ID)
+	if !pageAdded {
+		if dpu, err = svc.Services.PageService(nil).GetUserSettings(&page.ID, &user.ID); err != nil {
+			return newError(err)
+		}
 	}
 
 	// Obtain domain config
@@ -184,6 +192,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		MarkdownLinksEnabled:     dc.GetBool(data.DomainConfigKeyMarkdownLinksEnabled),
 		MarkdownTablesEnabled:    dc.GetBool(data.DomainConfigKeyMarkdownTablesEnabled),
 		MaxCommentLength:         int64(dc.GetInt(data.DomainConfigKeyMaxCommentLength)),
+		NotifyNewComments:        dpu.NotifyNewComments,
 		PageID:                   strfmt.UUID(page.ID.String()),
 		PrivacyPolicyURL:         config.ServerConfig.PrivacyPolicyURL,
 		ShowDeletedComments:      dc.GetBool(data.DomainConfigKeyShowDeletedComments),

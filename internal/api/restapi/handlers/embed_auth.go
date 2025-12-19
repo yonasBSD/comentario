@@ -218,31 +218,44 @@ func EmbedAuthCurUserGet(params api_embed.EmbedAuthCurUserGetParams) middleware.
 }
 
 func EmbedAuthCurUserUpdate(params api_embed.EmbedAuthCurUserUpdateParams, user *data.User) middleware.Responder {
-	// Parse domain ID
-	domainID, errm := parseUUIDPtr(params.Body.DomainID)
+	// Parse page ID
+	pageID, errm := parseUUIDPtr(params.Body.PageID)
 	if errm != nil {
 		return errm
-	} else if domainID == nil {
-		// There's no domain ID
-		return exmodels.ErrorInvalidPropertyValue.WithDetails("domainId")
+	} else if pageID == nil {
+		// There's no page ID
+		return exmodels.ErrorInvalidPropertyValue.WithDetails("pageId")
 	}
 
 	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
-		// Fetch the domain user
-		_, du, err := svc.Services.DomainService(tx).FindDomainUserByID(domainID, &user.ID, true)
+		pageSvc := svc.Services.PageService(tx)
+
+		// Fetch the page
+		p, err := pageSvc.FindByID(pageID)
 		if err != nil {
 			return err
 		}
 
-		// Update the domain user, if the settings change
+		// Fetch the domain user
+		domainSvc := svc.Services.DomainService(tx)
+		_, du, err := domainSvc.FindDomainUserByID(&p.DomainID, &user.ID, true)
+		if err != nil {
+			return err
+		}
+
+		// Update the user's domain-wide settings (if they changed)
 		if du.NotifyReplies != params.Body.NotifyReplies || du.NotifyModerator != params.Body.NotifyModerator || du.NotifyCommentStatus != params.Body.NotifyCommentStatus {
-			return svc.Services.DomainService(tx).UserModify(du.
+			if err := domainSvc.UserModify(du.
 				WithNotifyReplies(params.Body.NotifyReplies).
 				WithNotifyModerator(params.Body.NotifyModerator).
 				WithNotifyCommentStatus(params.Body.NotifyCommentStatus),
-			)
+			); err != nil {
+				return err
+			}
 		}
-		return nil
+
+		// Update the user's setting for the domain page
+		return pageSvc.UpdateUserSettings(&p.ID, &user.ID, params.Body.NotifyNewCommentsOnPage)
 	})
 	if err != nil {
 		return newError(err)

@@ -800,6 +800,7 @@ definitions:
       - markdownImagesEnabled
       - markdownLinksEnabled
       - markdownTablesEnabled
+      - notifyNewComments
     properties:
       baseDocsUrl:
         type: string
@@ -955,6 +956,11 @@ definitions:
       markdownTablesEnabled:
         type: boolean
         description: Whether tables are enabled in Markdown
+        x-isnullable: false
+        x-omitempty: false
+      notifyNewComments:
+        type: boolean
+        description: Whether the current user is to be notified about new comments on the page
         x-isnullable: false
         x-omitempty: false
 
@@ -2462,21 +2468,24 @@ paths:
           schema:
             type: object
             required:
-              - domainId
+              - pageId
             properties:
-              domainId:
+              pageId:
                 type: string
                 format: uuid
-                description: ID of the domain to apply user notification settings on
+                description: ID of the domain page to apply user notification settings on
               notifyReplies:
                 type: boolean
-                description: Whether the user is to be notified about replies to their comments
+                description: Whether the user is to be notified about replies to their comments (domain-wide)
               notifyModerator:
                 type: boolean
-                description: Whether the user is to receive moderator notifications
+                description: Whether the user is to receive moderator notifications (domain-wide)
               notifyCommentStatus:
                 type: boolean
-                description: Whether the user is to be notified about status changes (approved/rejected) of their comments
+                description: Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide)
+              notifyNewCommentsOnPage:
+                type: boolean
+                description: Whether the user is to be notified about new comments for this particular page
       responses:
         204:
           description: Commenter details haven been updated

@@ -663,7 +663,7 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'commenterUpdateSettingsViaApi',
     {prevSubject: false},
-    (domainId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean) =>
+    (pageId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean) =>
         // Fetch the user session cookie
         cy.getCookie(COOKIES.embedCommenterSession)
             // Then issue an API request
@@ -671,7 +671,7 @@ Cypress.Commands.add(
                 void cy.request({
                     method:  'PUT',
                     url:     '/api/embed/auth/user',
-                    body:    {domainId, notifyReplies, notifyModerator, notifyCommentStatus},
+                    body:    {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage},
                     headers: {'X-User-Session': token?.value},
                 })
                 .its('status').should('eq', 204)));

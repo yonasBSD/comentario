@@ -220,14 +220,14 @@ export class ApiService {
 
     /**
      * Update the current user's settings for the current domain.
-     * @param domainId ID of the domain to apply user settings on.
-     * @param notifyReplies Whether the user is to be notified about replies to their comments.
-     * @param notifyModerator Whether the user is to receive moderator notifications.
-     * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of their
-     *     comments.
+     * @param pageId ID of the domain page to apply user settings on.
+     * @param notifyReplies Whether the user is to be notified about replies to their comments (domain-wide).
+     * @param notifyModerator Whether the user is to receive moderator notifications (domain-wide).
+     * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide).
+     * @param notifyNewCommentsOnPage Whether the user is to be notified about new comments for this particular page.
      */
-    async authUserSettingsUpdate(domainId: UUID, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean): Promise<void> {
-        await this.httpClient.put<void>('embed/auth/user', {domainId, notifyReplies, notifyModerator, notifyCommentStatus}, this.addAuth());
+    async authUserSettingsUpdate(pageId: UUID, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean): Promise<void> {
+        await this.httpClient.put<void>('embed/auth/user', {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage}, this.addAuth());
 
         // Reload the principal to reflect the updates
         this._principal = await this.fetchPrincipal() ?? null;

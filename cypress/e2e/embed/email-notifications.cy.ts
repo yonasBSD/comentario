@@ -1,8 +1,9 @@
-import { COOKIES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { COOKIES, DOMAIN_PAGES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 
 context('Email notifications', () => {
 
     const domainId = DOMAINS.localhost.id;
+    const pageId = DOMAIN_PAGES.comments.id;
 
     /** Assert there's no email sent. */
     const noEmail = () => cy.backendGetSentEmails().should('be.empty');
@@ -25,7 +26,7 @@ context('Email notifications', () => {
         it('doesn\'t notify when disabled for moderator', () => {
             // Disable notifications for Ace
             cy.testSiteLoginViaApi(USERS.ace);
-            cy.commenterUpdateSettingsViaApi(domainId, true, false, true);
+            cy.commenterUpdateSettingsViaApi(pageId, true, false, true, false);
 
             // Add an anonymous root comment
             cy.clearCookie(COOKIES.embedCommenterSession);
@@ -97,7 +98,7 @@ context('Email notifications', () => {
         it('doesn\'t notify when disabled', () => {
             // Disable reply notifications for Commenter Two
             cy.testSiteLoginViaApi(USERS.commenterTwo);
-            cy.commenterUpdateSettingsViaApi(domainId, false, true, true);
+            cy.commenterUpdateSettingsViaApi(pageId, false, true, true, false);
 
             // Reply on Commenter Two's comment as Commenter One
             cy.testSiteLoginViaApi(USERS.commenterOne);
@@ -160,7 +161,7 @@ context('Email notifications', () => {
                 it(`doesn't notify of ${test.status} comment when disabled`, () => {
                     // Disable comment status notifications for Commenter One and write a comment
                     cy.testSiteLoginViaApi(USERS.commenterOne);
-                    cy.commenterUpdateSettingsViaApi(domainId, true, true, false);
+                    cy.commenterUpdateSettingsViaApi(pageId, true, true, false, false);
                     cy.commentAddViaApi(domainId, TEST_PATHS.comments, undefined, 'This is new')
                         .its('body.comment').as('comment')
                         .should('have.a.property', 'isPending', true);
