@@ -15,8 +15,6 @@ You will need to create the following two files.
 
 * `docker-compose.yml`:
 ```yaml
-version: '3'
-
 services:
   db:
     image: postgres:17-alpine
@@ -27,10 +25,7 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready
-      interval: 30s
+      test: ["CMD", "pg_isready", "-U", "postgres"]
       timeout: 5s
       retries: 5
       start_period: 10s
@@ -42,6 +37,11 @@ services:
       SECRETS_FILE: "/secrets.yaml"
     ports:
       - "8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-O", "-", "http://localhost/api/user"]
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     depends_on:
       db:
         condition: service_healthy
