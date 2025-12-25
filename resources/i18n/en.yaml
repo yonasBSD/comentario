@@ -99,6 +99,7 @@
 - {id: notificationCommentStatus,   translation: 'You''ve received this email because you opted in to receive email notifications for comment status updates.'}
 - {id: notificationModAll,          translation: 'You''ve received this email because the domain owner chose to notify moderators for all new comments by email.'}
 - {id: notificationModPending,      translation: 'You''ve received this email because the domain owner chose to notify moderators of comments pending moderation by email.'}
+- {id: notificationNewPageComment,  translation: 'You''ve received this email because you opted in to receive notifications about new comments on this page.'}
 - {id: notificationNewReply,        translation: 'You''ve received this email because you opted in to receive email notifications for comment replies.'}
 - {id: notWillingToSignup,          translation: 'Not willing to sign up? You can comment without registration'}
 - {id: pageIsReadonly,              translation: 'This thread is locked. You cannot add new comments.'}

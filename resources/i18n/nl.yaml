@@ -96,6 +96,7 @@
 - {id: notificationCommentStatus,   translation: 'Je hebt deze e-mail ontvangen omdat je ervoor hebt gekozen om e-mailnotificaties te ontvangen voor wijzigingen in commentstatus.'}
 - {id: notificationModAll,          translation: 'Je hebt deze e-mail ontvangen omdat de domeineigenaar ervoor heeft gekozen om moderators per e-mail op de hoogte te stellen van alle nieuwe comments.'}
 - {id: notificationModPending,      translation: 'Je hebt deze e-mail ontvangen omdat de domeineigenaar ervoor heeft gekozen moderators per e-mail op de hoogte te stellen van comments die nog gemodereerd moeten worden.'}
+- {id: notificationNewPageComment,  translation: 'Je hebt deze e-mail ontvangen omdat je ervoor hebt gekozen om e-mailnotificaties te ontvangen voor nieuwe comments op deze pagina.'}
 - {id: notificationNewReply,        translation: 'Je hebt deze e-mail ontvangen omdat je ervoor hebt gekozen om e-mailnotificaties te ontvangen voor reacties op comments.'}
 - {id: notWillingToSignup,          translation: 'Wil je je niet aanmelden? Je kunt reageren zonder te registreren'}
 - {id: pageIsReadonly,              translation: 'Deze thread is vergrendeld. Er kan geen nieuw comment worden toegevoegd.'}

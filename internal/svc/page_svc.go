@@ -35,7 +35,10 @@ type PageService interface {
 	GetUserSettings(pageID, userID *uuid.UUID) (*data.DomainPageUser, error)
 	// IncrementCounts increments (or decrements if the value is negative) the page's comment/view counts
 	IncrementCounts(pageID *uuid.UUID, incComments, incViews int) error
-	// ListByDomain fetches and returns a list of all pages in the specified domain.
+	// ListAllPageUsers fetches and returns a list of all domain page users for the specified domain page, optionally
+	// filtering those only having NotifyNewComments set to true
+	ListAllPageUsers(pageID *uuid.UUID, notifyNewCommentsOnly bool) ([]*data.User, error)
+	// ListByDomain fetches and returns a list of all pages in the specified domain
 	ListByDomain(domainID *uuid.UUID) ([]*data.DomainPage, error)
 	// ListByDomainUser fetches and returns a list of domain pages the specified user has rights to in a specific
 	// domain.
@@ -201,6 +204,27 @@ func (svc *pageService) IncrementCounts(pageID *uuid.UUID, incComments, incViews
 
 	// Succeeded
 	return nil
+}
+
+func (svc *pageService) ListAllPageUsers(pageID *uuid.UUID, notifyNewCommentsOnly bool) ([]*data.User, error) {
+	logger.Debugf("pageService.ListAllPageUsers(%s, %v)", pageID, notifyNewCommentsOnly)
+
+	// Fetch all domain page's users. Order by user ID for stable ordering
+	var us []*data.User
+	q := svc.dbx().From(goqu.T("cm_domain_pages_users").As("pu")).
+		Select("u.*").
+		Join(goqu.T("cm_users").As("u"), goqu.On(goqu.Ex{"u.id": goqu.I("pu.user_id")})).
+		Where(goqu.Ex{"pu.page_id": pageID}).
+		Order(goqu.I("u.id").Asc())
+	if notifyNewCommentsOnly {
+		q = q.Where(goqu.Ex{"pu.notify_new_comments": true})
+	}
+	if err := q.ScanStructs(&us); err != nil {
+		return nil, translateDBErrors("pageService.ListAllPageUsers/ScanStructs", err)
+	}
+
+	// Succeeded
+	return us, nil
 }
 
 func (svc *pageService) ListByDomain(domainID *uuid.UUID) ([]*data.DomainPage, error) {

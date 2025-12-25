@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"github.com/go-openapi/runtime/middleware"
+	"github.com/go-openapi/swag/conv"
+	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
 	"gitlab.com/comentario/comentario/internal/api/restapi/operations/api_general"
 	"gitlab.com/comentario/comentario/internal/data"
@@ -44,26 +46,38 @@ func MailUnsubscribe(params api_general.MailUnsubscribeParams) middleware.Respon
 	}
 
 	// Update the domain user properties
-	var changed bool
+	var duChanged bool
 	switch svc.MailNotificationKind(params.Kind) {
 	// Moderator notifications
 	case svc.MailNotificationKindModerator:
-		changed = domainUser.NotifyModerator
+		duChanged = domainUser.NotifyModerator
 		domainUser.WithNotifyModerator(false)
 
 	// Reply notifications
 	case svc.MailNotificationKindReply:
-		changed = domainUser.NotifyReplies
+		duChanged = domainUser.NotifyReplies
 		domainUser.WithNotifyReplies(false)
+
+	// New comment on page notifications: it's handled on the page level
+	case svc.MailNotificationKindNewPageComment:
+		// Fetch the page in question
+		if p, _, _, errm := domainPageGetDomainUser(conv.Value(params.Page), user); errm != nil {
+			return errm
+			// Update the user's notification setting for the page
+		} else if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+			return svc.Services.PageService(tx).UpdateUserSettings(&p.ID, &user.ID, false)
+		}); err != nil {
+			return newError(err)
+		}
 
 	// Comment status notifications
 	case svc.MailNotificationKindCommentStatus:
-		changed = domainUser.NotifyCommentStatus
+		duChanged = domainUser.NotifyCommentStatus
 		domainUser.WithNotifyCommentStatus(false)
 	}
 
 	// Persist the changes, if any
-	if changed {
+	if duChanged {
 		if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 			return svc.Services.DomainService(tx).UserModify(domainUser)
 		}); err != nil {
@@ -76,55 +90,68 @@ func MailUnsubscribe(params api_general.MailUnsubscribeParams) middleware.Respon
 		WithLocation(svc.Services.I18nService().FrontendURL(user.LangID, "", map[string]string{"unsubscribed": "true"}))
 }
 
-// sendCommentModNotifications sends a comment notification to all domain moderators
-func sendCommentModNotifications(domain *data.Domain, page *data.DomainPage, comment *data.Comment, commenter *data.User) error {
-	// Fetch domain moderators to be notified
-	mods, err := svc.Services.UserService(nil).ListDomainModerators(&domain.ID, true)
-	if err != nil {
-		return err
+// sendNewCommentNotifications sends notifications about a new comment
+func sendNewCommentNotifications(domain *data.Domain, page *data.DomainPage, comment *data.Comment, commenter *data.User) {
+	// Make a map of users to get notified, with the corresponding notification kind. The purpose of this is avoiding
+	// sending double (or even triple) notifications about the same comment to the same user
+	type recipient struct {
+		*data.User
+		canMod bool
+		kind   svc.MailNotificationKind
 	}
-
-	// Iterate the moderator users
-	mail := svc.Services.MailService()
-	for _, mod := range mods {
-		// Do not email the commenting moderator their own comment
-		if mod.ID != commenter.ID {
-			_ = mail.SendCommentNotification(svc.MailNotificationKindModerator, mod, true, domain, page, comment, commenter.Name)
+	recipients := map[uuid.UUID]recipient{}
+	addRecipient := func(u *data.User, canMod bool, kind svc.MailNotificationKind) {
+		// Never email the author of the comment
+		if u.ID != commenter.ID {
+			// Skip any user already on the list
+			if _, ok := recipients[u.ID]; !ok {
+				recipients[u.ID] = recipient{u, canMod, kind}
+			}
 		}
 	}
 
-	// Succeeded
-	return nil
-}
+	// If we notify about every comment or comments pending moderation and the comment isn't approved yet, add
+	// moderators to the recipient map
+	if domain.ModNotifyPolicy == data.DomainModNotifyPolicyAll || comment.IsPending && domain.ModNotifyPolicy == data.DomainModNotifyPolicyPending {
+		// Fetch domain moderators to be notified
+		if mods, err := svc.Services.UserService(nil).ListDomainModerators(&domain.ID, true); err == nil {
+			for _, mod := range mods {
+				addRecipient(mod, true, svc.MailNotificationKindModerator)
+			}
+		}
+	}
 
-// sendCommentReplyNotifications sends a comment reply notification
-func sendCommentReplyNotifications(domain *data.Domain, page *data.DomainPage, comment *data.Comment, commenter *data.User) error {
-	// Fetch the parent comment
-	if parentComment, err := svc.Services.CommentService(nil).FindByID(&comment.ParentID.UUID); err != nil {
-		return err
+	// If the comment is approved (and hence visible to non-moderator users)
+	if comment.IsApproved {
+		// If it's a reply, add the parent comment's author to the addressees for a reply
+		// notification
+		if !comment.IsRoot() {
+			// Fetch the parent comment
+			if parentComment, err := svc.Services.CommentService(nil).FindByID(&comment.ParentID.UUID); err == nil {
+				// No reply notifications for anonymous users and self replies
+				if !parentComment.IsAnonymous() && parentComment.UserCreated.UUID != commenter.ID {
+					// Find the parent commenter user and the corresponding domain user
+					if parentUser, parentDomainUser, err := svc.Services.UserService(nil).FindDomainUserByID(&parentComment.UserCreated.UUID, &domain.ID); err == nil {
+						// Don't send notification if reply notifications are turned off for that user
+						if parentDomainUser == nil || parentDomainUser.NotifyReplies {
+							addRecipient(parentUser, parentUser.IsSuperuser || parentDomainUser.CanModerate(), svc.MailNotificationKindReply)
+						}
+					}
+				}
+			}
+		}
 
-		// No reply notifications for anonymous users and self replies
-	} else if parentComment.IsAnonymous() || parentComment.UserCreated.UUID == commenter.ID {
-		return nil
+		// Finally, collect all users opted in for new comment notifications on this particular page
+		if us, err := svc.Services.PageService(nil).ListAllPageUsers(&page.ID, true); err == nil {
+			for _, u := range us {
+				addRecipient(u, false, svc.MailNotificationKindNewPageComment)
+			}
+		}
+	}
 
-		// Find the parent commenter user and the corresponding domain user
-	} else if parentUser, parentDomainUser, err := svc.Services.UserService(nil).FindDomainUserByID(&parentComment.UserCreated.UUID, &domain.ID); err != nil {
-		return err
-
-		// Don't send notification if reply notifications are turned off
-	} else if parentDomainUser != nil && !parentDomainUser.NotifyReplies {
-		return nil
-
-		// Send a reply notification
-	} else {
-		return svc.Services.MailService().SendCommentNotification(
-			svc.MailNotificationKindReply,
-			parentUser,
-			parentUser.IsSuperuser || parentDomainUser.CanModerate(),
-			domain,
-			page,
-			comment,
-			commenter.Name)
+	// Send out notifications, skipping over any errors
+	for _, r := range recipients {
+		_ = svc.Services.MailService().SendCommentNotification(r.kind, r.User, r.canMod, domain, page, comment, commenter.Name)
 	}
 }
 

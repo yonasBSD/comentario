@@ -374,16 +374,8 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 		_ = svc.Services.DomainService(nil).IncrementCounts(&domain.ID, 1, 0)
 	}()
 
-	// Send an email notification to moderators, if we notify about every comment or comments pending moderation and
-	// the comment isn't approved yet, in the background
-	if domain.ModNotifyPolicy == data.DomainModNotifyPolicyAll || comment.IsPending && domain.ModNotifyPolicy == data.DomainModNotifyPolicyPending {
-		go func() { _ = sendCommentModNotifications(domain, page, comment, user) }()
-	}
-
-	// If it's a reply and the comment is approved, send out a reply notifications, in the background
-	if !comment.IsRoot() && comment.IsApproved {
-		go func() { _ = sendCommentReplyNotifications(domain, page, comment, user) }()
-	}
+	// Notify users via email about this new comment
+	go sendNewCommentNotifications(domain, page, comment, user)
 
 	// Notify websocket subscribers
 	commentWebSocketNotify(page, comment, "new")

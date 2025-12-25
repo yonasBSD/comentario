@@ -227,7 +227,10 @@ export class ApiService {
      * @param notifyNewCommentsOnPage Whether the user is to be notified about new comments for this particular page.
      */
     async authUserSettingsUpdate(pageId: UUID, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean): Promise<void> {
-        await this.httpClient.put<void>('embed/auth/user', {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage}, this.addAuth());
+        await this.httpClient.put<void>(
+            'embed/auth/user',
+            {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage},
+            this.addAuth());
 
         // Reload the principal to reflect the updates
         this._principal = await this.fetchPrincipal() ?? null;

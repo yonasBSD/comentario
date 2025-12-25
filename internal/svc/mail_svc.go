@@ -17,9 +17,10 @@ import (
 type MailNotificationKind string
 
 const (
-	MailNotificationKindReply         = MailNotificationKind("reply")
-	MailNotificationKindModerator     = MailNotificationKind("moderator")
-	MailNotificationKindCommentStatus = MailNotificationKind("commentStatus")
+	MailNotificationKindReply          = MailNotificationKind("reply")
+	MailNotificationKindModerator      = MailNotificationKind("moderator")
+	MailNotificationKindNewPageComment = MailNotificationKind("newPageComment")
+	MailNotificationKindCommentStatus  = MailNotificationKind("commentStatus")
 )
 
 // MailService is a service interface for sending mails
@@ -67,6 +68,8 @@ func (svc *mailService) SendCommentNotification(kind MailNotificationKind, recip
 	switch {
 	case kind == MailNotificationKindReply:
 		reason = t("notificationNewReply")
+	case kind == MailNotificationKindNewPageComment:
+		reason = t("notificationNewPageComment")
 	case kind == MailNotificationKindCommentStatus:
 		reason = t("notificationCommentStatus")
 	case comment.IsPending:
@@ -93,6 +96,7 @@ func (svc *mailService) SendCommentNotification(kind MailNotificationKind, recip
 			"mail/unsubscribe",
 			map[string]string{
 				"domain": domain.ID.String(),
+				"page":   page.ID.String(),
 				"user":   recipient.ID.String(),
 				"secret": recipient.SecretToken.String(),
 				"kind":   string(kind),

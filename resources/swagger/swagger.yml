@@ -1692,7 +1692,15 @@ parameters:
     name: domain
     in: query
     required: false
-    description: Optional domain query parameter
+    description: Optional domain ID query parameter
+    type: string
+    format: uuid
+
+  queryOptionalPage:
+    name: page
+    in: query
+    required: false
+    description: Optional page ID query parameter
     type: string
     format: uuid
 
@@ -1820,6 +1828,7 @@ paths:
       security: []
       parameters:
         - $ref: "#/parameters/queryDomainId"
+        - $ref: "#/parameters/queryOptionalPage"
         - $ref: "#/parameters/queryUserId"
         - $ref: "#/parameters/queryUserSecret"
         - in: query
