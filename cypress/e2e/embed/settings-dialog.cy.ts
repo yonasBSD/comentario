@@ -27,6 +27,7 @@ context('Settings dialog', () => {
                         .contains('.comentario-dialog-header', 'User settings').should('be.visible');
 
                     // Make aliases
+                    cy.get('@settingsDialog').find('#comentario-cb-notify-new-comments-on-page').as('cbNotifyNewCommentsOnPage').should('be.visible').and('not.be.checked');
                     if (test.isModerator) {
                         cy.get('@settingsDialog').find('#comentario-cb-notify-moderator').as('cbNotifyModerator').should('be.visible').and('be.checked');
                     } else {
@@ -42,6 +43,7 @@ context('Settings dialog', () => {
 
                 it('allows to update settings', () => {
                     // Change settings in the dialog
+                    cy.get('@cbNotifyNewCommentsOnPage').clickLabel().should('be.checked');
                     test.isModerator &&
                         cy.get('@cbNotifyModerator').clickLabel().should('not.be.checked');
                     cy.get('@cbNotifyReplies')      .clickLabel().should('not.be.checked');
@@ -58,6 +60,7 @@ context('Settings dialog', () => {
                     // Open the dialog again and check the settings
                     EmbedPage.profileBarBtnSettings().click();
                     cy.get('@settingsDialog').should('be.visible');
+                    cy.get('@cbNotifyNewCommentsOnPage').should('be.checked');
                     if (test.isModerator) {
                         cy.get('@cbNotifyModerator').should('not.be.checked');
                     }
@@ -69,18 +72,19 @@ context('Settings dialog', () => {
                     cy.get('@settingsDialog').should('not.exist');
 
                     // Now change the settings directly via API and reload
-                    cy.commenterUpdateSettingsViaApi(DOMAIN_PAGES.comments.id, true, true, true, false);
+                    cy.commenterUpdateSettingsViaApi(DOMAIN_PAGES.comments.id, true, true, true, true);
                     cy.reload();
                     cy.testSiteVerifyLayout();
 
                     // Open the dialog again and check the settings
                     EmbedPage.profileBarBtnSettings().click();
                     EmbedPage.dialog().as('settingsDialog').should('be.visible');
+                    cy.get('@settingsDialog').find('#comentario-cb-notify-new-comments-on-page').should('be.checked');
                     if (test.isModerator) {
-                        cy.get('@settingsDialog').find('#comentario-cb-notify-moderator') .should('be.checked');
+                        cy.get('@settingsDialog').find('#comentario-cb-notify-moderator')       .should('be.checked');
                     }
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-replies')       .should('be.checked');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status').should('be.checked');
+                    cy.get('@settingsDialog').find('#comentario-cb-notify-replies')             .should('be.checked');
+                    cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status')      .should('be.checked');
                 });
             }));
 });
