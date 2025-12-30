@@ -17,7 +17,7 @@ seeAlso:
     - /configuration/backend/secrets
 ---
 
-The `Extensions` tab provides configuration for domain extensions. **Extensions** are external services that can be used for inspecting comments for spam or toxic content (such as insults or threats).
+The `Extensions` tab of the `Edit domain` page provides configuration for domain extensions. **Extensions** are external services that can be used for inspecting comments for spam or toxic content (such as insults or threats).
 
 <!--more-->
 
