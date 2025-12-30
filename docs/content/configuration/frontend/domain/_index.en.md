@@ -22,4 +22,4 @@ A domain can be added by clicking the `New domain` button in the `Domains` Admin
 
 ## Configuring a domain
 
-The Edit domain page provides several tabs with domain configuration:
+The `Edit domain` page provides several tabs with domain configuration:

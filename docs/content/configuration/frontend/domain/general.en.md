@@ -11,7 +11,7 @@ seeAlso:
     - /configuration/frontend/domain
 ---
 
-The `General` tab contains the following settings.
+The `General` tab of the `Edit domain` page contains the following settings.
 
 <!--more-->
 

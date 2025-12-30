@@ -13,7 +13,7 @@ seeAlso:
     - /configuration/frontend/domain/extensions
 ---
 
-The `Moderation` tab defines moderation and moderator notification policies for domain comments.
+The `Moderation` tab of the `Edit domain` page defines moderation and moderator notification policies for domain comments.
 
 <!--more-->
 

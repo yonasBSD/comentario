@@ -31,7 +31,7 @@ seeAlso:
     - /configuration/idps/oidc
 ---
 
-The `Authentication` tab allows to configure commenter authentication options for the domain.
+The `Authentication` tab of the `Edit domain` page allows to configure commenter authentication options for the domain.
 
 <!--more-->
 
