@@ -72,7 +72,13 @@ context('Settings dialog', () => {
                     cy.get('@settingsDialog').should('not.exist');
 
                     // Now change the settings directly via API and reload
-                    cy.commenterUpdateSettingsViaApi(DOMAIN_PAGES.comments.id, true, true, true, true);
+                    cy.commenterUpdateSettingsViaApi({
+                        pageId:                  DOMAIN_PAGES.comments.id,
+                        notifyReplies:           true,
+                        notifyModerator:         true,
+                        notifyCommentStatus:     true,
+                        notifyNewCommentsOnPage: true,
+                    });
                     cy.reload();
                     cy.testSiteVerifyLayout();
 

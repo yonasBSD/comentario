@@ -22,11 +22,24 @@ declare namespace Cypress {
         name?: string;
     }
 
+    /** An email actually sent. */
     interface SentMail {
         headers:    Record<string, string>;
         embedFiles: string[];
         body:       string;
         succeeded:  boolean;
+    }
+
+    /** Email expectation used for checking against a SentMail. */
+    interface ExpectedMail {
+        /** Recipient, used to identify the email. */
+        to: string;
+        /** Sender. */
+        from?: string;
+        /** Subject. */
+        subject?: string;
+        /** Substrings or patterns to find in the mail's body. */
+        inBody?: (string | RegExp)[];
     }
 
     /** A comment button residing on the card's bottom toolbar. The elements are actually button titles. */
@@ -100,6 +113,20 @@ declare namespace Cypress {
         notice?: string;
         /** Number of comments expected. */
         numComments?: number;
+    }
+
+    /** Commenter settings for a particular domain and page. */
+    export interface CommenterSettings {
+        /** ID of the domain page to apply user notification settings on. */
+        pageId: string;
+        /** Whether the user is to be notified about replies to their comments (domain-wide). */
+        notifyReplies: boolean;
+        /** Whether the user is to receive moderator notifications (domain-wide). */
+        notifyModerator: boolean;
+        /** Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide). */
+        notifyCommentStatus: boolean;
+        /** Whether the user is to be notified about new comments for this particular page. */
+        notifyNewCommentsOnPage: boolean;
     }
 
     interface IsAtObjectWithUnderscore {
@@ -193,7 +220,8 @@ declare namespace Cypress {
          * Select the specified item in the typeahead window associated with the subject element.
          * @param text text to use when searching for the option button
          * @param setAsValue whether to set the passed text as the input's value before searching
-         * @param expectNumItems expected number of items in the typeahead, used to wait for any filtering to complete, defaults to 1
+         * @param expectNumItems expected number of items in the typeahead, used to wait for any filtering to complete,
+         *     defaults to 1
          * @returns The typeahead element
          */
         typeaheadSelect(text: string, setAsValue?: boolean, expectNumItems?: number): Chainable<JQueryWithSelector>;
@@ -306,7 +334,8 @@ declare namespace Cypress {
 
         /**
          * Run through the given sequence of sort changes, verifying the sort order is retained after reload.
-         * @param selector String selector for searching the element (we cannot pass the element itself because this command executes page reloads).
+         * @param selector String selector for searching the element (we cannot pass the element itself because this
+         *     command executes page reloads).
          * @param sequence Sorting steps to follow.
          */
         checkListSortRetained(selector: string, sequence: {sort: string; order: 'asc' | 'desc'}[]): Chainable<void>;
@@ -425,16 +454,11 @@ declare namespace Cypress {
         commentVoteViaApi(id: string, direction: -1 | 0 | 1): Chainable<Response<void>>;
 
         /**
-         * Update the setting of the currently logged-in commenter (domain user) for a specific domain directly via
-         * API.
+         * Update the setting of the currently logged-in commenter (domain user) for a specific domain directly via API.
          * The user must be authenticated (i.e. session cookie must be present).
-         * @param pageId ID of the domain page to apply user notification settings on.
-         * @param notifyReplies Whether the user is to be notified about replies to their comments (domain-wide).
-         * @param notifyModerator Whether the user is to receive moderator notifications (domain-wide).
-         * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide).
-         * @param notifyNewCommentsOnPage Whether the user is to be notified about new comments for this particular page.
+         * @param settings Settings to apply.
          */
-        commenterUpdateSettingsViaApi(pageId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean): Chainable<Response<void>>;
+        commenterUpdateSettingsViaApi(settings: CommenterSettings): Chainable<Response<void>>;
 
         /***************************************************************************************************************
           Test site
@@ -535,6 +559,16 @@ declare namespace Cypress {
         backendGetSentEmails(): Chainable<SentMail[]>;
 
         /**
+         * Assert there's no email sent.
+         */
+        backendHasNoEmail(): Chainable<void>;
+
+        /**
+         * Assert there are only emails with the given properties on the list.
+         */
+        backendHasEmails(...mails: ExpectedMail[]): Chainable<SentMail[]>;
+
+        /**
          * Patch properties of the specified domain.
          * @param id ID of the domain to patch.
          * @param values Properties to patch. Properties not provided will be left unchanged.
@@ -568,6 +602,7 @@ declare namespace Cypress {
          * @param values New attributes values.
          */
         backendUpdateUserAttrs(id: string, values: Record<string, string>): Chainable<void>;
+
     }
 
     // noinspection JSUnusedGlobalSymbols

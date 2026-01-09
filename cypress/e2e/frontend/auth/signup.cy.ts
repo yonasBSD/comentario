@@ -106,14 +106,17 @@ context('Signup', () => {
             cy.login(user, {goTo: true, succeeds: false, errToast: 'email-not-confirmed'});
 
             // Fetch the sent email: there must be exactly one
-            cy.backendGetSentEmails()
-                .should('have.length', 1)
+            cy.backendHasEmails({
+                to:      'test@example',
+                from:    'noreply@localhost',
+                subject: 'Comentario: Confirm Your Email',
+                inBody: [
+                    'You&#39;ve received this email because you (or someone else) registered this email address in our service.',
+                    'You recently registered a new Comentario account with this email address.',
+                    'If you wish to complete registration, please click the button below.',
+                ],
+            })
                 .its(0).then(m => {
-                    // Verify the email's headers
-                    expect(m.headers['Subject']).eq('Comentario: Confirm Your Email');
-                    expect(m.headers['From'])   .eq('noreply@localhost');
-                    expect(m.headers['To'])     .eq('test@example');
-
                     // Extract a confirmation link from the body
                     const matches = m.body.match(/http:\/\/localhost:8080\/api\/auth\/confirm\?access_token=[^"]+/g);
                     expect(matches).length(1);

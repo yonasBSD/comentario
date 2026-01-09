@@ -663,7 +663,7 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'commenterUpdateSettingsViaApi',
     {prevSubject: false},
-    (pageId: string, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean) =>
+    (settings: Cypress.CommenterSettings) =>
         // Fetch the user session cookie
         cy.getCookie(COOKIES.embedCommenterSession)
             // Then issue an API request
@@ -671,7 +671,7 @@ Cypress.Commands.add(
                 void cy.request({
                     method:  'PUT',
                     url:     '/api/embed/auth/user',
-                    body:    {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage},
+                    body:    settings,
                     headers: {'X-User-Session': token?.value},
                 })
                 .its('status').should('eq', 204)));
@@ -888,6 +888,23 @@ Cypress.Commands.add('backendGetSentEmails', () => {
     cy.wait(250);
     return cy.request('/api/e2e/mails').should(response => expect(response.status).to.eq(200)).its('body');
 });
+
+Cypress.Commands.add('backendHasNoEmail', (): void => void cy.backendGetSentEmails().should('be.empty'));
+
+Cypress.Commands.add('backendHasEmails', (...mails: Cypress.ExpectedMail[]) => cy.backendGetSentEmails()
+    .should('have.length', mails.length)
+    .should(actualMails =>
+        mails.forEach(expMail => {
+            // Find the mail by recipient email
+            const actMail = actualMails.find(m => m.headers['To'] === expMail.to);
+            expect(actMail).ok;
+
+            // Verify other props
+            expMail.from    && expect(actMail.headers['From']).eq(expMail.from);
+            expMail.subject && expect(actMail.headers['Subject']).eq(expMail.subject);
+            expMail.inBody?.forEach(s =>
+                s instanceof RegExp ? expect(actMail.body).matches(s) : expect(actMail.body).contains(s));
+        })));
 
 Cypress.Commands.add('backendPatchDomain', (id: string, values: any): void =>
     void cy.request('PATCH', `/api/e2e/domains/${id}`, values).its('status').should('eq', 204));

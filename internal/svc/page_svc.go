@@ -383,7 +383,7 @@ func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title stri
 }
 
 func (svc *pageService) UpdateUserSettings(pageID, userID *uuid.UUID, notifyNewComments bool) error {
-	logger.Debugf("pageService.UpdateUserSettings(%s, %s, %s)", pageID, userID, notifyNewComments)
+	logger.Debugf("pageService.UpdateUserSettings(%s, %s, %v)", pageID, userID, notifyNewComments)
 
 	// Insert or update the record
 	dpu := &data.DomainPageUser{

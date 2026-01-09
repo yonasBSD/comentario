@@ -76,15 +76,18 @@ context('Email update page', () => {
                         cy.isAt(pagePath);
 
                         // Fetch the sent email: there must be exactly one
-                        cy.backendGetSentEmails()
-                            .should('have.length', 1)
+                        cy.backendHasEmails({
+                            to:      newEmail,
+                            from:    'noreply@localhost',
+                            subject: 'Comentario: Confirm Updating Your Email',
+                            inBody: [
+                                'You&#39;ve received this email because you (or someone else) requested an update to your email address in our service.',
+                                'You recently requested updating your Comentario email to this address.',
+                                'To confirm updating your email, please click the button below.',
+                            ],
+                        })
                             .its(0)
                             .then(m => {
-                                // Verify the email's headers
-                                expect(m.headers['Subject']).eq('Comentario: Confirm Updating Your Email');
-                                expect(m.headers['From'])   .eq('noreply@localhost');
-                                expect(m.headers['To'])     .eq(newEmail);
-
                                 // Extract a confirmation link from the body
                                 const matches = m.body.match(/http:\/\/localhost:8080\/api\/user\/email\/confirm\?access_token=[^"]+/g);
                                 expect(matches).length(1);
@@ -160,8 +163,11 @@ context('Email update page', () => {
                         cy.isAt(pagePath);
 
                         // Fetch the sent email: there must be exactly one
-                        cy.backendGetSentEmails()
-                            .should('have.length', 1)
+                        cy.backendHasEmails({
+                            to:      'correct@new.email',
+                            from:    'noreply@localhost',
+                            subject: 'Comentario: Confirm Updating Your Email',
+                        })
                             // Extract a confirmation link from the email body
                             .its('0.body').invoke('match', /http:\/\/localhost:8080\/api\/user\/email\/confirm\?access_token=[^"]+/g)
                             .should('have.length', 1)

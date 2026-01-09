@@ -111,7 +111,7 @@ context('Signup dialog', () => {
             cy.testSiteIsLoggedIn('Anakin Skywalker');
 
             // No email sent
-            cy.backendGetSentEmails().should('be.empty');
+            cy.backendHasNoEmail();
         });
 
         it('without confirmation, with custom language', () => {
@@ -142,14 +142,17 @@ context('Signup dialog', () => {
             cy.testSiteLogin(user, {succeeds: false, errMessage: 'User\'s email address is not confirmed yet'});
 
             // Fetch the sent email: there must be exactly one
-            cy.backendGetSentEmails()
-                .should('have.length', 1)
+            cy.backendHasEmails({
+                to:      user.email,
+                from:    'noreply@localhost',
+                subject: 'Comentario: Confirm Your Email',
+                inBody:  [
+                    'You&#39;ve received this email because you (or someone else) registered this email address in our service.',
+                    'You recently registered a new Comentario account with this email address.',
+                    'If you wish to complete registration, please click the button below.',
+                ],
+            })
                 .its(0).then(m => {
-                    // Verify the email's headers
-                    expect(m.headers['Subject']).eq('Comentario: Confirm Your Email');
-                    expect(m.headers['From'])   .eq('noreply@localhost');
-                    expect(m.headers['To'])     .eq(user.email);
-
                     // Extract a confirmation link from the body
                     const matches = m.body.match(/http:\/\/localhost:8080\/api\/auth\/confirm\?access_token=[^"]+/g);
                     expect(matches).length(1);
@@ -177,18 +180,17 @@ context('Signup dialog', () => {
             cy.testSiteCheckMessage('Account is successfully created', true);
 
             // Fetch the sent email: there must be exactly one, and it's in Dutch
-            cy.backendGetSentEmails()
-                .should('have.length', 1)
+            cy.backendHasEmails({
+                to:      user.email,
+                from:    'noreply@localhost',
+                subject: 'Comentario: Bevestig je e-mailadres',
+                inBody:  [
+                    'Je hebt deze e-mail ontvangen omdat jij (of iemand anders) dit e-mailadres bij onze service hebt geregistreerd.',
+                    'Je hebt onlangs een nieuw Comentario-account geregistreerd met dit e-mailadres.',
+                    'Klik op de knop hieronder om je registratie te voltooien.',
+                ],
+            })
                 .its(0).then(m => {
-                    // Verify the email's headers
-                    expect(m.headers['Subject']).eq('Comentario: Bevestig je e-mailadres');
-                    expect(m.headers['From'])   .eq('noreply@localhost');
-                    expect(m.headers['To'])     .eq(user.email);
-
-                    // Verify the body is also in Dutch
-                    expect(m.body).contains('Je hebt onlangs een nieuw Comentario-account geregistreerd met dit e-mailadres.');
-                    expect(m.body).contains('Klik op de knop hieronder om je registratie te voltooien.');
-
                     // Extract a confirmation link from the body
                     const matches = m.body.match(/http:\/\/localhost:8080\/api\/auth\/confirm\?access_token=[^"]+/g);
                     expect(matches).length(1);

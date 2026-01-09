@@ -49,14 +49,16 @@ context('Forgot password', () => {
         cy.toastCheckAndClose('pwd-reset-email-sent');
 
         // Fetch the sent email: there must be exactly one
-        cy.backendGetSentEmails()
-            .should('have.length', 1)
+        cy.backendHasEmails({
+            to: USERS.commenterOne.email,
+            from: 'noreply@localhost',
+            subject: 'Comentario: Reset Your Password',
+            inBody: [
+                'You&#39;ve received this email because you (or someone else) requested a password reset in our service.',
+                'You recently initiated the procedure to reset your Comentario account password.',
+            ],
+        })
             .its(0).then(m => {
-                // Verify the email's headers
-                expect(m.headers['Subject']).eq('Comentario: Reset Your Password');
-                expect(m.headers['From'])   .eq('noreply@localhost');
-                expect(m.headers['To'])     .eq(USERS.commenterOne.email);
-
                 // Extract a password reset link from the body
                 const matches = m.body.match(/http:\/\/localhost:8080\/en\/\?passwordResetToken=[^"]+/g);
                 expect(matches).length(1);
@@ -97,6 +99,6 @@ context('Forgot password', () => {
         cy.toastCheckAndClose('pwd-reset-email-sent');
 
         // But there's no email
-        cy.backendGetSentEmails().should('be.empty');
+        cy.backendHasNoEmail();
     });
 });
