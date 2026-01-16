@@ -72,6 +72,7 @@
 - {id: error,                       translation: 'Fehler'}
 - {id: errorUnknown,                translation: 'Unbekannter Fehler'}
 - {id: errorUnknownHost,            translation: 'Diese Domain ist nicht in Comentario registriert'}
+- {id: fieldComNewNotifications,    translation: 'Benachrichtigungen über neue Kommentare'}
 - {id: fieldComStatusNotifications, translation: 'Benachrichtigungen über den Kommentarstatus'}
 - {id: fieldModNotifications,       translation: 'Moderator-Benachrichtigungen'}
 - {id: fieldOnlyThisPage,           translation: 'Nur diese Seite'}
@@ -84,7 +85,9 @@
 - {id: forgotPasswordLink,          translation: 'Hast du dein Passwort vergessen?'}
 - {id: helloName,                   translation: 'Hallo {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Wenn du das nicht getan hast, ignoriere bitte diese E-Mail.'}
+- {id: labelThisPage,               translation: 'Diese Seite'}
 - {id: labelUseRssLink,             translation: 'Verwende diesen Link für deinen RSS-Reader'}
+- {id: labelWebsite,                translation: 'Webseite'}
 - {id: loginViaLocalAuth,           translation: 'Melde dich mit deiner E-Mail und deinem Passwort an'}
 - {id: loginWith,                   translation: 'Anmelden mit'}
 - {id: newComment,                  translation: 'Neuer Kommentar'}
@@ -93,6 +96,7 @@
 - {id: notificationCommentStatus,   translation: 'Du hast diese E-Mail erhalten, weil du dich für den Erhalt von E-Mail-Benachrichtigungen über Aktualisierungen des Kommentarstatus entschieden hast.'}
 - {id: notificationModAll,          translation: 'Du hast diese E-Mail erhalten, weil der Inhaber der Domain entschieden hat, die Moderatoren über alle neuen Kommentare per E-Mail zu informieren.'}
 - {id: notificationModPending,      translation: 'Du hast diese E-Mail erhalten, weil der Inhaber der Domain sich entschieden hat, die Moderatoren per E-Mail über Kommentare zu benachrichtigen, die noch moderiert werden müssen.'}
+- {id: notificationNewPageComment,  translation: 'Du hast diese E-Mail erhalten, weil du dich dafür entschieden hast, Benachrichtigungen über neue Kommentare auf dieser Seite zu erhalten.'}
 - {id: notificationNewReply,        translation: 'Du hast diese E-Mail erhalten, weil du dich für den Erhalt von E-Mail-Benachrichtigungen über Kommentarantworten entschieden hast.'}
 - {id: notWillingToSignup,          translation: 'Du willst dich nicht anmelden? Du kannst ohne Registrierung kommentieren'}
 - {id: pageIsReadonly,              translation: 'Dieses Thema ist gesperrt. Du kannst keine neuen Kommentare hinzufügen.'}
