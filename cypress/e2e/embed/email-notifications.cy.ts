@@ -15,6 +15,8 @@ context('Email notifications', () => {
     const reasonCommentStatus     = 'You&#39;ve received this email because you opted in to receive email notifications for comment status updates.';
     const reasonNewCommentOnPage  = 'You&#39;ve received this email because you opted in to receive notifications about new comments on this page.';
 
+    const textCommentPending = 'This comment is awaiting moderator approval.';
+
     beforeEach(cy.backendReset);
 
     context('moderator', () => {
@@ -47,9 +49,9 @@ context('Email notifications', () => {
 
             // Expect 3 emails for other moderators
             cy.backendHasEmails(
-                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Anonymous Blah']},
-                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Anonymous Blah']},
-                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, 'Anonymous Blah']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anonymous Blah']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anonymous Blah']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anonymous Blah']},
             );
         });
 
@@ -67,10 +69,10 @@ context('Email notifications', () => {
 
             // Expect 4 emails: 1 for owner + 3 moderators
             cy.backendHasEmails(
-                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, 'Pending blah']},
-                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Pending blah']},
-                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Pending blah']},
-                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, 'Pending blah']},
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Pending blah']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Pending blah']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Pending blah']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Pending blah']},
             );
         });
 
@@ -92,10 +94,19 @@ context('Email notifications', () => {
 
             // Add an anonymous root comment
             cy.clearCookie(COOKIES.embedCommenterSession);
-            cy.commentAddViaApi(domainId, pagePath, undefined, 'Blah');
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'Anon-blah');
 
             // Expect 8 emails now
-            cy.backendGetSentEmails().should('have.length', 8);
+            cy.backendHasEmails(
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsAll, 'Just a comment']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsAll, 'Just a comment']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsAll, 'Just a comment']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsAll, 'Just a comment']},
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anon-blah']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anon-blah']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anon-blah']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, textCommentPending, 'Anon-blah']},
+            );
         });
     });
 

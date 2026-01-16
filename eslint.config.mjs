@@ -96,6 +96,7 @@ export default tsESLint.config(
             '@typescript-eslint/no-unused-expressions': 'off',
             'no-empty-pattern': 'off',
             'pluginNoOnlyTests/no-only-tests': ['error', {focus: ['only', 'skip']}],
+            quotes: ['error', 'single'],
             semi: ['error', 'always'],
         },
     },

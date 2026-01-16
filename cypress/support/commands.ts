@@ -893,18 +893,22 @@ Cypress.Commands.add('backendHasNoEmail', (): void => void cy.backendGetSentEmai
 
 Cypress.Commands.add('backendHasEmails', (...mails: Cypress.ExpectedMail[]) => cy.backendGetSentEmails()
     .should('have.length', mails.length)
-    .should(actualMails =>
-        mails.forEach(expMail => {
-            // Find the mail by recipient email
-            const actMail = actualMails.find(m => m.headers['To'] === expMail.to);
-            expect(actMail).ok;
+    .then(actualMails => {
+        /** Whether the given actual mail matches the given expectation. */
+        const matches = (actual: Cypress.SentMail, expected: Cypress.ExpectedMail) =>
+            actual.headers['To'] === expected.to &&
+            (!expected.from    || actual.headers['From'] === expected.from) &&
+            (!expected.subject || actual.headers['Subject'] === expected.subject) &&
+            (!expected.inBody  || expected.inBody.every(s => s instanceof RegExp ? s.exec(actual.body) : actual.body.includes(s)));
 
-            // Verify other props
-            expMail.from    && expect(actMail.headers['From']).eq(expMail.from);
-            expMail.subject && expect(actMail.headers['Subject']).eq(expMail.subject);
-            expMail.inBody?.forEach(s =>
-                s instanceof RegExp ? expect(actMail.body).matches(s) : expect(actMail.body).contains(s));
-        })));
+        // Figure out mismatches between the lists
+        const unmatchedActual = actualMails.filter(actMail => !mails.some(expMail => matches(actMail, expMail)));
+        const unmatchedExpected = mails.filter(expMail => !actualMails.some(actMail => matches(actMail, expMail)));
+
+        // Assert both mismatch lists are empty
+        expect(unmatchedActual, 'Sent emails were not expected').empty;
+        expect(unmatchedExpected, 'Expected emails were not sent').empty;
+    }));
 
 Cypress.Commands.add('backendPatchDomain', (id: string, values: any): void =>
     void cy.request('PATCH', `/api/e2e/domains/${id}`, values).its('status').should('eq', 204));

@@ -32,7 +32,7 @@ declare namespace Cypress {
 
     /** Email expectation used for checking against a SentMail. */
     interface ExpectedMail {
-        /** Recipient, used to identify the email. */
+        /** Recipient. */
         to: string;
         /** Sender. */
         from?: string;
