@@ -2,17 +2,19 @@ package svc
 
 import (
 	"fmt"
-	"github.com/nicksnyder/go-i18n/v2/i18n"
-	"gitlab.com/comentario/comentario/internal/config"
-	"gitlab.com/comentario/comentario/internal/util"
-	"golang.org/x/text/language"
-	"gopkg.in/yaml.v3"
 	"net/http"
 	"path"
 	"reflect"
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+	"github.com/op/go-logging"
+	"gitlab.com/comentario/comentario/internal/config"
+	"gitlab.com/comentario/comentario/internal/util"
+	"golang.org/x/text/language"
+	"gopkg.in/yaml.v3"
 )
 
 // I18nService is a service interface for dealing with translations and internationalisation (i18)
@@ -165,18 +167,38 @@ func (svc *i18nService) Init() error {
 
 	// Make sure every ID present in the default language has a (fallback) message in every other language
 	defMM := svc.msgs[util.DefaultLanguage.String()]
+	missing := false
 	for lang, mm := range svc.msgs {
 		// Skip the default language
 		if lang == util.DefaultLanguage.String() {
 			continue
 		}
+
 		// Iterate all messages in the default language
+		var missingIDs []string
 		for id, msg := range defMM {
 			if _, ok := mm[id]; !ok {
-				logger.Debugf("i18nService: language %q: message with ID=%q wasn't found, falling back to default", lang, id)
+				missing = true
+				missingIDs = append(missingIDs, id)
 				mm[id] = msg
 			}
 		}
+
+		// Log an info message for missing translations
+		if len(missingIDs) > 0 && logger.IsEnabledFor(logging.INFO) {
+			slices.Sort(missingIDs)
+			logger.Infof("Language %q is missing messages with following IDs:", lang)
+			for _, id := range missingIDs {
+				logger.Infof(" • %s", id)
+			}
+		}
+	}
+
+	// Add a doc link in case there was any missing translation
+	if missing {
+		logger.Infof(
+			"💡 If you're willing to improve a translation, please refer to %s/en/contributing/i18n/backend/",
+			strings.TrimSuffix(config.ServerConfig.BaseDocsURL, "/"))
 	}
 
 	// Succeeded
