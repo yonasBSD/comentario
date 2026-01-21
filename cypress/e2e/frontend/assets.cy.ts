@@ -21,7 +21,6 @@ context('Static assets', () => {
         // Text resources
         {path: '/browserconfig.xml', dir: 'frontend/assets/misc', encoding: 'utf-8', ctype: 'text/xml; charset=utf-8'},
         {path: '/robots.txt',        dir: 'frontend/assets/misc', encoding: 'utf-8', ctype: 'text/plain; charset=utf-8'},
-        {path: '/site.webmanifest',  dir: 'frontend/assets/misc', encoding: 'utf-8', ctype: 'application/manifest+json'},
 
         // Fonts
         // -- Source Sans
@@ -58,6 +57,25 @@ context('Static assets', () => {
         {path: '/en/images/icons/disqus.svg',    dir: 'frontend/assets/images/icons', encoding: 'binary', ctype: 'image/svg+xml'},
         {path: '/en/images/icons/wordpress.svg', dir: 'frontend/assets/images/icons', encoding: 'binary', ctype: 'image/svg+xml'},
 
+        // Processed files
+        {
+            path:     '/site.webmanifest',
+            encoding: 'utf-8',
+            ctype:    'application/manifest+json',
+            deepEq:   {
+                name:       'Comentario',
+                short_name: 'Comentario',
+                icons: [
+                    {src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png'},
+                    {src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png'},
+                ],
+                start_url:        '.',
+                theme_color:      '#ffffff',
+                background_color: '#ffffff',
+                display:          'standalone',
+            },
+        },
+
         // Embed files
         {path: '/comentario.js',  encoding: 'utf-8', ctype: 'text/javascript; charset=utf-8', contains: 'customElements.define('},
         {path: '/comentario.css', encoding: 'utf-8', ctype: 'text/css; charset=utf-8',        contains: '.comentario-root'},
@@ -81,6 +99,8 @@ context('Static assets', () => {
                             });
 
                     // If there's a content expectation, verify it
+                    } else if (asset.deepEq) {
+                        expect(r.body).eql(asset.deepEq);
                     } else if (asset.contains) {
                         expect(r.body).contains(asset.contains);
                     }

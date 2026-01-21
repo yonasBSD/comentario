@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -180,24 +181,28 @@ func serveFileWithPlaceholders(filePath string, w http.ResponseWriter, r *http.R
 	// Pass the file through the replacements, if there's a placeholder found
 	s := string(b)
 	if strings.Contains(s, "[[[.") {
-		origin := strings.TrimSuffix(config.ServerConfig.ParsedBaseURL().String(), "/")
-		originPath := strings.TrimSuffix(strings.TrimPrefix(config.ServerConfig.ParsedBaseURL().Path, "/"), "/")
+		baseURL := config.ServerConfig.ParsedBaseURL()
+		origin := strings.TrimSuffix(baseURL.String(), "/")
+
+		// Make sure the origin path starts and ends with a "/": Angular forces a "/" prefix in the <base href="...">,
+		// so we'll replace a complete sequence "/[[[.OriginPath]]]/"
+		originPath := baseURL.Path
+		if !strings.HasSuffix(originPath, "/") {
+			originPath += "/"
+		}
+
 		cdn := strings.TrimSuffix(config.ServerConfig.ParsedCDNURL().String(), "/")
 		b = []byte(
 			strings.Replace(strings.Replace(strings.Replace(s,
 				"[[[.Origin]]]", origin, -1),
-				"/[[[.OriginPath]]]", originPath, -1), // Angular forces a "/" prefix in the <base href="...">, so we include that
+				"/[[[.OriginPath]]]/", originPath, -1), //
 				"[[[.CdnPrefix]]]", cdn, -1))
 	}
 
 	// Determine content type
-	ctype := "text/plain"
-	if strings.HasSuffix(filePath, ".html") {
-		ctype = "text/html; charset=utf-8"
-	} else if strings.HasSuffix(filePath, ".js") {
-		ctype = "text/javascript; charset=utf-8"
-	} else if strings.HasSuffix(filePath, ".css") {
-		ctype = "text/css; charset=utf-8"
+	ctype := mime.TypeByExtension(filepath.Ext(filePath))
+	if ctype == "" {
+		ctype = "text/plain"
 	}
 
 	// Serve the final result out

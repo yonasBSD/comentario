@@ -83,7 +83,7 @@ var (
 		"mstile-310x310.png":         false,
 		"robots.txt":                 false,
 		"safari-pinned-tab.svg":      false,
-		"site.webmanifest":           false,
+		"site.webmanifest":           true,
 		"comentario.js":              true,
 		"comentario.css":             true,
 	}
