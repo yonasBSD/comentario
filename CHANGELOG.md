@@ -1,5 +1,21 @@
 # Comentario changelog
 
+## v3.16.0 Jerrettspass
+
+This version adds support for per-page comment notification subscriptions, removes repeated notifications and fixes
+AdminUI not loading when deployed on a non-root path.
+
+### Changes
+
+* Per-page email notifications (#209) - abae9cf5, 12c20cdb, cd5e8b27, f0aed95e, bac6b97f
+* AdminUI: fix base href when deployed on a non-root path (#217) - 7d8e292a
+* Backend: Resolve repeated notifications - cd5e8b27
+* Backend: use correct paths in site.webmanifest - 7d8e292a
+* Docs: add explicit mentions of Edit domain page (#210) - 6e536114
+* Docs: docker compose example: fix PostgreSQL warnings, add healthchecks - 57bef219, 7d65beac
+* I18n: improve logging for missing messages, add contribute page link - 257753b6
+* I18n: DE: add missing messages - 1e9bc35e
+
 ## v3.15.0 Iveagh
 
 In this release we added support for YAML (file-based) Comentario configuration, domain override and aliasing, `Origin` header enforcement, persisted comment drafts.
