@@ -1,0 +1,131 @@
+- {id: accountCreatedConfirmEmail,  translation: 'A conta foi criada com sucesso. Verifique, por favor o correio eletrónico e clique no link de confirmação.'}
+- {id: actionAddComment,            translation: 'Comentar'}
+- {id: actionApprove,               translation: 'Aprovar'}
+- {id: actionCancel,                translation: 'Cancelar'}
+- {id: actionClose,                 translation: 'Fechar'}
+- {id: actionCollapseChildren,      translation: 'Colapsar descendentes'}
+- {id: actionCommentUnreg,          translation: 'Comentar sem registo'}
+- {id: actionConfirmEmail,          translation: 'Confirmar o Endereço de Correio eletrónico'}
+- {id: actionConfirmEmailUpdate,    translation: 'Confirmar atualização do E-mail'}
+- {id: actionContext,               translation: 'Contexto'}
+- {id: actionDelete,                translation: 'Eliminar'}
+- {id: actionDownvote,              translation: 'Downvote'}
+- {id: actionEdit,                  translation: 'Editar'}
+- {id: actionEditComentarioProfile, translation: 'Editar o perfil Comentario'}
+- {id: actionExpandChildren,        translation: 'Expandir descendentes'}
+- {id: actionLogIn,                 translation: 'Entrar'}
+- {id: actionOk,                    translation: 'Ok'}
+- {id: actionPreview,               translation: 'Antever'}
+- {id: actionReject,                translation: 'Rejeitar'}
+- {id: actionReply,                 translation: 'Responder'}
+- {id: actionResetPassword,         translation: 'Reset Your Password'}
+- {id: actionRetry,                 translation: 'Tentar novamente'}
+- {id: actionSave,                  translation: 'Guardar'}
+- {id: actionSignIn,                translation: 'Autenticação'}
+- {id: actionSignUp,                translation: 'Registar'}
+- {id: actionSignUpLink,            translation: 'Regista-te aqui'}
+- {id: actionSso,                   translation: 'Autênticação Sign-On'}
+- {id: actionSticky,                translation: 'Sticky'}
+- {id: actionUnsticky,              translation: 'Unsticky'}
+- {id: actionUnsubscribe,           translation: 'Unsubscribe'}
+- {id: actionUpvote,                translation: 'Upvote'}
+- {id: addCommentPlaceholder,       translation: 'Adicionar um comentário'}
+- {id: btnBold,                     translation: 'Negrito'}
+- {id: btnBulletList,               translation: 'Bullet list'}
+- {id: btnCode,                     translation: 'Código'}
+- {id: btnEditorHelp,               translation: 'Ajuda do Editor'}
+- {id: btnImage,                    translation: 'Imagem'}
+- {id: btnItalic,                   translation: 'Itálico'}
+- {id: btnLink,                     translation: 'Link'}
+- {id: btnLock,                     translation: 'Trancar'}
+- {id: btnLogout,                   translation: 'Terminar'}
+- {id: btnNumberedList,             translation: 'Lista numerada'}
+- {id: btnQuote,                    translation: 'Citação'}
+- {id: btnSettings,                 translation: 'Definições'}
+- {id: btnStrikethrough,            translation: 'Riscado'}
+- {id: btnTable,                    translation: 'Tabela'}
+- {id: btnUnlock,                   translation: 'Destrancar'}
+- {id: clickButtonBelow,            translation: 'Para confirmar, clique no botão abaixo.'}
+- {id: commentCount,                translation: 'comentário(s)'}
+- {id: commentIsApproved,           translation: 'Este comentário foi aprovado pelo moderador.'}
+- {id: commentIsPending,            translation: 'Este comentário está a aguardar por aprovação pelo moderador.'}
+- {id: commentIsRejected,           translation: 'Este comentário foi reprovado pelo moderador como SPAM ou inapropriado.'}
+- {id: commentNotFound,             translation: 'O comentário que procura não existe. Possivelmente foi eliminado.'}
+- {id: commentScore,                translation: 'Pontuação dos comentários'}
+- {id: commentStatusChanged,        translation: 'O estado do comentário sofreu uma alteração'}
+- {id: confirmCommentDeletion,      translation: 'Tem a certeza que deseja eliminar este comentário?'}
+- {id: confirmEmailAct,             translation: 'Se desejas completar o registo, por favor clica no botão abaixo.'}
+- {id: confirmEmailExplanation,     translation: 'Recebeste esta mensagem de correio eletrónico porque este endereço foi registado no nosso serviço.'}
+- {id: confirmEmailRequest,         translation: 'Recentemente foi registada uma nova conta Comentario com este endereço de correio eletrónico.'}
+- {id: confirmEmailUpdateAct,       translation: 'Para confirmar a atualização do teu endereço de correio eletrónico, clica por favor no botão abaixo.'}
+- {id: confirmEmailUpdateExpl,      translation: 'Foi requerida uma atualização do teu endereço de correio eletrónico no nosso serviço.'}
+- {id: confirmEmailUpdateRequest,   translation: 'Foi requerida a atualização do endereço de correio eletrónico da tua conta Comentario para este e-mail.'}
+- {id: confirmYourEmail,            translation: 'Confirmar o teu E-mail'}
+- {id: confirmYourEmailUpdate,      translation: 'Confirmar atualização do teu E-mail'}
+- {id: dlgTitleCommentRssFeed,      translation: 'Fluxo de Comentários RSS'}
+- {id: dlgTitleConfirm,             translation: 'Confirmar'}
+- {id: dlgTitleCreateAccount,       translation: 'Criar uma conta'}
+- {id: dlgTitleLogIn,               translation: 'Entrar'}
+- {id: dlgTitlePopupBlocked,        translation: 'Popup bloqueado'}
+- {id: dlgTitleUserSettings,        translation: 'Definições de utilizador'}
+- {id: domainAuthUnconfigured,      translation: 'Este domínio não tenho nenhum método de autênticação disponível. Não pode adicionar novos comentários.'}
+- {id: error,                       translation: 'Erro'}
+- {id: errorUnknown,                translation: 'Erro desconhecido'}
+- {id: errorUnknownHost,            translation: 'Este domínio não se encontra registado no Comentario'}
+- {id: fieldComNewNotifications,    translation: 'Notificação acerca de novos comentários'}
+- {id: fieldComStatusNotifications, translation: 'Estado de notificação de comentários'}
+- {id: fieldModNotifications,       translation: 'Notificações do Moderador'}
+- {id: fieldOnlyThisPage,           translation: 'Apenas nesta página'}
+- {id: fieldOnlyReplies,            translation: 'Apenas responder aos teus comentários'}
+- {id: fieldPassword,               translation: 'Palavra-chave'}
+- {id: fieldRealName,               translation: 'Nome real'}
+- {id: fieldReplyNotifications,     translation: 'Notificações de respostas'}
+- {id: fieldWebsiteOpt,             translation: 'Website (opcional)'}
+- {id: fieldYourNameOptional,       translation: 'O teu nome Your name (opcional)'}
+- {id: forgotPasswordLink,          translation: 'Esqueceste-te da palavra-chave?'}
+- {id: helloName,                   translation: 'Olá {{ index . 0 }}!'}
+- {id: ignoreEmail,                 translation: 'Se não fez isto, então ignore este e-mail.'}
+- {id: labelThisPage,               translation: 'Esta página'}
+- {id: labelUseRssLink,             translation: 'Use este link para o teu leitor de RSS'}
+- {id: labelWebsite,                translation: 'Website'}
+- {id: loginViaLocalAuth,           translation: 'Autenticar com e-mail e palavra-passe'}
+- {id: loginWith,                   translation: 'Autenticar com'}
+- {id: newComment,                  translation: 'Novo comentário'}
+- {id: newCommentOn,                translation: 'Novo comentário no {{ index . 0 }}'}
+- {id: noAccountYet,                translation: 'Não tens uma conta?'}
+- {id: notificationCommentStatus,   translation: 'Recebeste esta mensagem de correio eletrónica porque optaste por receber notificações por e-mail para estados de comentários atualizados.'}
+- {id: notificationModAll,          translation: 'Recebeste esta mensagem de correio eletrónica porque o proprietário do domínio escolheu notificar os moderadores para todos os comentários novos por e-mail.'}
+- {id: notificationModPending,      translation: 'You''ve received this email because the domain owner chose to notify moderators of comments pending moderation by email.'}
+- {id: notificationNewPageComment,  translation: 'You''ve received this email because you opted in to receive notifications about new comments on this page.'}
+- {id: notificationNewReply,        translation: 'You''ve received this email because you opted in to receive email notifications for comment replies.'}
+- {id: notWillingToSignup,          translation: 'Não queres registar-te? Podes comentar sem qualquer registo'}
+- {id: pageIsReadonly,              translation: 'Este tópico está trancado. Não podes adicionar novos comentários.'}
+- {id: popupWasBlocked,             translation: 'Janelas Popup foram bloqueadas pelo teu browser. Por favor ativa a permissão para janelas popup neste website, e clica no botão Tentar novamente.'}
+- {id: poweredBy,                   translation: 'Powered by Comentario'}
+- {id: previewFailed,               translation: 'Falhou a previsualização'}
+- {id: pwdResetExplanation,         translation: 'You''ve received this email because you (or someone else) requested a password reset in our service.'}
+- {id: pwdResetRequest,             translation: 'You recently initiated the procedure to reset your Comentario account password.'}
+- {id: pwdStrengthExplained,        translation: 'A Palavra-passe tem de ter no mínimo 8 caracteres de comprimento e conter letras maiúsculas, letras minúsculas, números e/ou símbolos.'}
+- {id: resetYourPassword,           translation: 'Redefinir a tua Palavra-passe'}
+- {id: sampleText,                  translation: 'texto'}
+- {id: signUpAgreeAnd,              translation: 'e'}
+- {id: signUpAgreePrivacyPolicy,    translation: 'Política de Privacidade'}
+- {id: signUpAgreeTerms,            translation: 'Termos do Serviço'}
+- {id: signUpAgreeTo,               translation: 'Ao registares-te, concordas com os nossos'}
+- {id: sortNewest,                  translation: 'Mais recentes'}
+- {id: sortOldest,                  translation: 'Mais antigos'}
+- {id: sortVotes,                   translation: 'Votos'}
+- {id: ssoAuthFailed,               translation: 'A autênticação SSO falhou.'}
+- {id: statusDeleted,               translation: 'eliminado'}
+- {id: statusDeletedByAuthor,       translation: 'eliminado pelo autor'}
+- {id: statusDeletedByModerator,    translation: 'eliminado pelo moderador'}
+- {id: statusDeletedUser,           translation: 'Utilizador eliminado'}
+- {id: statusEditedByAuthor,        translation: 'editado pelo autor'}
+- {id: statusEditedByModerator,     translation: 'editado pelo moderador'}
+- {id: statusModerator,             translation: 'Moderador'}
+- {id: statusPending,               translation: 'Pendente'}
+- {id: statusUnknownUser,           translation: 'Utilizador desconhecido'}
+- {id: stickyComment,               translation: 'Sticky comment'}
+- {id: technicalDetails,            translation: 'Detalhes técnicos'}
+- {id: timeJustNow,                 translation: 'agora mesmo'}
+- {id: unreadReply,                 translation: 'Respostas não lidas'}

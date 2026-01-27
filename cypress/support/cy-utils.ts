@@ -6,6 +6,7 @@ export const UI_LANGUAGES = {
     'fr':      'français (French)',
     'ko':      '한국어 (Korean)',
     'nl':      'Nederlands (Dutch)',
+    'pt':      'português (Portuguese)',
     'pt-BR':   'português (Brazilian Portuguese)',
     'ru':      'русский (Russian)',
     'vi':      'Tiếng Việt (Vietnamese)',
