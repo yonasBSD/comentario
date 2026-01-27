@@ -214,7 +214,7 @@ export const DomainConfigItemDatatypes: Record<DomainConfigKey, 'bool' | 'int' |
 /** Instance dynamic config item keys. */
 export enum InstanceConfigKey {
     authEmailUpdateEnabled                 = 'auth.emailUpdate.enabled',
-    authLoginLocalMaxAttempts              = "auth.login.local.maxAttempts",
+    authLoginLocalMaxAttempts              = 'auth.login.local.maxAttempts',
     authSignupConfirmCommenter             = 'auth.signup.confirm.commenter',
     authSignupConfirmUser                  = 'auth.signup.confirm.user',
     authSignupEnabled                      = 'auth.signup.enabled',

@@ -60,12 +60,12 @@ context('API / Embed', () => {
             {
                 name: 'using host',
                 host:  DOMAINS.localhost.host,
-                paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+                paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, '/foo'],
             },
             {
                 name:     'using domainId',
                 domainId: DOMAINS.localhost.id,
-                paths:    [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+                paths:    [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, '/foo'],
             },
         ]
             .forEach(test =>
@@ -75,7 +75,7 @@ context('API / Embed', () => {
                         url:    '/api/embed/comments/counts',
                         body:   {
                             host:  DOMAINS.localhost.host,
-                            paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, "/foo"],
+                            paths: [TEST_PATHS.home, TEST_PATHS.comments, TEST_PATHS.noComment, '/foo'],
                         },
                         headers: {
                             origin: `http://${DOMAINS.localhost.host}`,
