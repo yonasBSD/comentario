@@ -118,6 +118,8 @@ export interface PageInfo {
     readonly commentEditingAuthor: boolean;
     /** Whether domain moderators are allowed to edit comments */
     readonly commentEditingModerator: boolean;
+    /** Whether domain moderators are allowed to set a custom name */
+    readonly commentCustomNameModerator: boolean;
     /** Whether voting on comments is enabled */
     readonly enableCommentVoting: boolean;
     /** Whether comment RSS feeds are enabled */

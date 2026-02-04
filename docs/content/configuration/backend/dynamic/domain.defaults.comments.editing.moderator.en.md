@@ -9,6 +9,7 @@ seeAlso:
     - domain.defaults.comments.deletion.author
     - domain.defaults.comments.deletion.moderator
     - domain.defaults.comments.editing.author
+    - domain.defaults.comments.customname.moderator
 ---
 
 This [dynamic configuration](/configuration/backend/dynamic) parameter can be used to specify whether moderators can edit comments on the domain.

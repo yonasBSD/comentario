@@ -463,6 +463,10 @@ definitions:
         description: Whether the user is to be notified about status changes (approved/rejected) of their comments
         x-omitempty: false
         x-isnullable: false
+      customName:
+        type: string
+        maxLength: 63
+        description: Custom display name for the user
       createdTime:
         type: string
         format: date-time
@@ -789,6 +793,7 @@ definitions:
       - commentDeletionModerator
       - commentEditingAuthor
       - commentEditingModerator
+      - commentCustomNameModerator
       - enableCommentVoting
       - enableRss
       - showDeletedComments
@@ -901,6 +906,11 @@ definitions:
       commentEditingModerator:
         type: boolean
         description: Whether domain moderators are allowed to edit comments
+        x-isnullable: false
+        x-omitempty: false
+      commentCustomNameModerator:
+        type: boolean
+        description: Whether domain moderators are allowed to set a custom name
         x-isnullable: false
         x-omitempty: false
       enableCommentVoting:
@@ -3665,6 +3675,10 @@ paths:
               notifyCommentStatus:
                 type: boolean
                 description: Whether the user is to be notified about status changes (approved/rejected) of their comments
+              customName:
+                type: string
+                maxLength: 63
+                description: Custom display name for the user
       responses:
         204:
           description: Domain user properties have been updated

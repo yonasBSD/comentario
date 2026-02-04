@@ -74,7 +74,8 @@ func DomainUserUpdate(params api_general.DomainUserUpdateParams, user *data.User
 	du.WithRole(role).
 		WithNotifyReplies(params.Body.NotifyReplies).
 		WithNotifyModerator(params.Body.NotifyModerator).
-		WithNotifyCommentStatus(params.Body.NotifyCommentStatus)
+		WithNotifyCommentStatus(params.Body.NotifyCommentStatus).
+		WithCustomName(params.Body.CustomName)
 	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
 		return svc.Services.DomainService(tx).UserModify(du)
 	})

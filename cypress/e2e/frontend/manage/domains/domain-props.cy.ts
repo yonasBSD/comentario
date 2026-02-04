@@ -58,6 +58,7 @@ context('Domain Properties page', () => {
                 ['Enable local commenter registration',                 '✔'],
                 ['Enable commenter registration via SSO',               '✔'],
             ['Comments'],
+                ['Allow moderators to set custom name',                 ''],
                 ['Allow comment authors to delete comments',            '✔'],
                 ['Allow moderators to delete comments',                 '✔'],
                 ['Allow comment authors to edit comments',              '✔'],
@@ -134,6 +135,7 @@ context('Domain Properties page', () => {
                 ['Enable local commenter registration',                 '✔'],
                 ['Enable commenter registration via SSO',               '✔'],
             ['Comments'],
+                ['Allow moderators to set custom name',                 ''],
                 ['Allow comment authors to delete comments',            '✔'],
                 ['Allow moderators to delete comments',                 '✔'],
                 ['Allow comment authors to edit comments',              '✔'],
@@ -168,6 +170,7 @@ context('Domain Properties page', () => {
                 ['Enable local commenter registration',                 '✔'],
                 ['Enable commenter registration via SSO',               '✔'],
             ['Comments'],
+                ['Allow moderators to set custom name',                 ''],
                 ['Allow comment authors to delete comments',            '✔'],
                 ['Allow moderators to delete comments',                 '✔'],
                 ['Allow comment authors to edit comments',              '✔'],
@@ -205,6 +208,7 @@ context('Domain Properties page', () => {
                 ['Enable local commenter registration',                 '✔'],
                 ['Enable commenter registration via SSO',               '✔'],
             ['Comments'],
+                ['Allow moderators to set custom name',                 ''],
                 ['Allow comment authors to delete comments',            '✔'],
                 ['Allow moderators to delete comments',                 '✔'],
                 ['Allow comment authors to edit comments',              '✔'],
@@ -336,9 +340,9 @@ context('Domain Properties page', () => {
             // -- theme
             cy.get('@optTheme').texts('option').should('arrayMatch', ['(default)', 'Light', 'Dark']);
             cy.get('@optTheme').select(1);
-            checkSnippet(` theme="light"`);
+            checkSnippet(' theme="light"');
             cy.get('@optTheme').select(2);
-            checkSnippet(` theme="dark"`);
+            checkSnippet(' theme="dark"');
             cy.get('@optTheme').select(0);
             checkSnippet('');
 

@@ -35,7 +35,7 @@ type CommentService interface {
 	Create(comment *data.Comment) error
 	// DeleteByUser permanently deletes all comments by the specified user, returning the affected comment count
 	DeleteByUser(userID *uuid.UUID) (int64, error)
-	// Edited persists the text changes of the given comment in the database
+	// Edited persists the text/author changes of the given comment in the database
 	Edited(comment *data.Comment) error
 	// FindByID finds and returns a comment with the given ID
 	FindByID(id *uuid.UUID) (*data.Comment, error)
@@ -177,6 +177,7 @@ func (svc *commentService) Edited(comment *data.Comment) error {
 			Set(goqu.Record{
 				"markdown":    comment.Markdown,
 				"html":        comment.HTML,
+				"author_name": comment.AuthorName,
 				"ts_edited":   comment.EditedTime,
 				"user_edited": comment.UserEdited,
 			}).

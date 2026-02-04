@@ -24,14 +24,15 @@ context('Domain Edit page', () => {
         cy.get('@domainEdit').find('#sort-sa').as('sortSA');
         cy.get('@domainEdit').find('#sort-sd').as('sortSD');
         // Config - Comments
-        cy.get('@domainEdit').find('#comments_deletion_author')   .as('cfgCommentsDeletionAuthor');
-        cy.get('@domainEdit').find('#comments_deletion_moderator').as('cfgCommentsDeletionModerator');
-        cy.get('@domainEdit').find('#comments_editing_author')    .as('cfgCommentsEditingAuthor');
-        cy.get('@domainEdit').find('#comments_editing_moderator') .as('cfgCommentsEditingModerator');
-        cy.get('@domainEdit').find('#comments_enableVoting')      .as('cfgCommentsEnableVoting');
-        cy.get('@domainEdit').find('#comments_rss_enabled')       .as('cfgCommentsEnableRss');
-        cy.get('@domainEdit').find('#comments_showDeleted')       .as('cfgCommentsShowDeleted');
-        cy.get('@domainEdit').find('#comments_text_maxLength')    .as('cfgCommentsTextMaxLength');
+        cy.get('@domainEdit').find('#comments_customName_moderator').as('cfgCommentsCustomNameModerator');
+        cy.get('@domainEdit').find('#comments_deletion_author')     .as('cfgCommentsDeletionAuthor');
+        cy.get('@domainEdit').find('#comments_deletion_moderator')  .as('cfgCommentsDeletionModerator');
+        cy.get('@domainEdit').find('#comments_editing_author')      .as('cfgCommentsEditingAuthor');
+        cy.get('@domainEdit').find('#comments_editing_moderator')   .as('cfgCommentsEditingModerator');
+        cy.get('@domainEdit').find('#comments_enableVoting')        .as('cfgCommentsEnableVoting');
+        cy.get('@domainEdit').find('#comments_rss_enabled')         .as('cfgCommentsEnableRss');
+        cy.get('@domainEdit').find('#comments_showDeleted')         .as('cfgCommentsShowDeleted');
+        cy.get('@domainEdit').find('#comments_text_maxLength')      .as('cfgCommentsTextMaxLength');
         // Config - Markdown
         cy.get('@domainEdit').find('#markdown_images_enabled').as('cfgMarkdownImagesEnabled');
         cy.get('@domainEdit').find('#markdown_links_enabled') .as('cfgMarkdownLinksEnabled');
@@ -178,7 +179,7 @@ context('Domain Edit page', () => {
 
         it('stays on the page after reload', () => cy.verifyStayOnReload(PATHS.manage.domains.create, USERS.ace));
 
-        it(`redirects user to login and back`, () => cy.verifyRedirectsAfterLogin(PATHS.manage.domains.create, USERS.ace));
+        it('redirects user to login and back', () => cy.verifyRedirectsAfterLogin(PATHS.manage.domains.create, USERS.ace));
 
         context('follows global domain defaults', () => {
 
@@ -279,18 +280,19 @@ context('Domain Edit page', () => {
                 cy.get('@name')  .should('be.visible').and('have.value', '').and('be.enabled');
                 cy.get('@sortTD').should('be.checked');
                 // -- Config
-                cy.get('@cfgCommentsDeletionAuthor')   .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsDeletionModerator').should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEditingAuthor')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEditingModerator') .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEnableVoting')     .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEnableRss')        .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsShowDeleted')      .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsTextMaxLength')    .should('be.visible').and('be.enabled').and('have.value', '1024');
-                cy.get('@cfgMarkdownImagesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgMarkdownLinksEnabled')     .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgMarkdownTablesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgEmbedOriginsAllowed')      .should('be.visible').and('be.enabled').and('have.value', '$,null');
+                cy.get('@cfgCommentsCustomNameModerator').should('be.visible').and('be.enabled').and('not.be.checked');
+                cy.get('@cfgCommentsDeletionAuthor')     .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsDeletionModerator')  .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEditingAuthor')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEditingModerator')   .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEnableVoting')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEnableRss')          .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsShowDeleted')        .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsTextMaxLength')      .should('be.visible').and('be.enabled').and('have.value', '1024');
+                cy.get('@cfgMarkdownImagesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownLinksEnabled')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownTablesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')        .should('be.visible').and('be.enabled').and('have.value', '$,null');
 
                 // Authentication
                 cy.get('@tabAuth').click();
@@ -386,6 +388,7 @@ context('Domain Edit page', () => {
                             ['Enable local commenter registration',                 '✔'],
                             ['Enable commenter registration via SSO',               '✔'],
                         ['Comments'],
+                            ['Allow moderators to set custom name',                 ''],
                             ['Allow comment authors to delete comments',            '✔'],
                             ['Allow moderators to delete comments',                 '✔'],
                             ['Allow comment authors to edit comments',              '✔'],
@@ -441,18 +444,19 @@ context('Domain Edit page', () => {
                 cy.get('@name').setValue('Face Book');
                 cy.get('@sortSD').clickLabel();
                 // -- Config
-                cy.get('@cfgCommentsDeletionAuthor')   .clickLabel();
-                cy.get('@cfgCommentsDeletionModerator').clickLabel();
-                cy.get('@cfgCommentsEditingAuthor')    .clickLabel();
-                cy.get('@cfgCommentsEditingModerator') .clickLabel();
-                cy.get('@cfgCommentsEnableVoting')     .clickLabel();
-                cy.get('@cfgCommentsEnableRss')        .clickLabel();
-                cy.get('@cfgCommentsShowDeleted')      .clickLabel();
-                cy.get('@cfgCommentsTextMaxLength')    .setValue('8987');
-                cy.get('@cfgMarkdownImagesEnabled')    .clickLabel();
-                cy.get('@cfgMarkdownLinksEnabled')     .clickLabel();
-                cy.get('@cfgMarkdownTablesEnabled')    .clickLabel();
-                cy.get('@cfgEmbedOriginsAllowed')      .setValue('foo,bar');
+                cy.get('@cfgCommentsCustomNameModerator').clickLabel();
+                cy.get('@cfgCommentsDeletionAuthor')     .clickLabel();
+                cy.get('@cfgCommentsDeletionModerator')  .clickLabel();
+                cy.get('@cfgCommentsEditingAuthor')      .clickLabel();
+                cy.get('@cfgCommentsEditingModerator')   .clickLabel();
+                cy.get('@cfgCommentsEnableVoting')       .clickLabel();
+                cy.get('@cfgCommentsEnableRss')          .clickLabel();
+                cy.get('@cfgCommentsShowDeleted')        .clickLabel();
+                cy.get('@cfgCommentsTextMaxLength')      .setValue('8987');
+                cy.get('@cfgMarkdownImagesEnabled')      .clickLabel();
+                cy.get('@cfgMarkdownLinksEnabled')       .clickLabel();
+                cy.get('@cfgMarkdownTablesEnabled')      .clickLabel();
+                cy.get('@cfgEmbedOriginsAllowed')        .setValue('foo,bar');
                 // -- Check reset button
                 cy.get('@domainEdit').find('#markdown_tables_enabled-revert').should('be.visible').click().should('not.exist');
                 cy.get('@cfgMarkdownTablesEnabled').should('be.checked').clickLabel();
@@ -527,6 +531,7 @@ context('Domain Edit page', () => {
                             ['Enable local commenter registration',                 ''],
                             ['Enable commenter registration via SSO',               ''],
                         ['Comments'],
+                            ['Allow moderators to set custom name',                 '✔'],
                             ['Allow comment authors to delete comments',            ''],
                             ['Allow moderators to delete comments',                 ''],
                             ['Allow comment authors to edit comments',              ''],
@@ -620,18 +625,19 @@ context('Domain Edit page', () => {
                 cy.get('@name')  .should('be.visible').and('have.value', DOMAINS.localhost.name).and('be.enabled');
                 cy.get('@sortTA').should('be.checked');
                 // -- Config
-                cy.get('@cfgCommentsDeletionAuthor')   .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsDeletionModerator').should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEditingAuthor')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEditingModerator') .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEnableVoting')     .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsEnableRss')        .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsShowDeleted')      .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgCommentsTextMaxLength')    .should('be.visible').and('be.enabled').and('have.value', '4096');
-                cy.get('@cfgMarkdownImagesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgMarkdownLinksEnabled')     .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgMarkdownTablesEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
-                cy.get('@cfgEmbedOriginsAllowed')      .should('be.visible').and('be.enabled').and('have.value', '$');
+                cy.get('@cfgCommentsCustomNameModerator').should('be.visible').and('be.enabled').and('not.be.checked');
+                cy.get('@cfgCommentsDeletionAuthor')     .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsDeletionModerator')  .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEditingAuthor')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEditingModerator')   .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEnableVoting')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsEnableRss')          .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsShowDeleted')        .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgCommentsTextMaxLength')      .should('be.visible').and('be.enabled').and('have.value', '4096');
+                cy.get('@cfgMarkdownImagesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownLinksEnabled')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownTablesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')        .should('be.visible').and('be.enabled').and('have.value', '$');
 
                 // Authentication
                 cy.get('@tabAuth').click();
@@ -697,18 +703,19 @@ context('Domain Edit page', () => {
                 cy.get('@name').setValue('Big Time');
                 cy.get('@sortSA').clickLabel();
                 // -- Config
-                cy.get('@cfgCommentsDeletionAuthor')   .clickLabel();
-                cy.get('@cfgCommentsDeletionModerator').clickLabel();
-                cy.get('@cfgCommentsEditingAuthor')    .clickLabel();
-                cy.get('@cfgCommentsEditingModerator') .clickLabel();
-                cy.get('@cfgCommentsEnableVoting')     .clickLabel();
-                cy.get('@cfgCommentsEnableRss')        .clickLabel();
-                cy.get('@cfgCommentsShowDeleted')      .clickLabel();
-                cy.get('@cfgCommentsTextMaxLength')    .setValue('123456');
-                cy.get('@cfgMarkdownImagesEnabled')    .clickLabel();
-                cy.get('@cfgMarkdownLinksEnabled')     .clickLabel();
-                cy.get('@cfgMarkdownTablesEnabled')    .clickLabel();
-                cy.get('@cfgEmbedOriginsAllowed')      .setValue('bar,$');
+                cy.get('@cfgCommentsCustomNameModerator').clickLabel();
+                cy.get('@cfgCommentsDeletionAuthor')     .clickLabel();
+                cy.get('@cfgCommentsDeletionModerator')  .clickLabel();
+                cy.get('@cfgCommentsEditingAuthor')      .clickLabel();
+                cy.get('@cfgCommentsEditingModerator')   .clickLabel();
+                cy.get('@cfgCommentsEnableVoting')       .clickLabel();
+                cy.get('@cfgCommentsEnableRss')          .clickLabel();
+                cy.get('@cfgCommentsShowDeleted')        .clickLabel();
+                cy.get('@cfgCommentsTextMaxLength')      .setValue('123456');
+                cy.get('@cfgMarkdownImagesEnabled')      .clickLabel();
+                cy.get('@cfgMarkdownLinksEnabled')       .clickLabel();
+                cy.get('@cfgMarkdownTablesEnabled')      .clickLabel();
+                cy.get('@cfgEmbedOriginsAllowed')        .setValue('bar,$');
                 // -- Check reset button
                 cy.get('@domainEdit').find('#markdown_links_enabled-revert').should('be.visible').click().should('not.exist');
                 cy.get('@cfgMarkdownLinksEnabled').should('be.checked').clickLabel();
@@ -777,6 +784,7 @@ context('Domain Edit page', () => {
                         ['Enable local commenter registration',                 ''],
                         ['Enable commenter registration via SSO',               ''],
                     ['Comments'],
+                        ['Allow moderators to set custom name',                 '✔'],
                         ['Allow comment authors to delete comments',            ''],
                         ['Allow moderators to delete comments',                 ''],
                         ['Allow comment authors to edit comments',              ''],
@@ -824,18 +832,19 @@ context('Domain Edit page', () => {
                 cy.get('@name')  .should('have.value', 'Big Time');
                 cy.get('@sortSA').should('be.checked');
                 // -- Config
-                cy.get('@cfgCommentsDeletionAuthor')   .should('not.be.checked');
-                cy.get('@cfgCommentsDeletionModerator').should('not.be.checked');
-                cy.get('@cfgCommentsEditingAuthor')    .should('not.be.checked');
-                cy.get('@cfgCommentsEditingModerator') .should('not.be.checked');
-                cy.get('@cfgCommentsEnableVoting')     .should('not.be.checked');
-                cy.get('@cfgCommentsEnableRss')        .should('not.be.checked');
-                cy.get('@cfgCommentsShowDeleted')      .should('not.be.checked');
-                cy.get('@cfgCommentsTextMaxLength')    .should('have.value', '123456');
-                cy.get('@cfgMarkdownImagesEnabled')    .should('not.be.checked');
-                cy.get('@cfgMarkdownLinksEnabled')     .should('not.be.checked');
-                cy.get('@cfgMarkdownTablesEnabled')    .should('not.be.checked');
-                cy.get('@cfgEmbedOriginsAllowed')      .should('have.value', 'bar,$');
+                cy.get('@cfgCommentsCustomNameModerator').should('be.checked');
+                cy.get('@cfgCommentsDeletionAuthor')     .should('not.be.checked');
+                cy.get('@cfgCommentsDeletionModerator')  .should('not.be.checked');
+                cy.get('@cfgCommentsEditingAuthor')      .should('not.be.checked');
+                cy.get('@cfgCommentsEditingModerator')   .should('not.be.checked');
+                cy.get('@cfgCommentsEnableVoting')       .should('not.be.checked');
+                cy.get('@cfgCommentsEnableRss')          .should('not.be.checked');
+                cy.get('@cfgCommentsShowDeleted')        .should('not.be.checked');
+                cy.get('@cfgCommentsTextMaxLength')      .should('have.value', '123456');
+                cy.get('@cfgMarkdownImagesEnabled')      .should('not.be.checked');
+                cy.get('@cfgMarkdownLinksEnabled')       .should('not.be.checked');
+                cy.get('@cfgMarkdownTablesEnabled')      .should('not.be.checked');
+                cy.get('@cfgEmbedOriginsAllowed')        .should('have.value', 'bar,$');
 
                 // Auth
                 cy.contains('app-domain-edit li[ngbnavitem]', 'Authentication').click();

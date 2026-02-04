@@ -178,22 +178,23 @@ const (
 
 // Domain settings
 const (
-	DomainConfigKeyCommentDeletionAuthor    DynConfigItemKey = "comments.deletion.author"
-	DomainConfigKeyCommentDeletionModerator DynConfigItemKey = "comments.deletion.moderator"
-	DomainConfigKeyCommentEditingAuthor     DynConfigItemKey = "comments.editing.author"
-	DomainConfigKeyCommentEditingModerator  DynConfigItemKey = "comments.editing.moderator"
-	DomainConfigKeyEnableCommentVoting      DynConfigItemKey = "comments.enableVoting"
-	DomainConfigKeyRSSEnabled               DynConfigItemKey = "comments.rss.enabled"
-	DomainConfigKeyShowDeletedComments      DynConfigItemKey = "comments.showDeleted"
-	DomainConfigKeyMaxCommentLength         DynConfigItemKey = "comments.text.maxLength"
-	DomainConfigKeyMarkdownImagesEnabled    DynConfigItemKey = "markdown.images.enabled"
-	DomainConfigKeyMarkdownLinksEnabled     DynConfigItemKey = "markdown.links.enabled"
-	DomainConfigKeyMarkdownTablesEnabled    DynConfigItemKey = "markdown.tables.enabled"
-	DomainConfigKeyShowLoginForUnauth       DynConfigItemKey = "login.showForUnauth"
-	DomainConfigKeyLocalSignupEnabled       DynConfigItemKey = "signup.enableLocal"
-	DomainConfigKeyFederatedSignupEnabled   DynConfigItemKey = "signup.enableFederated"
-	DomainConfigKeySsoSignupEnabled         DynConfigItemKey = "signup.enableSso"
-	DomainConfigKeyEmbedOriginsAllowed      DynConfigItemKey = "embed.origins.allowed"
+	DomainConfigKeyCommentDeletionAuthor      DynConfigItemKey = "comments.deletion.author"
+	DomainConfigKeyCommentDeletionModerator   DynConfigItemKey = "comments.deletion.moderator"
+	DomainConfigKeyCommentEditingAuthor       DynConfigItemKey = "comments.editing.author"
+	DomainConfigKeyCommentEditingModerator    DynConfigItemKey = "comments.editing.moderator"
+	DomainConfigKeyCommentCustomNameModerator DynConfigItemKey = "comments.customName.moderator"
+	DomainConfigKeyEnableCommentVoting        DynConfigItemKey = "comments.enableVoting"
+	DomainConfigKeyRSSEnabled                 DynConfigItemKey = "comments.rss.enabled"
+	DomainConfigKeyShowDeletedComments        DynConfigItemKey = "comments.showDeleted"
+	DomainConfigKeyMaxCommentLength           DynConfigItemKey = "comments.text.maxLength"
+	DomainConfigKeyMarkdownImagesEnabled      DynConfigItemKey = "markdown.images.enabled"
+	DomainConfigKeyMarkdownLinksEnabled       DynConfigItemKey = "markdown.links.enabled"
+	DomainConfigKeyMarkdownTablesEnabled      DynConfigItemKey = "markdown.tables.enabled"
+	DomainConfigKeyShowLoginForUnauth         DynConfigItemKey = "login.showForUnauth"
+	DomainConfigKeyLocalSignupEnabled         DynConfigItemKey = "signup.enableLocal"
+	DomainConfigKeyFederatedSignupEnabled     DynConfigItemKey = "signup.enableFederated"
+	DomainConfigKeySsoSignupEnabled           DynConfigItemKey = "signup.enableSso"
+	DomainConfigKeyEmbedOriginsAllowed        DynConfigItemKey = "embed.origins.allowed"
 )
 
 // ConfigKeyDomainDefaultsPrefix is a prefix given to domain setting keys that turn them into global domain defaults keys
@@ -201,27 +202,28 @@ const ConfigKeyDomainDefaultsPrefix = "domain.defaults."
 
 // DefaultDynInstanceConfig is the default dynamic instance configuration
 var DefaultDynInstanceConfig = DynConfigMap{
-	ConfigKeyAuthEmailUpdateEnabled:                                         {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyAuthLoginLocalMaxAttempts:                                      {DefaultValue: "10", Datatype: ConfigDatatypeInt, Section: DynConfigItemSectionAuth, Min: 0, Max: 1<<31 - 1},
-	ConfigKeyAuthSignupConfirmCommenter:                                     {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyAuthSignupConfirmUser:                                          {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyAuthSignupEnabled:                                              {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyIntegrationsUseGravatar:                                        {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionIntegrations},
-	ConfigKeyOperationNewOwnerEnabled:                                       {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMisc},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentDeletionAuthor:    {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentDeletionModerator: {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentEditingAuthor:     {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentEditingModerator:  {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyEnableCommentVoting:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyRSSEnabled:               {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowDeletedComments:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMaxCommentLength:         {DefaultValue: "4096", Datatype: ConfigDatatypeInt, Section: DynConfigItemSectionComments, Min: 140, Max: 1048576},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownImagesEnabled:    {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownLinksEnabled:     {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownTablesEnabled:    {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowLoginForUnauth:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyLocalSignupEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyFederatedSignupEnabled:   {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeySsoSignupEnabled:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
-	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyEmbedOriginsAllowed:      {DefaultValue: "$", Datatype: ConfigDatatypeString, Section: DynConfigItemSectionMisc},
+	ConfigKeyAuthEmailUpdateEnabled:                                           {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyAuthLoginLocalMaxAttempts:                                        {DefaultValue: "10", Datatype: ConfigDatatypeInt, Section: DynConfigItemSectionAuth, Min: 0, Max: 1<<31 - 1},
+	ConfigKeyAuthSignupConfirmCommenter:                                       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyAuthSignupConfirmUser:                                            {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyAuthSignupEnabled:                                                {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyIntegrationsUseGravatar:                                          {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionIntegrations},
+	ConfigKeyOperationNewOwnerEnabled:                                         {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMisc},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentDeletionAuthor:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentDeletionModerator:   {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentEditingAuthor:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentEditingModerator:    {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentCustomNameModerator: {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyEnableCommentVoting:        {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyRSSEnabled:                 {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowDeletedComments:        {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMaxCommentLength:           {DefaultValue: "4096", Datatype: ConfigDatatypeInt, Section: DynConfigItemSectionComments, Min: 140, Max: 1048576},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownImagesEnabled:      {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownLinksEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownTablesEnabled:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowLoginForUnauth:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyLocalSignupEnabled:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyFederatedSignupEnabled:     {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeySsoSignupEnabled:           {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyEmbedOriginsAllowed:        {DefaultValue: "$", Datatype: ConfigDatatypeString, Section: DynConfigItemSectionMisc},
 }

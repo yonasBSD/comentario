@@ -306,6 +306,7 @@ func (svc *userService) FindDomainUserByID(userID, domainID *uuid.UUID) (*data.U
 			goqu.I("du.notify_replies").As("du_notify_replies"),
 			goqu.I("du.notify_moderator").As("du_notify_moderator"),
 			goqu.I("du.notify_comment_status").As("du_notify_comment_status"),
+			goqu.I("du.custom_name").As("du_custom_name"),
 			goqu.I("du.ts_created").As("du_ts_created"),
 			// Owned domain count
 			svc.dbx().From(goqu.T("cm_domains_users").As("duo")).
@@ -605,6 +606,7 @@ func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, filter
 			goqu.I("du.notify_replies").As("du_notify_replies"),
 			goqu.I("du.notify_moderator").As("du_notify_moderator"),
 			goqu.I("du.notify_comment_status").As("du_notify_comment_status"),
+			goqu.I("du.custom_name").As("du_custom_name"),
 			goqu.I("du.ts_created").As("du_ts_created")).
 		Join(goqu.T("cm_users").As("u"), goqu.On(goqu.Ex{"u.id": goqu.I("du.user_id")})).
 		// Outer-join user avatars
@@ -626,6 +628,7 @@ func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, filter
 			goqu.L(`lower("u"."email")`).Like(pattern),
 			goqu.L(`lower("u"."name")`).Like(pattern),
 			goqu.L(`lower("u"."remarks")`).Like(pattern),
+			goqu.L(`lower("du"."custom_name")`).Like(pattern),
 		))
 	}
 

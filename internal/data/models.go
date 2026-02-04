@@ -927,6 +927,7 @@ type DomainUser struct {
 	NotifyReplies       bool      `db:"notify_replies"`               // Whether the user is to be notified about replies to their comments
 	NotifyModerator     bool      `db:"notify_moderator"`             // Whether the user is to receive moderator notifications (only when is_moderator is true)
 	NotifyCommentStatus bool      `db:"notify_comment_status"`        // Whether the user is to be notified about status changes (approved/rejected) of their comments
+	CustomName          string    `db:"custom_name"`                  // Custom display name for the user
 	CreatedTime         time.Time `db:"ts_created" goqu:"skipupdate"` // When the domain user was created
 }
 
@@ -1016,6 +1017,7 @@ func (du *DomainUser) ToDTO() *models.DomainUser {
 	}
 	return &models.DomainUser{
 		CreatedTime:         strfmt.DateTime(du.CreatedTime),
+		CustomName:          du.CustomName,
 		DomainID:            strfmt.UUID(du.DomainID.String()),
 		NotifyCommentStatus: du.NotifyCommentStatus,
 		NotifyModerator:     du.NotifyModerator,
@@ -1028,6 +1030,12 @@ func (du *DomainUser) ToDTO() *models.DomainUser {
 // WithCreated sets the CreatedTime value
 func (du *DomainUser) WithCreated(t time.Time) *DomainUser {
 	du.CreatedTime = t
+	return du
+}
+
+// WithCustomName sets the CustomName value
+func (du *DomainUser) WithCustomName(s string) *DomainUser {
+	du.CustomName = s
 	return du
 }
 
@@ -1075,15 +1083,16 @@ func (du *DomainUser) WithRole(r models.DomainUserRole) *DomainUser {
 // NullDomainUser is the same as DomainUser, but "optional", ie. having all fields nullable, and with the "du_" column
 // prefix meant for (outer) joins
 type NullDomainUser struct {
-	DomainID            uuid.NullUUID `db:"du_domain_id"`
-	UserID              uuid.NullUUID `db:"du_user_id"`
-	IsOwner             sql.NullBool  `db:"du_is_owner"`
-	IsModerator         sql.NullBool  `db:"du_is_moderator"`
-	IsCommenter         sql.NullBool  `db:"du_is_commenter"`
-	NotifyReplies       sql.NullBool  `db:"du_notify_replies"`
-	NotifyModerator     sql.NullBool  `db:"du_notify_moderator"`
-	NotifyCommentStatus sql.NullBool  `db:"du_notify_comment_status"`
-	CreatedTime         sql.NullTime  `db:"du_ts_created"`
+	DomainID            uuid.NullUUID  `db:"du_domain_id"`
+	UserID              uuid.NullUUID  `db:"du_user_id"`
+	IsOwner             sql.NullBool   `db:"du_is_owner"`
+	IsModerator         sql.NullBool   `db:"du_is_moderator"`
+	IsCommenter         sql.NullBool   `db:"du_is_commenter"`
+	NotifyReplies       sql.NullBool   `db:"du_notify_replies"`
+	NotifyModerator     sql.NullBool   `db:"du_notify_moderator"`
+	NotifyCommentStatus sql.NullBool   `db:"du_notify_comment_status"`
+	CustomName          sql.NullString `db:"du_custom_name"`
+	CreatedTime         sql.NullTime   `db:"du_ts_created"`
 }
 
 // ToDomainUser returns either nil if the object is nil or has a null ID, or a new DomainUser with all the field values
@@ -1095,6 +1104,7 @@ func (n *NullDomainUser) ToDomainUser() *DomainUser {
 		WithNotifyReplies(n.NotifyReplies.Bool).
 		WithNotifyModerator(n.NotifyModerator.Bool).
 		WithNotifyCommentStatus(n.NotifyCommentStatus.Bool).
+		WithCustomName(n.CustomName.String).
 		WithCreated(n.CreatedTime.Time)
 }
 

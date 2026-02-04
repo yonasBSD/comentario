@@ -9,6 +9,7 @@ seeAlso:
     - domain.defaults.comments.deletion.author
     - domain.defaults.comments.editing.author
     - domain.defaults.comments.editing.moderator
+    - domain.defaults.comments.customname.moderator
     - domain.defaults.comments.showdeleted
 ---
 

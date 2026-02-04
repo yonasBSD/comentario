@@ -229,6 +229,7 @@ func (svc *domainService) FindDomainUserByHost(host string, userID *uuid.UUID, c
 				goqu.I("du.notify_replies").As("du_notify_replies"),
 				goqu.I("du.notify_moderator").As("du_notify_moderator"),
 				goqu.I("du.notify_comment_status").As("du_notify_comment_status"),
+				goqu.I("du.custom_name").As("du_custom_name"),
 				goqu.I("du.ts_created").As("du_ts_created")).
 			LeftJoin(
 				goqu.T("cm_domains_users").As("du"),
@@ -256,6 +257,7 @@ func (svc *domainService) FindDomainUserByID(domainID, userID *uuid.UUID, create
 				goqu.I("du.notify_replies").As("du_notify_replies"),
 				goqu.I("du.notify_moderator").As("du_notify_moderator"),
 				goqu.I("du.notify_comment_status").As("du_notify_comment_status"),
+				goqu.I("du.custom_name").As("du_custom_name"),
 				goqu.I("du.ts_created").As("du_ts_created")).
 			LeftJoin(
 				goqu.T("cm_domains_users").As("du"),
@@ -333,6 +335,7 @@ func (svc *domainService) ListByDomainUser(userID, curUserID *uuid.UUID, superus
 			goqu.I("du.notify_replies").As("du_notify_replies"),
 			goqu.I("du.notify_moderator").As("du_notify_moderator"),
 			goqu.I("du.notify_comment_status").As("du_notify_comment_status"),
+			goqu.I("du.custom_name").As("du_custom_name"),
 			goqu.I("du.ts_created").As("du_ts_created"),
 			// Domain user fields for curUserID
 			goqu.I("duc.is_owner").As("duc_is_owner"))
