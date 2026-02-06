@@ -77,6 +77,7 @@
 - {id: errorUnknownHost,            translation: 'This domain is not registered in Comentario'}
 - {id: fieldComNewNotifications,    translation: 'Notifications about new comments'}
 - {id: fieldComStatusNotifications, translation: 'Comment status notifications'}
+- {id: fieldCustomNameOptional,     translation: 'Custom name (optional)'}
 - {id: fieldModNotifications,       translation: 'Moderator notifications'}
 - {id: fieldOnlyThisPage,           translation: 'Only this page'}
 - {id: fieldOnlyReplies,            translation: 'Only replies to your comments'}

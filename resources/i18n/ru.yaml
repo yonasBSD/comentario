@@ -74,6 +74,7 @@
 - {id: errorUnknownHost,            translation: 'Этот домен не зарегистрирован в Comentario'}
 - {id: fieldComNewNotifications,    translation: 'Уведомления о новых комментариях'}
 - {id: fieldComStatusNotifications, translation: 'Уведомления об изменении статуса комментария'}
+- {id: fieldCustomNameOptional,     translation: 'Переопределённое имя (необязательно)'}
 - {id: fieldModNotifications,       translation: 'Уведомления о модерации'}
 - {id: fieldOnlyThisPage,           translation: 'Только эта страница'}
 - {id: fieldOnlyReplies,            translation: 'Только ответы на ваши комментарии'}

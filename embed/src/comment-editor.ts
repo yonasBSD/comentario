@@ -94,7 +94,7 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
      * Markdown text entered in the editor, trimmed of all leading and trailing whitespace.
      */
     get markdown(): string {
-        return this.textarea.val.trim();
+        return this.textarea.val?.trim() || '';
     }
 
     /**

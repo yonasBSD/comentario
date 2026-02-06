@@ -9,7 +9,11 @@ export class SettingsDialog extends Dialog {
     private _cbNotifyReplies?: Wrap<HTMLInputElement>;
     private _cbNotifyCommentStatus?: Wrap<HTMLInputElement>;
     private _cbNotifyNewCommentsOnPage?: Wrap<HTMLInputElement>;
+    private _customName?: Wrap<HTMLInputElement>;
     private _btnSave?: Wrap<HTMLButtonElement>;
+
+    /** Whether the current user is a moderator, owner, or superuser. */
+    private readonly isModerator = this.principal && (this.principal.isSuperuser || this.principal.isOwner || this.principal.isModerator);
 
     private constructor(
         t: TranslateFunc,
@@ -39,7 +43,6 @@ export class SettingsDialog extends Dialog {
     }
 
     override renderContent(): Wrap<any> {
-        const isModerator = this.principal && (this.principal.isSuperuser || this.principal.isOwner || this.principal.isModerator);
         return UIToolkit.form(() => this.save(), () => this.dismiss())
             .append(
                 // Page settings
@@ -57,7 +60,7 @@ export class SettingsDialog extends Dialog {
                 UIToolkit.div('py-2', 'fw-bold').inner(this.t('labelWebsite')),
                 UIToolkit.div('checkbox-group').append(
                     // Moderator notifications checkbox (only if the current commenter is a moderator)
-                    isModerator && UIToolkit.div('checkbox-container')
+                    this.isModerator && UIToolkit.div('checkbox-container')
                         .append(
                             this._cbNotifyModerator = Wrap.new('input')
                                 .id('cb-notify-moderator')
@@ -80,6 +83,11 @@ export class SettingsDialog extends Dialog {
                                 .attr({type: 'checkbox'})
                                 .checked(this.principal.notifyCommentStatus),
                             Wrap.new('label').attr({for: this._cbNotifyCommentStatus.getAttr('id')}).inner(this.t('fieldComStatusNotifications')))),
+                // Custom name (only for moderators and if enabled)
+                this.isModerator && this.pageInfo.commentCustomNameModerator && UIToolkit.div('input-group').append(
+                    this._customName = UIToolkit.input('customName', 'text', this.t('fieldCustomNameOptional'))
+                        .attr({maxlength: '63'})
+                        .value(this.principal.customName)),
                 // Submit button
                 UIToolkit.div('dialog-centered')
                     .append(this._btnSave = UIToolkit.submit(this.t('actionSave'), false)),
@@ -112,6 +120,7 @@ export class SettingsDialog extends Dialog {
                 notifyReplies:           !!this._cbNotifyReplies?.isChecked,
                 notifyCommentStatus:     !!this._cbNotifyCommentStatus?.isChecked,
                 notifyNewCommentsOnPage: !!this._cbNotifyNewCommentsOnPage?.isChecked,
+                customName:              this._customName?.val,
             }));
 
         // Close the dialog

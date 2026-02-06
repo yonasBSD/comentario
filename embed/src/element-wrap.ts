@@ -60,7 +60,7 @@ export class Wrap<T extends HTMLElement | SVGElement> {
     /**
      * Value of the underlying element.
      */
-    get val(): string {
+    get val(): string | undefined {
         return (this.el as any)?.value;
     }
 

@@ -74,6 +74,7 @@
 - {id: errorUnknownHost,            translation: 'Dit domein is niet geregistreerd in Comentario'}
 - {id: fieldComNewNotifications,    translation: 'Notificaties over nieuwe comments'}
 - {id: fieldComStatusNotifications, translation: 'Commentstatus-notificaties'}
+- {id: fieldCustomNameOptional,     translation: 'Aangepaste naam (optioneel)'}
 - {id: fieldModNotifications,       translation: 'Moderator-notificaties'}
 - {id: fieldOnlyThisPage,           translation: 'Alleen deze pagina'}
 - {id: fieldOnlyReplies,            translation: 'Alleen reacties op jouw comments'}

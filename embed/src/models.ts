@@ -42,6 +42,7 @@ export interface Principal extends User {
     readonly notifyReplies:       boolean; // Whether the user is to be notified about replies to their comments
     readonly notifyModerator:     boolean; // Whether the user is to receive moderator notifications
     readonly notifyCommentStatus: boolean; // Whether the user is to be notified about status changes (approved/rejected) of their comments
+    readonly customName:          string;  // Custom display name for the user
 }
 
 /** Comment residing on a page. */
@@ -222,6 +223,7 @@ export interface UserSettings {
     notifyReplies:           boolean; // Whether to send reply notifications to the user (domain-wide)
     notifyCommentStatus:     boolean; // Whether to send comment status notifications to the user (domain-wide)
     notifyNewCommentsOnPage: boolean; // Whether the user is to be notified about new comments for this particular page
+    customName?:             string;  // Custom display name for the user
 }
 
 export const ANONYMOUS_ID: UUID = '00000000-0000-0000-0000-000000000000';

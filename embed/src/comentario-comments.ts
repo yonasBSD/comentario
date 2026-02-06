@@ -942,12 +942,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private async saveUserSettings(data: UserSettings): Promise<void> {
         // Run the update with the backend
-        await this.apiService.authUserSettingsUpdate(
-            this.pageInfo!.pageId,
-            data.notifyReplies,
-            data.notifyModerator,
-            data.notifyCommentStatus,
-            data.notifyNewCommentsOnPage);
+        await this.apiService.authUserSettingsUpdate(this.pageInfo!.pageId, data);
 
         // Update page settings
         this.pageInfo = new PageInfo({...this.pageInfo, notifyNewComments: data.notifyNewCommentsOnPage});

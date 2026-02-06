@@ -381,24 +381,27 @@ func (u *User) ToPluginUser() *intf.User {
 // user model, which only applies to commenter authentication; should be nil for UI authentication
 func (u *User) ToPrincipal(attr intf.AttrValues, du *DomainUser) *models.Principal {
 	dto := &models.Principal{
-		Attributes:          exmodels.KeyValueMap(maps.Clone(attr)),
-		ColourIndex:         u.ColourIndex(),
-		Email:               strfmt.Email(u.Email),
-		HasAvatar:           u.HasAvatar,
-		ID:                  strfmt.UUID(u.ID.String()),
-		IsCommenter:         du.IsACommenter(),
-		IsConfirmed:         u.Confirmed,
-		IsLocal:             u.IsLocal(),
-		IsModerator:         du.CanModerate(),
-		IsOwner:             du.IsAnOwner(),
-		IsSso:               u.FederatedSSO,
-		IsSuperuser:         u.IsSuperuser,
-		LangID:              u.LangID,
-		Name:                u.Name,
-		NotifyCommentStatus: du != nil && du.NotifyCommentStatus,
-		NotifyModerator:     du != nil && du.NotifyModerator,
-		NotifyReplies:       du != nil && du.NotifyReplies,
-		WebsiteURL:          strfmt.URI(u.WebsiteURL),
+		Attributes:  exmodels.KeyValueMap(maps.Clone(attr)),
+		ColourIndex: u.ColourIndex(),
+		Email:       strfmt.Email(u.Email),
+		HasAvatar:   u.HasAvatar,
+		ID:          strfmt.UUID(u.ID.String()),
+		IsCommenter: du.IsACommenter(),
+		IsConfirmed: u.Confirmed,
+		IsLocal:     u.IsLocal(),
+		IsModerator: du.CanModerate(),
+		IsOwner:     du.IsAnOwner(),
+		IsSso:       u.FederatedSSO,
+		IsSuperuser: u.IsSuperuser,
+		LangID:      u.LangID,
+		Name:        u.Name,
+		WebsiteURL:  strfmt.URI(u.WebsiteURL),
+	}
+	if du != nil {
+		dto.NotifyCommentStatus = du.NotifyCommentStatus
+		dto.NotifyModerator = du.NotifyModerator
+		dto.NotifyReplies = du.NotifyReplies
+		dto.CustomName = du.CustomName
 	}
 	if c := int64(u.CountDomainsOwned); c >= 0 {
 		dto.CountDomainsOwned = &c

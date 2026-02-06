@@ -227,38 +227,50 @@ func EmbedAuthCurUserUpdate(params api_embed.EmbedAuthCurUserUpdateParams, user 
 		return exmodels.ErrorInvalidPropertyValue.WithDetails("pageId")
 	}
 
-	err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+	if errm := svc.Services.WithTxEx(func(tx *persistence.DatabaseTx) *exmodels.Error {
 		pageSvc := svc.Services.PageService(tx)
 
 		// Fetch the page
 		p, err := pageSvc.FindByID(pageID)
 		if err != nil {
-			return err
+			return newError(err)
 		}
 
 		// Fetch the domain user
 		domainSvc := svc.Services.DomainService(tx)
 		_, du, err := domainSvc.FindDomainUserByID(&p.DomainID, &user.ID, true)
 		if err != nil {
-			return err
+			return newError(err)
+		}
+
+		// A custom name is only allowed for moderators and only if enabled
+		custName := params.Body.CustomName
+		if custName != "" && (!user.IsSuperuser && !du.CanModerate() || !svc.Services.DomainConfigService(nil).GetBool(&p.DomainID, data.DomainConfigKeyCommentCustomNameModerator)) {
+			return exmodels.ErrorInvalidPropertyValue.WithDetails("customName")
 		}
 
 		// Update the user's domain-wide settings (if they changed)
-		if du.NotifyReplies != params.Body.NotifyReplies || du.NotifyModerator != params.Body.NotifyModerator || du.NotifyCommentStatus != params.Body.NotifyCommentStatus {
+		if du.NotifyReplies != params.Body.NotifyReplies ||
+			du.NotifyModerator != params.Body.NotifyModerator ||
+			du.NotifyCommentStatus != params.Body.NotifyCommentStatus ||
+			du.CustomName != custName {
 			if err := domainSvc.UserModify(du.
 				WithNotifyReplies(params.Body.NotifyReplies).
 				WithNotifyModerator(params.Body.NotifyModerator).
-				WithNotifyCommentStatus(params.Body.NotifyCommentStatus),
+				WithNotifyCommentStatus(params.Body.NotifyCommentStatus).
+				WithCustomName(custName),
 			); err != nil {
-				return err
+				return newError(err)
 			}
 		}
 
 		// Update the user's setting for the domain page
-		return pageSvc.UpdateUserSettings(&p.ID, &user.ID, params.Body.NotifyNewCommentsOnPage)
-	})
-	if err != nil {
-		return newError(err)
+		if err := pageSvc.UpdateUserSettings(&p.ID, &user.ID, params.Body.NotifyNewCommentsOnPage); err != nil {
+			return newError(err)
+		}
+		return nil
+	}); errm != nil {
+		return errm
 	}
 
 	// Succeeded

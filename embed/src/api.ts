@@ -1,4 +1,4 @@
-import { Comment, Commenter, PageInfo, Principal, UUID } from './models';
+import { Comment, Commenter, PageInfo, Principal, UserSettings, UUID } from './models';
 import { HttpClient, HttpHeaders } from './http-client';
 import { Utils } from './utils';
 
@@ -221,16 +221,10 @@ export class ApiService {
     /**
      * Update the current user's settings for the current domain.
      * @param pageId ID of the domain page to apply user settings on.
-     * @param notifyReplies Whether the user is to be notified about replies to their comments (domain-wide).
-     * @param notifyModerator Whether the user is to receive moderator notifications (domain-wide).
-     * @param notifyCommentStatus Whether the user is to be notified about status changes (approved/rejected) of their comments (domain-wide).
-     * @param notifyNewCommentsOnPage Whether the user is to be notified about new comments for this particular page.
+     * @param settings User settings to save.
      */
-    async authUserSettingsUpdate(pageId: UUID, notifyReplies: boolean, notifyModerator: boolean, notifyCommentStatus: boolean, notifyNewCommentsOnPage: boolean): Promise<void> {
-        await this.httpClient.put<void>(
-            'embed/auth/user',
-            {pageId, notifyReplies, notifyModerator, notifyCommentStatus, notifyNewCommentsOnPage},
-            this.addAuth());
+    async authUserSettingsUpdate(pageId: UUID, settings: UserSettings): Promise<void> {
+        await this.httpClient.put<void>('embed/auth/user', {pageId, ...settings}, this.addAuth());
 
         // Reload the principal to reflect the updates
         this._principal = await this.fetchPrincipal() ?? null;

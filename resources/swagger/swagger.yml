@@ -1179,6 +1179,10 @@ definitions:
         type: boolean
         description: Whether the user is to be notified about status changes (approved/rejected) of their comments (only for commenter auth)
         x-omitempty: false
+      customName:
+        type: string
+        description: Custom display name for the user (only for commenter auth)
+        x-omitempty: false
       colourIndex:
         type: integer
         format: uint8
@@ -2505,6 +2509,10 @@ paths:
               notifyNewCommentsOnPage:
                 type: boolean
                 description: Whether the user is to be notified about new comments for this particular page
+              customName:
+                type: string
+                maxLength: 63
+                description: Custom display name for the user (only when enabled)
       responses:
         204:
           description: Commenter details haven been updated
