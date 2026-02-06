@@ -38,6 +38,13 @@
                         <dt i18n>Comment status notifications</dt>
                         <dd><app-checkmark [value]="domainUser.notifyCommentStatus"/></dd>
                     </div>
+                    <!-- Custom name -->
+                    @if (domainUser.customName; as v) {
+                        <div>
+                            <dt i18n>Custom name</dt>
+                            <dd>{{ v }}</dd>
+                        </div>
+                    }
                     <!-- Created -->
                     @if (domainUser.createdTime | datetime; as v) {
                         <div>

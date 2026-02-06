@@ -7,7 +7,7 @@ context('Domain User Edit page', () => {
     const propsPagePathKing = `${usersPath}/${USERS.king.id}`;
     const pagePathKing      = `${propsPagePathKing}/edit`;
 
-    const makeAliases = (user: Cypress.User, roleEditable: boolean) => {
+    const makeAliases = (user: Cypress.User, roleEditable: boolean, isMod: boolean) => {
         cy.get('app-domain-user-edit').as('userEdit');
 
         // Header
@@ -20,7 +20,7 @@ context('Domain User Edit page', () => {
         cy.get('@userEdit').find('#role-commenter')       .as('roleCommenter')       .should(roleEditable ? 'be.enabled' : 'be.disabled').next().should('have.text', 'Commenter');
         cy.get('@userEdit').find('#role-readonly')        .as('roleReadonly')        .should(roleEditable ? 'be.enabled' : 'be.disabled').next().should('have.text', 'Read-only');
         cy.get('@userEdit').find('#notify-replies')       .as('notifyReplies')       .should('be.enabled');
-        cy.get('@userEdit').find('#notify-moderator')     .as('notifyModerator')     .should('be.enabled');
+        cy.get('@userEdit').find('#notify-moderator')     .as('notifyModerator')     .should(isMod ? 'be.enabled' : 'be.disabled');
         cy.get('@userEdit').find('#notify-comment-status').as('notifyCommentStatus') .should('be.enabled');
 
         // Buttons
@@ -51,23 +51,23 @@ context('Domain User Edit page', () => {
         cy.verifyStayOnReload(pagePathKing, USERS.ace);
 
         // Test cancelling: we return to user properties
-        makeAliases(USERS.king, true);
+        makeAliases(USERS.king, true, true);
         cy.get('@btnCancel').click();
         cy.isAt(propsPagePathKing);
         cy.noToast();
     });
 
     [
-        {name: 'superuser', user: USERS.root, selfRoleCtl: '@roleCommenter'},
-        {name: 'owner',     user: USERS.ace,  selfRoleCtl: '@roleOwner'},
+        {name: 'superuser', user: USERS.root, selfRoleCtl: '@roleCommenter', selfMod: false},
+        {name: 'owner',     user: USERS.ace,  selfRoleCtl: '@roleOwner',     selfMod: true},
     ]
         .forEach(test => context(`allows ${test.name} to edit`, () => {
 
             [
-                {name: 'moderator', user: USERS.king,           from: '@roleModerator', to: '@roleOwner',     expect: 'Owner',     isModerator: true,  selfUser: false},
-                {name: 'commenter', user: USERS.commenterTwo,   from: '@roleCommenter', to: '@roleModerator', expect: 'Moderator', isModerator: true,  selfUser: false},
-                {name: 'read-only', user: USERS.commenterThree, from: '@roleReadonly',  to: '@roleCommenter', expect: 'Commenter', isModerator: false, selfUser: false},
-                {name: 'self-user', user: test.user,            from: test.selfRoleCtl, to: '@roleOwner',     expect: 'Owner',     isModerator: true,  selfUser: true},
+                {name: 'moderator', user: USERS.king,           from: '@roleModerator', to: '@roleOwner',     expect: 'Owner',     fromMod: true,         toMod: true,  selfUser: false},
+                {name: 'commenter', user: USERS.commenterTwo,   from: '@roleCommenter', to: '@roleModerator', expect: 'Moderator', fromMod: false,        toMod: true,  selfUser: false},
+                {name: 'read-only', user: USERS.commenterThree, from: '@roleReadonly',  to: '@roleCommenter', expect: 'Commenter', fromMod: false,        toMod: false, selfUser: false},
+                {name: 'self-user', user: test.user,            from: test.selfRoleCtl, to: '@roleOwner',     expect: 'Owner',     fromMod: test.selfMod, toMod: true,  selfUser: true},
             ]
                 .forEach(subj => it(`${subj.name} user`, () => {
                     // If it's root self-user test, first leave a comment to create a domain user for it
@@ -79,7 +79,7 @@ context('Domain User Edit page', () => {
                     // Login
                     const roleEditable = !subj.selfUser || subj.user.isSuper;
                     cy.loginViaApi(test.user, `${usersPath}/${subj.user.id}/edit`);
-                    makeAliases(subj.user, roleEditable);
+                    makeAliases(subj.user, roleEditable, subj.fromMod);
 
                     // Check the input values are correct
                     cy.get(subj.from)             .should('be.checked');
@@ -92,7 +92,9 @@ context('Domain User Edit page', () => {
                         cy.get(subj.to).clickLabel();
                     }
                     cy.get('@notifyReplies')      .click().should('not.be.checked');
-                    cy.get('@notifyModerator')    .click().should('not.be.checked');
+                    if (subj.toMod) {
+                        cy.get('@notifyModerator').click().should('not.be.checked');
+                    }
                     cy.get('@notifyCommentStatus').click().should('not.be.checked');
 
                     // Submit the form
@@ -140,7 +142,7 @@ context('Domain User Edit page', () => {
 
                     // Check the user's settings
                     cy.get('@settingsDialog').find('#comentario-cb-notify-replies')       .should('be.checked');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-moderator')     .should(subj.isModerator ? 'not.be.checked' : 'not.exist');
+                    cy.get('@settingsDialog').find('#comentario-cb-notify-moderator')     .should(subj.toMod ? 'not.be.checked' : 'not.exist');
                     cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status').should('be.checked');
                 }));
         }));

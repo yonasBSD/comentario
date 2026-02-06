@@ -13,6 +13,8 @@ import { InfoBlockComponent } from '../../../../tools/info-block/info-block.comp
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
 import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-badge/domain-user-role-badge.component';
+import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
+import { Utils } from '../../../../../_utils/utils';
 
 @UntilDestroy()
 @Component({
@@ -25,6 +27,7 @@ import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-b
         InfoIconComponent,
         DomainUserRoleBadgeComponent,
         RouterLink,
+        ValidatableDirective,
     ],
 })
 export class DomainUserEditComponent {
@@ -51,13 +54,21 @@ export class DomainUserEditComponent {
     readonly form = inject(FormBuilder).nonNullable.group({
         role:                [DomainUserRole.Commenter as DomainUserRole, [Validators.required]],
         notifyReplies:       false,
-        notifyModerator:     false,
+        notifyModerator:     [{value: false, disabled: true}],
         notifyCommentStatus: false,
+        customName:          [{value: '', disabled: true}, [Validators.maxLength(63)]],
     });
 
     constructor() {
         // Load the domain user initially, and reload on changes
         effect(() => this.reload());
+
+        // Enable moderator controls for moderators/owners only
+        this.form.controls.role.valueChanges.subscribe(r =>
+            Utils.enableControls(
+                r === DomainUserRole.Owner || r === DomainUserRole.Moderator,
+                this.form.controls.notifyModerator,
+                this.form.controls.customName));
     }
 
     submit() {
@@ -75,6 +86,7 @@ export class DomainUserEditComponent {
                         notifyReplies:       val.notifyReplies,
                         notifyModerator:     val.notifyModerator,
                         notifyCommentStatus: val.notifyCommentStatus,
+                        customName:          val.customName,
                     })
                 .pipe(this.saving.processing())
                 .subscribe(() => {
@@ -112,6 +124,7 @@ export class DomainUserEditComponent {
                     notifyReplies:       du.notifyReplies,
                     notifyModerator:     du.notifyModerator,
                     notifyCommentStatus: du.notifyCommentStatus,
+                    customName:          du.customName || '',
                 });
 
                 // Only superuser can change their own role
