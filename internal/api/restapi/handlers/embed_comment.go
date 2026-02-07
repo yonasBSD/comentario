@@ -474,11 +474,10 @@ func EmbedCommentUpdate(params api_embed.EmbedCommentUpdateParams, user *data.Us
 	}
 
 	// When editing an own comment, it's possible to update the author's name: moderators+ can have a custom name if
-	// it's allowed in domain config
+	// it's allowed in domain config, so we either apply that, or remove the name override
 	if comment.UserCreated.Valid &&
 		comment.UserCreated.UUID == user.ID &&
 		domainUser != nil &&
-		domainUser.CustomName != "" &&
 		(user.IsSuperuser || domainUser.CanModerate()) &&
 		svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyCommentCustomNameModerator) {
 		comment.AuthorName = domainUser.CustomName

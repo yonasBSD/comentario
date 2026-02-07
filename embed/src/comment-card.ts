@@ -217,7 +217,6 @@ export class CommentCard extends Wrap<HTMLDivElement> {
     private eCardSelf?: Wrap<HTMLDivElement>;
     private eHeader?: Wrap<HTMLDivElement>;
     private eBody?: Wrap<HTMLDivElement>;
-    private eModeratorBadge?: Wrap<HTMLSpanElement>;
     private ePendingBadge?: Wrap<HTMLSpanElement>;
     private eModNotice?: Wrap<HTMLDivElement>;
     private eSubtitleLink?: Wrap<HTMLAnchorElement>;
@@ -229,6 +228,7 @@ export class CommentCard extends Wrap<HTMLDivElement> {
     private btnReply?: Wrap<HTMLButtonElement>;
     private btnSticky?: Wrap<HTMLButtonElement>;
     private btnUpvote?: Wrap<HTMLButtonElement>;
+    private commenter?: User;
     private collapsed = false;
     private isModerator = false;
 
@@ -318,7 +318,8 @@ export class CommentCard extends Wrap<HTMLDivElement> {
             this.updateText(c.html);
         }
 
-        // Update comment metadata text
+        // Update comment metadata
+        this.updateName(c);
         this.updateSubtitle(c);
     }
 
@@ -328,15 +329,12 @@ export class CommentCard extends Wrap<HTMLDivElement> {
     private render(ctx: CommentRenderingContext): void {
         const c = this._comment;
         const id = c.id;
-        const commenter = c.userCreated ? ctx.commenters[c.userCreated] : undefined;
+        this.commenter = c.userCreated ? ctx.commenters[c.userCreated] : undefined;
 
         // Pick a color for the commenter
         let bgColor = 'deleted';
-        if (commenter) {
-            bgColor = commenter.id === ANONYMOUS_ID ? 'anonymous' : commenter.colourIndex.toString();
-            if (commenter.isModerator) {
-                this.eModeratorBadge = UIToolkit.badge(this.t('statusModerator'), 'badge-moderator');
-            }
+        if (this.commenter) {
+            bgColor = this.commenter.id === ANONYMOUS_ID ? 'anonymous' : this.commenter.colourIndex.toString();
         }
 
         // Render children
@@ -344,13 +342,6 @@ export class CommentCard extends Wrap<HTMLDivElement> {
             // When children are collapsed, hide the element after the fade-out animation finished
             .animated(ch => ch.hasClass('fade-out') && ch.classes('hidden'))
             .append(...CommentCard.renderChildComments(ctx, this.level + 1, id));
-
-        // Determine author name
-        let authName = c.authorName || commenter?.name;
-        if (!authName) {
-            // No name: if there's no commenter, it means the user is deleted; otherwise they have an empty name set
-            authName = '[' + this.t(commenter ? 'statusUnknownUser' : 'statusDeletedUser') + ']';
-        }
 
         // Card self
         this.eCardSelf = UIToolkit.div('card-self')
@@ -361,21 +352,12 @@ export class CommentCard extends Wrap<HTMLDivElement> {
                 this.eHeader = UIToolkit.div('card-header')
                     .append(
                         // Avatar
-                        ctx.onGetAvatar(commenter),
-                        // Name and subtitle
+                        ctx.onGetAvatar(this.commenter),
+                        // Name and subtitle: filled in in updateMetadata()
                         UIToolkit.div('name-container')
                             .append(
-                                this.eNameWrap = UIToolkit.div('name-wrap')
-                                    .append(
-                                        // Name
-                                        Wrap.new(commenter?.websiteUrl ? 'a' : 'div')
-                                            .inner(authName)
-                                            .classes('name')
-                                            .attr(commenter?.websiteUrl ?
-                                                {href: commenter.websiteUrl, rel: 'nofollow noopener noreferrer'} :
-                                                undefined),
-                                        // Moderator badge
-                                        this.eModeratorBadge),
+                                // Name
+                                this.eNameWrap = UIToolkit.div('name-wrap'),
                                 // Subtitle
                                 UIToolkit.div('subtitle')
                                     // Permalink to the comment, with creation/editing metadata
@@ -585,6 +567,29 @@ export class CommentCard extends Wrap<HTMLDivElement> {
             this.eModNotice?.remove();
             this.eModNotice = undefined;
         }
+    }
+
+    /**
+     * Update the current comment's author name.
+     */
+    private updateName(c: Comment) {
+        // Determine author name
+        let authName = c.authorName || this.commenter?.name;
+        if (!authName) {
+            // No name: if there's no commenter, it means the user is deleted; otherwise they have an empty name set
+            authName = '[' + this.t(this.commenter ? 'statusUnknownUser' : 'statusDeletedUser') + ']';
+        }
+
+        // Refill the name
+        this.eNameWrap!
+            .inner('')
+            .append(
+                Wrap.new(this.commenter?.websiteUrl ? 'a' : 'div')
+                    .inner(authName)
+                    .classes('name')
+                    .attr(this.commenter?.websiteUrl ? {href: this.commenter.websiteUrl, rel: 'nofollow noopener noreferrer'} : undefined),
+                // Moderator badge
+                this.commenter?.isModerator && UIToolkit.badge(this.t('statusModerator'), 'badge-moderator'));
     }
 
     /**
