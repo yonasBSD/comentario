@@ -568,7 +568,11 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
 
         // Update the comment in the card, replacing the original in the parentMap and preserving the vote direction
         // (it isn't provided in the returned comment)
-        card.comment = this.parentMap.replaceComment(c.id, c.parentId, {...r.comment, direction: c.direction});
+        card.comment = this.parentMap.replaceComment(
+            c.id,
+            c.parentId,
+            // Reset author name unless it's provided
+            {authorName: '', ...r.comment, direction: c.direction});
 
         // Remove the editor
         this.cancelCommentEdits(true);

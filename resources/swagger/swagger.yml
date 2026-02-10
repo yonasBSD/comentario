@@ -147,7 +147,6 @@ definitions:
       authorName:
         type: string
         description: Name of the author, in case the user isn't registered
-        x-omitempty: false
       authorIP:
         type: string
         description: IP address of the author, visible to superusers only
