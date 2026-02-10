@@ -1,7 +1,9 @@
 import { DOMAIN_PAGES, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedPage } from '../../support/page-objects/embed.page';
+import { EmbedPage, EmbedSettingsDialogPage } from '../../support/page-objects/embed.page';
 
 context('Settings dialog', () => {
+
+    const Page = EmbedSettingsDialogPage;
 
     beforeEach(cy.backendReset);
 
@@ -23,53 +25,47 @@ context('Settings dialog', () => {
 
                     // Open the Settings dialog
                     EmbedPage.profileBarBtnSettings().click();
-                    EmbedPage.dialog().as('settingsDialog').should('be.visible')
-                        .contains('.comentario-dialog-header', 'User settings').should('be.visible');
+                    Page.isVisible();
 
-                    // Make aliases
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-new-comments-on-page').as('cbNotifyNewCommentsOnPage').should('be.visible').and('not.be.checked');
-                    if (test.isModerator) {
-                        cy.get('@settingsDialog').find('#comentario-cb-notify-moderator').as('cbNotifyModerator').should('be.visible').and('be.checked');
-                    } else {
-                        cy.get('@settingsDialog').find('#comentario-cb-notify-moderator').should('not.exist');
-                    }
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-replies')       .as('cbNotifyReplies')      .should('be.visible').and('be.checked');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status').as('cbNotifyCommentStatus').should('be.visible').and('be.checked');
-                    cy.get('@settingsDialog').find('button[type=submit]')                 .as('btnSave')              .should('have.text', 'Save');
+                    // Verify its controls
+                    Page.cbNotifyNewCommentsOnPage().should('be.visible').and('not.be.checked');
+                    Page.cbNotifyModerator()
+                        .should(test.isModerator ? 'be.visible' : 'not.exist')
+                        .should(test.isModerator ? 'be.checked' : 'not.exist');
+                    Page.cbNotifyReplies()      .should('be.visible').and('be.checked');
+                    Page.cbNotifyCommentStatus().should('be.visible').and('be.checked');
+                    Page.btnSave()              .should('have.text', 'Save');
 
                     // Check Edit profile button
-                    cy.get('@settingsDialog').contains('button', 'Edit Comentario profile').should('be.visible');
+                    Page.btnEditProfile().should('be.visible');
                 });
 
                 it('allows to update settings', () => {
                     // Change settings in the dialog
-                    cy.get('@cbNotifyNewCommentsOnPage').clickLabel().should('be.checked');
-                    test.isModerator &&
-                        cy.get('@cbNotifyModerator').clickLabel().should('not.be.checked');
-                    cy.get('@cbNotifyReplies')      .clickLabel().should('not.be.checked');
-                    cy.get('@cbNotifyCommentStatus').clickLabel().should('not.be.checked');
+                    Page.cbNotifyNewCommentsOnPage()            .clickLabel().should('be.checked');
+                    test.isModerator && Page.cbNotifyModerator().clickLabel().should('not.be.checked');
+                    Page.cbNotifyReplies()                      .clickLabel().should('not.be.checked');
+                    Page.cbNotifyCommentStatus()                .clickLabel().should('not.be.checked');
 
                     // Click "Save" and the dialog disappears
                     cy.intercept('POST', '/api/embed/auth/user').as('fetchPrincipal');
-                    cy.get('@btnSave').click();
-                    cy.get('@settingsDialog').should('not.exist');
+                    Page.btnSave().click();
+                    EmbedPage.noDialog();
 
                     // Wait for the principal to get re-fetched
                     cy.wait('@fetchPrincipal');
 
                     // Open the dialog again and check the settings
                     EmbedPage.profileBarBtnSettings().click();
-                    cy.get('@settingsDialog').should('be.visible');
-                    cy.get('@cbNotifyNewCommentsOnPage').should('be.checked');
-                    if (test.isModerator) {
-                        cy.get('@cbNotifyModerator').should('not.be.checked');
-                    }
-                    cy.get('@cbNotifyReplies')      .should('not.be.checked');
-                    cy.get('@cbNotifyCommentStatus').should('not.be.checked');
+                    Page.isVisible();
+                    Page.cbNotifyNewCommentsOnPage()            .should('be.checked');
+                    test.isModerator && Page.cbNotifyModerator().should('not.be.checked');
+                    Page.cbNotifyReplies()                      .should('not.be.checked');
+                    Page.cbNotifyCommentStatus()                .should('not.be.checked');
 
                     // Click on Escape and it's gone again
-                    cy.get('@cbNotifyCommentStatus').type('{esc}');
-                    cy.get('@settingsDialog').should('not.exist');
+                    Page.cbNotifyCommentStatus().type('{esc}');
+                    EmbedPage.noDialog();
 
                     // Now change the settings directly via API and reload
                     cy.commenterUpdateSettingsViaApi({
@@ -84,13 +80,11 @@ context('Settings dialog', () => {
 
                     // Open the dialog again and check the settings
                     EmbedPage.profileBarBtnSettings().click();
-                    EmbedPage.dialog().as('settingsDialog').should('be.visible');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-new-comments-on-page').should('be.checked');
-                    if (test.isModerator) {
-                        cy.get('@settingsDialog').find('#comentario-cb-notify-moderator')       .should('be.checked');
-                    }
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-replies')             .should('be.checked');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status')      .should('be.checked');
+                    Page.isVisible();
+                    Page.cbNotifyNewCommentsOnPage()            .should('be.checked');
+                    test.isModerator && Page.cbNotifyModerator().should('be.checked');
+                    Page.cbNotifyReplies()                      .should('be.checked');
+                    Page.cbNotifyCommentStatus()                .should('be.checked');
                 });
             }));
 });

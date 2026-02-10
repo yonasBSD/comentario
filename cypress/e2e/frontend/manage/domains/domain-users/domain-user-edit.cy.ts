@@ -1,5 +1,5 @@
 import { DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
-import { EmbedPage } from '../../../../../support/page-objects/embed.page';
+import { EmbedPage, EmbedSettingsDialogPage } from '../../../../../support/page-objects/embed.page';
 
 context('Domain User Edit page', () => {
 
@@ -137,13 +137,12 @@ context('Domain User Edit page', () => {
 
                     // Open the Settings dialog
                     EmbedPage.profileBarBtnSettings().click();
-                    EmbedPage.dialog().as('settingsDialog').should('be.visible')
-                        .contains('.comentario-dialog-header', 'User settings').should('be.visible');
+                    EmbedSettingsDialogPage.isVisible();
 
                     // Check the user's settings
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-replies')       .should('be.checked');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-moderator')     .should(subj.toMod ? 'not.be.checked' : 'not.exist');
-                    cy.get('@settingsDialog').find('#comentario-cb-notify-comment-status').should('be.checked');
+                    EmbedSettingsDialogPage.cbNotifyReplies()      .should('be.checked');
+                    EmbedSettingsDialogPage.cbNotifyModerator()    .should(subj.toMod ? 'not.be.checked' : 'not.exist');
+                    EmbedSettingsDialogPage.cbNotifyCommentStatus().should('be.checked');
                 }));
         }));
 });

@@ -1,3 +1,6 @@
+/**
+ * Page object for the embedded Comentario comments.
+ */
 export class EmbedPage {
 
     /** Root element (single <comentario-comments> element only). */
@@ -86,5 +89,51 @@ export class EmbedPage {
      */
     static commentVote(id: string, negative: boolean) {
         return this.commentToolbarButton(id, negative ? 'Downvote' : 'Upvote').click();
+    }
+
+    /** Assert there's no dialog. */
+    static noDialog() {
+        this.dialog().should('not.exist');
+    }
+}
+
+/**
+ * Page object for an abstract dialog in the embedded Comentario.
+ */
+export abstract class EmbedDialogPage {
+
+    /** Root element. */
+    static readonly root = () => EmbedPage.dialog();
+
+    /** Header. */
+    static readonly header = () => this.root().find('.comentario-dialog-header');
+
+    /** Body. */
+    static readonly body = () => this.root().find('.comentario-dialog-body');
+}
+
+/**
+ * Page object for the User settings dialog.
+ */
+export class EmbedSettingsDialogPage extends EmbedDialogPage {
+
+    /** Strings. */
+    static readonly HEADING = 'User settings';
+    static readonly LABEL_EDIT_PROFILE = 'Edit Comentario profile';
+
+    /** Controls. */
+    static readonly cbNotifyNewCommentsOnPage = () => this.body().find('#comentario-cb-notify-new-comments-on-page');
+    static readonly cbNotifyModerator         = () => this.body().find('#comentario-cb-notify-moderator');
+    static readonly cbNotifyReplies           = () => this.body().find('#comentario-cb-notify-replies');
+    static readonly cbNotifyCommentStatus     = () => this.body().find('#comentario-cb-notify-comment-status');
+    static readonly btnSave                   = () => this.body().find('button[type=submit]');
+
+    /** Edit profile button. */
+    static readonly btnEditProfile = () => this.body().contains('button', this.LABEL_EDIT_PROFILE);
+
+    /** Assert the dialog is visible. */
+    static isVisible() {
+        this.root().should('be.visible');
+        this.header().should('have.text', this.HEADING).and('be.visible');
     }
 }
