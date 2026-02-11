@@ -1,4 +1,4 @@
-import { DOMAIN_PAGES, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { DOMAIN_PAGES, DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 import { EmbedPage, EmbedSettingsDialogPage } from '../../support/page-objects/embed.page';
 
 context('Settings dialog', () => {
@@ -18,7 +18,7 @@ context('Settings dialog', () => {
         .forEach(test =>
             context(`as ${test.name} user`, () => {
 
-                beforeEach(() => {
+                it('allows to update settings', () => {
                     // Make the user logged-in
                     cy.testSiteLoginViaApi(test.user, TEST_PATHS.comments);
                     cy.testSiteVerifyLayout();
@@ -38,9 +38,7 @@ context('Settings dialog', () => {
 
                     // Check Edit profile button
                     Page.btnEditProfile().should('be.visible');
-                });
 
-                it('allows to update settings', () => {
                     // Change settings in the dialog
                     Page.cbNotifyNewCommentsOnPage()            .clickLabel().should('be.checked');
                     test.isModerator && Page.cbNotifyModerator().clickLabel().should('not.be.checked');
@@ -62,6 +60,9 @@ context('Settings dialog', () => {
                     test.isModerator && Page.cbNotifyModerator().should('not.be.checked');
                     Page.cbNotifyReplies()                      .should('not.be.checked');
                     Page.cbNotifyCommentStatus()                .should('not.be.checked');
+
+                    // No custom name
+                    Page.inpCustomName().should('not.exist');
 
                     // Click on Escape and it's gone again
                     Page.cbNotifyCommentStatus().type('{esc}');
@@ -85,6 +86,104 @@ context('Settings dialog', () => {
                     test.isModerator && Page.cbNotifyModerator().should('be.checked');
                     Page.cbNotifyReplies()                      .should('be.checked');
                     Page.cbNotifyCommentStatus()                .should('be.checked');
+
+                    // Still no custom name
+                    Page.inpCustomName().should('not.exist');
+                });
+
+                test.isModerator && it('allows to edit custom name', () => {
+                    // Enable custom name for moderators
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.commentCustomNameModerator]: true});
+                    const custName = test.user.name + ' de Boer';
+
+                    // Log in, then open User settings
+                    cy.testSiteLoginViaApi(test.user, TEST_PATHS.comments);
+                    EmbedPage.profileBarBtnSettings().click();
+                    Page.isVisible();
+
+                    // Custom name is visible. Update it and apply: the dialog is gone
+                    Page.inpCustomName()
+                        .should('be.visible')
+                        .and('be.enabled')
+                        .and('have.value', '')
+                        .and('have.attr', 'placeholder', 'Custom name (optional)')
+                        .setValue(custName)
+                        .type('{enter}');
+                    EmbedPage.noDialog();
+
+                    // Reopen User settings: the name is the same
+                    EmbedPage.profileBarBtnSettings().click();
+                    Page.inpCustomName().should('be.visible').and('have.value', custName).type('{esc}');
+
+                    // Intercept the added comment to fetch its ID
+                    cy.intercept('PUT', '/api/embed/comments').as('addComment');
+
+                    // Leave a new comment
+                    EmbedPage.addComment(undefined, 'Custom name', false);
+                    cy.wait('@addComment').its('response.body.comment.id').as('commentId');
+                    cy.commentTree('html', 'author', 'score', 'sticky')
+                        .should('yamlMatch',
+                            // language=yaml
+                            `
+                            - author: Anonymous
+                              html: <p>This is a <b>root</b>, sticky comment</p>
+                              score: 0
+                              sticky: true
+                            - author: ${custName}
+                              html: <p>Custom name</p>
+                              score: 0
+                              sticky: false
+                            `);
+
+                    // Reload and re-check
+                    cy.reload();
+                    cy.commentTree('html', 'author')
+                        .should('yamlMatch',
+                            // language=yaml
+                            `
+                            - author: Anonymous
+                              html: <p>This is a <b>root</b>, sticky comment</p>
+                            - author: ${custName}
+                              html: <p>Custom name</p>
+                            `);
+
+                    // Remove the custom name
+                    EmbedPage.profileBarBtnSettings().click();
+                    Page.inpCustomName().should('be.visible').and('have.value', custName).clear().type('{enter}');
+                    EmbedPage.noDialog();
+
+                    // Reopen settings and verify the custom name is gone
+                    EmbedPage.profileBarBtnSettings().click();
+                    Page.inpCustomName().should('be.visible').and('have.value', '');
+                    Page.btnSave().click();
+
+                    // Open the added comment for editing and save without any change
+                    cy.get<string>('@commentId').then(id => EmbedPage.commentToolbarButton(id, 'Edit')).click();
+                    EmbedPage.editorTextarea().should('be.focused').type('{ctrl+enter}').should('not.exist');
+
+                    // The original name has returned
+                    cy.commentTree('html', 'author')
+                        .should('yamlMatch',
+                            // language=yaml
+                            `
+                            - author: Anonymous
+                              html: <p>This is a <b>root</b>, sticky comment</p>
+                            - author: ${test.user.name}
+                              html: <p>Custom name</p>
+                            `);
+                });
+
+                !test.isModerator && it('doesn\'t allow a custom name', () => {
+                    // Enable custom name for moderators
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.commentCustomNameModerator]: true});
+
+                    // Log in, then open User settings
+                    cy.testSiteLoginViaApi(test.user, TEST_PATHS.comments);
+                    EmbedPage.profileBarBtnSettings().click();
+                    Page.isVisible();
+
+                    // No custom name
+                    Page.inpCustomName().should('not.exist');
                 });
             }));
 });

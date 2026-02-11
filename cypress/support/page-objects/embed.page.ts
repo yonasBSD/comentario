@@ -126,6 +126,7 @@ export class EmbedSettingsDialogPage extends EmbedDialogPage {
     static readonly cbNotifyModerator         = () => this.body().find('#comentario-cb-notify-moderator');
     static readonly cbNotifyReplies           = () => this.body().find('#comentario-cb-notify-replies');
     static readonly cbNotifyCommentStatus     = () => this.body().find('#comentario-cb-notify-comment-status');
+    static readonly inpCustomName             = () => this.body().find('input[name=customName]');
     static readonly btnSave                   = () => this.body().find('button[type=submit]');
 
     /** Edit profile button. */
