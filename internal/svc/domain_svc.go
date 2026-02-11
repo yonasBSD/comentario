@@ -2,6 +2,7 @@ package svc
 
 import (
 	"database/sql"
+	"slices"
 	"sort"
 	"strings"
 
@@ -471,7 +472,7 @@ func (svc *domainService) ListDomainFederatedIdPs(domainID *uuid.UUID) ([]models
 	}
 
 	// Sort the providers by ID for a stable ordering
-	sort.Slice(res, func(i, j int) bool { return res[i] < res[j] })
+	slices.Sort(res)
 
 	// Succeeded
 	return res, nil

@@ -890,7 +890,7 @@ func (d *Domain) ToDTO() *models.Domain {
 		DefaultSort:         models.CommentSort(d.DefaultSort),
 		Host:                models.Host(d.Host),
 		ID:                  strfmt.UUID(d.ID.String()),
-		IsHTTPS:             conv.Pointer(d.IsHTTPS),
+		IsHTTPS:             new(d.IsHTTPS),
 		IsReadonly:          d.IsReadonly,
 		ModAnonymous:        d.ModAnonymous,
 		ModAuthenticated:    d.ModAuthenticated,
@@ -1170,7 +1170,7 @@ func (p *DomainPage) ToDTO() *models.DomainPage {
 		CreatedTime:   strfmt.DateTime(p.CreatedTime),
 		DomainID:      strfmt.UUID(p.DomainID.String()),
 		ID:            strfmt.UUID(p.ID.String()),
-		IsReadonly:    conv.Pointer(p.IsReadonly),
+		IsReadonly:    new(p.IsReadonly),
 		Path:          models.Path(p.Path),
 		Title:         p.Title,
 	}
@@ -1405,7 +1405,7 @@ type DomainExtension struct {
 // ConfigParams returns the extension configuration parsed into a parameter map
 func (de *DomainExtension) ConfigParams() map[string]string {
 	params := make(map[string]string)
-	for _, kv := range strings.Split(de.Config, "\n") {
+	for kv := range strings.SplitSeq(de.Config, "\n") {
 		// Ignore comments and empty lines
 		if kv == "" || strings.HasPrefix(kv, "#") {
 			continue
@@ -1437,7 +1437,7 @@ func (de *DomainExtension) ToDTO() *models.DomainExtension {
 		ID:          de.ID,
 		Name:        de.Name,
 		Config:      de.Config,
-		RequiresKey: conv.Pointer(de.KeyRequired && !de.KeyProvided),
+		RequiresKey: new(de.KeyRequired && !de.KeyProvided),
 	}
 }
 

@@ -15,8 +15,8 @@
 #         --log.level=debug
 #=======================================================================================================================
 
-ARG GO_VERSION=1.25
-ARG GOSWAGGER_VERSION=0.32.3
+ARG GO_VERSION=1.26
+ARG GOSWAGGER_VERSION=0.33.1
 ARG NODE_VERSION=22
 ARG OPENJDK_VERSION=21
 

@@ -3,6 +3,7 @@ package svc
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"sync"
 	"time"
 
@@ -172,9 +173,7 @@ func (cs *ConfigStore) dbSave(dbx persistence.DBX, tableName string, extraKeyCol
 		}
 
 		// Add the predefined key columns (if any)
-		for k, v := range extraKeyCols {
-			row[k] = v
-		}
+		maps.Copy(row, extraKeyCols)
 
 		// Accumulate the rows
 		rows = append(rows, row)

@@ -104,7 +104,7 @@ func (v *verifier) DomainOrigin(domain *data.Domain, req *http.Request) *exmodel
 
 	// Fetch allowed origins for the domain and split them on ","
 	allowed := svc.Services.DomainConfigService(nil).GetString(&domain.ID, data.DomainConfigKeyEmbedOriginsAllowed)
-	for _, s := range strings.Split(allowed, ",") {
+	for s := range strings.SplitSeq(allowed, ",") {
 		switch strings.TrimSpace(s) {
 		// "*" means no origin check is necessary (any origin will do)
 		case "*":

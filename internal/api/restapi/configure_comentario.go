@@ -246,7 +246,7 @@ func configureServer(_ *http.Server, scheme, _ string) {
 
 // XMLAndRSSProducer returns a new XML producer, which detects RSS feed and handles it accordingly
 func XMLAndRSSProducer() runtime.Producer {
-	return runtime.ProducerFunc(func(writer io.Writer, data interface{}) error {
+	return runtime.ProducerFunc(func(writer io.Writer, data any) error {
 		// Detect if it's an RSS feed
 		if feed, ok := data.(*feeds.Feed); ok {
 			return feed.WriteRss(writer)

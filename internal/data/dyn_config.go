@@ -63,7 +63,7 @@ func (ci *DynConfigItem) ToDTO(key DynConfigItemKey) *models.DynamicConfigItem {
 	return &models.DynamicConfigItem{
 		Datatype:     models.DynamicConfigItemDatatype(ci.Datatype),
 		DefaultValue: ci.DefaultValue,
-		Key:          conv.Pointer(string(key)),
+		Key:          new(string(key)),
 		Section:      string(ci.Section),
 		UpdatedTime:  strfmt.DateTime(ci.UpdatedTime),
 		UserUpdated:  strfmt.UUID(ci.UserUpdated.UUID.String()),
