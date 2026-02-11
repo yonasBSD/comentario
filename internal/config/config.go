@@ -329,12 +329,9 @@ func Load() error {
 	// Parse the command line
 	if _, err := parser.Parse(); err != nil {
 		code := 1
-		var fe *flags.Error
-		if errors.As(err, &fe) {
-			// If a help option was specified
-			if errors.Is(fe.Type, flags.ErrHelp) {
-				code = 0
-			}
+		// If a help option was specified, just exit without error
+		if fe, ok := errors.AsType[*flags.Error](err); ok && errors.Is(fe.Type, flags.ErrHelp) {
+			code = 0
 		}
 		os.Exit(code)
 	}

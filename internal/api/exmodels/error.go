@@ -126,8 +126,7 @@ var (
 // them properly, with all other errors converted into ErrorUnknown
 func ErrorFrom(err error) *Error {
 	// Check if it's a displayable error
-	var de intf.DisplayableError
-	if errors.As(err, &de) {
+	if de, ok := errors.AsType[intf.DisplayableError](err); ok {
 		return &Error{ID: de.ID(), Message: de.Error(), Status: de.StatusCode(), Details: de.Details()}
 	}
 
