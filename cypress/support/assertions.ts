@@ -223,8 +223,8 @@ chai.use((_chai: Chai.ChaiStatic) => {
             const a = this._obj[0];
             this.assert(
                 a.tagName === 'A',
-                `expected #{this} to be an anchor element`,
-                `expected #{this} not to be an anchor element`,
+                'expected #{this} to be an anchor element',
+                'expected #{this} not to be an anchor element',
                 a);
 
             // Verify the href

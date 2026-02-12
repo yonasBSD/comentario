@@ -58,6 +58,7 @@ func (svc *avatarService) DownloadAndUpdateByUserID(userID *uuid.UUID, avatarURL
 	logger.Debugf("avatarService.DownloadAndUpdateByUserID(%s, %q, %v)", userID, avatarURL, isCustom)
 
 	// Download the image
+	//goland:noinspection GoResourceLeak
 	resp, err := http.Get(avatarURL)
 	if err != nil {
 		return ErrResourceFetch.WithError(fmt.Errorf("HTTP GET: %w", err))

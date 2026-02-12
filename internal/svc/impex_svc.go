@@ -76,7 +76,7 @@ func importError(err error) *ImportResult {
 }
 
 func (svc *importExportService) Export(domainID *uuid.UUID, exportAvatars bool) ([]byte, error) {
-	logger.Debugf("importExportService.Export(%s, %s)", domainID, exportAvatars)
+	logger.Debugf("importExportService.Export(%s, %v)", domainID, exportAvatars)
 	return comentarioExport(domainID, exportAvatars)
 }
 

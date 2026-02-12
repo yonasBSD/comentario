@@ -8,7 +8,7 @@ context('Email update page', () => {
         cy.get('app-email-update')                       .as('emailUpdate');
         cy.get('@emailUpdate').find('#email-update-form').as('form');
         cy.get('@form').find('#email')                   .as('email')    .should('be.visible').and('be.enabled').and('have.value', '');
-        cy.get('@form').find('#password input')          .as('password') .should('be.visible').and('be.enabled').and('have.value', '');
+        cy.get('@form').find('#password_input')          .as('password') .should('be.visible').and('be.enabled').and('have.value', '');
         cy.get('@form').contains('a', 'Cancel')          .as('btnCancel').should('be.visible');
         cy.get('@form').find('button[type=submit]')      .as('btnSubmit').should('be.visible').and('be.enabled');
 

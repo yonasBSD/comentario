@@ -15,7 +15,7 @@ context('User Edit page', () => {
         // Form controls
         cy.get('@userEdit').find('#name')          .as('name');
         cy.get('@userEdit').find('#email')         .as('email');
-        cy.get('@userEdit').find('#password input').as('password').should('have.value', '').and('have.attr', 'placeholder', '(unchanged)');
+        cy.get('@userEdit').find('#password_input').as('password').should('have.value', '').and('have.attr', 'placeholder', '(unchanged)');
         cy.get('@userEdit').find('#websiteUrl')    .as('websiteUrl');
         cy.get('@userEdit').find('#lang')          .as('lang');
         cy.get('@userEdit').find('#remarks')       .as('remarks');
@@ -33,10 +33,10 @@ context('User Edit page', () => {
 
     context('unauthenticated user', () => {
 
-        it(`redirects superuser to login and back`, () =>
+        it('redirects superuser to login and back', () =>
             cy.verifyRedirectsAfterLogin(pagePathKing, USERS.root));
 
-        it(`redirects regular user to login and to Dashboard`, () =>
+        it('redirects regular user to login and to Dashboard', () =>
             cy.verifyRedirectsAfterLogin(pagePathKing, USERS.ace, PATHS.manage.dashboard));
     });
 

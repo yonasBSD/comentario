@@ -131,11 +131,10 @@ func (v *verifier) DomainOrigin(domain *data.Domain, req *http.Request) *exmodel
 	}
 
 	// No match
-	if host == "" {
-		return exmodels.ErrorDomainVerification.WithDetails("missing Origin header")
-	} else {
+	if host != "" {
 		return exmodels.ErrorDomainVerification.WithDetailsf("failed check for origin host %q", host)
 	}
+	return exmodels.ErrorDomainVerification.WithDetails("missing Origin header")
 }
 
 func (v *verifier) DomainPageCanUpdatePathTo(page *data.DomainPage, newPath string) *exmodels.Error {

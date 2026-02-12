@@ -10,7 +10,7 @@ context('Login', () => {
         // Aliases
         cy.get('#login-form')                    .as('form');
         cy.get('#email')                         .as('email');
-        cy.get('#password input')                .as('password');
+        cy.get('#password_input')                .as('password');
         cy.get('button[type=submit]')            .as('submit');
         cy.contains('a', 'Forgot your password?').as('forgotPwdLink');
     });

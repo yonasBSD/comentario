@@ -165,7 +165,7 @@ func DomainImport(params api_general.DomainImportParams, user *data.User) middle
 	// Detect data content type and decompress if needed
 	ct := http.DetectContentType(expData)
 	switch ct {
-	case "application/x-gzip":
+	case "application/x-gzip", "application/gzip":
 		expData, err = util.DecompressGzip(expData)
 	case "application/zip":
 		expData, err = util.DecompressZip(expData)

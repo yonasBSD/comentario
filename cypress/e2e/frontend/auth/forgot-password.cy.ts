@@ -73,7 +73,7 @@ context('Forgot password', () => {
         // Validate its elements
         cy.get('h1').should('have.text', 'Reset password');
         cy.get('#reset-password-form').as('rpForm')    .contains('label', 'New password');
-        cy.get('#newPassword input')  .as('rpPassword').should('be.visible').and('be.enabled').and('have.value', '');
+        cy.get('#newPassword_input')  .as('rpPassword').should('be.visible').and('be.enabled').and('have.value', '');
         cy.get('button[type=submit]') .as('rpSubmit')  .should('be.visible').and('be.enabled').and('have.text',  'Change password');
 
         // Click on the submit button and get error feedback for each field

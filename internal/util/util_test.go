@@ -4,13 +4,14 @@ import (
 	"bytes"
 	"encoding/hex"
 	"errors"
-	"github.com/go-openapi/strfmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/go-openapi/strfmt"
 )
 
 // mustDecode decodes the given hex string into a byte slice, panicking if it fails

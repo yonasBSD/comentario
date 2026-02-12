@@ -2,7 +2,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { inject, provideAppInitializer, Provider, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { PlatformLocation } from '@angular/common';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { provideHighlightOptions } from 'ngx-highlightjs';
@@ -31,7 +30,6 @@ bootstrapApplication(AppComponent, {
     providers: [
         provideZoneChangeDetection(),
         provideRouting(),
-        provideAnimations(),
         // HTTP client
         provideHttpClient(withInterceptors([httpErrorHandlerInterceptor])),
         // ngx-highlightjs

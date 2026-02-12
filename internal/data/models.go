@@ -228,8 +228,7 @@ func NewUser(email, name string) *User {
 func (u *User) CloneWithClearance(isSuperuser, isOwner, isModerator bool) *User {
 	// Superuser sees everything: make a perfect clone
 	if isSuperuser {
-		c := *u
-		return &c
+		return new(*u)
 	}
 
 	// Start with properties publicly available
@@ -778,8 +777,7 @@ type Domain struct {
 func (d *Domain) CloneWithClearance(isSuperuser, isOwner bool) *Domain {
 	// Superuser and owner see everything: make a perfect clone
 	if isSuperuser || isOwner {
-		c := *d
-		return &c
+		return new(*d)
 	}
 
 	// Non-owner only sees what's publicly available
@@ -1130,8 +1128,7 @@ type DomainPage struct {
 func (p *DomainPage) CloneWithClearance(isSuperuser, isOwner bool) *DomainPage {
 	// Superuser and owner see everything: make a perfect clone
 	if isSuperuser || isOwner {
-		c := *p
-		return &c
+		return new(*p)
 	}
 
 	// Non-owner only sees what's publicly available

@@ -243,10 +243,10 @@ func (svc *userService) EnsureSuperuser(idOrEmail string) error {
 	} else if !util.IsValidEmail(idOrEmail) {
 		return fmt.Errorf("%q is neither a UUID nor a valid email address", idOrEmail)
 
-	} else {
-		// It's an email
-		u, uErr = svc.FindUserByEmail(idOrEmail)
 	}
+
+	// It's an email
+	u, uErr = svc.FindUserByEmail(idOrEmail)
 
 	// Check for error
 	if uErr != nil {

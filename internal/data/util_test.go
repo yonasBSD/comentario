@@ -70,16 +70,14 @@ func TestDecodeUUIDPtr(t *testing.T) {
 }
 
 func TestEmailPtrToString(t *testing.T) {
-	v1 := strfmt.Email("whatever@foo.bar")
-	v2 := strfmt.Email("  spaces@foo.bar\n ")
 	tests := []struct {
 		name string
 		v    *strfmt.Email
 		want string
 	}{
 		{"nil       ", nil, ""},
-		{"value     ", &v1, "whatever@foo.bar"},
-		{"whitespace", &v2, "spaces@foo.bar"},
+		{"value     ", new(strfmt.Email("whatever@foo.bar")), "whatever@foo.bar"},
+		{"whitespace", new(strfmt.Email("  spaces@foo.bar\n ")), "spaces@foo.bar"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -149,18 +147,15 @@ func TestNullUUIDStr(t *testing.T) {
 }
 
 func TestPageIndex(t *testing.T) {
-	i0 := uint64(0)
-	i1 := uint64(1)
-	i2 := uint64(42)
 	tests := []struct {
 		name string
 		v    *uint64
 		want int
 	}{
 		{"nil", nil, -1},
-		{"0  ", &i0, -1},
-		{"1  ", &i1, 0},
-		{"42 ", &i2, 41},
+		{"0  ", new(uint64(0)), -1},
+		{"1  ", new(uint64(1)), 0},
+		{"42 ", new(uint64(42)), 41},
 	}
 	for _, tt := range tests {
 		t.Run(strings.TrimSpace(tt.name), func(t *testing.T) {
@@ -172,14 +167,13 @@ func TestPageIndex(t *testing.T) {
 }
 
 func TestPasswordPtrToString(t *testing.T) {
-	p := strfmt.Password("s3cr3t")
 	tests := []struct {
 		name string
 		v    *strfmt.Password
 		want string
 	}{
 		{"nil  ", nil, ""},
-		{"value", &p, "s3cr3t"},
+		{"value", new(strfmt.Password("s3cr3t")), "s3cr3t"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -259,16 +253,14 @@ func TestPtrToNullUUID(t *testing.T) {
 }
 
 func TestTrimmedString(t *testing.T) {
-	v1 := "You see, it's complicated"
-	v2 := "  \nBut not as complicated\t"
 	tests := []struct {
 		name string
 		v    *string
 		want string
 	}{
 		{"nil            ", nil, ""},
-		{"regular value  ", &v1, "You see, it's complicated"},
-		{"with whitespace", &v2, "But not as complicated"},
+		{"regular value  ", new("You see, it's complicated"), "You see, it's complicated"},
+		{"with whitespace", new("  \nBut not as complicated\t"), "But not as complicated"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -280,16 +272,14 @@ func TestTrimmedString(t *testing.T) {
 }
 
 func TestURIPtrToString(t *testing.T) {
-	v1 := strfmt.URI("https://ouch.org")
-	v2 := strfmt.URI(" https://whitespace.org\n\n\t")
 	tests := []struct {
 		name string
 		v    *strfmt.URI
 		want string
 	}{
 		{"nil       ", nil, ""},
-		{"value     ", &v1, "https://ouch.org"},
-		{"whitespace", &v2, "https://whitespace.org"},
+		{"value     ", new(strfmt.URI("https://ouch.org")), "https://ouch.org"},
+		{"whitespace", new(strfmt.URI(" https://whitespace.org\n\n\t")), "https://whitespace.org"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

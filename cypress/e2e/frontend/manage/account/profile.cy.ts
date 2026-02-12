@@ -24,12 +24,12 @@ context('Profile', () => {
 
         // Password fields
         if (hasPassword) {
-            cy.get('@profile').find('#newPassword input').as('newPwd').should('be.visible').and('be.enabled').and('have.value', '');
+            cy.get('@profile').find('#newPassword_input').as('newPwd').should('be.visible').and('be.enabled').and('have.value', '');
             // The Current password field is initially disabled, until the user types something into the New password
-            cy.get('@profile').find('#curPassword input').as('curPwd').should('be.visible').and('be.disabled').and('have.value', '');
+            cy.get('@profile').find('#curPassword_input').as('curPwd').should('be.visible').and('be.disabled').and('have.value', '');
         } else {
-            cy.get('@profile').find('#curPassword input').should('not.exist');
-            cy.get('@profile').find('#newPassword input').should('not.exist');
+            cy.get('@profile').find('#curPassword_input').should('not.exist');
+            cy.get('@profile').find('#newPassword_input').should('not.exist');
         }
 
         // Avatar

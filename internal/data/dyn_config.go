@@ -107,8 +107,7 @@ type DynConfigMap map[DynConfigItemKey]*DynConfigItem
 func (m DynConfigMap) Clone() DynConfigMap {
 	c := make(DynConfigMap, len(m))
 	for k, v := range m {
-		vCopy := *v
-		c[k] = &vCopy
+		c[k] = new(*v)
 	}
 	return c
 }

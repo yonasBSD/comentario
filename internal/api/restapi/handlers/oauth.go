@@ -284,25 +284,24 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 		} else if errm := svc.Services.AuthService(tx).UserCanAuthenticate(user, true); errm != nil {
 			errMessage = errm.String()
 			return errm.Error()
+		}
 
-		} else {
-			// If the user's email is changing, make sure no such email exists
-			if user.Email != fedUser.Email {
-				if _, err := svc.Services.UserService(tx).FindUserByEmail(fedUser.Email); !errors.Is(err, svc.ErrNotFound) {
-					errMessage = exmodels.ErrorEmailAlreadyExists.Message
-					return errors.New(errMessage)
-				}
-				user.WithEmail(fedUser.Email)
+		// If the user's email is changing, make sure no such email exists
+		if user.Email != fedUser.Email {
+			if _, err := svc.Services.UserService(tx).FindUserByEmail(fedUser.Email); !errors.Is(err, svc.ErrNotFound) {
+				errMessage = exmodels.ErrorEmailAlreadyExists.Message
+				return errors.New(errMessage)
 			}
+			user.WithEmail(fedUser.Email)
+		}
 
-			// Update user details
-			user.
-				WithName(fedUserName).
-				WithFederated(fedUser.UserID, idpID).
-				WithWebsiteURL(userWebsiteURL)
-			if err := svc.Services.UserService(tx).Update(user); err != nil {
-				return err
-			}
+		// Update user details
+		user.
+			WithName(fedUserName).
+			WithFederated(fedUser.UserID, idpID).
+			WithWebsiteURL(userWebsiteURL)
+		if err := svc.Services.UserService(tx).Update(user); err != nil {
+			return err
 		}
 
 		// Update the token by binding it to the authenticated user

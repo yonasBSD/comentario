@@ -219,7 +219,7 @@ Cypress.Commands.add('login', (creds: Cypress.Credentials, options?: Cypress.Log
 
     // Fill out the form
     cy.get('#email')         .setValue(creds.email)   .isValid();
-    cy.get('#password input').setValue(creds.password).isValid();
+    cy.get('#password_input').setValue(creds.password).isValid();
     cy.get('button[type=submit]').click();
 
     // Verify the outcome

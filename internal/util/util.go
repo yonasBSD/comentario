@@ -128,12 +128,16 @@ func CountryByIP(ip string) string {
 
 // DecompressGzip reads and decompresses a gzip-compressed archive from the given data buffer
 func DecompressGzip(data []byte) ([]byte, error) {
+	//goland:noinspection GoResourceLeak
 	if r, err := gzip.NewReader(bytes.NewReader(data)); err != nil {
 		return nil, err
-	} else if b, err := io.ReadAll(r); err != nil {
-		return nil, err
 	} else {
-		return b, nil
+		defer LogError(r.Close, "DecompressGzip, r.Close()")
+		if b, err := io.ReadAll(r); err != nil {
+			return nil, err
+		} else {
+			return b, nil
+		}
 	}
 }
 
@@ -248,6 +252,7 @@ func HTMLDocumentTitle(body io.Reader) (string, error) {
 // HTMLTitleFromURL tries to fetch the specified URL and subsequently extract the title from its HTML document
 func HTMLTitleFromURL(u *url.URL) (string, error) {
 	// Fetch the URL
+	//goland:noinspection GoResourceLeak
 	resp, err := http.Get(u.String())
 	if err != nil {
 		return "", err

@@ -46,6 +46,9 @@ export class PasswordInputComponent implements OnInit, ControlValueAccessor {
     /** Maximum allowed password length. */
     readonly maxLength = 63;
 
+    /** Element ID. Is also used for the contained password input, constructed by adding the '_input' prefix. */
+    readonly id = input<string>();
+
     /** Whether the password is required to be entered. */
     readonly required = input(false);
 
@@ -59,9 +62,19 @@ export class PasswordInputComponent implements OnInit, ControlValueAccessor {
     readonly placeholder = input('');
 
     /** Whether to show/edit the password in plain text. */
-    readonly plain     = signal(false);
+    readonly plain = signal(false);
+
+    /** ID of the input element. */
+    readonly inputId = computed(() => {
+        const id = this.id();
+        return id ? `${id}_input` : undefined;
+    });
+
+    /** Type of the input element. */
     readonly inputType = computed(() => this.plain() ? 'text' : 'password');
-    readonly icon      = computed<IconDefinition>(() => this.plain() ? faEye : faEyeSlash);
+
+    /** Icon to display on the "Show password" button. */
+    readonly icon = computed<IconDefinition>(() => this.plain() ? faEye : faEyeSlash);
 
     /** Whether the corresponding control is disabled. */
     readonly disabled = signal(false);

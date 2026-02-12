@@ -49,7 +49,7 @@ type DomainService interface {
 	GenerateSSOSecret(domainID *uuid.UUID) (string, error)
 	// IncrementCounts increments (or decrements if the value is negative) the domain's comment/view counts
 	IncrementCounts(domainID *uuid.UUID, incComments, incViews int) error
-	// List fetches and returns a list of all domains in the system
+	// ListAll fetches and returns a list of all domains in the system
 	ListAll() ([]*data.Domain, error)
 	// ListByDomainUser fetches and returns a list of domains the current user has any rights to, and a list of domain
 	// users in relation to the specified user.

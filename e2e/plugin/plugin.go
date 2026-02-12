@@ -2,8 +2,9 @@ package main
 
 import (
 	_ "embed"
-	"gitlab.com/comentario/comentario/internal/intf"
 	"time"
+
+	"gitlab.com/comentario/comentario/internal/intf"
 )
 
 // Handler is the exported plugin implementation

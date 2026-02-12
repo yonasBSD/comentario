@@ -55,10 +55,10 @@ context('User Properties page', () => {
 
     context('unauthenticated user', () => {
 
-        it(`redirects superuser to login and back`, () =>
+        it('redirects superuser to login and back', () =>
             cy.verifyRedirectsAfterLogin(pagePathKing, USERS.root));
 
-        it(`redirects regular user to login and to Dashboard`, () =>
+        it('redirects regular user to login and to Dashboard', () =>
             cy.verifyRedirectsAfterLogin(pagePathKing, USERS.ace, PATHS.manage.dashboard));
     });
 

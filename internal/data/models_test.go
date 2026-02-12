@@ -2,10 +2,11 @@ package data
 
 import (
 	"database/sql"
-	"github.com/google/uuid"
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 func TestUser_ColourIndex(t *testing.T) {

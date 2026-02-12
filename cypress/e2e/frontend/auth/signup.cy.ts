@@ -48,7 +48,7 @@ context('Signup', () => {
             // Signup form
             cy.get('@signup').find('#signup-form')     .as('form');
             cy.get('@form').find('#email')             .as('email')   .should('be.visible').should('be.enabled').should('have.value', '');
-            cy.get('@form').find('#password input')    .as('password').should('be.visible').should('be.enabled').should('have.value', '');
+            cy.get('@form').find('#password_input')    .as('password').should('be.visible').should('be.enabled').should('have.value', '');
             cy.get('@form').find('#name')              .as('name')    .should('be.visible').should('be.enabled').should('have.value', '');
             cy.get('@form').find('button[type=submit]').as('submit')  .should('be.visible').should('be.enabled').should('have.text',  'Sign up');
         });

@@ -5,16 +5,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gitlab.com/comentario/comentario/internal/api/models"
-	"gitlab.com/comentario/comentario/internal/config"
-	"gitlab.com/comentario/comentario/internal/data"
-	"gitlab.com/comentario/comentario/internal/util"
 	"io"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
+
+	"gitlab.com/comentario/comentario/internal/api/models"
+	"gitlab.com/comentario/comentario/internal/config"
+	"gitlab.com/comentario/comentario/internal/data"
+	"gitlab.com/comentario/comentario/internal/util"
 )
 
 // commentScanningContext is a context for scanning a comment
@@ -252,6 +253,7 @@ func (s *akismetScanner) Scan(config map[string]string, ctx *commentScanningCont
 	}
 	rq.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 	rq.Header.Add("Content-Length", strconv.Itoa(len(dataStr)))
+	//goland:noinspection GoResourceLeak
 	resp, err := client.Do(rq)
 	if err != nil {
 		return false, "", err
@@ -368,6 +370,7 @@ func (s *perspectiveScanner) Scan(config map[string]string, ctx *commentScanning
 	rq.Header.Add("Content-Type", "application/json")
 
 	// Fetch the response
+	//goland:noinspection GoResourceLeak
 	resp, err := client.Do(rq)
 	if err != nil {
 		return false, "", err
@@ -449,6 +452,7 @@ func (s *apiLayerSpamCheckerScanner) Scan(config map[string]string, ctx *comment
 	rq.Header.Set("apikey", apiKey)
 
 	// Fetch the response
+	//goland:noinspection GoResourceLeak
 	resp, err := client.Do(rq)
 	if err != nil {
 		return false, "", err

@@ -42,7 +42,7 @@ export const lint = () =>
 const compileCss = () =>
     src(sources.scss)
         .pipe(gif(!isProd, sourcemaps.init()))
-        .pipe(sass({outputStyle: isProd ? 'compressed' : 'expanded'}).on('error', sass.logError))
+        .pipe(sass({outputStyle: isProd ? 'compressed' : 'expanded'}, true).on('error', sass.logError))
         // Write out source maps in non-prod mode
         .pipe(gif(!isProd, sourcemaps.write()))
         // Cleanup CSS in prod mode

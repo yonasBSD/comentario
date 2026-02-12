@@ -51,10 +51,10 @@ context('User Manager', () => {
 
     context('unauthenticated user', () => {
 
-        it(`redirects superuser to login and back`, () =>
+        it('redirects superuser to login and back', () =>
             cy.verifyRedirectsAfterLogin(pagePath, USERS.root));
 
-        it(`redirects regular user to login and to Dashboard`, () =>
+        it('redirects regular user to login and to Dashboard', () =>
             cy.verifyRedirectsAfterLogin(pagePath, USERS.ace, PATHS.manage.dashboard));
     });
 

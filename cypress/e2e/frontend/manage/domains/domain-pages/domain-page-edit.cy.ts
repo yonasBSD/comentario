@@ -1,5 +1,5 @@
 import { DOMAIN_PAGES, DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
-import {EmbedPage} from "../../../../../support/page-objects/embed.page";
+import { EmbedPage } from '../../../../../support/page-objects/embed.page';
 
 context('Domain Page Edit page', () => {
 

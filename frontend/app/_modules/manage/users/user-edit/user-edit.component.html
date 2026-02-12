@@ -27,7 +27,7 @@
         <!-- Password, only when enabled -->
         @if (form.controls.password.enabled) {
             <div class="mb-3 row">
-                <label for="password" class="col-sm-3 col-form-label colon fw-bold" i18n>Password</label>
+                <label for="password_input" class="col-sm-3 col-form-label colon fw-bold" i18n>Password</label>
                 <div class="col-sm-9">
                     <app-password-input formControlName="password" [strong]="true" placeholder="(unchanged)" id="password" i18n-placeholder/>
                 </div>
