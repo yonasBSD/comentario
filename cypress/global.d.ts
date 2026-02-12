@@ -127,6 +127,8 @@ declare namespace Cypress {
         notifyCommentStatus: boolean;
         /** Whether the user is to be notified about new comments for this particular page. */
         notifyNewCommentsOnPage: boolean;
+        /** Custom display name for the user. */
+        customName?: string;
     }
 
     interface IsAtObjectWithUnderscore {

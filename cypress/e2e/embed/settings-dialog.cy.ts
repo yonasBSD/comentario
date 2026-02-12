@@ -68,6 +68,9 @@ context('Settings dialog', () => {
                     Page.cbNotifyCommentStatus().type('{esc}');
                     EmbedPage.noDialog();
 
+                    // Enable custom name for moderators
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.commentCustomNameModerator]: true});
+
                     // Now change the settings directly via API and reload
                     cy.commenterUpdateSettingsViaApi({
                         pageId:                  DOMAIN_PAGES.comments.id,
@@ -75,6 +78,7 @@ context('Settings dialog', () => {
                         notifyModerator:         true,
                         notifyCommentStatus:     true,
                         notifyNewCommentsOnPage: true,
+                        customName:              test.isModerator ? 'Albert Einstein' : undefined,
                     });
                     cy.reload();
                     cy.testSiteVerifyLayout();
@@ -86,9 +90,11 @@ context('Settings dialog', () => {
                     test.isModerator && Page.cbNotifyModerator().should('be.checked');
                     Page.cbNotifyReplies()                      .should('be.checked');
                     Page.cbNotifyCommentStatus()                .should('be.checked');
-
-                    // Still no custom name
-                    Page.inpCustomName().should('not.exist');
+                    if (test.isModerator) {
+                        Page.inpCustomName().should('have.value', 'Albert Einstein');
+                    } else {
+                        Page.inpCustomName().should('not.exist');
+                    }
                 });
 
                 test.isModerator && it('allows to edit custom name', () => {
