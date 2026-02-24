@@ -237,6 +237,7 @@ e2e-postgres:
     # Test against all supported PostgreSQL versions
     matrix:
       - POSTGRES_VERSION:
+          - 18-alpine
           - 17-alpine
           - 16-alpine
           - 15-alpine
