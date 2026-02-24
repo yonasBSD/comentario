@@ -11,9 +11,9 @@
 
 -- Function that defines whether a migration of the legacy schema is required
 create or replace function legacySchema() returns boolean as
-    $$select exists(select from pg_tables where schemaname='public' and tablename='migrations')$$
+    $$select to_regclass('migrations') is not null$$
     language sql
-    immutable;
+    stable;
 
 -- Pre-migration checks
 do $$
@@ -39,7 +39,7 @@ begin
 
     else
         -- No legacy schema. Check if the migration (= new schema) has already been installed
-        select exists(select from pg_tables where schemaname='public' and tablename='cm_migrations') into isMigrated;
+        select to_regclass('cm_migrations') is not null into isMigrated;
         if isMigrated then
             select exists(select from cm_migrations where filename='0001-comentario-v3.sql') into isMigrated;
             if isMigrated then

@@ -215,7 +215,7 @@ func (m *serviceManager) E2eRecreateDBSchema(seedSQL string) error {
 		logger.Fatal("ServiceManager is not initialised")
 	}
 
-	// Drop and recreate the public schema
+	// Drop and recreate the schema resolved from the current search_path
 	if err := m.db.RecreateSchema(); err != nil {
 		return err
 	}
