@@ -21,7 +21,7 @@ import (
 	_ "github.com/doug-martin/goqu/v9/dialect/postgres" // PostgreSQL goqu dialect
 	"github.com/doug-martin/goqu/v9/exec"
 	"github.com/doug-martin/goqu/v9/exp"
-	_ "github.com/lib/pq"           // PostgreSQL driver
+	"github.com/lib/pq"             // PostgreSQL driver
 	_ "github.com/mattn/go-sqlite3" // SQLite3 driver
 	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/extend/intf"
@@ -290,19 +290,36 @@ func (db *Database) Migrate(seed string) error {
 	return nil
 }
 
-// RecreateSchema drops and recreates the public schema
+// RecreateSchema drops and recreates the active schema
 func (db *Database) RecreateSchema() error {
 	logger.Debug("db.RecreateSchema()")
 
 	switch db.dialect {
 	case dbPostgres:
-		// Drop the public schema
-		if _, err := db.db.Exec("drop schema public cascade"); err != nil {
+		// Drop and recreate the current schema (resolved from the current search_path)
+		var schema string
+		if err := db.db.QueryRow("select current_schema()").Scan(&schema); err != nil {
 			return err
 		}
 
-		// Create the public schema
-		if _, err := db.db.Exec("create schema public"); err != nil {
+		if schema == "" {
+			return fmt.Errorf("current_schema() returned empty schema name")
+		}
+
+		// Safety guard: never drop system schemas
+		switch schema {
+		case "pg_catalog", "information_schema":
+			return fmt.Errorf("refusing to drop system schema: %s", schema)
+		}
+
+		qSchema := pq.QuoteIdentifier(schema)
+
+		if _, err := db.db.Exec("drop schema " + qSchema + " cascade"); err != nil {
+			return err
+		}
+
+		// Create the schema
+		if _, err := db.db.Exec("create schema " + qSchema); err != nil {
 			return err
 		}
 
@@ -694,24 +711,27 @@ func (db *Database) parseMetadata(b []byte) (map[string]string, error) {
 
 // tableExists returns whether table with the specified name exists
 func (db *Database) tableExists(name string) (bool, error) {
-	var sd *goqu.SelectDataset
 	switch db.dialect {
+
 	case dbPostgres:
-		sd = db.From("pg_tables").Where(goqu.Ex{"schemaname": "public", "tablename": name})
+		var regclass sql.NullString
+		if err := db.db.QueryRow("select to_regclass($1)", name).Scan(&regclass); err != nil {
+			return false, err
+		}
+		return regclass.Valid, nil
+
 	case dbSQLite3:
-		sd = db.From("sqlite_master").Where(goqu.Ex{"type": "table", "name": name})
+		cnt, err := db.From("sqlite_master").
+			Where(goqu.Ex{"type": "table", "name": name}).
+			Count()
+		if err != nil {
+			return false, err
+		}
+		return cnt > 0, nil
+
 	default:
 		return false, ErrUnknownDialect
 	}
-
-	// Query the DB
-	cnt, err := sd.Count()
-	if err != nil {
-		return false, err
-	}
-
-	// Succeeded
-	return cnt > 0, nil
 }
 
 // tryConnect tries to establish a database connection, once

@@ -211,6 +211,36 @@ build:
 
 e2e-postgres:
   extends: .e2e
+  before_script:
+    - |
+      set -e
+      if command -v pg_isready >/dev/null 2>&1 && command -v psql >/dev/null 2>&1; then
+        echo "PostgreSQL client already present"
+      elif command -v apk >/dev/null 2>&1; then
+        echo "Installing PostgreSQL client via apk"
+        apk add --no-cache postgresql-client
+      elif command -v apt-get >/dev/null 2>&1; then
+        echo "Installing PostgreSQL client via apt-get"
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-client
+      else
+        echo "ERROR: Neither pg client nor apk/apt-get available"
+        exit 1
+      fi
+    - mkdir -p tmp/logs
+    - |
+      # Wait for Postgres
+      for i in $(seq 1 30); do
+        pg_isready -h postgres -U postgres -d comentario && break
+        sleep 1
+      done
+      pg_isready -h postgres -U postgres -d comentario
+
+      # Ensure a user schema exists and is first in search_path
+      psql "postgres://postgres:postgres@postgres:5432/comentario?sslmode=disable" -v ON_ERROR_STOP=1 <<'SQL'
+      create schema if not exists postgres;
+      alter role postgres set search_path = postgres, public;
+      SQL
   parallel:
     # Test against all supported PostgreSQL versions
     matrix:
