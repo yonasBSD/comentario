@@ -120,6 +120,7 @@ type Database struct {
 	db          *sql.DB     // Internal SQL database instance
 	doneConn    chan bool   // Receives a true when the connection process has been finished (successfully or not)
 	version     string      // Actual database server version
+	schema      string      // Name of the schema to use
 }
 
 // InitDB establishes a database connection
@@ -296,30 +297,29 @@ func (db *Database) RecreateSchema() error {
 
 	switch db.dialect {
 	case dbPostgres:
-		// Drop and recreate the current schema (resolved from the current search_path)
-		var schema string
-		if err := db.db.QueryRow("select current_schema()").Scan(&schema); err != nil {
+		// Figure out the current schema on first use
+		if db.schema == "" {
+			if err := db.db.QueryRow("select current_schema()").Scan(&db.schema); err != nil {
+				return fmt.Errorf("db.RecreateSchema: current_schema() failed: %w", err)
+			}
+
+			switch db.schema {
+			// Failed to identify schema
+			case "":
+				return fmt.Errorf("failed to determine DB schema name")
+			// Never drop system schemas
+			case "pg_catalog", "information_schema":
+				return fmt.Errorf("refusing to drop system schema: %q", db.schema)
+			}
+		}
+
+		// Drop and recreate the schema
+		qSchema := pq.QuoteIdentifier(db.schema)
+		logger.Debugf("Recreating schema %s", qSchema)
+		if _, err := db.db.Exec(fmt.Sprintf("drop schema %s cascade", qSchema)); err != nil {
 			return err
 		}
-
-		if schema == "" {
-			return fmt.Errorf("current_schema() returned empty schema name")
-		}
-
-		// Safety guard: never drop system schemas
-		switch schema {
-		case "pg_catalog", "information_schema":
-			return fmt.Errorf("refusing to drop system schema: %s", schema)
-		}
-
-		qSchema := pq.QuoteIdentifier(schema)
-
-		if _, err := db.db.Exec("drop schema " + qSchema + " cascade"); err != nil {
-			return err
-		}
-
-		// Create the schema
-		if _, err := db.db.Exec("create schema " + qSchema); err != nil {
+		if _, err := db.db.Exec(fmt.Sprintf("create schema %s", qSchema)); err != nil {
 			return err
 		}
 
@@ -714,20 +714,18 @@ func (db *Database) tableExists(name string) (bool, error) {
 	switch db.dialect {
 
 	case dbPostgres:
-		var regclass sql.NullString
-		if err := db.db.QueryRow("select to_regclass($1)", name).Scan(&regclass); err != nil {
+		var r sql.NullString
+		if err := db.db.QueryRow("select to_regclass($1)", name).Scan(&r); err != nil {
 			return false, err
 		}
-		return regclass.Valid, nil
+		return r.Valid, nil
 
 	case dbSQLite3:
-		cnt, err := db.From("sqlite_master").
-			Where(goqu.Ex{"type": "table", "name": name}).
-			Count()
-		if err != nil {
+		if cnt, err := db.From("sqlite_master").Where(goqu.Ex{"type": "table", "name": name}).Count(); err != nil {
 			return false, err
+		} else {
+			return cnt > 0, nil
 		}
-		return cnt > 0, nil
 
 	default:
 		return false, ErrUnknownDialect
