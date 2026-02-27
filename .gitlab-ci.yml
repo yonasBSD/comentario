@@ -27,7 +27,7 @@ stages:
   - post-deploy
 
 variables:
-  CI_TOOLS_VERSION: "v57"
+  CI_TOOLS_VERSION: "v58"
   DEPLOYER_IMAGE: "alpine/k8s:1.31.5"
   # Namespace to deploy Kubernetes objects into
   NAMESPACE: ys-comentario
@@ -336,7 +336,7 @@ helm-chart:
 # Verify the .deb package
 verify-package-deb:
   stage: package
-  image: ubuntu:22.04
+  image: ubuntu:24.04
   dependencies:
     - build
   before_script:

@@ -23,7 +23,7 @@ In order to build Comentario, you'll need a few tools:
 
 * [Go](https://go.dev/) 1.26+
 * [go-swagger](https://github.com/go-swagger/go-swagger) 0.33.x
-* [Node.js](https://nodejs.org/) 22.x
+* [Node.js](https://nodejs.org/) 24.x
 * [Yarn](https://yarnpkg.com/) 4.x
 
 ## Building frontend
