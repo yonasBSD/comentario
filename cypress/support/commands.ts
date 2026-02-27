@@ -7,7 +7,7 @@ const { config, $ } = Cypress;
 const baseUrl = config('baseUrl');
 
 /** The base URL for the test site. */
-const testSiteUrl = Cypress.env('TEST_SITE_URL') || 'http://localhost:8000/';
+const testSiteUrl = Cypress.expose('TEST_SITE_URL') || 'http://localhost:8000/';
 
 const getChildComments = (root: Element, props: { [p in keyof Cypress.Comment]: true }): Cypress.Comment[] =>
     // Query comment cards

@@ -19,6 +19,7 @@ export default defineConfig({
         // Backend's (API and the admin app) base URL
         baseUrl: 'http://localhost:8080',
         numTestsKeptInMemory: 2,
+        allowCypressEnv: false,
 
         // Use the legacy behaviour allowing for cross-origin tests
         injectDocumentDomain: true,

@@ -4,7 +4,7 @@ import tsESLint from 'typescript-eslint';
 import angular from 'angular-eslint';
 import pluginNoOnlyTests from 'eslint-plugin-no-only-tests';
 import pluginMocha from 'eslint-plugin-mocha';
-import pluginCypress from 'eslint-plugin-cypress/flat';
+import pluginCypress from 'eslint-plugin-cypress';
 
 export default tsESLint.config(
     // Frontend Typescript
