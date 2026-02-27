@@ -486,7 +486,6 @@ declare namespace Cypress {
          */
         commentTree(...properties: (keyof Comment)[]): Chainable<Comment[]>;
 
-
         /**
          * Verifies the number of comments reported in the thread toolbar is correct. Can be chained off an element
          * containing the desired Comentario instance, if no subject is provided, looks for the first

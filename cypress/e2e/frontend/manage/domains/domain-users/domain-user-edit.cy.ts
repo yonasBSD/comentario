@@ -1,4 +1,4 @@
-import { DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
+import { DomainConfigKey, DOMAINS, PATHS, REGEXES, TEST_PATHS, USERS } from '../../../../../support/cy-utils';
 import { EmbedPage, EmbedSettingsDialogPage } from '../../../../../support/page-objects/embed.page';
 
 context('Domain User Edit page', () => {
@@ -19,6 +19,7 @@ context('Domain User Edit page', () => {
         cy.get('@userEdit').find('#role-moderator')       .as('roleModerator')       .should(roleEditable ? 'be.enabled' : 'be.disabled').next().should('have.text', 'Moderator');
         cy.get('@userEdit').find('#role-commenter')       .as('roleCommenter')       .should(roleEditable ? 'be.enabled' : 'be.disabled').next().should('have.text', 'Commenter');
         cy.get('@userEdit').find('#role-readonly')        .as('roleReadonly')        .should(roleEditable ? 'be.enabled' : 'be.disabled').next().should('have.text', 'Read-only');
+        cy.get('@userEdit').find('#customName')           .as('customName')          .should(isMod ? 'be.enabled' : 'be.disabled');
         cy.get('@userEdit').find('#notify-replies')       .as('notifyReplies')       .should('be.enabled');
         cy.get('@userEdit').find('#notify-moderator')     .as('notifyModerator')     .should(isMod ? 'be.enabled' : 'be.disabled');
         cy.get('@userEdit').find('#notify-comment-status').as('notifyCommentStatus') .should('be.enabled');
@@ -83,6 +84,7 @@ context('Domain User Edit page', () => {
 
                     // Check the input values are correct
                     cy.get(subj.from)             .should('be.checked');
+                    cy.get('@customName')         .should('have.value', '');
                     cy.get('@notifyReplies')      .should('be.checked');
                     cy.get('@notifyModerator')    .should('be.checked');
                     cy.get('@notifyCommentStatus').should('be.checked');
@@ -93,6 +95,7 @@ context('Domain User Edit page', () => {
                     }
                     cy.get('@notifyReplies')      .click().should('not.be.checked');
                     if (subj.toMod) {
+                        cy.get('@customName')     .setValue('Me O_O');
                         cy.get('@notifyModerator').click().should('not.be.checked');
                     }
                     cy.get('@notifyCommentStatus').click().should('not.be.checked');
@@ -105,16 +108,29 @@ context('Domain User Edit page', () => {
                     cy.toastCheckAndClose('data-saved');
                     cy.get('app-domain-user-properties').as('userProps')
                         .find('#domainUserDetailTable').as('userDetails')
-                        .dlTexts().should('matrixMatch', [
-                            ['Role',                         subj.expect],
-                            ['Reply notifications',          ''],
-                            ['Moderator notifications',      ''],
-                            ['Comment status notifications', ''],
-                            ['Created',                      REGEXES.datetime],
-                        ]);
+                        .dlTexts().should('matrixMatch',
+                            subj.toMod ?
+                                [
+                                    ['Role',                         subj.expect],
+                                    ['Reply notifications',          ''],
+                                    ['Moderator notifications',      ''],
+                                    ['Comment status notifications', ''],
+                                    ['Custom name',                  'Me O_O'],
+                                    ['Created',                      REGEXES.datetime],
+                                ] :
+                                [
+                                    ['Role',                         subj.expect],
+                                    ['Reply notifications',          ''],
+                                    ['Moderator notifications',      ''],
+                                    ['Comment status notifications', ''],
+                                    ['Created',                      REGEXES.datetime],
+                                ]);
 
                     // Edit the user again
                     cy.get('@userProps').contains('a', 'Edit').click();
+                    if (subj.toMod) {
+                        cy.get('@customName').should('have.value', 'Me O_O').setValue('Diego III');
+                    }
                     cy.get('@notifyReplies')      .should('not.be.checked').click();
                     cy.get('@notifyModerator')    .should('not.be.checked');
                     cy.get('@notifyCommentStatus').should('not.be.checked').click();
@@ -123,13 +139,26 @@ context('Domain User Edit page', () => {
                     // Verify the updated properties
                     cy.isAt(`${usersPath}/${subj.user.id}`);
                     cy.toastCheckAndClose('data-saved');
-                    cy.get('@userDetails').dlTexts().should('matrixMatch', [
-                        ['Role',                         subj.expect],
-                        ['Reply notifications',          '✔'],
-                        ['Moderator notifications',      ''],
-                        ['Comment status notifications', '✔'],
-                        ['Created',                      REGEXES.datetime],
-                    ]);
+                    cy.get('@userDetails').dlTexts().should('matrixMatch',
+                        subj.toMod ?
+                            [
+                                ['Role',                         subj.expect],
+                                ['Reply notifications',          '✔'],
+                                ['Moderator notifications',      ''],
+                                ['Comment status notifications', '✔'],
+                                ['Custom name',                  'Diego III'],
+                                ['Created',                      REGEXES.datetime],
+                            ] :
+                            [
+                                ['Role',                         subj.expect],
+                                ['Reply notifications',          '✔'],
+                                ['Moderator notifications',      ''],
+                                ['Comment status notifications', '✔'],
+                                ['Created',                      REGEXES.datetime],
+                            ]);
+
+                    // Enable custom name for moderators
+                    cy.backendUpdateDomainConfig(DOMAINS.localhost.id, {[DomainConfigKey.commentCustomNameModerator]: true});
 
                     // Login into a comment page and check the user's settings there
                     cy.testSiteLoginViaApi(subj.user, TEST_PATHS.noComment);
@@ -143,6 +172,11 @@ context('Domain User Edit page', () => {
                     EmbedSettingsDialogPage.cbNotifyReplies()      .should('be.checked');
                     EmbedSettingsDialogPage.cbNotifyModerator()    .should(subj.toMod ? 'not.be.checked' : 'not.exist');
                     EmbedSettingsDialogPage.cbNotifyCommentStatus().should('be.checked');
+                    if (subj.toMod) {
+                        EmbedSettingsDialogPage.inpCustomName().should('be.visible').and('have.value', 'Diego III');
+                    } else {
+                        EmbedSettingsDialogPage.inpCustomName().should('not.exist');
+                    }
                 }));
         }));
 });
