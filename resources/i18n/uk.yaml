@@ -1,0 +1,132 @@
+- {id: accountCreatedConfirmEmail,  translation: 'Обліковий запис успішно створено. Будь ласка, перевірте свою електронну пошту та перейдіть за посиланням для підтвердження.'}
+- {id: actionAddComment,            translation: 'Додати коментар'}
+- {id: actionApprove,               translation: 'Схвалити'}
+- {id: actionCancel,                translation: 'Скасувати'}
+- {id: actionClose,                 translation: 'Закрити'}
+- {id: actionCollapseChildren,      translation: 'Згорнути відповіді'}
+- {id: actionCommentUnreg,          translation: 'Коментувати як гість'}
+- {id: actionConfirmEmail,          translation: 'Підтвердити пошту'}
+- {id: actionConfirmEmailUpdate,    translation: 'Підтвердити зміну пошти'}
+- {id: actionContext,               translation: 'Контекст'}
+- {id: actionDelete,                translation: 'Видалити'}
+- {id: actionDownvote,              translation: 'Не подобається'}
+- {id: actionEdit,                  translation: 'Редагувати'}
+- {id: actionEditComentarioProfile, translation: 'Редагувати профіль у Comentario'}
+- {id: actionExpandChildren,        translation: 'Розгорнути відповіді'}
+- {id: actionLogIn,                 translation: 'Увійти'}
+- {id: actionOk,                    translation: 'ОК'}
+- {id: actionPreview,               translation: 'Попередній перегляд'}
+- {id: actionReject,                translation: 'Відхилити'}
+- {id: actionReply,                 translation: 'Відповісти'}
+- {id: actionResetPassword,         translation: 'Скинути пароль'}
+- {id: actionRetry,                 translation: 'Повторити'}
+- {id: actionSave,                  translation: 'Зберегти'}
+- {id: actionSignIn,                translation: 'Увійти'}
+- {id: actionSignUp,                translation: 'Зареєструватися'}
+- {id: actionSignUpLink,            translation: 'Зареєструватися тут'}
+- {id: actionSso,                   translation: 'Єдиний вхід (SSO)'}
+- {id: actionSticky,                translation: 'Закріпити'}
+- {id: actionUnsticky,              translation: 'Відкріпити'}
+- {id: actionUnsubscribe,           translation: 'Відписатися'}
+- {id: actionUpvote,                translation: 'Подобається'}
+- {id: addCommentPlaceholder,       translation: 'Напишіть коментар...'}
+- {id: btnBold,                     translation: 'Жирний'}
+- {id: btnBulletList,               translation: 'Маркований список'}
+- {id: btnCode,                     translation: 'Код'}
+- {id: btnEditorHelp,               translation: 'Довідка'}
+- {id: btnImage,                    translation: 'Зображення'}
+- {id: btnItalic,                   translation: 'Курсив'}
+- {id: btnLink,                     translation: 'Посилання'}
+- {id: btnLock,                     translation: 'Заблокувати'}
+- {id: btnLogout,                   translation: 'Вийти'}
+- {id: btnNumberedList,             translation: 'Нумерований список'}
+- {id: btnQuote,                    translation: 'Цитата'}
+- {id: btnSettings,                 translation: 'Налаштування'}
+- {id: btnStrikethrough,            translation: 'Закреслення'}
+- {id: btnTable,                    translation: 'Таблиця'}
+- {id: btnUnlock,                   translation: 'Розблокувати'}
+- {id: clickButtonBelow,            translation: 'Щоб це зробити, натисніть кнопку нижче.'}
+- {id: commentCount,                translation: 'коментар(і/ів)'}
+- {id: commentIsApproved,           translation: 'Цей коментар схвалено модератором.'}
+- {id: commentIsPending,            translation: 'Цей коментар чекає на схвалення модератора.'}
+- {id: commentIsRejected,           translation: 'Цей коментар відхилено модератором (спам або невідповідний вміст).'}
+- {id: commentNotFound,             translation: 'Коментар, який ви шукаєте, не існує — можливо, його видалено.'}
+- {id: commentScore,                translation: 'Оцінка коментаря'}
+- {id: commentStatusChanged,        translation: 'Статус коментаря змінено'}
+- {id: confirmCommentDeletion,      translation: 'Ви дійсно хочете видалити цей коментар?'}
+- {id: confirmEmailAct,             translation: 'Щоб завершити реєстрацію, натисніть кнопку нижче.'}
+- {id: confirmEmailExplanation,     translation: 'Ви отримали цей лист, тому що цю адресу електронної пошти зареєстрували (ви або хтось інший) у нашому сервісі.'}
+- {id: confirmEmailRequest,         translation: 'Ви нещодавно зареєстрували новий обліковий запис Comentario з цією адресою електронної пошти.'}
+- {id: confirmEmailUpdateAct,       translation: 'Щоб підтвердити зміну email, натисніть кнопку нижче.'}
+- {id: confirmEmailUpdateExpl,      translation: 'Ви отримали цей лист, тому що хтось (ви або інша людина) запросив зміну адреси електронної пошти у нашому сервісі.'}
+- {id: confirmEmailUpdateRequest,   translation: 'Ви нещодавно запросили зміну email у Comentario на цю адресу.'}
+- {id: confirmYourEmail,            translation: 'Підтвердіть свою електронну пошту'}
+- {id: confirmYourEmailUpdate,      translation: 'Підтвердіть зміну електронної пошти'}
+- {id: dlgTitleCommentRssFeed,      translation: 'RSS-стрічка коментарів'}
+- {id: dlgTitleConfirm,             translation: 'Підтвердження'}
+- {id: dlgTitleCreateAccount,       translation: 'Створити обліковий запис'}
+- {id: dlgTitleLogIn,               translation: 'Увійти'}
+- {id: dlgTitlePopupBlocked,        translation: 'Спливне вікно заблоковано'}
+- {id: dlgTitleUserSettings,        translation: 'Налаштування користувача'}
+- {id: domainAuthUnconfigured,      translation: 'Для цього домену не налаштовано жодного способу автентифікації. Додавання коментарів неможливе.'}
+- {id: error,                       translation: 'Помилка'}
+- {id: errorUnknown,                translation: 'Невідома помилка'}
+- {id: errorUnknownHost,            translation: 'Цей домен не зареєстровано в Comentario'}
+- {id: fieldComNewNotifications,    translation: 'Сповіщення про нові коментарі'}
+- {id: fieldComStatusNotifications, translation: 'Сповіщення про зміну статусу коментарів'}
+- {id: fieldCustomNameOptional,     translation: 'Ім’я для відображення (необов’язково)'}
+- {id: fieldModNotifications,       translation: 'Сповіщення для модераторів'}
+- {id: fieldOnlyThisPage,           translation: 'Тільки ця сторінка'}
+- {id: fieldOnlyReplies,            translation: 'Тільки відповіді на мої коментарі'}
+- {id: fieldPassword,               translation: 'Пароль'}
+- {id: fieldRealName,               translation: 'Справжнє ім’я'}
+- {id: fieldReplyNotifications,     translation: 'Сповіщення про відповіді'}
+- {id: fieldWebsiteOpt,             translation: 'Вебсайт (необов’язково)'}
+- {id: fieldYourNameOptional,       translation: 'Ваше ім’я (необов’язково)'}
+- {id: forgotPasswordLink,          translation: 'Забули пароль?'}
+- {id: helloName,                   translation: 'Привіт, {{ index . 0 }}!'}
+- {id: ignoreEmail,                 translation: 'Якщо це були не ви — просто проігноруйте цей лист.'}
+- {id: labelThisPage,               translation: 'Ця сторінка'}
+- {id: labelUseRssLink,             translation: 'Скористайтеся цим посиланням у вашому RSS-рідері'}
+- {id: labelWebsite,                translation: 'Вебсайт'}
+- {id: loginViaLocalAuth,           translation: 'Увійти за допомогою email та пароля'}
+- {id: loginWith,                   translation: 'Увійти через'}
+- {id: newComment,                  translation: 'Новий коментар'}
+- {id: newCommentOn,                translation: 'Новий коментар на {{ index . 0 }}'}
+- {id: noAccountYet,                translation: 'Ще немає облікового запису?'}
+- {id: notificationCommentStatus,   translation: 'Ви отримали цей лист, тому що підписалися на сповіщення про зміну статусу коментарів.'}
+- {id: notificationModAll,          translation: 'Ви отримали цей лист, тому що власник домену увімкнув сповіщення модераторів про всі нові коментарі.'}
+- {id: notificationModPending,      translation: 'Ви отримали цей лист, тому що власник домену увімкнув сповіщення модераторів про коментарі, що чекають модерації.'}
+- {id: notificationNewPageComment,  translation: 'Ви отримали цей лист, тому що підписалися на сповіщення про нові коментарі на цій сторінці.'}
+- {id: notificationNewReply,        translation: 'Ви отримали цей лист, тому що підписалися на сповіщення про відповіді на ваші коментарі.'}
+- {id: notWillingToSignup,          translation: 'Не хочете реєструватися? Можете залишити коментар без реєстрації'}
+- {id: pageIsReadonly,              translation: 'Цю гілку закрито. Додавання нових коментарів неможливе.'}
+- {id: popupWasBlocked,             translation: 'Браузер заблокував спливне вікно. Дозвольте спливні вікна для цього сайту, а потім натисніть «Повторити».'}
+- {id: poweredBy,                   translation: 'Працює на Comentario'}
+- {id: previewFailed,               translation: 'Не вдалося показати попередній перегляд'}
+- {id: pwdResetExplanation,         translation: 'Ви отримали цей лист, тому що хтось (ви або інша людина) запросив скидання пароля.'}
+- {id: pwdResetRequest,             translation: 'Ви нещодавно ініціювали скидання пароля свого облікового запису Comentario.'}
+- {id: pwdStrengthExplained,        translation: 'Пароль має бути не коротшим за 8 символів і містити велику літеру, малу літеру та цифру або символ.'}
+- {id: resetYourPassword,           translation: 'Скинути пароль'}
+- {id: sampleText,                  translation: 'текст'}
+- {id: signUpAgreeAnd,              translation: 'та'}
+- {id: signUpAgreePrivacyPolicy,    translation: 'Політику конфіденційності'}
+- {id: signUpAgreeTerms,            translation: 'Умови використання'}
+- {id: signUpAgreeTo,               translation: 'Реєструючись, ви погоджуєтеся з нашими'}
+- {id: sortNewest,                  translation: 'Найновіші'}
+- {id: sortOldest,                  translation: 'Найстаріші'}
+- {id: sortVotes,                   translation: 'За оцінками'}
+- {id: ssoAuthFailed,               translation: 'Помилка автентифікації через SSO.'}
+- {id: statusDeleted,               translation: 'видалено'}
+- {id: statusDeletedByAuthor,       translation: 'видалено автором'}
+- {id: statusDeletedByModerator,    translation: 'видалено модератором'}
+- {id: statusDeletedUser,           translation: 'Видалений користувач'}
+- {id: statusEditedByAuthor,        translation: 'відредаговано автором'}
+- {id: statusEditedByModerator,     translation: 'відредаговано модератором'}
+- {id: statusModerator,             translation: 'Модератор'}
+- {id: statusPending,               translation: 'На модерації'}
+- {id: statusUnknownUser,           translation: 'Невідомий користувач'}
+- {id: stickyComment,               translation: 'Закріплений коментар'}
+- {id: technicalDetails,            translation: 'Технічні деталі'}
+- {id: timeJustNow,                 translation: 'щойно'}
+- {id: unreadReply,                 translation: 'Непрочитана відповідь'}
