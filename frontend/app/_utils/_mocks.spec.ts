@@ -22,8 +22,8 @@ import { DocsService } from '../_services/docs.service';
 import { Sort } from '../_modules/manage/_models/sort';
 
 /**
-     * Create a mock for the given instance.
-     */
+ * Create a mock for the given instance.
+ */
 export const mockClass = <T>(instance: any, props?: Record<string, any>, methods?: (keyof T)[]): T => {
     // Create a new mocked type
     const H = new Function() as any;

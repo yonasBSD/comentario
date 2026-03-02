@@ -28,7 +28,7 @@ stages:
 
 variables:
   CI_TOOLS_VERSION: "v58"
-  DEPLOYER_IMAGE: "alpine/k8s:1.31.5"
+  DEPLOYER_IMAGE: "alpine/k8s:1.34.4"
   # Namespace to deploy Kubernetes objects into
   NAMESPACE: ys-comentario
   PUSH_IMAGE: "false"
