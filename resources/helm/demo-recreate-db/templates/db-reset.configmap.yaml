@@ -184,7 +184,8 @@ data:
           'f4ca56c5-22f1-41fa-a4c2-e6d815530cf8',
           '86c5e9b9-c4c2-4c26-accc-0f221da08ae4',
           'c8cacdee-0622-4ad8-b38a-fdbf5cb8e99c',
-          '97c872de-cfbb-4d9c-a41c-a5840559ec44');
+          '97c872de-cfbb-4d9c-a41c-a5840559ec44',
+          '60e866b8-41b8-4afa-b9cb-eb09d573a55d');
     insert into cm_domain_pages(id, domain_id, path, title, is_readonly, ts_created, count_comments, count_views)
         values
             ('f88fffb2-c354-494b-94f4-aae1a84653c3', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/',       'Comentario Demo',          false, current_timestamp, 3, 0),
@@ -192,7 +193,8 @@ data:
             ('f4ca56c5-22f1-41fa-a4c2-e6d815530cf8', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/fr/',    'Comentario Démonstration', false, current_timestamp, 2, 0),
             ('86c5e9b9-c4c2-4c26-accc-0f221da08ae4', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/nl/',    'Comentario Demo',          false, current_timestamp, 2, 0),
             ('c8cacdee-0622-4ad8-b38a-fdbf5cb8e99c', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/pt-br/', 'Comentario Demo',          false, current_timestamp, 2, 0),
-            ('97c872de-cfbb-4d9c-a41c-a5840559ec44', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/ru/',    'Демо-сайт Comentario',     false, current_timestamp, 2, 0)
+            ('97c872de-cfbb-4d9c-a41c-a5840559ec44', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/ru/',    'Демо-сайт Comentario',     false, current_timestamp, 2, 0),
+            ('60e866b8-41b8-4afa-b9cb-eb09d573a55d', '9f0b8563-f29e-456e-b53b-3c83fb068b58', '/uk/',    'Демо-сайт Comentario',     false, current_timestamp, 2, 0)
         on conflict (id) do update
             set
                 domain_id   = excluded.domain_id,
@@ -377,6 +379,33 @@ data:
                 false,
                 false,
                 current_timestamp - interval '6 days 20 hours 13 minutes',
+                '39a71854-bcfd-42d5-af62-5e931d7a72d8',
+                ''),
+            -- Ukrainian
+            ('62dab1cf-aa7e-49a6-8c2f-abee7fbbe4bb',
+                null,
+                '60e866b8-41b8-4afa-b9cb-eb09d573a55d',
+                E'Не соромтеся залишати свої коментарі та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси `admin@admin` та пароля `admin`. І не забудьте зазирнути на **[Панель адміністратора](https://edge.comentario.app/en/manage/dashboard)**!\n\n---\n\n💡 *Цей демонстраційний сайт Comentario скидається в початковий стан щоночі, а його коментарі — щотижня.*',
+                '<p>Не соромтеся залишати свої коментарі та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси <code>admin@admin</code> та пароля <code>admin</code>. І не забудьте зазирнути на <strong><a href="https://edge.comentario.app/en/manage/dashboard" rel="nofollow noopener" target="_blank">Панель адміністратора</a></strong>!</p><hr><p>💡 <em>Цей демонстраційний сайт Comentario скидається в початковий стан щоночі, а його коментарі — щотижня.</em></p>',
+                1,
+                true,
+                true,
+                false,
+                false,
+                current_timestamp - interval '6 days 20 hours 14 minutes',
+                '39a71854-bcfd-42d5-af62-5e931d7a72d8',
+                ''),
+            ('9f152ef8-b121-43ca-8268-a938574dbc96',
+                '62dab1cf-aa7e-49a6-8c2f-abee7fbbe4bb',
+                '60e866b8-41b8-4afa-b9cb-eb09d573a55d',
+                E'**Примітка:** будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.',
+                '<p><strong>Примітка:</strong> будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.</p>',
+                0,
+                false,
+                true,
+                false,
+                false,
+                current_timestamp - interval '6 days 20 hours 15 minutes',
                 '39a71854-bcfd-42d5-af62-5e931d7a72d8',
                 '')
         on conflict (id) do update
