@@ -18,7 +18,7 @@
         "gulp": "^5.0.1",
         "gulp-clean-css": "^4.3.0",
         "gulp-cli": "^3.1.0",
-        "gulp-eslint-new": "^2.6.0",
+        "gulp-eslint-new": "^2.6.1",
         "gulp-if": "^3.0.0",
         "gulp-jest": "^4.0.4",
         "gulp-sass": "^6.0.1",
@@ -30,7 +30,7 @@
         "ts-jest": "^29.4.6",
         "ts-loader": "^9.5.4",
         "ts-node": "^10.9.2",
-        "webpack": "^5.105.3",
+        "webpack": "^5.105.4",
         "webpack-cli": "^6.0.1",
         "webpack-stream": "^7.0.0"
     }
