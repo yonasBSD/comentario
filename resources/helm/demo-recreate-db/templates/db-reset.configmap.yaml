@@ -151,7 +151,7 @@ data:
     -- Disable images to mitigate possible attack (user IP disclosure via a logger)
     insert into cm_domain_configuration (domain_id, key, value, ts_updated, user_updated)
     values
-        ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'markdown.images.enabled', 'false', '2024-04-01 10:11:46', '00000000-0000-0000-0000-000000000001');
+        ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'markdown.images.enabled', 'false', '2024-04-01 10:11:46', '39a71854-bcfd-42d5-af62-5e931d7a72d8');
 
     -- Reconfigure demo.comentario.app's extensions, remove all other extension config
     delete from cm_domains_extensions;
