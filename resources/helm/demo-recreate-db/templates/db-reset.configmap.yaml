@@ -39,11 +39,6 @@ data:
     delete from cm_configuration;
     delete from cm_domain_configuration;
 
-    -- Disable images to mitigate possible attack (user IP disclosure via a logger)
-    insert into cm_domain_configuration (domain_id, key, value, ts_updated, user_updated)
-        values
-            ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.images.enabled', 'false', '2024-04-01 10:11:46', '00000000-0000-0000-0000-000000000001');
-
     -- Remove all users except the Anonymous and demo users
     delete from cm_users where id not in (
         '00000000-0000-0000-0000-000000000000',
@@ -152,6 +147,11 @@ data:
             ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'google'),
             ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'oidc:linkedin'),
             ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'twitter');
+
+    -- Disable images to mitigate possible attack (user IP disclosure via a logger)
+    insert into cm_domain_configuration (domain_id, key, value, ts_updated, user_updated)
+    values
+        ('9f0b8563-f29e-456e-b53b-3c83fb068b58', 'markdown.images.enabled', 'false', '2024-04-01 10:11:46', '00000000-0000-0000-0000-000000000001');
 
     -- Reconfigure demo.comentario.app's extensions, remove all other extension config
     delete from cm_domains_extensions;
@@ -385,8 +385,8 @@ data:
             ('62dab1cf-aa7e-49a6-8c2f-abee7fbbe4bb',
                 null,
                 '60e866b8-41b8-4afa-b9cb-eb09d573a55d',
-                E'Не соромтеся залишати свої коментарі та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси `admin@admin` та пароля `admin`. І не забудьте зазирнути на **[Панель адміністратора](https://edge.comentario.app/en/manage/dashboard)**!\n\n---\n\n💡 *Цей демонстраційний сайт Comentario скидається в початковий стан щоночі, а його коментарі — щотижня.*',
-                '<p>Не соромтеся залишати свої коментарі та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси <code>admin@admin</code> та пароля <code>admin</code>. І не забудьте зазирнути на <strong><a href="https://edge.comentario.app/en/manage/dashboard" rel="nofollow noopener" target="_blank">Панель адміністратора</a></strong>!</p><hr><p>💡 <em>Цей демонстраційний сайт Comentario скидається в початковий стан щоночі, а його коментарі — щотижня.</em></p>',
+                E'Не соромтеся залишити свій коментар та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси `admin@admin` та пароля `admin`. І не забудьте зазирнути на **[Панель адміністратора](https://edge.comentario.app/en/manage/dashboard)**!\n\n---\n\n💡 *Цей демонстраційний сайт Comentario скидається до вихідних налаштувань щоночі, а його коментарі — щотижня.*',
+                '<p>Не соромтеся залишити свій коментар та експериментувати з Comentario на цій сторінці! Ви також можете зареєструватися або увійти за допомогою електронної адреси <code>admin@admin</code> та пароля <code>admin</code>. І не забудьте зазирнути на <strong><a href="https://edge.comentario.app/en/manage/dashboard" rel="nofollow noopener" target="_blank">Панель адміністратора</a></strong>!</p><hr><p>💡 <em>Цей демонстраційний сайт Comentario скидається до вихідних налаштувань щоночі, а його коментарі — щотижня.</em></p>',
                 1,
                 true,
                 true,
@@ -395,11 +395,11 @@ data:
                 current_timestamp - interval '6 days 20 hours 14 minutes',
                 '39a71854-bcfd-42d5-af62-5e931d7a72d8',
                 ''),
-            ('9f152ef8-b121-43ca-8268-a938574dbc96',
+            ('dd6b5847-5137-498e-923a-0cec3ea3cf8a',
                 '62dab1cf-aa7e-49a6-8c2f-abee7fbbe4bb',
                 '60e866b8-41b8-4afa-b9cb-eb09d573a55d',
-                E'**Примітка:** будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.',
-                '<p><strong>Примітка:</strong> будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.</p>',
+                E'**Зауваження:** будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.',
+                '<p><strong>Зауваження:</strong> будь ласка, майте на увазі, що, оскільки Панель адміністратора на цьому демо-сайті знаходиться у відкритому доступі, будь-які введені вами дані (наприклад, електронна пошта) будуть видні всім аж до наступного моменту скидання.</p>',
                 0,
                 false,
                 true,
