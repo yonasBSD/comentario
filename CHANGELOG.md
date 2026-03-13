@@ -1,5 +1,22 @@
 # Comentario changelog
 
+## v3.17.0 Knockloughrim
+
+This version enables moderators to provide a custom name when writing a comment, such as business unit name (#222). It also adds support for PostgreSQL 18 and custom DB schema.
+
+### Changes
+
+* Add custom moderator name feature (#222) - 66d2bcc6, 753451ca, 61cc240e, ff9e89f0, 400f7e5d, 8425ce60, 4bab9e2d, c1a4ec32, 467bcc0a
+* Add support for PostgreSQL 18 (#224) - 84c93daf
+* Backend: fix resource leak in `DecompressGzip()` - 58cfbe78
+* Backend: fix Postgres restart loop with a non-`public` schema (#225, !24) - 9137e534, 4476b1ba
+* I18n: add Portuguese messages (pt) by @pt.cesar.monteiro - bbc73031
+* I18n: add Ukrainian translation (uk) by @kleindberg - 3e7ca177
+* Go 1.26, update dependencies, modernise code - 33d30440, a4232a7d, 4605e5c6, cab77fb5, 3b97e19e, 58a1146a, 53e905a4, 84643449, 1e193e37, 0c1de702, 8c7cc539
+* CI: bump deployer image version - 3ee9d4da
+* Demo website: add predefined comments to Ukrainian page (also !30) - 724a0adb
+* Demo website: fix comment and config statements - 2a3516d2, 25e7a300
+
 ## v3.16.0 Jerrettspass
 
 This version adds support for per-page comment notification subscriptions, removes repeated notifications and fixes
