@@ -8,8 +8,8 @@ describe('ConfigSectionEditComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ConfigSectionEditComponent],
-            })
+            imports: [ConfigSectionEditComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(ConfigSectionEditComponent);

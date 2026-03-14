@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfileComponent } from './profile.component';
-import { provideMockApiGeneralService, provideMockAuthService, provideMockConfigService, provideMockPluginService, provideMockPrincipalService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockAuthService, provideMockConfigService, provideMockPluginService, provideMockPrincipalService } from '../../../../_testing/_mocks';
 
 describe('ProfileComponent', () => {
 
@@ -9,15 +9,15 @@ describe('ProfileComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ProfileComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockPluginService(),
-                    provideMockAuthService(),
-                    provideMockPrincipalService(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [ProfileComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockPluginService(),
+                provideMockAuthService(),
+                provideMockPrincipalService(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(ProfileComponent);

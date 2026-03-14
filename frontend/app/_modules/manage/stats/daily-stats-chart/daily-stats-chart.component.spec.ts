@@ -8,8 +8,8 @@ describe('DailyStatsChartComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DailyStatsChartComponent],
-            })
+            imports: [DailyStatsChartComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DailyStatsChartComponent);

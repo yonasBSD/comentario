@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainPagePropertiesComponent } from './domain-page-properties.component';
-import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../../_testing/_mocks';
 
 describe('DomainPagePropertiesComponent', () => {
 
@@ -9,12 +9,12 @@ describe('DomainPagePropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainPagePropertiesComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainPagePropertiesComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainPagePropertiesComponent);
         component = fixture.componentInstance;

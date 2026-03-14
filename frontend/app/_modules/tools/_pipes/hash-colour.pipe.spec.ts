@@ -26,7 +26,7 @@ describe('HashColourPipe', () => {
         {in: 'Lorem',                      want: '#40c057'},
         {in: 'Lorem ipsum dolor sit amet', want: '#ff6b6b'},
     ]
-        .forEach(test => it(`given ${JSON.stringify(test.in)}, returns '${test.want}'`, () => {
-            expect(pipe.transform(test.in)).toEqual(test.want);
-        }));
+        .forEach(test =>
+            it(`given ${JSON.stringify(test.in)}, returns '${test.want}'`, () =>
+                expect(pipe.transform(test.in)).toEqual(test.want)));
 });

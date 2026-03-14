@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PluginPlugComponent } from './plugin-plug.component';
-import { provideMockActivatedRoute, provideMockPluginService } from '../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockPluginService } from '../../../_testing/_mocks';
 
 describe('PluginPlugComponent', () => {
 
@@ -9,12 +9,12 @@ describe('PluginPlugComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [PluginPlugComponent],
-                providers: [
-                    provideMockActivatedRoute(),
-                    provideMockPluginService(),
-                ],
-            })
+            imports: [PluginPlugComponent],
+            providers: [
+                provideMockActivatedRoute(),
+                provideMockPluginService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(PluginPlugComponent);

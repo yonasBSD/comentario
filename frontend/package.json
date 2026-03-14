@@ -9,7 +9,6 @@
         "lint": "eslint",
         "start": "ng build --watch --configuration development",
         "test": "ng test",
-        "test:ci": "ng test --browsers=ChromeHeadlessCI --watch=false --progress=false",
         "copy-assets": "cp ../build/frontend/en/*.ico ../build/frontend/en/*.png ../build/frontend/en/*.svg ../build/frontend/en/*.xml ../build/frontend/en/*.txt ../build/frontend/en/site.webmanifest ../build/frontend/",
         "cleanup-assets": "rm -f ../build/frontend/*/*.ico ../build/frontend/*/*.png ../build/frontend/*/*.svg ../build/frontend/*/*.xml ../build/frontend/*/*.txt ../build/frontend/*/site.webmanifest"
     },
@@ -46,15 +45,14 @@
         "@angular/cli": "^21.2.1",
         "@angular/compiler-cli": "^21.2.1",
         "@openapitools/openapi-generator-cli": "^2.30.1",
-        "@types/jasmine": "^6.0.0",
+        "@types/jsdom": "^28",
         "angular-eslint": "^21.2.0",
-        "jasmine-core": "^6.1.0",
-        "karma": "^6.4.4",
-        "karma-chrome-launcher": "^3.2.0",
-        "karma-coverage": "^2.2.1",
-        "karma-jasmine": "^5.1.0",
-        "karma-jasmine-html-reporter": "^2.2.0",
-        "vite": "^7.3.1"
+        "eslint": "^9.39.3",
+        "jsdom": "^28.1.0",
+        "typescript": "~5.9.3",
+        "typescript-eslint": "^8.56.1",
+        "vite": "^7.3.1",
+        "vitest": "^4.1.0"
     },
     "peerDependencies": {
         "@angular/cdk": "^21.2.0"

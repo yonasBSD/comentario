@@ -8,8 +8,8 @@ describe('MetricCardComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [MetricCardComponent],
-            })
+            imports: [MetricCardComponent],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(MetricCardComponent);
         component = fixture.componentInstance;

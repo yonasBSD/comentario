@@ -8,8 +8,8 @@ describe('TopPagesStatsComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [TopPagesStatsComponent],
-            })
+            imports: [TopPagesStatsComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(TopPagesStatsComponent);

@@ -5,7 +5,7 @@ import { Observable, Subject } from 'rxjs';
 import { ManageGuard } from './manage.guard';
 import { DomainMeta } from '../_services/domain-selector.service';
 import { Domain } from '../../../../generated-api';
-import { provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../_testing/_mocks';
 
 describe('ManageGuard', () => {
 
@@ -32,19 +32,15 @@ describe('ManageGuard', () => {
         expect(isDomainSelected).toBeTruthy();
     });
 
-    it('resolves to true when there\'s domain', done => {
-        runIsDomainSelected().subscribe(v => {
-            expect(v).toBeTrue();
-            done();
-        });
+    it('resolves to true when there\'s domain', async () => {
+        runIsDomainSelected().subscribe(v => expect(v).toBe(true));
         domainEmitter.next(new DomainMeta({} as Domain));
     });
 
-    it('resolves to domains route when no domain', done => {
+    it('resolves to domains route when no domain', async () => {
         runIsDomainSelected().subscribe((v: UrlTree) => {
             expect(v).toBeInstanceOf(UrlTree);
             expect(v.toString()).toBe('/manage/domains');
-            done();
         });
         domainEmitter.next(new DomainMeta());
     });

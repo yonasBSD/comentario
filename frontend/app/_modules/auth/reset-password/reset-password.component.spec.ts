@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResetPasswordComponent } from './reset-password.component';
 import { Configuration } from '../../../../generated-api';
-import { provideMockApiGeneralService, provideMockToastService } from '../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockToastService } from '../../../_testing/_mocks';
 
 describe('ResetPasswordComponent', () => {
 
@@ -10,13 +10,13 @@ describe('ResetPasswordComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ResetPasswordComponent],
-                providers: [
-                    {provide: Configuration, useValue: new Configuration()},
-                    provideMockApiGeneralService(),
-                    provideMockToastService(),
-                ],
-            })
+            imports: [ResetPasswordComponent],
+            providers: [
+                {provide: Configuration, useValue: new Configuration()},
+                provideMockApiGeneralService(),
+                provideMockToastService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(ResetPasswordComponent);

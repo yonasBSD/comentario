@@ -4,33 +4,33 @@ import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DocEmbedDirective } from './doc-embed.directive';
-import { provideMockConfigService } from '../_utils/_mocks.spec';
+import { provideMockConfigService } from '../_testing/_mocks';
 
 @Component({
     template: '<div appDocEmbed="https://page.url/test"><p>Content <span>Subcontent</span></p></div>',
     imports: [DocEmbedDirective],
 })
-class TestComponent {}
+class TestComponent {
+}
 
 describe('DocEmbedDirective', () => {
 
     let httpTestingController: HttpTestingController;
     let fixture: ComponentFixture<TestComponent>;
 
-    const getDiv = () =>
-        fixture.debugElement.queryAll(By.directive(DocEmbedDirective))[0].nativeElement as HTMLDivElement;
+    const getDiv = () => fixture.debugElement.queryAll(By.directive(DocEmbedDirective))[0].nativeElement as HTMLDivElement;
 
-    beforeEach(() => {
-        fixture = TestBed.configureTestingModule({
-                imports: [DocEmbedDirective, TestComponent],
-                providers: [
-                    provideHttpClient(),
-                    provideHttpClientTesting(),
-                    provideMockConfigService(),
-                ],
-            })
-        .createComponent(TestComponent);
-
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [DocEmbedDirective, TestComponent],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideMockConfigService(),
+            ],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         httpTestingController = TestBed.inject(HttpTestingController);
         fixture.detectChanges();
     });

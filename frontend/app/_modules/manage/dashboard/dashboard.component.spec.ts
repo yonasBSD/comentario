@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockPrincipalService } from '../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockPrincipalService } from '../../../_testing/_mocks';
 
 describe('DashboardComponent', () => {
 
@@ -9,13 +9,13 @@ describe('DashboardComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DashboardComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockPrincipalService(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [DashboardComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockPrincipalService(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DashboardComponent);

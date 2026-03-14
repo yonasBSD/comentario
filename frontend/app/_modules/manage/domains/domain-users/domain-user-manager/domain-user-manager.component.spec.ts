@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainUserManagerComponent } from './domain-user-manager.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_testing/_mocks';
 
 describe('DomainUserManagerComponent', () => {
 
@@ -9,14 +9,14 @@ describe('DomainUserManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainUserManagerComponent,],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockViewFilterSortService(),
-                    provideMockConfigService(),
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainUserManagerComponent,],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockViewFilterSortService(),
+                provideMockConfigService(),
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainUserManagerComponent);
         component = fixture.componentInstance;

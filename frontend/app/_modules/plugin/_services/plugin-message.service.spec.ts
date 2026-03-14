@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PluginMessageService } from './plugin-message.service';
-import { provideMockAuthService } from '../../../_utils/_mocks.spec';
+import { provideMockAuthService } from '../../../_testing/_mocks';
 
 describe('PluginMessageService', () => {
 

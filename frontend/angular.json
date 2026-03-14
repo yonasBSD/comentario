@@ -29,7 +29,8 @@
                         "index": "./index.html",
                         "baseHref": "/[[[.OriginPath]]]",
                         "polyfills": [
-                            "zone.js"
+                            "zone.js",
+                            "@angular/localize/init"
                         ],
                         "tsConfig": "tsconfig.app.json",
                         "inlineStyleLanguage": "scss",
@@ -104,50 +105,10 @@
                     "builder": "@angular/build:extract-i18n"
                 },
                 "test": {
-                    "builder": "@angular/build:karma",
+                    "builder": "@angular/build:unit-test",
                     "options": {
-                        "karmaConfig": "karma.conf.js",
-                        "polyfills": [
-                            "zone.js",
-                            "zone.js/testing",
-                            "@angular/localize/init"
-                        ],
-                        "tsConfig": "tsconfig.spec.json",
-                        "inlineStyleLanguage": "scss",
-                        "assets": [
-                            {
-                                "glob": "**",
-                                "input": "assets/fonts",
-                                "output": "fonts"
-                            },
-                            {
-                                "glob": "**",
-                                "input": "assets/images",
-                                "output": "images"
-                            },
-                            {
-                                "glob": "*",
-                                "input": "assets/misc",
-                                "output": "/"
-                            },
-                            {
-                                "glob": "*",
-                                "input": "assets/favicons",
-                                "output": "/"
-                            }
-                        ],
-                        "styles": [
-                            "./scss/styles.scss"
-                        ],
-                        "scripts": [],
-                        "stylePreprocessorOptions": {
-                            "includePaths": [
-                                "."
-                            ],
-                            "sass": {
-                                "silenceDeprecations": ["import"]
-                            }
-                        }
+                        "tsConfig": "./tsconfig.spec.json",
+                        "runnerConfig": "vitest.config.ts"
                     }
                 },
                 "lint": {

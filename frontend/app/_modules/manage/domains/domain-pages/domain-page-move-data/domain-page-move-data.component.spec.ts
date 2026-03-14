@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainPageMoveDataComponent } from './domain-page-move-data.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService } from '../../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService } from '../../../../../_testing/_mocks';
 
 describe('DomainPageMoveDataComponent', () => {
 
@@ -9,14 +9,14 @@ describe('DomainPageMoveDataComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainPageMoveDataComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockDialogService(),
-                    provideMockDomainSelectorService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [DomainPageMoveDataComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockDialogService(),
+                provideMockDomainSelectorService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DomainPageMoveDataComponent);

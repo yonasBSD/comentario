@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainPageManagerComponent } from './domain-page-manager.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_testing/_mocks';
 
 describe('DomainPageManagerComponent', () => {
 
@@ -9,14 +9,14 @@ describe('DomainPageManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainPageManagerComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockViewFilterSortService(),
-                    provideMockConfigService(),
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainPageManagerComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockViewFilterSortService(),
+                provideMockConfigService(),
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainPageManagerComponent);
         component = fixture.componentInstance;

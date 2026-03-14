@@ -8,11 +8,11 @@ describe('PasswordInputComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [PasswordInputComponent],
-                providers: [
-                    {provide: NgControl, useValue: {touched: false, valid: false, invalid: false}},
-                ],
-            })
+            imports: [PasswordInputComponent],
+            providers: [
+                {provide: NgControl, useValue: {touched: false, valid: false, invalid: false}},
+            ],
+        })
             .compileComponents();
     });
 

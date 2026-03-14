@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { provideMockAuthService, provideMockPrincipalService } from '../_utils/_mocks.spec';
+import { provideMockAuthService, provideMockPrincipalService } from '../_testing/_mocks';
 import { AuthGuard } from './auth.guard';
 
 describe('AuthGuard', () => {

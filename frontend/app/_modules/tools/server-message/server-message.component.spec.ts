@@ -8,8 +8,8 @@ describe('ServerMessageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ServerMessageComponent],
-            })
+            imports: [ServerMessageComponent],
+        })
             .compileComponents();
     });
 

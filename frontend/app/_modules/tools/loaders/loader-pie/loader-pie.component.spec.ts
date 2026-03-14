@@ -8,8 +8,8 @@ describe('LoaderPieComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [LoaderPieComponent],
-            })
+            imports: [LoaderPieComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(LoaderPieComponent);

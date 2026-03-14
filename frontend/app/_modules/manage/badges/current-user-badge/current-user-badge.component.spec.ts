@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurrentUserBadgeComponent } from './current-user-badge.component';
-import { provideMockPrincipalService } from '../../../../_utils/_mocks.spec';
+import { provideMockPrincipalService } from '../../../../_testing/_mocks';
 
 describe('CurrentUserBadgeComponent', () => {
 
@@ -9,11 +9,11 @@ describe('CurrentUserBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [CurrentUserBadgeComponent],
-                providers: [
-                    provideMockPrincipalService(),
-                ],
-            })
+            imports: [CurrentUserBadgeComponent],
+            providers: [
+                provideMockPrincipalService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(CurrentUserBadgeComponent);
         component = fixture.componentInstance;

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserManagerComponent } from './user-manager.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockViewFilterSortService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockViewFilterSortService } from '../../../../_testing/_mocks';
 
 describe('UserManagerComponent', () => {
 
@@ -9,13 +9,13 @@ describe('UserManagerComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [UserManagerComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockViewFilterSortService(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [UserManagerComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockViewFilterSortService(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(UserManagerComponent);
         component = fixture.componentInstance;

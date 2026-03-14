@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommentListComponent } from './comment-list.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService, provideMockViewFilterSortService } from '../../../../../_testing/_mocks';
 
 describe('CommentListComponent', () => {
 
@@ -9,14 +9,14 @@ describe('CommentListComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [CommentListComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockConfigService(),
-                    provideMockDomainSelectorService(),
-                    provideMockViewFilterSortService(),
-                ],
-            })
+            imports: [CommentListComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockConfigService(),
+                provideMockDomainSelectorService(),
+                provideMockViewFilterSortService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(CommentListComponent);
         component = fixture.componentInstance;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CommentService } from './comment.service';
-import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../_testing/_mocks';
 
 describe('CommentService', () => {
 

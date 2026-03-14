@@ -8,8 +8,8 @@ describe('ListFooterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ListFooterComponent],
-            })
+            imports: [ListFooterComponent],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(ListFooterComponent);
         component = fixture.componentInstance;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ConfigService } from './config.service';
-import { provideMockApiGeneralService } from '../_utils/_mocks.spec';
+import { provideMockApiGeneralService } from '../_testing/_mocks';
 
 describe('ConfigService', () => {
 
@@ -22,12 +22,12 @@ describe('ConfigService', () => {
 
     it('sets under-test flag to false when no Cypress is available', () => {
         service = TestBed.inject(ConfigService);
-        expect(service.isUnderTest).toBeFalse();
+        expect(service.isUnderTest).toBe(false);
     });
 
     it('sets under-test flag to true with Cypress available', () => {
         window.Cypress = {} as any;
         service = TestBed.inject(ConfigService);
-        expect(service.isUnderTest).toBeTrue();
+        expect(service.isUnderTest).toBe(true);
     });
 });

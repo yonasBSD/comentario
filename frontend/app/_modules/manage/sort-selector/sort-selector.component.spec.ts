@@ -9,8 +9,8 @@ describe('SortSelectorComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [SortSelectorComponent],
-            })
+            imports: [SortSelectorComponent],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(SortSelectorComponent);
         fixture.componentRef.setInput('sort', new Sort([], 'foo', false));

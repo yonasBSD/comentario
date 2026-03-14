@@ -9,8 +9,8 @@ describe('CheckmarkComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [CheckmarkComponent],
-            })
+            imports: [CheckmarkComponent],
+        })
             .compileComponents();
     });
 

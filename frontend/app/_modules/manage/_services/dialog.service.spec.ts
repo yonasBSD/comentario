@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DialogService } from './dialog.service';
-import { provideMockNgbModal } from '../../../_utils/_mocks.spec';
+import { provideMockNgbModal } from '../../../_testing/_mocks';
 
 describe('DialogService', () => {
+
     let service: DialogService;
 
     beforeEach(() => {

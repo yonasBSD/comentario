@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FooterComponent } from './footer.component';
-import { provideMockActivatedRoute, provideMockConfigService, provideMockDocsService, provideMockPluginService, provideMockPrincipalService } from '../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockConfigService, provideMockDocsService, provideMockPluginService, provideMockPrincipalService } from '../_testing/_mocks';
 
 describe('FooterComponent', () => {
 
@@ -9,15 +9,15 @@ describe('FooterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [FooterComponent],
-                providers: [
-                    provideMockDocsService(),
-                    provideMockPluginService(),
-                    provideMockPrincipalService(),
-                    provideMockConfigService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [FooterComponent],
+            providers: [
+                provideMockDocsService(),
+                provideMockPluginService(),
+                provideMockPrincipalService(),
+                provideMockConfigService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(FooterComponent);

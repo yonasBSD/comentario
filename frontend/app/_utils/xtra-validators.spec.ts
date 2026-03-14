@@ -78,7 +78,14 @@ describe('XtraValidators', () => {
         ]
             .forEach(t => it(
                 `given '${t.in}', validates to ${t.ok ?? false}`,
-                () => expect(XtraValidators.host(new FormControl(t.in))).toEqual(t.ok ? null : jasmine.truthy())));
+                () => {
+                    const res = XtraValidators.host(new FormControl(t.in));
+                    if (t.ok) {
+                        expect(res).toEqual(null);
+                    } else {
+                        expect(res).toBeTruthy();
+                    }
+                }));
     });
 
     describe('maxSize', () => {
@@ -102,7 +109,14 @@ describe('XtraValidators', () => {
         ]
             .forEach(t => it(
                 `given size ${t.in}, validates to ${t.ok ?? false}`,
-                () => expect(XtraValidators.maxSize(t.max)(new FormControl({size: t.in}))).toEqual(t.ok ? null : jasmine.truthy())));
+                () => {
+                    const res = XtraValidators.maxSize(t.max)(new FormControl({size: t.in}));
+                    if (t.ok) {
+                        expect(res).toEqual(null);
+                    } else {
+                        expect(res).toBeTruthy();
+                    }
+                }));
     });
 
     describe('url', () => {
@@ -142,7 +156,14 @@ describe('XtraValidators', () => {
         ]
             .forEach(t => it(
                 `given '${t.in}', validates to ${t.ok ?? false}`,
-                () => expect(XtraValidators.url(t.secure)(new FormControl(t.in))).toEqual(t.ok ? null : jasmine.truthy())));
+                () => {
+                    const res = XtraValidators.url(t.secure)(new FormControl(t.in));
+                    if (t.ok) {
+                        expect(res).toEqual(null);
+                    } else {
+                        expect(res).toBeTruthy();
+                    }
+                }));
     });
 
     describe('hasProperty', () => {
@@ -170,6 +191,13 @@ describe('XtraValidators', () => {
         ]
             .forEach(t => it(
                 `given value ${t.in}, validates to ${t.ok ?? false}`,
-                () => expect(XtraValidators.hasProperty(t.prop)(new FormControl(t.in))).toEqual(t.ok ? null : jasmine.truthy())));
+                () => {
+                    const res = XtraValidators.hasProperty(t.prop)(new FormControl(t.in));
+                    if (t.ok) {
+                        expect(res).toEqual(null);
+                    } else {
+                        expect(res).toBeTruthy();
+                    }
+                }));
     });
 });

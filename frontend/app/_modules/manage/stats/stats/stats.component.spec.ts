@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StatsComponent } from './stats.component';
-import { provideMockApiGeneralService, provideMockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService } from '../../../../_testing/_mocks';
 
 describe('StatsComponent', () => {
 
@@ -9,12 +9,12 @@ describe('StatsComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [StatsComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [StatsComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(StatsComponent);

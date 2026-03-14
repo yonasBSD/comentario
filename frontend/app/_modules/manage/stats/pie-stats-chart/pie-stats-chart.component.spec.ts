@@ -8,8 +8,8 @@ describe('PieStatsChartComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [PieStatsChartComponent],
-            })
+            imports: [PieStatsChartComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(PieStatsChartComponent);

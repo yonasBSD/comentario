@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainUserEditComponent } from './domain-user-edit.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockDomainSelectorService, provideMockToastService } from '../../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockDomainSelectorService, provideMockToastService } from '../../../../../_testing/_mocks';
 
 describe('DomainUserEditComponent', () => {
 
@@ -9,14 +9,14 @@ describe('DomainUserEditComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainUserEditComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockToastService(),
-                    provideMockDomainSelectorService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [DomainUserEditComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockToastService(),
+                provideMockDomainSelectorService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainUserEditComponent);
         component = fixture.componentInstance;

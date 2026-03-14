@@ -11,5 +11,8 @@
     ],
     "include": [
         "./**/*.d.ts"
+    ],
+    "exclude": [
+        "./app/_testing/*.ts"
     ]
 }

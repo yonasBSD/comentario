@@ -8,8 +8,8 @@ describe('DomainUserRoleBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainUserRoleBadgeComponent],
-            })
+            imports: [DomainUserRoleBadgeComponent],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainUserRoleBadgeComponent);
         component = fixture.componentInstance;

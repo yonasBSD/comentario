@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DynamicConfigComponent } from './dynamic-config.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService } from '../../../../_testing/_mocks';
 
 describe('DynamicConfigComponent', () => {
 
@@ -9,13 +9,13 @@ describe('DynamicConfigComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DynamicConfigComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockConfigService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [DynamicConfigComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockConfigService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DynamicConfigComponent);
         component = fixture.componentInstance;

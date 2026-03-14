@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainInstallComponent } from './domain-install.component';
-import { MockHighlightDirective, provideMockConfigService, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
+import { MockHighlightDirective, provideMockConfigService, provideMockHighlightLoaderStub } from '../../../../../_testing/_mocks';
 
 describe('DomainInstallComponent', () => {
 
@@ -9,12 +9,12 @@ describe('DomainInstallComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainInstallComponent, MockHighlightDirective],
-                providers: [
-                    provideMockHighlightLoaderStub(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [DomainInstallComponent, MockHighlightDirective],
+            providers: [
+                provideMockHighlightLoaderStub(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainInstallComponent);
         component = fixture.componentInstance;

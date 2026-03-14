@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainDetailComponent } from './domain-detail.component';
-import { provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
+import { provideMockDomainSelectorService } from '../../../../_testing/_mocks';
 
 describe('DomainDetailComponent', () => {
 
@@ -9,11 +9,11 @@ describe('DomainDetailComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainDetailComponent],
-                providers: [
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainDetailComponent],
+            providers: [
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainDetailComponent);
         component = fixture.componentInstance;

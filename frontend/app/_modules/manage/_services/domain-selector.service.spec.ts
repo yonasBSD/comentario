@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DomainSelectorService } from './domain-selector.service';
-import { provideMockApiGeneralService, provideMockLocalSettingService, provideMockPrincipalService } from '../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockLocalSettingService, provideMockPrincipalService } from '../../../_testing/_mocks';
 
 describe('DomainSelectorService', () => {
 

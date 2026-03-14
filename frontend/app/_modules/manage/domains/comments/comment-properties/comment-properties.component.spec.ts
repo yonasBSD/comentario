@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommentPropertiesComponent } from './comment-properties.component';
-import { MockHighlightDirective, provideMockActivatedRoute, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService, provideMockHighlightLoaderStub } from '../../../../../_utils/_mocks.spec';
+import { MockHighlightDirective, provideMockActivatedRoute, provideMockApiGeneralService, provideMockDialogService, provideMockDomainSelectorService, provideMockHighlightLoaderStub } from '../../../../../_testing/_mocks';
 
 describe('CommentPropertiesComponent', () => {
 
@@ -9,15 +9,15 @@ describe('CommentPropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [CommentPropertiesComponent, MockHighlightDirective],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockDialogService(),
-                    provideMockDomainSelectorService(),
-                    provideMockHighlightLoaderStub(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [CommentPropertiesComponent, MockHighlightDirective],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockDialogService(),
+                provideMockDomainSelectorService(),
+                provideMockHighlightLoaderStub(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(CommentPropertiesComponent);
         component = fixture.componentInstance;

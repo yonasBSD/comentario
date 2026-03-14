@@ -8,8 +8,8 @@ describe('IdentityProviderIconComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [IdentityProviderIconComponent],
-            })
+            imports: [IdentityProviderIconComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(IdentityProviderIconComponent);

@@ -9,11 +9,11 @@ describe('UserAvatarComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [UserAvatarComponent],
-                providers: [
-                    {provide: Configuration, useValue: {}},
-                ],
-            })
+            imports: [UserAvatarComponent],
+            providers: [
+                {provide: Configuration, useValue: {}},
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(UserAvatarComponent);
         component = fixture.componentInstance;

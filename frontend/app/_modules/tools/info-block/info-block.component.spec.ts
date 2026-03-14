@@ -8,8 +8,8 @@ describe('InfoBlockComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [InfoBlockComponent],
-            })
+            imports: [InfoBlockComponent],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(InfoBlockComponent);
         component = fixture.componentInstance;

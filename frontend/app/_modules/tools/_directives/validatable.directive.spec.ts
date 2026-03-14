@@ -23,11 +23,12 @@ describe('ValidatableDirective', () => {
     let des: DebugElement[];
     let inputs: HTMLInputElement[];
 
-    beforeEach(() => {
-        fixture = TestBed.configureTestingModule({
-                imports: [ValidatableDirective, TestComponent],
-            })
-            .createComponent(TestComponent);
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [ValidatableDirective, TestComponent],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         fixture.detectChanges();
 
         // Find the element with an attached directive

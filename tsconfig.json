@@ -1,28 +1,24 @@
 {
     "compileOnSave": false,
     "compilerOptions": {
+        "allowSyntheticDefaultImports": true,
         "baseUrl": "./",
-        "outDir": "./build/",
-        "forceConsistentCasingInFileNames": true,
-        "strict": true,
-        "noImplicitOverride": true,
-        "noImplicitAny": true,
-        "noImplicitReturns": true,
-        "noFallthroughCasesInSwitch": true,
-        "noPropertyAccessFromIndexSignature": false,
-        "sourceMap": true,
         "declaration": false,
         "downlevelIteration": true,
-        "useDefineForClassFields": false,
-        "moduleResolution": "bundler",
+        "forceConsistentCasingInFileNames": true,
         "importHelpers": true,
-        "allowSyntheticDefaultImports": true,
-        "target": "ES6",
+        "lib": ["ES6", "DOM", "DOM.Iterable"],
         "module": "ES2022",
-        "lib": [
-            "ES6",
-            "DOM",
-            "DOM.Iterable"
-        ]
+        "moduleResolution": "bundler",
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitAny": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noPropertyAccessFromIndexSignature": false,
+        "outDir": "./build/",
+        "sourceMap": true,
+        "strict": true,
+        "target": "ES6",
+        "useDefineForClassFields": false
     }
 }

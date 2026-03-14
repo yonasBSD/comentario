@@ -3,14 +3,12 @@
     "compilerOptions": {
         "baseUrl": "../",
         "esModuleInterop": true,
-        "outDir": "./out-tsc",
         "experimentalDecorators": true,
+        "module": "preserve",
+        "outDir": "./out-tsc",
+        "skipLibCheck": true,
         "target": "ES2022",
-        "module": "ES2022",
-        "lib": [
-            "ES2022",
-            "dom"
-        ]
+        "lib": ["ES2022", "DOM"]
     },
     "angularCompilerOptions": {
         "enableI18nLegacyMessageIdFormat": false,

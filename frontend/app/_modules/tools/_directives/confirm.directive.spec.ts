@@ -6,7 +6,7 @@ import { noop } from 'rxjs';
 import { faExclamationTriangle, faKey, IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
-import { provideMockNgbModal } from '../../../_utils/_mocks.spec';
+import { provideMockNgbModal } from '../../../_testing/_mocks';
 
 @Component({
     template: `
@@ -45,19 +45,20 @@ describe('ConfirmDirective', () => {
         } as ConfirmDialogComponent;
         return {
             componentInstance: dialog,
-            result:            Promise.reject(), // Imitate cancelling the dialog
+            result:            new Promise((_, reject) => setTimeout(() => reject())), // Imitate cancelling the dialog
         } as NgbModalRef;
     };
 
-    beforeEach(() => {
+    beforeEach(async () => {
         opened = false;
-        fixture = TestBed.configureTestingModule({
-                imports: [ConfirmDirective, TestComponent],
-                providers: [
-                    provideMockNgbModal(getModalRef),
-                ],
-            })
-            .createComponent(TestComponent);
+        await TestBed.configureTestingModule({
+            imports: [ConfirmDirective, TestComponent],
+            providers: [
+                provideMockNgbModal(getModalRef),
+            ],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         fixture.detectChanges();
 
         // All elements with an attached directive
@@ -78,7 +79,7 @@ describe('ConfirmDirective', () => {
     it('opens modal with text', () => {
         btn1.click();
         fixture.detectChanges();
-        expect(opened).toBeTrue();
+        expect(opened).toBe(true);
         expect(dialog.title()).toBeUndefined();
         expect(dialog.content()).toBe('Are you sure dude');
         expect(dialog.actionLabel()).toBe('OK');
@@ -88,18 +89,15 @@ describe('ConfirmDirective', () => {
     it('opens modal with template', () => {
         btn2.click();
         fixture.detectChanges();
-        expect(opened).toBeTrue();
+        expect(opened).toBe(true);
         expect(dialog.title()).toBe('HI THERE');
         expect(dialog.content()).toBeInstanceOf(TemplateRef);
         expect(dialog.actionLabel()).toBe('YES');
         expect(dialog.icon()).toBe(faKey);
     });
 
-    it('confirms silently when no content available', (done: DoneFn) => {
-        fixture.componentInstance.confirmed = () => {
-            expect(opened).toBeFalse();
-            done();
-        };
+    it('confirms silently when no content available', async () => {
+        fixture.componentInstance.confirmed = () => expect(opened).toBe(false);
         btn3.click();
     });
 });

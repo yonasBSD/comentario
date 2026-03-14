@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainRssLinkComponent } from './domain-rss-link.component';
-import { provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
+import { provideMockConfigService, provideMockDomainSelectorService } from '../../../../_testing/_mocks';
 
 describe('DomainRssLinkComponent', () => {
 
@@ -9,12 +9,12 @@ describe('DomainRssLinkComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainRssLinkComponent],
-                providers: [
-                    provideMockConfigService(),
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainRssLinkComponent],
+            providers: [
+                provideMockConfigService(),
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DomainRssLinkComponent);

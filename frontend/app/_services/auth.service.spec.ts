@@ -1,17 +1,16 @@
-// noinspection DuplicatedCode
-
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
+import type { MockedObject } from 'vitest';
 import { AuthService } from './auth.service';
 import { ApiGeneralService, Principal } from '../../generated-api';
 import { PrincipalService } from './principal.service';
-import { provideMockApiGeneralService, provideMockConfiguration, provideMockPrincipalService } from '../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfiguration, provideMockPrincipalService } from '../_testing/_mocks';
 
 describe('AuthService', () => {
 
     let service: AuthService;
-    let api: jasmine.SpyObj<ApiGeneralService>;
-    let principalSvc: jasmine.SpyObj<PrincipalService>;
+    let api: MockedObject<ApiGeneralService>;
+    let principalSvc: MockedObject<PrincipalService>;
     let principalResponse: Observable<Principal | undefined>;
     let principals: (Principal | undefined)[];
 
@@ -31,10 +30,10 @@ describe('AuthService', () => {
                 provideMockConfiguration(),
             ],
         });
-        api = TestBed.inject(ApiGeneralService) as jasmine.SpyObj<any>;
-        principalSvc = TestBed.inject(PrincipalService) as jasmine.SpyObj<any>;
-        api.curUserGet.and.callFake(() => principalResponse as Observable<any>);
-        principalSvc.setPrincipal.and.callFake(p => principals.push(p));
+        api = TestBed.inject(ApiGeneralService) as MockedObject<any>;
+        principalSvc = TestBed.inject(PrincipalService) as MockedObject<any>;
+        api.curUserGet.mockImplementation(() => principalResponse as Observable<any>);
+        principalSvc.setPrincipal.mockImplementation(p => principals.push(p));
     });
 
     it('is created', () => {
@@ -51,7 +50,7 @@ describe('AuthService', () => {
         service = TestBed.inject(AuthService);
 
         // Verify
-        expect(principals).toHaveSize(1);
+        expect(principals).has.length(1);
         expect(principals[0]!.id).toBe('one');
     });
 
@@ -63,7 +62,7 @@ describe('AuthService', () => {
         service = TestBed.inject(AuthService);
 
         // Verify
-        expect(principals).toHaveSize(1);
+        expect(principals).has.length(1);
         expect(principals[0]).toBeUndefined();
     });
 
@@ -75,7 +74,7 @@ describe('AuthService', () => {
         service = TestBed.inject(AuthService);
 
         // Verify
-        expect(principals).toHaveSize(1);
+        expect(principals).has.length(1);
         expect(principals[0]).toBeUndefined();
     });
 
@@ -89,17 +88,18 @@ describe('AuthService', () => {
         service.update();
 
         // Verify
-        expect(principals).toHaveSize(2);
+        expect(principals).has.length(2);
         expect(principals[0]!.id).toBe('one');
         expect(principals[1]!.id).toBe('two');
     });
 
     describe('login()', () => {
 
-        it('returns updated principal after successful login', (done) => {
+        it('returns updated principal after successful login', async () => {
             // Prepare
+            vi.useFakeTimers();
             principalResponse = of(principal1);
-            api.authLogin.and.returnValue(of(principal2) as any);
+            api.authLogin.mockReturnValue(of(principal2) as any);
 
             // Test
             service = TestBed.inject(AuthService);
@@ -107,68 +107,64 @@ describe('AuthService', () => {
                 // Verify
                 .subscribe({
                     next: p => {
-                        expect(api.authLogin).toHaveBeenCalledOnceWith({email: 'whatever', password: 'secret'});
+                        expect(api.authLogin).toHaveBeenCalledTimes(1);
+                        expect(api.authLogin).toHaveBeenCalledWith({ email: 'whatever', password: 'secret' });
                         expect(p.id).toBe('two');
                     },
-                    error: fail,
-                    complete: done,
+                    error:    () => assert.fail(),
                 });
+            await vi.runAllTimersAsync();
         });
 
-        it('errors on failed login', (done) => {
+        it('errors on failed login', async () => {
             // Prepare
             principalResponse = of(principal1);
-            api.authLogin.and.returnValue(throwError(() => 'Bad blood'));
+            api.authLogin.mockReturnValue(throwError(() => 'Bad blood'));
 
             // Test
             service = TestBed.inject(AuthService);
             service.login('whatever', 'secret')
                 // Verify
                 .subscribe({
-                    next: fail,
-                    error: err => {
-                        expect(err).toBe('Bad blood');
-                        done();
-                    },
-                    complete: fail,
+                    next:     () => assert.fail(),
+                    error:    err => expect(err).toBe('Bad blood'),
+                    complete: () => assert.fail(),
                 });
         });
     });
 
     describe('logout', () => {
 
-        it('logs user out', (done) => {
+        it('logs user out', async () => {
             // Prepare
+            vi.useFakeTimers();
             principalResponse = of(principal1);
-            api.authLogout.and.returnValue(of(undefined) as any);
+            api.authLogout.mockReturnValue(of(undefined) as any);
 
             // Test
             service = TestBed.inject(AuthService);
             service.logout()
                 // Verify
                 .subscribe({
-                    next: () => expect(api.authLogout).toHaveBeenCalledOnceWith(),
-                    error: fail,
-                    complete: done,
+                    next:     () => expect(api.authLogout).toHaveBeenCalledOnce(),
+                    error:    () => assert.fail(),
                 });
+            await vi.runAllTimersAsync();
         });
 
-        it('errors on failed logout', (done) => {
+        it('errors on failed logout', async () => {
             // Prepare
             principalResponse = of(principal1);
-            api.authLogout.and.returnValue(throwError(() => 'ouch!'));
+            api.authLogout.mockReturnValue(throwError(() => 'ouch!'));
 
             // Test
             service = TestBed.inject(AuthService);
             service.logout()
                 // Verify
                 .subscribe({
-                    next: fail,
-                    error: err => {
-                        expect(err).toBe('ouch!');
-                        done();
-                    },
-                    complete: fail,
+                    next:     () => assert.fail(),
+                    error:    err => expect(err).toBe('ouch!'),
+                    complete: () => assert.fail(),
                 });
         });
     });

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LOCALE_ID } from '@angular/core';
 import { DocsService } from './docs.service';
-import { provideMockConfigService } from '../_utils/_mocks.spec';
+import { provideMockConfigService } from '../_testing/_mocks';
 
 describe('DocsService', () => {
 

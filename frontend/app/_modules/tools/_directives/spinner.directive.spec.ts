@@ -1,5 +1,5 @@
 import { Component, DebugElement, input } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective, SpinnerSize } from './spinner.directive';
 
@@ -20,19 +20,17 @@ describe('SpinnerDirective', () => {
     let de: DebugElement[];
     let button: HTMLButtonElement;
 
-    // Wait out a timer delay in ms
-    const delay = () => tick(200);
-
     const expectClasses = (classes: string[]) => {
         fixture.detectChanges();
         expect(Array.from(button.classList)).toEqual(classes);
     };
 
-    beforeEach(() => {
-        fixture = TestBed.configureTestingModule({
-                imports: [SpinnerDirective, TestComponent],
-            })
-            .createComponent(TestComponent);
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [SpinnerDirective, TestComponent],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         fixture.detectChanges();
 
         // All elements with an attached directive
@@ -48,67 +46,70 @@ describe('SpinnerDirective', () => {
     });
 
     it('is initially enabled and not spinning', () => {
-        expect(button.disabled).toBeFalse();
+        expect(button.disabled).toBe(false);
         expectClasses([]);
     });
 
-    it('updates disabled', fakeAsync(() => {
+    it('updates disabled', async () => {
         // Enable spinning: initially not disabled
+        vi.useFakeTimers();
         fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
-        expect(button.disabled).toBeFalse();
+        expect(button.disabled).toBe(false);
 
         // It gets disabled after a delay
-        delay();
+        vi.runAllTimers();
         fixture.detectChanges();
-        expect(button.disabled).toBeTrue();
+        expect(button.disabled).toBe(true);
 
         // Disable spinning
         fixture.componentRef.setInput('spinner', false);
         fixture.detectChanges();
-        expect(button.disabled).toBeFalse();
+        expect(button.disabled).toBe(false);
 
         // Now set the disabled state explicitly
         fixture.componentRef.setInput('disable', true);
         fixture.detectChanges();
-        expect(button.disabled).toBeTrue();
+        expect(button.disabled).toBe(true);
 
         // Remove the explicit disabled state
         fixture.componentRef.setInput('disable', false);
         fixture.detectChanges();
-        expect(button.disabled).toBeFalse();
-    }));
+        expect(button.disabled).toBe(false);
+    });
 
-    it('starts spinner with size "sm"', fakeAsync(() => {
+    it('starts spinner with size "sm"', async () => {
         // Enable spinning
+        vi.useFakeTimers();
         fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
 
         // No spinner and not disabled
         expectClasses([]);
-        expect(button.disabled).toBeFalse();
+        expect(button.disabled).toBe(false);
 
         // Wait for the timer: the spinner is spinning, the element is disabled
-        delay();
+        vi.runAllTimers();
         expectClasses(['is-spinning-sm']);
-        expect(button.disabled).toBeTrue();
-    }));
+        expect(button.disabled).toBe(true);
+    });
 
-    it('starts spinner with size "lg"', fakeAsync(() => {
+    it('starts spinner with size "lg"', async () => {
         // Enable spinning
+        vi.useFakeTimers();
         fixture.componentRef.setInput('size',    'lg');
         fixture.componentRef.setInput('spinner', true);
         fixture.detectChanges();
 
         // No spinner and not disabled
         expectClasses([]);
-        expect(button.disabled).toBeFalse();
+        expect(button.disabled).toBe(false);
 
         // Wait for the timer: the spinner is spinning, the element is disabled
-        delay();
+        vi.runAllTimers();
         expectClasses(['is-spinning-lg']);
-        expect(button.disabled).toBeTrue();
-    }));
+        expect(button.disabled).toBe(true);
+    });
 
     it('places spinner text into data attribute', () => {
         // No text attribute at all initially

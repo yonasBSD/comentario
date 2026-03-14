@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainSsoSecretComponent } from './domain-sso-secret.component';
-import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockDomainSelectorService } from '../../../../_testing/_mocks';
 
 describe('DomainSsoSecretComponent', () => {
 
@@ -9,12 +9,12 @@ describe('DomainSsoSecretComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainSsoSecretComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockDomainSelectorService(),
-                ],
-            })
+            imports: [DomainSsoSecretComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockDomainSelectorService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(DomainSsoSecretComponent);
         component = fixture.componentInstance;

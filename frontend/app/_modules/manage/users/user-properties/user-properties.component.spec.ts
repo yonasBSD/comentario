@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserPropertiesComponent } from './user-properties.component';
-import { provideMockApiGeneralService, provideMockConfigService, provideMockPrincipalService, provideMockToastService } from '../../../../_utils/_mocks.spec';
+import { provideMockApiGeneralService, provideMockConfigService, provideMockPrincipalService, provideMockToastService } from '../../../../_testing/_mocks';
 
 describe('UserPropertiesComponent', () => {
 
@@ -9,14 +9,14 @@ describe('UserPropertiesComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [UserPropertiesComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockToastService(),
-                    provideMockPrincipalService(),
-                    provideMockConfigService(),
-                ],
-            })
+            imports: [UserPropertiesComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockToastService(),
+                provideMockPrincipalService(),
+                provideMockConfigService(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(UserPropertiesComponent);
         component = fixture.componentInstance;

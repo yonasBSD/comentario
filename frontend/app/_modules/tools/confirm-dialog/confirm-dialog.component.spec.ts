@@ -9,9 +9,9 @@ describe('ConfirmDialogComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ConfirmDialogComponent],
-                providers: [NgbActiveModal],
-            })
+            imports: [ConfirmDialogComponent],
+            providers: [NgbActiveModal],
+        })
             .compileComponents();
     });
 

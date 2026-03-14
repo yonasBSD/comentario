@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StaticConfigComponent } from './static-config.component';
-import { provideMockConfigService } from '../../../../_utils/_mocks.spec';
+import { provideMockConfigService } from '../../../../_testing/_mocks';
 import { provideLanguage } from '../../../../../environments/languages';
 
 describe('StaticConfigComponent', () => {
@@ -10,12 +10,12 @@ describe('StaticConfigComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [StaticConfigComponent],
-                providers: [
-                    provideMockConfigService(),
-                    provideLanguage(),
-                ],
-            })
+            imports: [StaticConfigComponent],
+            providers: [
+                provideMockConfigService(),
+                provideLanguage(),
+            ],
+        })
             .compileComponents();
         fixture = TestBed.createComponent(StaticConfigComponent);
         component = fixture.componentInstance;

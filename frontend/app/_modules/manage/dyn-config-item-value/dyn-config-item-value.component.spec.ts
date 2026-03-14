@@ -8,8 +8,8 @@ describe('DynConfigItemValueComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DynConfigItemValueComponent],
-            })
+            imports: [DynConfigItemValueComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DynConfigItemValueComponent);

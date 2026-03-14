@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration } from '../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockConfiguration } from '../_testing/_mocks';
 import { provideLanguage } from '../../environments/languages';
 
 describe('AppComponent', () => {

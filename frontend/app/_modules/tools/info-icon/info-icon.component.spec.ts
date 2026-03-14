@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InfoIconComponent } from './info-icon.component';
-import { provideMockDocsService } from '../../../_utils/_mocks.spec';
+import { provideMockDocsService } from '../../../_testing/_mocks';
 
 describe('InfoIconComponent', () => {
 
@@ -9,11 +9,11 @@ describe('InfoIconComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [InfoIconComponent],
-                providers: [
-                    provideMockDocsService(),
-                ],
-            })
+            imports: [InfoIconComponent],
+            providers: [
+                provideMockDocsService(),
+            ],
+        })
             .compileComponents();
     });
 

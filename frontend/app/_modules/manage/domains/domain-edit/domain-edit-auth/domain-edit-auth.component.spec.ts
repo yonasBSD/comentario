@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainEditAuthComponent } from './domain-edit-auth.component';
-import { provideMockDocsService } from '../../../../../_utils/_mocks.spec';
+import { provideMockDocsService } from '../../../../../_testing/_mocks';
 
 describe('DomainEditAuthComponent', () => {
 

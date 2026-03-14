@@ -8,8 +8,8 @@ describe('AttributeTableComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [AttributeTableComponent],
-            })
+            imports: [AttributeTableComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(AttributeTableComponent);

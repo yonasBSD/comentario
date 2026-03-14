@@ -8,8 +8,8 @@ describe('UpdatesBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [UpdatesBadgeComponent],
-            })
+            imports: [UpdatesBadgeComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(UpdatesBadgeComponent);

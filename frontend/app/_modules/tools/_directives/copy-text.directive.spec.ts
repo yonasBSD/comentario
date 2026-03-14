@@ -1,5 +1,5 @@
 import { Component, DebugElement } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbTooltip, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CopyTextDirective } from './copy-text.directive';
@@ -22,11 +22,12 @@ describe('CopyTextDirective', () => {
     let btn1: HTMLButtonElement;
     let btn2: HTMLButtonElement;
 
-    beforeEach(() => {
-        fixture = TestBed.configureTestingModule({
-                imports: [CopyTextDirective, TestComponent],
-            })
-            .createComponent(TestComponent);
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [CopyTextDirective, TestComponent],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         fixture.detectChanges();
 
         // All elements with an attached directive
@@ -35,6 +36,9 @@ describe('CopyTextDirective', () => {
         // Fetch the native element
         btn1 = de[0].nativeElement as HTMLButtonElement;
         btn2 = de[1].nativeElement as HTMLButtonElement;
+
+        // jsdom doesn't seem to properly imitate navigator.clipboard, so make a mock writeText()
+        Object.assign(navigator, {clipboard: {writeText: vi.fn()}});
     });
 
     it('binds to elements', () => {
@@ -49,34 +53,37 @@ describe('CopyTextDirective', () => {
     it('updates tooltip when available', () => {
         const tt: NgbTooltip = fixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
         expect(tt.ngbTooltip).toBe('Click to copy');
-        expect(tt.autoClose).toBeFalse();
-        expect(tt.animation).toBeFalse();
+        expect(tt.autoClose).toBe(false);
+        expect(tt.animation).toBe(false);
     });
 
     it('copies text when clicked', () => {
-        spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
+        vi.spyOn(navigator.clipboard, 'writeText').mockReturnValue(Promise.resolve());
         btn1.click();
-        expect(navigator.clipboard.writeText).toHaveBeenCalledOnceWith('example1');
+        expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith('example1');
     });
 
-    it('copies text and updates tooltip when clicked', fakeAsync(() => {
+    it('copies text and updates tooltip when clicked', async () => {
         // Prepare
         const tt: NgbTooltip = fixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
-        spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
-        spyOn(tt, 'open').and.callThrough();
-        spyOn(tt, 'close').and.callThrough();
-        const tooltipSpy = spyOnProperty(tt, 'ngbTooltip', 'set').and.callThrough();
+        vi.spyOn(navigator.clipboard, 'writeText').mockReturnValue(Promise.resolve());
+        vi.spyOn(tt, 'open');
+        vi.spyOn(tt, 'close');
+        const tooltipSpy = vi.spyOn(tt, 'ngbTooltip', 'set');
 
         // Test
         btn2.click();
-        tick();
 
         // Verify
-        expect(navigator.clipboard.writeText).toHaveBeenCalledOnceWith('example2');
+        expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+
+        // Verify
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith('example2');
         expect(tt.open).toHaveBeenCalledTimes(1);
         expect(tt.close).toHaveBeenCalledTimes(1);
-        expect(tooltipSpy.calls.count()).toBe(2);
-        expect(tooltipSpy.calls.argsFor(0)).toEqual(['Copied!']);
-        expect(tooltipSpy.calls.argsFor(1)).toEqual(['Click to copy']);
-    }));
+        expect(vi.mocked(tooltipSpy).mock.calls.length).toBe(2);
+        expect(vi.mocked(tooltipSpy).mock.calls[0]).toEqual(['Copied!']);
+        expect(vi.mocked(tooltipSpy).mock.calls[1]).toEqual(['Click to copy']);
+    });
 });

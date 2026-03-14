@@ -118,7 +118,7 @@ build:
     - yarn run lint
 
     # Run unit tests
-    - yarn run test:ci
+    - yarn run test
 
     # Build
     - yarn run build:prod

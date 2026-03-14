@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DomainEditModerationComponent } from './domain-edit-moderation.component';
-import { provideMockDocsService } from '../../../../../_utils/_mocks.spec';
+import { provideMockDocsService } from '../../../../../_testing/_mocks';
 
 describe('DomainEditModerationComponent', () => {
 
@@ -10,11 +10,11 @@ describe('DomainEditModerationComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainEditModerationComponent],
-                providers: [
-                    provideMockDocsService(),
-                ],
-            })
+            imports: [DomainEditModerationComponent],
+            providers: [
+                provideMockDocsService(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DomainEditModerationComponent);

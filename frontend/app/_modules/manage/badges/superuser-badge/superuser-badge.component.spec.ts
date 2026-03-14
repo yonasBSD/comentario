@@ -8,8 +8,8 @@ describe('SuperuserBadgeComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [SuperuserBadgeComponent],
-            })
+            imports: [SuperuserBadgeComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(SuperuserBadgeComponent);

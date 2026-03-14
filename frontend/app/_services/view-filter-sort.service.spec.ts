@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ViewFilterSortService } from './view-filter-sort.service';
-import { provideMockLocalSettingService } from '../_utils/_mocks.spec';
+import { provideMockLocalSettingService } from '../_testing/_mocks';
 
 describe('ViewFilterSortService', () => {
 

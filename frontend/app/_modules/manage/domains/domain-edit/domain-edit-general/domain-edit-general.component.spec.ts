@@ -8,8 +8,8 @@ describe('DomainEditGeneralComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainEditGeneralComponent],
-            })
+            imports: [DomainEditGeneralComponent],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DomainEditGeneralComponent);

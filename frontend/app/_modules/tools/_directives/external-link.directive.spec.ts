@@ -14,11 +14,12 @@ describe('ExternalLinkDirective', () => {
     let fixture: ComponentFixture<TestComponent>;
     let de: DebugElement;
 
-    beforeEach(() => {
-        fixture = TestBed.configureTestingModule({
-                imports: [ExternalLinkDirective, TestComponent],
-            })
-            .createComponent(TestComponent);
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [ExternalLinkDirective, TestComponent],
+        })
+            .compileComponents();
+        fixture = TestBed.createComponent(TestComponent);
         fixture.detectChanges();
         de = fixture.debugElement.query(By.directive(ExternalLinkDirective));
     });

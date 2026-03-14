@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ControlCenterComponent } from './control-center.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockCommentService, provideMockConfigService, provideMockConfiguration, provideMockDomainSelectorService } from '../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService, provideMockCommentService, provideMockConfigService, provideMockConfiguration, provideMockDomainSelectorService } from '../../../_testing/_mocks';
 
 describe('ControlCenterComponent', () => {
 
@@ -9,17 +9,17 @@ describe('ControlCenterComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [ControlCenterComponent],
-                providers: [
-                    provideMockConfiguration(),
-                    provideMockApiGeneralService(),
-                    provideMockDomainSelectorService(),
-                    provideMockConfigService(),
-                    provideMockAuthService(),
-                    provideMockCommentService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [ControlCenterComponent],
+            providers: [
+                provideMockConfiguration(),
+                provideMockApiGeneralService(),
+                provideMockDomainSelectorService(),
+                provideMockConfigService(),
+                provideMockAuthService(),
+                provideMockCommentService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(ControlCenterComponent);

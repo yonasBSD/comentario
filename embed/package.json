@@ -8,12 +8,14 @@
         "build:prod": "gulp",
         "lint": "gulp lint",
         "start": "env NODE_ENV=development gulp start",
-        "test": "gulp testWatch",
-        "test:ci": "gulp test"
+        "test": "gulp test",
+        "test:watch": "gulp testWatch"
     },
     "private": true,
     "devDependencies": {
         "@popperjs/core": "^2.11.8",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^24.12.0",
         "comentario-frontend": "3.0.0",
         "gulp": "^5.0.1",
         "gulp-clean-css": "^4.3.0",
@@ -30,6 +32,7 @@
         "ts-jest": "^29.4.6",
         "ts-loader": "^9.5.4",
         "ts-node": "^10.9.2",
+        "typescript": "~5.9.3",
         "webpack": "^5.105.4",
         "webpack-cli": "^6.0.1",
         "webpack-stream": "^7.0.0"

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomainImportComponent } from './domain-import.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService } from '../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockConfigService, provideMockDomainSelectorService } from '../../../../_testing/_mocks';
 
 describe('DomainImportComponent', () => {
 
@@ -9,14 +9,14 @@ describe('DomainImportComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [DomainImportComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockDomainSelectorService(),
-                    provideMockConfigService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [DomainImportComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockDomainSelectorService(),
+                provideMockConfigService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(DomainImportComponent);

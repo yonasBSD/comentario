@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EmailUpdateComponent } from './email-update.component';
-import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService } from '../../../../_utils/_mocks.spec';
+import { provideMockActivatedRoute, provideMockApiGeneralService, provideMockAuthService } from '../../../../_testing/_mocks';
 
 describe('EmailUpdateComponent', () => {
 
@@ -9,13 +9,13 @@ describe('EmailUpdateComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-                imports: [EmailUpdateComponent],
-                providers: [
-                    provideMockApiGeneralService(),
-                    provideMockAuthService(),
-                    provideMockActivatedRoute(),
-                ],
-            })
+            imports: [EmailUpdateComponent],
+            providers: [
+                provideMockApiGeneralService(),
+                provideMockAuthService(),
+                provideMockActivatedRoute(),
+            ],
+        })
             .compileComponents();
 
         fixture = TestBed.createComponent(EmailUpdateComponent);
