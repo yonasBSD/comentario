@@ -449,12 +449,16 @@ deploy-dev:
     - helm upgrade
         --namespace $NAMESPACE
         --install
-        --set "clusterIssuer=letsencrypt-prod"
+        --set 'clusterIssuer=letsencrypt-prod'
         --set "image.repository=$CI_REGISTRY_IMAGE"
         --set "image.tag=$VERSION"
-        --set "comentario.baseDocsUrl=https://edge.docs.comentario.app/"
-        --set "comentario.homeContentURL=https://edge.docs.comentario.app/en/embed/edge-front-page/"
-        --set "secret.name=comentario-edge-secrets"
+        --set 'resources.requests.cpu=1m'
+        --set 'resources.limits.cpu=100m'
+        --set 'resources.requests.memory=1Mi'
+        --set 'resources.limits.memory=128Mi'
+        --set 'comentario.baseDocsUrl=https://edge.docs.comentario.app/'
+        --set 'comentario.homeContentURL=https://edge.docs.comentario.app/en/embed/edge-front-page/'
+        --set 'secret.name=comentario-edge-secrets'
         --set "ingress.host=$ENV_HOST"
         --wait
         --timeout 2m
@@ -465,7 +469,7 @@ deploy-dev:
     - helm upgrade
         --namespace $NAMESPACE
         --install
-        --set "database.secretName=comentario-edge-secrets"
+        --set 'database.secretName=comentario-edge-secrets'
         --wait
         --timeout 1m
         comentario-demo-recreate-db
@@ -497,12 +501,16 @@ deploy-tag:
     - helm upgrade
         --namespace $NAMESPACE
         --install
-        --set "clusterIssuer=letsencrypt-prod"
+        --set 'clusterIssuer=letsencrypt-prod'
         --set "image.repository=$CI_REGISTRY_IMAGE"
         --set "image.tag=$VERSION"
-        --set "secret.name=comentario-app-secrets"
+        --set 'resources.requests.cpu=10m'
+        --set 'resources.limits.cpu=250m'
+        --set 'resources.requests.memory=16Mi'
+        --set 'resources.limits.memory=256Mi'
+        --set 'secret.name=comentario-app-secrets'
         --set "ingress.host=$ENV_HOST"
-        --set "comentario.db.maxIdleConns=50"
+        --set 'comentario.db.maxIdleConns=50'
         --wait
         --timeout 2m
         comentario-app
