@@ -25,13 +25,13 @@
 - {id: actionSignUp,                translation: 'Registar'}
 - {id: actionSignUpLink,            translation: 'Regista-te aqui'}
 - {id: actionSso,                   translation: 'Autênticação Sign-On'}
-- {id: actionSticky,                translation: 'Sticky'}
-- {id: actionUnsticky,              translation: 'Unsticky'}
+- {id: actionSticky,                translation: 'Afixar'}
+- {id: actionUnsticky,              translation: 'Desafixar'}
 - {id: actionUnsubscribe,           translation: 'Unsubscribe'}
 - {id: actionUpvote,                translation: 'Upvote'}
 - {id: addCommentPlaceholder,       translation: 'Adicionar um comentário'}
 - {id: btnBold,                     translation: 'Negrito'}
-- {id: btnBulletList,               translation: 'Bullet list'}
+- {id: btnBulletList,               translation: 'Lista de pontos'}
 - {id: btnCode,                     translation: 'Código'}
 - {id: btnEditorHelp,               translation: 'Ajuda do Editor'}
 - {id: btnImage,                    translation: 'Imagem'}
