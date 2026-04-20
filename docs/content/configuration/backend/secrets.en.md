@@ -54,7 +54,7 @@ The *secrets file* is a regular YAML file, which can be [provided](static) with 
 
 ## Environment variables
 
-You can also provide certain values via environment variables (see the table below for variable names). Each value can be set either directly or via a file by using the same variable name with a _FILE suffix.
+You can also provide certain values via environment variables (see the table below for variable names). Each value can be set either directly or via a file by using the same variable name with a `_FILE` suffix.
 
 For example:
 

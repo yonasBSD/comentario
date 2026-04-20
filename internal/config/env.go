@@ -10,7 +10,7 @@ import (
 
 // envProcessor is a helper for dealing with configuration coming from the environment
 type envProcessor struct {
-	countSet int // Number of values successfully set
+	countSet int // Number of values successfully set during the last invocation of LoadEnv()
 }
 
 // LoadEnv loads values available in the environment, into the given *struct
@@ -28,6 +28,7 @@ func (ep *envProcessor) load(prefix string, out any) error {
 	}
 
 	// Recursively fill the struct vpOut points to
+	ep.countSet = 0
 	if err := ep.loadVal(prefix, vpOut.Elem()); err != nil {
 		return err
 	}
@@ -37,7 +38,7 @@ func (ep *envProcessor) load(prefix string, out any) error {
 	return nil
 }
 
-// load is a scan routine that recursively processes the passed value
+// loadVal is a scan routine that recursively processes the passed value
 func (ep *envProcessor) loadVal(prefix string, vOut reflect.Value) error {
 	// Iterate over struct's fields
 	for prop, v := range vOut.Fields() {
@@ -61,8 +62,7 @@ func (ep *envProcessor) loadVal(prefix string, vOut reflect.Value) error {
 
 		// It's supposedly a scalar property: it must be writable
 		if !v.CanSet() {
-			logger.Warningf("Property %q isn't writable, ignored", envName)
-			continue
+			return fmt.Errorf("property %q isn't writable", envName)
 		}
 
 		// If there's an environment variable by that name, use that
