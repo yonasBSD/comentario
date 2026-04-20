@@ -128,7 +128,7 @@ type ServerConfiguration struct {
 	// Flags
 	ConfigFile        string           `short:"c" long:"config"     yaml:"-"                    description:"Path to YAML configuration file"           env:"CONFIG_FILE"`
 	ConfigWriteTo     string           `long:"config-write-to"      yaml:"-"                    description:"Save current config to given YAML file and exit"`
-	SecretsFile       string           `long:"secrets"              yaml:"secrets"              description:"Path to YAML file with secrets"            env:"SECRETS_FILE"         default:"secrets.yaml"`
+	SecretsFile       string           `long:"secrets"              yaml:"secrets"              description:"Path to YAML file with secrets"            env:"SECRETS_FILE"`
 	Verbose           []bool           `short:"v" long:"verbose"    yaml:"-"                    description:"Verbose logging (-vv for debug; see also log.level)"`
 	Host              string           `long:"host"                 yaml:"host"                 description:"IP to listen on"                           env:"HOST"                 default:"localhost"`
 	Port              int              `long:"port"                 yaml:"port"                 description:"Port to listen on"                         env:"PORT"                 default:"8080"`
@@ -351,13 +351,13 @@ func Load() error {
 		}
 	}
 
-	// Load secrets
-	if err := unmarshalFile(ServerConfig.SecretsFile, SecretsConfig); err != nil {
-		return err
-	}
-
 	// Configure logging
 	ServerConfig.setupLogging()
+
+	// Load secrets
+	if err := loadSecrets(); err != nil {
+		return err
+	}
 
 	// Validate all configs
 	if err := validate(ServerConfig, SecretsConfig); err != nil {
@@ -415,6 +415,24 @@ func configureMailer() {
 		useSSL,
 		useTLS)
 	logger.Infof("SMTP configured with server %s:%d%s", cfg.Host, cfg.Port, util.If(cfg.Insecure, " (INSECURE)", ""))
+}
+
+// loadSecrets loads secrets
+func loadSecrets() error {
+	// Load secrets from the file, if it's provided
+	if ServerConfig.SecretsFile != "" {
+		if err := unmarshalFile(ServerConfig.SecretsFile, SecretsConfig); err != nil {
+			return err
+		}
+	}
+
+	// Scan the environment in case there's any overrides
+	if err := LoadEnv("COMENTARIO_", SecretsConfig); err != nil {
+		return err
+	}
+
+	// Succeeded
+	return nil
 }
 
 // unmarshalFile reads in the specified YAML file at the specified path and unmarshalls it into the given variable

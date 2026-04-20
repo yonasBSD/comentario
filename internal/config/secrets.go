@@ -112,17 +112,17 @@ func (p *OIDCProvider) Validate() error {
 
 // PostgresConfig describes PostgreSQL settings. Used when at least host is provided
 type PostgresConfig struct {
-	Host           string `yaml:"host"`        // Host
-	Port           int    `yaml:"port"`        // Port
-	Username       string `yaml:"username"`    // Username
-	Password       string `yaml:"password"`    // Password
-	Database       string `yaml:"database"`    // Database
-	ConnectTimeout int    `yaml:"connTimeout"` // Maximum wait for connection, in seconds. Zero or not specified means wait indefinitely
-	SSLMode        string `yaml:"sslMode"`     // SSL mode, defaults to "disable"
-	SSLModeLegacy  string `yaml:"sslmode"`     // Legacy SSL mode key provided for backward compatibility
-	SSLCert        string `yaml:"sslCert"`     // Cert file location
-	SSLKey         string `yaml:"sslKey"`      // Key file location
-	SSLRootCert    string `yaml:"sslRootCert"` // Root certificate file location
+	Host           string `yaml:"host"        env:"HOST"`          // Host
+	Port           int    `yaml:"port"        env:"PORT"`          // Port
+	Username       string `yaml:"username"    env:"USERNAME"`      // Username
+	Password       string `yaml:"password"    env:"PASSWORD"`      // Password
+	Database       string `yaml:"database"    env:"DATABASE"`      // Database name
+	ConnectTimeout int    `yaml:"connTimeout" env:"CONN_TIMEOUT"`  // Maximum wait for connection, in seconds. Zero or not specified means wait indefinitely
+	SSLMode        string `yaml:"sslMode"     env:"SSL_MODE"`      // SSL mode, defaults to "disable"
+	SSLModeLegacy  string `yaml:"sslmode"`                         // Legacy SSL mode key provided for backward compatibility
+	SSLCert        string `yaml:"sslCert"     env:"SSL_CERT"`      // Cert file location
+	SSLKey         string `yaml:"sslKey"      env:"SSL_KEY"`       // Key file location
+	SSLRootCert    string `yaml:"sslRootCert" env:"SSL_ROOT_CERT"` // Root certificate file location
 }
 
 // ConnectString returns database connect string, optionally masking the password
@@ -199,7 +199,7 @@ func (c *PostgresConfig) enabled() bool {
 
 // SQLite3Config describes SQLite3 settings
 type SQLite3Config struct {
-	File string `yaml:"file"` // Location of the database file
+	File string `yaml:"file" env:"FILE"` // Location of the database file
 }
 
 // ConnectString returns database connect string
@@ -229,13 +229,13 @@ func (c *SQLite3Config) enabled() bool {
 
 // SMTPServerConfig describes SMTP server settings
 type SMTPServerConfig struct {
-	Host       string         `yaml:"host"`       // SMTP server hostname
-	Port       int            `yaml:"port"`       // SMTP server port
-	User       string         `yaml:"username"`   // SMTP server username
-	Pass       string         `yaml:"password"`   // SMTP server password
-	Encryption SMTPEncryption `yaml:"encryption"` // Encryption used for sending mails
-	Insecure   bool           `yaml:"insecure"`   // Skip SMTP server certificate verification
-	EmailFrom  string         `yaml:"emailFrom"`  // 'From' address in sent emails (defaults to the value of User)
+	Host       string         `yaml:"host"       env:"HOST"`       // SMTP server hostname
+	Port       int            `yaml:"port"       env:"PORT"`       // SMTP server port
+	User       string         `yaml:"username"   env:"USERNAME"`   // SMTP server username
+	Pass       string         `yaml:"password"   env:"PASSWORD"`   // SMTP server password
+	Encryption SMTPEncryption `yaml:"encryption" env:"ENCRYPTION"` // Encryption used for sending mails
+	Insecure   bool           `yaml:"insecure"   env:"INSECURE"`   // Skip SMTP server certificate verification
+	EmailFrom  string         `yaml:"emailFrom"  env:"EMAIL_FROM"` // 'From' address in sent emails (defaults to the value of User)
 }
 
 // MailerSettings returns derived mailer configuration parameters
@@ -340,13 +340,13 @@ type ExtensionsConfig struct {
 
 // SecretsConfiguration accumulates the entire configuration provided in a secrets file
 type SecretsConfiguration struct {
-	Postgres   PostgresConfig       `yaml:"postgres"`   // PostgreSQL config
-	SQLite3    SQLite3Config        `yaml:"sqlite3"`    // SQLite3 config
-	SMTPServer SMTPServerConfig     `yaml:"smtpServer"` // SMTP server config
-	IdP        FederatedIdPConfig   `yaml:"idp"`        // Federated identity provider config
-	Extensions ExtensionsConfig     `yaml:"extensions"` // Extensions config
-	XSRFSecret string               `yaml:"xsrfSecret"` // Optional random string to generate XSRF key from
-	Plugins    map[string]yaml.Node `yaml:"plugins"`    // Optional plugin config, a map indexed by plugin ID. Gets read as raw YAML nodes
+	Postgres   PostgresConfig       `yaml:"postgres"   env:"POSTGRES"`    // PostgreSQL config
+	SQLite3    SQLite3Config        `yaml:"sqlite3"    env:"SQLITE3"`     // SQLite3 config
+	SMTPServer SMTPServerConfig     `yaml:"smtpServer" env:"SMTP"`        // SMTP server config
+	IdP        FederatedIdPConfig   `yaml:"idp"`                          // Federated identity provider config
+	Extensions ExtensionsConfig     `yaml:"extensions"`                   // Extensions config
+	XSRFSecret string               `yaml:"xsrfSecret" env:"XSRF_SECRET"` // Optional random string to generate XSRF key from
+	Plugins    map[string]yaml.Node `yaml:"plugins"`                      // Optional plugin config, a map indexed by plugin ID. Gets read as raw YAML nodes
 
 	xsrfKey []byte // The generated XSRF key for the server
 }
