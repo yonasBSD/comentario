@@ -1,11 +1,11 @@
 baseURL: https://edge.docs.comentario.app/
-languageCode: en
+locale: en
 title: 'Comentario Documentation [edge]'
 
 publishDir: ../build/docs
 
 disableKinds:
-  - RSS
+  - rss
   - sitemap
 
 outputs:
