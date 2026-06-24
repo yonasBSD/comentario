@@ -14,7 +14,7 @@
 }
 
 <!-- Properties -->
-<section [appSpinner]="domainLoading.active" spinnerSize="lg">
+<section [appSpinner]="domainLoading()" spinnerSize="lg">
     <!-- Heading -->
     <h2 i18n>Properties</h2>
 
@@ -200,8 +200,8 @@
                 </dl>
 
                 <!-- Attributes -->
-                @if (domainMeta?.attributes) {
-                    <app-attribute-table [attributes]="domainMeta!.attributes"/>
+                @if (domainMeta.attributes) {
+                    <app-attribute-table [attributes]="domainMeta.attributes"/>
                 }
             </div>
         </div>

@@ -7,7 +7,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
 import { Sort } from '../../../_models/sort';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
@@ -54,7 +54,7 @@ export class DomainPageManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['path', 'title', 'created', 'countComments', 'countViews'], 'path', false);
 
-    readonly pagesLoading = new ProcessingStatus();
+    readonly pagesLoading = processingStatus();
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',

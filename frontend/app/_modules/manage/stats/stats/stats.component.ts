@@ -2,7 +2,7 @@ import { Component, effect, inject, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { concatMap, Observable, of, tap, toArray } from 'rxjs';
 import { ApiGeneralService, PageStatsItem, StatsDimensionItem } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus, ProcessingStatus } from '../../../../_utils/processing-status';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { DailyStatsChartComponent } from '../daily-stats-chart/daily-stats-chart.component';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
@@ -40,21 +40,21 @@ export class StatsComponent {
     // Daily stats data
     totalCounts?: Partial<Record<DailyMetric, number>>;
     dailyStats?:  Partial<Record<DailyMetric, number[]>>;
-    readonly loadingDaily = new ProcessingStatus();
+    readonly loadingDaily = processingStatus();
 
     // Page views data
     pageViewsStats?: Partial<Record<PageViewDimension, StatsDimensionItem[]>>;
     readonly loadingPageViews: Record<PageViewDimension, ProcessingStatus> = {
-        country: new ProcessingStatus(true),
-        device:  new ProcessingStatus(true),
-        browser: new ProcessingStatus(true),
-        os:      new ProcessingStatus(true),
+        country: processingStatus(),
+        device:  processingStatus(),
+        browser: processingStatus(),
+        os:      processingStatus(),
     };
 
     // Top pages data
     topPagesByViews?: PageStatsItem[];
     topPagesByComments?: PageStatsItem[];
-    readonly loadingTopPages = new ProcessingStatus();
+    readonly loadingTopPages = processingStatus();
 
     constructor() {
         // Initially load the stats, and reload on a property change

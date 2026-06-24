@@ -3,15 +3,15 @@
     <h1 i18n="heading">Comment properties</h1>
 </header>
 
-<div [appSpinner]="loading.active" spinnerSize="lg">
+<div [appSpinner]="loading()" spinnerSize="lg">
     @if (domainMeta?.domain && comment) {
         <div class="row">
             <!-- Buttons: non-deleted, moderators or own comments only -->
-            @if (!comment.isDeleted && (domainMeta!.canModerateDomain || comment.userCreated === domainMeta?.principal?.id)) {
+            @if (!comment.isDeleted && (domainMeta!.canModerateDomain || comment.userCreated === domainMeta.principal?.id)) {
                 <div class="col-md-4 order-md-last pb-3">
                     <!-- Approve -->
                     @if (domainMeta!.canModerateDomain) {
-                        <button [appSpinner]="updating.active" [class.active]="!comment.isPending && comment.isApproved"
+                        <button [appSpinner]="updating()" [class.active]="!comment.isPending && comment.isApproved"
                                 (click)="moderate(true)"
                                 type="button" class="btn btn-outline-success w-100 mb-2">
                             <fa-icon [icon]="faCheck" class="me-1"/>
@@ -20,7 +20,7 @@
                     }
                     <!-- Reject -->
                     @if (domainMeta!.canModerateDomain) {
-                        <button [appSpinner]="updating.active" [class.active]="!comment.isPending && !comment.isApproved"
+                        <button [appSpinner]="updating()" [class.active]="!comment.isPending && !comment.isApproved"
                                 (click)="moderate(false)"
                                 type="button" class="btn btn-outline-warning w-100 mb-2">
                             <fa-icon [icon]="faXmark" class="me-1"/>
@@ -28,7 +28,7 @@
                         </button>
                     }
                     <!-- Delete -->
-                    <button [appSpinner]="deleting.active" (click)="delete()"
+                    <button [appSpinner]="deleting()" (click)="delete()"
                             type="button" class="btn btn-outline-danger w-100">
                         <fa-icon [icon]="faTrashAlt" class="me-1"/>
                         <ng-container i18n>Delete</ng-container>

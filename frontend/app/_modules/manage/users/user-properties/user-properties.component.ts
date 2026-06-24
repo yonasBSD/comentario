@@ -7,7 +7,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCalendarXmark, faEdit, faLockOpen, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, Domain, UserGet200Response, UserSession } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { ToastService } from '../../../../_services/toast.service';
 import { Utils } from '../../../../_utils/utils';
@@ -86,12 +86,12 @@ export class UserPropertiesComponent {
     readonly isSelf = computed(() => this.id() && this.id() === this.principalSvc.principal()?.id);
 
     readonly Paths = Paths;
-    readonly loading          = new ProcessingStatus();
-    readonly loadingSessions  = new ProcessingStatus();
-    readonly unlocking        = new ProcessingStatus();
-    readonly banning          = new ProcessingStatus();
-    readonly deleting         = new ProcessingStatus();
-    readonly expiringSessions = new ProcessingStatus();
+    readonly loading          = processingStatus();
+    readonly loadingSessions  = processingStatus();
+    readonly unlocking        = processingStatus();
+    readonly banning          = processingStatus();
+    readonly deleting         = processingStatus();
+    readonly expiringSessions = processingStatus();
 
     readonly banConfirmationForm = this.fb.nonNullable.group({
         deleteComments: false,

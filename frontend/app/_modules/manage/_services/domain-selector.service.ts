@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpContext } from '@angular/common/http';
 import { BehaviorSubject, combineLatestWith, Observable, tap } from 'rxjs';
@@ -7,7 +7,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, DomainExtension, DomainGet200Response, DomainUser, DomainUserRole, Principal } from '../../../../generated-api';
 import { LocalSettingService } from '../../../_services/local-setting.service';
 import { HTTP_ERROR_HANDLING } from '../../../_services/http-error-handler.interceptor';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { DynamicConfig } from '../../../_models/config';
 import { Utils } from '../../../_utils/utils';
 import { PrincipalService } from '../../../_services/principal.service';
@@ -68,7 +68,7 @@ export class DomainSelectorService {
     private readonly domainMeta$ = new BehaviorSubject<DomainMeta | undefined>(undefined);
 
     /** Domain loading status. */
-    readonly domainLoading = new ProcessingStatus();
+    readonly domainLoading = processingStatus();
 
     /** The current domain/user metadata as a signal. */
     readonly domainMetaSignal = toSignal(this.domainMeta(true));

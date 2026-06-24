@@ -1,4 +1,4 @@
-import { Component, input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatestWith, EMPTY, switchMap, tap } from 'rxjs';
@@ -9,7 +9,7 @@ import { faBoxesPacking, faEdit, faRotate, faTrashAlt } from '@fortawesome/free-
 import { ApiGeneralService } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { Paths } from '../../../../../_utils/consts';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { ToastService } from '../../../../../_services/toast.service';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { CommentListComponent } from '../../comments/comment-list/comment-list.component';
@@ -46,9 +46,9 @@ export class DomainPagePropertiesComponent {
     private readonly reload$ = new BehaviorSubject<void>(undefined);
 
     readonly Paths = Paths;
-    readonly loading       = new ProcessingStatus();
-    readonly deleting      = new ProcessingStatus();
-    readonly updatingTitle = new ProcessingStatus();
+    readonly loading       = processingStatus();
+    readonly deleting      = processingStatus();
+    readonly updatingTitle = processingStatus();
 
     /** The current domain page. */
     readonly page = toSignal(

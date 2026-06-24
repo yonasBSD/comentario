@@ -17,8 +17,8 @@
 </app-info-block>
 
 <!-- Move data form -->
-<form [formGroup]="form" [appSpinner]="loading.active" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-    <fieldset [disabled]="loading.active || submitting.active">
+<form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+    <fieldset [disabled]="loading() || submitting()">
         <!-- Source -->
         <div class="mb-3 row">
             <label for="sourcePage" class="col-sm-3 col-form-label colon fw-bold" i18n>Move all data from page</label>
@@ -67,7 +67,7 @@
         <!-- Buttons -->
         <div class="form-footer">
             <a routerLink=".." class="btn btn-link" i18n="action">Cancel</a>
-            <button [appSpinner]="submitting.active" type="submit" class="btn btn-primary" i18n="action">Move data</button>
+            <button [appSpinner]="submitting()" type="submit" class="btn btn-primary" i18n="action">Move data</button>
         </div>
     </fieldset>
 </form>

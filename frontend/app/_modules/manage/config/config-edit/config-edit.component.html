@@ -1,8 +1,8 @@
 <!-- Edit form -->
-<div [appSpinner]="loading.active" spinnerSize="lg">
+<div [appSpinner]="loading()" spinnerSize="lg">
     @if (form && config) {
         <form [formGroup]="form" (ngSubmit)="submit()" (keydown.control.enter)="submit()">
-            <fieldset [disabled]="loading.active || saving.active">
+            <fieldset [disabled]="loading() || saving()">
                 <!-- Create a section editor for each group (config section) -->
                 @for (group of form.controls | keyvalue; track group.key) {
                     <div class="pb-3">
@@ -18,7 +18,7 @@
                 <!-- Buttons -->
                 <div class="form-footer">
                     <a routerLink=".." class="btn btn-link" i18n="action">Cancel</a>
-                    <button [appSpinner]="saving.active" type="submit" class="btn btn-primary" i18n="action">Save</button>
+                    <button [appSpinner]="saving()" type="submit" class="btn btn-primary" i18n="action">Save</button>
                 </div>
             </fieldset>
         </form>

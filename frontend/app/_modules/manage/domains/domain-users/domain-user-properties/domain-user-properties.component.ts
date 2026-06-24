@@ -7,7 +7,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEdit } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, DomainUser, User } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { Paths } from '../../../../../_utils/consts';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-badge/domain-user-role-badge.component';
@@ -64,7 +64,7 @@ export class DomainUserPropertiesComponent {
     readonly isSuperuser = computed<boolean>(() => !!this.domainMeta()?.principal?.isSuperuser);
 
     readonly Paths = Paths;
-    readonly loading = new ProcessingStatus();
+    readonly loading = processingStatus();
 
     // Icons
     readonly faEdit = faEdit;

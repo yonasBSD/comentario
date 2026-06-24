@@ -4,7 +4,7 @@
 <!-- Update email form if not submitted yet -->
 @if (!submitted) {
     <form [formGroup]="form" (ngSubmit)="submit()" id="email-update-form">
-        <fieldset [disabled]="submitting.active">
+        <fieldset [disabled]="submitting()">
             <!-- Email -->
             <div class="mb-3 row">
                 <label for="email" class="col-sm-3 col-form-label colon fw-bold" i18n>Your new email</label>
@@ -26,7 +26,7 @@
              <!-- Buttons -->
             <div class="form-footer">
                 <a [routerLink]="Paths.manage.account.profile" class="btn btn-link" i18n="action">Cancel</a>
-                <button [appSpinner]="submitting.active" type="submit" class="btn btn-primary" i18n="action">Save</button>
+                <button [appSpinner]="submitting()" type="submit" class="btn btn-primary" i18n="action">Save</button>
             </div>
         </fieldset>
     </form>

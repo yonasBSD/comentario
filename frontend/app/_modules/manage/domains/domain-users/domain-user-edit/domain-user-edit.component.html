@@ -10,8 +10,8 @@
 }
 
 <!-- Domain user edit form -->
-<form [formGroup]="form" [appSpinner]="loading.active" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-    <fieldset [disabled]="loading.active || saving.active">
+<form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+    <fieldset [disabled]="loading() || saving()">
         <!-- User role -->
         <div class="mb-3 row">
             <div class="col-sm-3">
@@ -83,7 +83,7 @@
         <!-- Buttons -->
         <div class="form-footer">
             <a routerLink=".." class="btn btn-link" i18n="action">Cancel</a>
-            <button [appSpinner]="saving.active" type="submit" class="btn btn-primary" i18n="action">Save</button>
+            <button [appSpinner]="saving()" type="submit" class="btn btn-primary" i18n="action">Save</button>
         </div>
     </fieldset>
 </form>

@@ -9,7 +9,7 @@ import { faCheck, faTrashAlt, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { Highlight } from 'ngx-highlightjs';
 import { ApiGeneralService, Comment, Commenter, DomainPage, Principal, User } from '../../../../../../generated-api';
 import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { AnonymousUser, Paths } from '../../../../../_utils/consts';
 import { CommentService } from '../../../_services/comment.service';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
@@ -92,9 +92,9 @@ export class CommentPropertiesComponent {
     readonly Paths = Paths;
     readonly AnonymousUser = AnonymousUser;
 
-    readonly loading  = new ProcessingStatus();
-    readonly deleting = new ProcessingStatus();
-    readonly updating = new ProcessingStatus();
+    readonly loading  = processingStatus();
+    readonly deleting = processingStatus();
+    readonly updating = processingStatus();
 
     // Icons
     readonly faCheck    = faCheck;

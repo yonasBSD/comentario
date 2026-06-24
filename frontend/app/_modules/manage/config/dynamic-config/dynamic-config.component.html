@@ -15,7 +15,7 @@
                     <ng-container i18n>Edit</ng-container>
                 </a>
                 <!-- Reset button -->
-                <button [appSpinner]="resetting.active" (confirmed)="reset()"
+                <button [appSpinner]="resetting()" (confirmed)="reset()"
                         appConfirm="Are you sure you want to reset the configuration to defaults?"
                         confirmAction="Reset configuration" confirmActionType="warning"
                         type="button" class="btn btn-outline-warning w-100 mb-2" i18n-appConfirm i18n-confirmAction>

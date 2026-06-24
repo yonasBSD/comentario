@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { EMPTY, switchMap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiGeneralService, User } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { Paths } from '../../../../_utils/consts';
 import { Utils } from '../../../../_utils/utils';
@@ -49,8 +49,8 @@ export class UserEditComponent {
     /** ID of the currently authenticated user. */
     readonly curUserId = computed(() => this.principalSvc.principal()?.id);
 
-    readonly loading = new ProcessingStatus();
-    readonly saving  = new ProcessingStatus();
+    readonly loading = processingStatus();
+    readonly saving  = processingStatus();
 
     readonly form = inject(FormBuilder).nonNullable.group({
         name:       ['', [Validators.required, Validators.minLength(2), Validators.maxLength(63)]],

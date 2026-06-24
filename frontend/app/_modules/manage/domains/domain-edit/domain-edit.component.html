@@ -8,8 +8,8 @@
 
 <!-- Edit form -->
 @if (form) {
-    <form [formGroup]="form" [appSpinner]="loading.active" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-        <fieldset [disabled]="loading.active || saving.active">
+    <form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+        <fieldset [disabled]="loading() || saving()">
             <!-- Tabs -->
             <ul ngbNav #nav="ngbNav" class="nav-tabs ps-3 mb-3">
                 <!-- General properties -->
@@ -81,7 +81,7 @@
             <!-- Buttons -->
             <div class="form-footer">
                 <a routerLink=".." class="btn btn-link" i18n="action">Cancel</a>
-                <button [appSpinner]="saving.active" type="submit" class="btn btn-primary">
+                <button [appSpinner]="saving()" type="submit" class="btn btn-primary">
                     @if (isNew) {
                         <ng-container i18n="action">Create</ng-container>
                     } @else {

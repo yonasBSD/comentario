@@ -2,8 +2,8 @@
 <h1 i18n="heading">Edit user</h1>
 
 <!-- Edit form -->
-<form [formGroup]="form" [appSpinner]="loading.active" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-    <fieldset [disabled]="loading.active || saving.active">
+<form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+    <fieldset [disabled]="loading() || saving()">
         <!-- Name -->
         <div class="mb-3 row">
             <label for="name" class="col-sm-3 col-form-label colon fw-bold" i18n>Name</label>
@@ -90,7 +90,7 @@
         <!-- Buttons -->
         <div class="form-footer">
             <a routerLink=".." class="btn btn-link" i18n="action">Cancel</a>
-            <button [appSpinner]="saving.active" type="submit" class="btn btn-primary">
+            <button [appSpinner]="saving()" type="submit" class="btn btn-primary">
                 <ng-container i18n="action">Save</ng-container>
             </button>
         </div>

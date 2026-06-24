@@ -1,37 +1,43 @@
+import { Signal, signal, WritableSignal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 /**
  * Processing status holder that allows to show a spinner while an Observable is live.
  */
-export class ProcessingStatus {
-    constructor(
-        public active = false,
-    ) {}
+export interface ProcessingStatus extends Signal<boolean> {
 
     /**
-     * Operator function that sets active to true upon subscription and back to false when the subscription is completed
-     * or errored.
+     * Operator function that sets the value of this instance to true upon subscription and back to false when the
+     * subscription is completed or errored.
      */
-    processing<T>() {
-        return (observable: Observable<T>) =>
-            new Observable<T>((subscriber) => {
-                this.active = true;
+    processing<T>(): (observable: Observable<T>) => Observable<T>;
+}
+
+/**
+ * Creates and returns a new instance of ProcessingStatus.
+ */
+export function processingStatus(): ProcessingStatus {
+    const fn = signal(false) as ProcessingStatus & WritableSignal<boolean>;
+    fn.processing = () =>
+        (observable: Observable<any>) =>
+            new Observable<any>((subscriber) => {
+                fn.set(true);
                 const subscription = observable.subscribe({
                     next: value => subscriber.next(value),
                     error: err => {
-                        this.active = false;
+                        fn.set(false);
                         subscriber.error(err);
                     },
                     complete: () => {
-                        this.active = false;
+                        fn.set(false);
                         subscriber.complete();
                     },
                 });
 
                 return () => {
                     subscription.unsubscribe();
-                    this.active = false;
+                    fn.set(false);
                 };
             });
-    }
+    return fn;
 }

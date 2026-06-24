@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { first } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCheck } from '@fortawesome/free-solid-svg-icons';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { Paths } from '../../../_utils/consts';
 import { ConfigService } from '../../../_services/config.service';
 import { ApiGeneralService } from '../../../../generated-api';
@@ -39,7 +39,7 @@ export class SignupComponent {
     signupAllowed = false;
 
     readonly Paths = Paths;
-    readonly submitting = new ProcessingStatus();
+    readonly submitting = processingStatus();
     readonly form = inject(FormBuilder).nonNullable.group({
         email:    ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],
         password: '',

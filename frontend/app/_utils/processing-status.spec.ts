@@ -1,5 +1,5 @@
 import { Subject } from 'rxjs';
-import { ProcessingStatus } from './processing-status';
+import { processingStatus, ProcessingStatus } from './processing-status';
 
 describe('ProcessingStatus', () => {
 
@@ -7,12 +7,12 @@ describe('ProcessingStatus', () => {
     let subj: Subject<void>;
 
     beforeEach(() => {
-        ps = new ProcessingStatus();
+        ps = processingStatus();
         subj = new Subject<void>();
     });
 
     it('is created in inactive state', () => {
-        expect(ps.active).toBe(false);
+        expect(ps()).toBe(false);
     });
 
     it('is active on subscription processing and inactive after completion', async () => {
@@ -20,12 +20,12 @@ describe('ProcessingStatus', () => {
             .pipe(ps.processing())
             .subscribe({
                 error:    () => assert.fail(),
-                next:     () => expect(ps.active).toBe(true),
-                complete: () => expect(ps.active).toBe(false),
+                next:     () => expect(ps()).toBe(true),
+                complete: () => expect(ps()).toBe(false),
             });
 
         // Right upon subscription active must already be true
-        expect(ps.active).toBe(true);
+        expect(ps()).toBe(true);
 
         // Issue multiple values
         for (let i = 0; i < 5; i++) {
@@ -40,13 +40,13 @@ describe('ProcessingStatus', () => {
         subj
             .pipe(ps.processing())
             .subscribe({
-                error:    () => expect(ps.active).toBe(false),
+                error:    () => expect(ps()).toBe(false),
                 next:     () => assert.fail(),
                 complete: () => assert.fail(),
             });
 
         // Right upon subscription active must already be true
-        expect(ps.active).toBe(true);
+        expect(ps()).toBe(true);
 
         // Error the observable
         subj.error('ouch');
@@ -56,10 +56,10 @@ describe('ProcessingStatus', () => {
         const sub = subj.pipe(ps.processing()).subscribe();
 
         // Right upon subscription active must already be true
-        expect(ps.active).toBe(true);
+        expect(ps()).toBe(true);
 
         // Terminate the subscription
         sub.unsubscribe();
-        expect(ps.active).toBe(false);
+        expect(ps()).toBe(false);
     });
 });

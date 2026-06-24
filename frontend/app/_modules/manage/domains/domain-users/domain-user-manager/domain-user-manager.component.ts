@@ -7,7 +7,7 @@ import { faBan, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Sort } from '../../../_models/sort';
 import { ApiGeneralService, DomainUser, User } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
@@ -62,7 +62,7 @@ export class DomainUserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
 
-    readonly domainUsersLoading = new ProcessingStatus();
+    readonly domainUsersLoading = processingStatus();
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',

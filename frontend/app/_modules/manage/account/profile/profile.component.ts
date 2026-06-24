@@ -6,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCopy, faPencil, faSkullCrossbones, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { AuthService } from '../../../../_services/auth.service';
 import { ApiGeneralService, CurUserUpdateRequest, Principal } from '../../../../../generated-api';
 import { ToastService } from '../../../../_services/toast.service';
@@ -81,9 +81,9 @@ export class ProfileComponent {
     readonly languages = this.cfgSvc.staticConfig.uiLanguages || [];
 
     /** Processing statuses. */
-    readonly saving          = new ProcessingStatus();
-    readonly deleting        = new ProcessingStatus();
-    readonly settingGravatar = new ProcessingStatus();
+    readonly saving          = processingStatus();
+    readonly deleting        = processingStatus();
+    readonly settingGravatar = processingStatus();
 
     readonly userForm = this.fb.nonNullable.group({
         email:       {value: '', disabled: true},

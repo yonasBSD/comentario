@@ -3,7 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ApiGeneralService } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
@@ -28,7 +28,7 @@ export class DomainExportComponent {
     readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     readonly Paths = Paths;
-    readonly exporting = new ProcessingStatus();
+    readonly exporting = processingStatus();
     readonly form = inject(FormBuilder).nonNullable.group({
         exportAvatars: true,
     });

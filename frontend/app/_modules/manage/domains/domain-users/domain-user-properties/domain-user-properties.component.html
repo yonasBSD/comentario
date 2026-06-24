@@ -1,7 +1,7 @@
 <!-- Heading -->
 <h1 i18n="heading">Domain user properties</h1>
 
-<div [appSpinner]="loading.active" spinnerSize="lg">
+<div [appSpinner]="loading()" spinnerSize="lg">
     @let user = userDomainUser()?.user;
     @let domainUser = userDomainUser()?.domainUser;
     @if (domainUser && user) {

@@ -39,6 +39,7 @@ export default tsESLint.config(
                     style: 'camelCase',
                 },
             ],
+            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@typescript-eslint/no-explicit-any': 'off',
             'brace-style': 'error',
             'pluginNoOnlyTests/no-only-tests': ['error', {functions: ['fdescribe', 'xdescribe', 'fit', 'xit']}],

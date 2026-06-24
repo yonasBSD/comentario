@@ -6,7 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faLock, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, User } from '../../../../../generated-api';
 import { Sort } from '../../_models/sort';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { ConfigService } from '../../../../_services/config.service';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
@@ -53,7 +53,7 @@ export class UserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created', 'federatedIdP'], 'email', false);
 
-    readonly usersLoading = new ProcessingStatus();
+    readonly usersLoading = processingStatus();
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',
     });

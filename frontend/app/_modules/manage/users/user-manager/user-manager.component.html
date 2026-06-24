@@ -31,7 +31,7 @@
     </div>
 </div>
 
-<div *appLoader="!users.length && usersLoading.active">
+<div *appLoader="!users.length && usersLoading()">
     <!-- User list -->
     <div class="list-group" id="user-list">
         @for (u of users; track u.id) {
@@ -99,5 +99,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="usersLoading.active" [count]="users.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="usersLoading()" [count]="users.length" (loadMore)="loadMore()"/>
 </div>

@@ -5,7 +5,7 @@ import { filter } from 'rxjs/operators';
 import { EMPTY, switchMap } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ToastService } from '../../../../../_services/toast.service';
 import { Paths } from '../../../../../_utils/consts';
@@ -39,8 +39,8 @@ export class DomainPageEditComponent {
     /** Domain/user metadata. */
     domainMeta?: DomainMeta;
 
-    readonly loading = new ProcessingStatus();
-    readonly saving  = new ProcessingStatus();
+    readonly loading = processingStatus();
+    readonly saving  = processingStatus();
     readonly form = inject(FormBuilder).nonNullable.group({
         readOnly: false,
         path:     [{value: '', disabled: true}, [Validators.required, Validators.pattern(/^\//), Validators.maxLength(2075)]],

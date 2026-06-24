@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { KeyValuePipe, LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -6,7 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPencil, faStarOfLife, faUndo } from '@fortawesome/free-solid-svg-icons';
 import { ConfigService } from '../../../../_services/config.service';
 import { ApiGeneralService } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { ConfigKeyDomainDefaultsPrefix } from '../../../../_models/config';
 import { TypedConfigItem } from '../../../../_models/typed-config-item';
@@ -45,7 +45,7 @@ export class DynamicConfigComponent implements OnInit {
     /** Config items, grouped by section. */
     bySection?: Record<string, TypedConfigItem[]>;
 
-    readonly resetting = new ProcessingStatus();
+    readonly resetting = processingStatus();
     readonly domainDefaultsPrefix = ConfigKeyDomainDefaultsPrefix;
 
     // Icons

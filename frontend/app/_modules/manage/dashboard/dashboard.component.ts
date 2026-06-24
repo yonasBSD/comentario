@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { concatMap, first, tap } from 'rxjs';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, StatsTotals } from '../../../../generated-api';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { MetricCardComponent } from './metric-card/metric-card.component';
 import { StatsComponent } from '../stats/stats/stats.component';
 import { LoaderDirective } from '../../tools/_directives/loader.directive';
@@ -50,7 +50,7 @@ export class DashboardComponent implements OnInit {
     canAddDomain?: boolean;
 
     readonly Paths = Paths;
-    readonly loading = new ProcessingStatus();
+    readonly loading = processingStatus();
 
     ngOnInit(): void {
         // Fetch dynamic config

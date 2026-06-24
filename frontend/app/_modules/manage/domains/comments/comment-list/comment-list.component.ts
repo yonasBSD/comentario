@@ -7,7 +7,7 @@ import { ApiGeneralService, Comment, Commenter } from '../../../../../../generat
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { Sort } from '../../../_models/sort';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { Utils } from '../../../../../_utils/utils';
 import { Paths } from '../../../../../_utils/consts';
 import { CommentService } from '../../../_services/comment.service';
@@ -75,8 +75,8 @@ export class CommentListComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
 
-    readonly commentsLoading = new ProcessingStatus();
-    readonly commentUpdating = new ProcessingStatus();
+    readonly commentsLoading = processingStatus();
+    readonly commentUpdating = processingStatus();
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         approved: true,

@@ -55,7 +55,7 @@
     </div>
 </div>
 
-<div *appLoader="!domainPages.length && pagesLoading.active">
+<div *appLoader="!domainPages.length && pagesLoading()">
     <!-- Page list -->
     <div class="list-group" id="domain-page-list">
         @for (p of domainPages; track p.id) {
@@ -112,5 +112,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="pagesLoading.active" [count]="domainPages.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="pagesLoading()" [count]="domainPages.length" (loadMore)="loadMore()"/>
 </div>

@@ -3,7 +3,7 @@
 
 @let u = user();
 @let dus = domainUsers();
-<div [appSpinner]="loading.active" spinnerSize="lg">
+<div [appSpinner]="loading()" spinnerSize="lg">
     @if (u) {
         <div class="row">
             <!-- Buttons -->
@@ -15,7 +15,7 @@
                 </a>
                 <!-- Ban user -->
                 <button [class.active]="u.banned"
-                        [appSpinner]="banning.active" [appConfirm]="u.banned ? unbanConfirm : banConfirm"
+                        [appSpinner]="banning()" [appConfirm]="u.banned ? unbanConfirm : banConfirm"
                         [disable]="isSelf() || u.systemAccount!" confirmAction="Proceed" confirmActionType="warning"
                         (confirmed)="toggleBan()"
                         type="button" class="btn btn-outline-warning w-100 mb-2" i18n-confirmAction>
@@ -28,14 +28,14 @@
                 </button>
                 <!-- Unlock user -->
                 @if (u.isLocked) {
-                    <button [appSpinner]="unlocking.active" (click)="unlock()"
+                    <button [appSpinner]="unlocking()" (click)="unlock()"
                             type="button" class="btn btn-outline-success w-100 mb-2">
                         <fa-icon [icon]="faLockOpen" class="me-1"/>
                         <ng-container i18n>Unlock user</ng-container>
                     </button>
                 }
                 <!-- Delete user -->
-                <button [appSpinner]="deleting.active" [appConfirm]="deleteConfirm" [disable]="isSelf() || u.systemAccount!"
+                <button [appSpinner]="deleting()" [appConfirm]="deleteConfirm" [disable]="isSelf() || u.systemAccount!"
                         confirmAction="Delete user" (confirmed)="delete()" type="button"
                         class="btn btn-outline-danger w-100 mb-2" i18n-confirmAction>
                     <fa-icon [icon]="faTrashAlt" class="me-1"/>
@@ -85,7 +85,7 @@
         </section>
 
         <!-- User sessions -->
-        <section [appSpinner]="loadingSessions.active" spinnerSize="lg" id="user-sessions">
+        <section [appSpinner]="loadingSessions()" spinnerSize="lg" id="user-sessions">
             <div class="row">
                 <div class="col-sm">
                     <!-- Heading -->
@@ -97,7 +97,7 @@
                 <!-- Buttons -->
                 <div class="col-sm-auto d-flex align-items-sm-end">
                     <!-- Expire all sessions button -->
-                    <button [appSpinner]="expiringSessions.active" [disable]="!userSessions?.length"
+                    <button [appSpinner]="expiringSessions()" [disable]="!userSessions?.length"
                             (confirmed)="expireSessions()"
                             appConfirm="Are you sure you want to expire all user's sessions?"
                             confirmAction="Expire all sessions"
@@ -180,7 +180,7 @@
             }
 
             <!-- List footer -->
-            <app-list-footer [canLoadMore]="canLoadMoreSessions" [loading]="loadingSessions.active"
+            <app-list-footer [canLoadMore]="canLoadMoreSessions" [loading]="loadingSessions()"
                              [count]="userSessions?.length" (loadMore)="loadSessions(false)"/>
         </section>
 

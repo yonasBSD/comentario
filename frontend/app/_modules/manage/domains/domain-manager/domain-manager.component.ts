@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, Domain, DomainUser } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { ConfigService } from '../../../../_services/config.service';
@@ -63,7 +63,7 @@ export class DomainManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['name', 'host', 'created', 'countComments', 'countViews'], 'host', false);
 
-    readonly domainsLoading = new ProcessingStatus();
+    readonly domainsLoading = processingStatus();
     readonly domainLoading = this.domainSelectorSvc.domainLoading;
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({

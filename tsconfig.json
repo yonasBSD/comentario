@@ -2,9 +2,8 @@
     "compileOnSave": false,
     "compilerOptions": {
         "allowSyntheticDefaultImports": true,
-        "baseUrl": "./",
+        "rootDir": "./",
         "declaration": false,
-        "downlevelIteration": true,
         "forceConsistentCasingInFileNames": true,
         "importHelpers": true,
         "lib": ["ES6", "DOM", "DOM.Iterable"],
@@ -19,6 +18,10 @@
         "sourceMap": true,
         "strict": true,
         "target": "ES6",
+        "typeRoots": [
+            "node_modules",
+            "node_modules/@types",
+        ],
         "useDefineForClassFields": false
     }
 }

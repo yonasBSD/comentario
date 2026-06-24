@@ -5,7 +5,7 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { HighlightLoader } from 'ngx-highlightjs';
 import { vi } from 'vitest';
 import { DomainMeta, DomainSelectorService } from '../_modules/manage/_services/domain-selector.service';
-import { ProcessingStatus } from '../_utils/processing-status';
+import { processingStatus } from '../_utils/processing-status';
 import { ConfigService } from '../_services/config.service';
 import { DynamicConfig } from '../_models/config';
 import { LocalSettingService } from '../_services/local-setting.service';
@@ -118,7 +118,7 @@ export const provideMockPrincipalService = () => mockProvider(PrincipalService, 
 export const provideMockToastService = () => mockProvider(ToastService);
 
 export const provideMockDomainSelectorService = (domainEmitter?: Observable<DomainMeta>) => mockProvider(DomainSelectorService, {
-    domainLoading:    new ProcessingStatus(),
+    domainLoading:    processingStatus(),
     domainMetaSignal: signal(undefined),
     domainMeta:       () => domainEmitter || of(new DomainMeta()),
 });

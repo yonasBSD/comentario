@@ -9,7 +9,7 @@ import { UntilDestroy } from '@ngneat/until-destroy';
 import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
 import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
-import { ProcessingStatus } from '../../../../../_utils/processing-status';
+import { processingStatus } from '../../../../../_utils/processing-status';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
@@ -55,8 +55,8 @@ export class DomainPageMoveDataComponent {
     /** Current domain ID. */
     readonly domainId = computed(() => this.domainMeta()?.domain?.id);
 
-    readonly loading    = new ProcessingStatus();
-    readonly submitting = new ProcessingStatus();
+    readonly loading    = processingStatus();
+    readonly submitting = processingStatus();
 
     readonly form = inject(FormBuilder).group({
         targetPage: [null as DomainPage | null, [XtraValidators.hasProperty('id')]],

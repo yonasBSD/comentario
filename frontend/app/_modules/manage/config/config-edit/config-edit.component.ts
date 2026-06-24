@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -6,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { first } from 'rxjs';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { ConfigService } from '../../../../_services/config.service';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { ToastService } from '../../../../_services/toast.service';
 import { DynamicConfig } from '../../../../_models/config';
@@ -41,8 +41,8 @@ export class ConfigEditComponent implements OnInit {
     /** Edit form. */
     form = this.fb.group({});
 
-    readonly loading = new ProcessingStatus();
-    readonly saving = new ProcessingStatus();
+    readonly loading = processingStatus();
+    readonly saving  = processingStatus();
 
     ngOnInit(): void {
         // Fetch the config

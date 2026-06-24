@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { ApiGeneralService, Configuration } from '../../../../generated-api';
 import { Paths } from '../../../_utils/consts';
 import { ToastService } from '../../../_services/toast.service';
@@ -24,7 +24,7 @@ export class ResetPasswordComponent implements OnDestroy {
     private readonly api       = inject(ApiGeneralService);
     private readonly apiConfig = inject(Configuration);
 
-    readonly submitting = new ProcessingStatus();
+    readonly submitting = processingStatus();
 
     readonly form = inject(FormBuilder).nonNullable.group({
         newPassword: '',

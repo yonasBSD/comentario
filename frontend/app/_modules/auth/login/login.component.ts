@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../_services/auth.service';
 import { Paths } from '../../../_utils/consts';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { ToastService } from '../../../_services/toast.service';
 import { PasswordInputComponent } from '../../tools/password-input/password-input.component';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
@@ -30,7 +30,7 @@ export class LoginComponent implements OnInit {
 
     private readonly emailConfirmed = inject(ActivatedRoute).snapshot.queryParamMap.has('confirmed');
 
-    submitting = new ProcessingStatus();
+    submitting = processingStatus();
 
     readonly Paths = Paths;
     readonly form = inject(FormBuilder).nonNullable.group({

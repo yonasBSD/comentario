@@ -55,7 +55,7 @@
     </div>
 }
 
-<div *appLoader="(!domains.length && domainsLoading.active) || domainLoading.active">
+<div *appLoader="(!domains.length && domainsLoading()) || domainLoading()">
     <!-- Domain list -->
     @let selectedId = meta?.domain?.id;
     <div class="list-group" id="domain-list">
@@ -106,9 +106,9 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [count]="domains.length" [loading]="domainsLoading.active" (loadMore)="loadMore()">
+    <app-list-footer [canLoadMore]="canLoadMore" [count]="domains.length" [loading]="domainsLoading()" (loadMore)="loadMore()">
         <!-- No data placeholder -->
-        @if (!domainsLoading.active && !filterActive()) {
+        @if (!domainsLoading() && !filterActive()) {
             <div>
                 <p class="text-dimmed">
                     <ng-container i18n>You have no connected domains.</ng-container>

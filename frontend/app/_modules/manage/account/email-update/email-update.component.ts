@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { Paths } from '../../../../_utils/consts';
@@ -31,7 +31,7 @@ export class EmailUpdateComponent {
     /** Whether the form has been submitted and an email confirmation is expected. */
     submitted = false;
 
-    readonly submitting = new ProcessingStatus();
+    readonly submitting = processingStatus();
 
     readonly form = inject(FormBuilder).nonNullable.group({
         email:    ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],

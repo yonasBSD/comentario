@@ -7,7 +7,7 @@ import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { Paths } from '../../../../_utils/consts';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { ToastService } from '../../../../_services/toast.service';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { DomainBadgeComponent } from '../../badges/domain-badge/domain-badge.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
@@ -40,10 +40,10 @@ export class DomainOperationsComponent {
 
     isDangerZoneCollapsed = true;
 
-    readonly freezing = new ProcessingStatus();
-    readonly purging  = new ProcessingStatus();
-    readonly clearing = new ProcessingStatus();
-    readonly deleting = new ProcessingStatus();
+    readonly freezing = processingStatus();
+    readonly purging  = processingStatus();
+    readonly clearing = processingStatus();
+    readonly deleting = processingStatus();
 
     readonly Paths = Paths;
 

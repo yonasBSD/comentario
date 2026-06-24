@@ -6,7 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, ImportResult } from '../../../../../generated-api';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { XtraValidators } from '../../../../_utils/xtra-validators';
@@ -45,7 +45,7 @@ export class DomainImportComponent implements OnInit {
     result?: ImportResult;
 
     readonly Paths = Paths;
-    readonly importing = new ProcessingStatus();
+    readonly importing = processingStatus();
     readonly form = inject(FormBuilder).nonNullable.group({
         source: ['comentario' as 'comentario' | 'disqus' | 'wordpress', [Validators.required]],
         file:   [undefined as any, [Validators.required, XtraValidators.maxSize(this.maxFileSize)]],

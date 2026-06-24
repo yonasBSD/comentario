@@ -5,7 +5,7 @@
     <!-- Profile form -->
     <section>
         <form [formGroup]="userForm" (ngSubmit)="submit()" id="profileForm">
-            <fieldset [disabled]="saving.active" id="profileFields" class="row gy-3">
+            <fieldset [disabled]="saving()" id="profileFields" class="row gy-3">
                 <!-- User ID -->
                 <div class="col-md-6">
                     <label for="currentUserId" class="form-label colon" i18n>User ID</label>
@@ -72,7 +72,7 @@
 
             <!-- Change password controls -->
             @if (principal.isLocal) {
-                <fieldset [disabled]="saving.active" id="changeProfileFields" class="row gy-3 mt-4">
+                <fieldset [disabled]="saving()" id="changeProfileFields" class="row gy-3 mt-4">
                     <!-- Section heading -->
                     <div class="lead fw-bold" i18n>Change password</div>
 
@@ -94,7 +94,7 @@
             }
 
             <!-- Avatar -->
-            <fieldset [disabled]="saving.active" id="avatarFields" class="row gy-3 mt-4">
+            <fieldset [disabled]="saving()" id="avatarFields" class="row gy-3 mt-4">
                 <!-- Section heading -->
                 <div class="lead fw-bold" i18n>Avatar</div>
 
@@ -109,7 +109,7 @@
                         <!-- Buttons -->
                         <button (click)="uploadAvatar()" type="button" class="btn btn-outline-primary" i18n>Upload</button>
                         <button (click)="removeAvatar()" type="button" class="btn btn-outline-danger" i18n>Remove</button>
-                        <button (click)="downloadGravatar()" [appSpinner]="settingGravatar.active" type="button" class="btn btn-outline-secondary" i18n>Download from Gravatar</button>
+                        <button (click)="downloadGravatar()" [appSpinner]="settingGravatar()" type="button" class="btn btn-outline-secondary" i18n>Download from Gravatar</button>
                     </div>
                     <!-- Avatar info -->
                     <div class="form-text">
@@ -124,7 +124,7 @@
 
             <!-- Save button -->
             <div class="form-footer">
-                <button [appSpinner]="saving.active" [disable]="!userForm.dirty && !avatarChanged" type="submit" class="btn btn-primary" i18n="action">Save</button>
+                <button [appSpinner]="saving()" [disable]="!userForm.dirty && !avatarChanged" type="submit" class="btn btn-primary" i18n="action">Save</button>
             </div>
         </form>
     </section>
@@ -169,7 +169,7 @@
                         confirmAction="Delete my account"
                         [confirmIcon]="faSkullCrossbones"
                         [confirmActionEnabled]="deleteConfirmationForm.controls.agreed.value"
-                        [appSpinner]="deleting.active" type="button" class="btn btn-danger"
+                        [appSpinner]="deleting()" type="button" class="btn btn-danger"
                         (confirmed)="deleteAccount()"
                         i18n-confirmTitle i18n-confirmAction>
                     <fa-icon [icon]="faTrashAlt" class="me-1"/>

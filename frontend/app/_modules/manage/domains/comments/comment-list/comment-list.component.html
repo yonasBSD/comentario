@@ -80,7 +80,7 @@
     </form>
 </div>
 
-<div *appLoader="(!comments.length && commentsLoading.active) || commentUpdating.active">
+<div *appLoader="(!comments.length && commentsLoading()) || commentUpdating()">
     <!-- Comment list -->
     <div class="list-group" id="comment-list">
         @for (c of comments; track c.id) {
@@ -164,5 +164,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="commentsLoading.active" [count]="comments.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore" [loading]="commentsLoading()" [count]="comments.length" (loadMore)="loadMore()"/>
 </div>

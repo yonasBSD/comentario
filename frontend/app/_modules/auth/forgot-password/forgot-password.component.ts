@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ProcessingStatus } from '../../../_utils/processing-status';
+import { processingStatus } from '../../../_utils/processing-status';
 import { ToastService } from '../../../_services/toast.service';
 import { ApiGeneralService } from '../../../../generated-api';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
@@ -22,7 +22,7 @@ export class ForgotPasswordComponent {
     private readonly toastSvc = inject(ToastService);
     private readonly api      = inject(ApiGeneralService);
 
-    readonly submitting = new ProcessingStatus();
+    readonly submitting = processingStatus();
 
     readonly form = inject(FormBuilder).nonNullable.group({
         email: ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],

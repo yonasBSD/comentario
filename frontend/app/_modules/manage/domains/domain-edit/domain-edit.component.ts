@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { first, Observable, of, switchMap } from 'rxjs';
@@ -7,16 +7,10 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
-import {
-    ApiGeneralService,
-    CommentSort,
-    Domain,
-    DomainExtension,
-    DomainModNotifyPolicy,
-} from '../../../../../generated-api';
+import { ApiGeneralService, CommentSort, Domain, DomainExtension, DomainModNotifyPolicy } from '../../../../../generated-api';
 import { Paths } from '../../../../_utils/consts';
 import { ConfigService } from '../../../../_services/config.service';
-import { ProcessingStatus } from '../../../../_utils/processing-status';
+import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { Utils } from '../../../../_utils/utils';
 import { DomainMeta, DomainSelectorService } from '../../_services/domain-selector.service';
@@ -82,8 +76,8 @@ export class DomainEditComponent implements OnInit {
     extensions?: DomainExtension[];
 
     readonly Paths = Paths;
-    readonly loading = new ProcessingStatus();
-    readonly saving  = new ProcessingStatus();
+    readonly loading = processingStatus();
+    readonly saving  = processingStatus();
 
     /** Federated IdPs configured on the current instance. */
     readonly fedIdps = this.cfgSvc.staticConfig.federatedIdps;
