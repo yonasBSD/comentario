@@ -1,8 +1,89 @@
 <!-- Heading `-->
 <h1 i18n="heading">Import data</h1>
 
+<!-- Import complete -->
+@if (result(); as res) {
+    <div animate.enter="fade-in" id="import-complete">
+        <!-- Import finished with warnings -->
+        @if (res.error; as err) {
+            <div class="alert alert-warning d-flex align-items-start mb-4" role="alert">
+                <!-- Icon -->
+                <div><fa-icon [icon]="faExclamationTriangle" size="3x" class="text-warning"/></div>
+                <!-- Text -->
+                <div class="ms-3">
+                    <p class="lead fw-bold" i18n>Import finished with a warning:</p>
+                    <!-- Warning message -->
+                    <div class="border rounded p-3 mb-3">
+                        <code>{{ err }}</code>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Import finished without warnings -->
+        @if (!res.error) {
+            <div class="alert alert-success d-flex align-items-start mb-4" role="alert">
+                <!-- Icon -->
+                <div><fa-icon [icon]="faCheck" size="3x" class="text-success"/></div>
+                <!-- Text -->
+                <div class="ms-3 lead fw-bold" i18n>Import finished successfully.</div>
+            </div>
+        }
+
+        <!-- Result counts -->
+        <h2 i18n>Import results</h2>
+        <dl class="detail-table" id="importResultsTable">
+            <div>
+                <dt i18n>Total users</dt>
+                <dd>{{ res.usersTotal || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Added users</dt>
+                <dd>{{ res.usersAdded || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Added domain users</dt>
+                <dd>{{ res.domainUsersAdded || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Total domain pages</dt>
+                <dd>{{ res.pagesTotal || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Added domain pages</dt>
+                <dd>{{ res.pagesAdded || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Total comments</dt>
+                <dd>{{ res.commentsTotal || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Imported comments</dt>
+                <dd>{{ res.commentsImported || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Skipped comments</dt>
+                <dd>{{ res.commentsSkipped || 0 | number }}</dd>
+            </div>
+            <div>
+                <dt i18n>Non-deleted comments</dt>
+                <dd>{{ res.commentsNonDeleted || 0 | number }}</dd>
+            </div>
+        </dl>
+
+        <!-- Notice -->
+        <p i18n>Please note that some processes (like user avatar fetching) may still continue to work in the background.</p>
+
+        <!-- Buttons -->
+        <div class="mt-3 d-grid d-sm-block gap-2">
+            <a [routerLink]="[Paths.manage.domains, domainId(), 'comments']" class="btn btn-primary" i18n>Comments</a>
+            <a [routerLink]="[Paths.manage.domains, domainId(), 'pages']" class="btn btn-secondary ms-sm-2" i18n>Pages</a>
+            <a [routerLink]="[Paths.manage.domains, domainId()]" class="btn btn-secondary ms-sm-2" i18n>Domain properties</a>
+        </div>
+    </div>
+
 <!-- Import isn't performed yet -->
-@if (!result) {
+} @else {
     <div>
         <!-- Info -->
         <p>
@@ -90,86 +171,5 @@
                 </button>
             </div>
         </form>
-    </div>
-
-<!-- Import complete -->
-} @else {
-    <div animate.enter="fade-in" id="import-complete">
-        <!-- Import finished with warnings -->
-        @if (result.error; as err) {
-            <div class="alert alert-warning d-flex align-items-start mb-4" role="alert">
-                <!-- Icon -->
-                <div><fa-icon [icon]="faExclamationTriangle" size="3x" class="text-warning"/></div>
-                <!-- Text -->
-                <div class="ms-3">
-                    <p class="lead fw-bold" i18n>Import finished with a warning:</p>
-                    <!-- Warning message -->
-                    <div class="border rounded p-3 mb-3">
-                        <code>{{ err }}</code>
-                    </div>
-                </div>
-            </div>
-        }
-
-        <!-- Import finished without warnings -->
-        @if (!result.error) {
-            <div class="alert alert-success d-flex align-items-start mb-4" role="alert">
-                <!-- Icon -->
-                <div><fa-icon [icon]="faCheck" size="3x" class="text-success"/></div>
-                <!-- Text -->
-                <div class="ms-3 lead fw-bold" i18n>Import finished successfully.</div>
-            </div>
-        }
-
-        <!-- Result counts -->
-        <h2 i18n>Import results</h2>
-        <dl class="detail-table" id="importResultsTable">
-            <div>
-                <dt i18n>Total users</dt>
-                <dd>{{ result.usersTotal || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Added users</dt>
-                <dd>{{ result.usersAdded || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Added domain users</dt>
-                <dd>{{ result.domainUsersAdded || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Total domain pages</dt>
-                <dd>{{ result.pagesTotal || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Added domain pages</dt>
-                <dd>{{ result.pagesAdded || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Total comments</dt>
-                <dd>{{ result.commentsTotal || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Imported comments</dt>
-                <dd>{{ result.commentsImported || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Skipped comments</dt>
-                <dd>{{ result.commentsSkipped || 0 | number }}</dd>
-            </div>
-            <div>
-                <dt i18n>Non-deleted comments</dt>
-                <dd>{{ result.commentsNonDeleted || 0 | number }}</dd>
-            </div>
-        </dl>
-
-        <!-- Notice -->
-        <p i18n>Please note that some processes (like user avatar fetching) may still continue to work in the background.</p>
-
-        <!-- Buttons -->
-        <div class="mt-3 d-grid d-sm-block gap-2">
-            <a [routerLink]="[Paths.manage.domains, domain!.id, 'comments']" class="btn btn-primary" i18n>Comments</a>
-            <a [routerLink]="[Paths.manage.domains, domain!.id, 'pages']" class="btn btn-secondary ms-sm-2" i18n>Pages</a>
-            <a [routerLink]="[Paths.manage.domains, domain!.id]" class="btn btn-secondary ms-sm-2" i18n>Domain properties</a>
-        </div>
     </div>
 }

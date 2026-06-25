@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { DomainBadgeComponent } from '../../badges/domain-badge/domain-badge.component';
 import { StatsComponent } from '../../stats/stats/stats.component';
@@ -9,10 +8,13 @@ import { StatsComponent } from '../../stats/stats/stats.component';
     templateUrl: './domain-stats.component.html',
     imports: [
         DomainBadgeComponent,
-        AsyncPipe,
         StatsComponent,
     ],
 })
 export class DomainStatsComponent {
-    readonly domainMeta$ = inject(DomainSelectorService).domainMeta(true);
+
+    private readonly domainSelectorSvc = inject(DomainSelectorService);
+
+    /** ID of the currently selected domain. */
+    readonly domainId = computed(() => this.domainSelectorSvc.domainMetaSignal()?.domain?.id);
 }

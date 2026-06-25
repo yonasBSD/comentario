@@ -92,12 +92,12 @@ export const provideMockConfigService = () => mockProvider(ConfigService, {
     pluginConfig: {
         plugins: [],
     },
-    latestRelease:       of({ name: '', version: '', pageUrl: '' }),
-    isUpgradable:        of(false),
-    extensions:          of([]),
-    dynamicConfig:       of(new DynamicConfig()),
-    dynamicConfigSignal: signal(new DynamicConfig()),
-    canLoadMore:         () => false,
+    latestRelease:  signal({ name: '', version: '', pageUrl: '' }),
+    isUpgradable:   signal(false),
+    extensions:     of([]),
+    dynamicConfig$: of(new DynamicConfig()),
+    dynamicConfig:  signal(new DynamicConfig()),
+    canLoadMore:    () => false,
 });
 
 export const provideMockAuthService = () => mockProvider(AuthService, {

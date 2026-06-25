@@ -1,8 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { first } from 'rxjs';
 import { ConfigService } from '../../../../_services/config.service';
-import { DomainExtension } from '../../../../../generated-api';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { ExternalLinkDirective } from '../../../tools/_directives/external-link.directive';
 import { UpdatesBadgeComponent } from '../../badges/updates-badge/updates-badge.component';
@@ -25,18 +23,13 @@ import { CheckmarkComponent } from '../../../tools/checkmark/checkmark.component
         DecimalPipe,
     ],
 })
-export class StaticConfigComponent implements OnInit {
+export class StaticConfigComponent {
 
     private readonly configSvc = inject(ConfigService);
 
-    extensions?: DomainExtension[];
+    readonly rsExtensions = this.configSvc.rsExtensions;
     readonly isUpgradable = this.configSvc.isUpgradable;
     readonly latestRelease = this.configSvc.latestRelease;
 
     readonly cfg = this.configSvc.staticConfig;
-
-    ngOnInit(): void {
-        // Fetch enabled extensions
-        this.configSvc.extensions.pipe(first()).subscribe(ex => this.extensions = ex);
-    }
 }

@@ -75,7 +75,7 @@ export class DomainOperationsComponent {
                 .pipe(this.deleting.processing())
                 .subscribe(() => {
                     // Deselect the domain
-                    this.domainSelectorSvc.setDomainId(undefined);
+                    this.domainSelectorSvc.domainId.set(undefined);
                     // Emit a domain event
                     this.domainEventSvc.events.next({kind: 'delete', domain});
                     // Add a toast

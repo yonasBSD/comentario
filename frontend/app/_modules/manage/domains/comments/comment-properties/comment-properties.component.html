@@ -3,15 +3,18 @@
     <h1 i18n="heading">Comment properties</h1>
 </header>
 
-<div [appSpinner]="loading()" spinnerSize="lg">
-    @if (domainMeta?.domain && comment) {
+<div [appSpinner]="rsComment.isLoading()" spinnerSize="lg">
+    @let meta = domainMeta();
+    @let domain = meta?.domain;
+    @let comm = comment();
+    @if (meta && domain && comm) {
         <div class="row">
             <!-- Buttons: non-deleted, moderators or own comments only -->
-            @if (!comment.isDeleted && (domainMeta!.canModerateDomain || comment.userCreated === domainMeta.principal?.id)) {
+            @if (!comm.isDeleted && (meta.canModerateDomain || comm.userCreated === meta.principal?.id)) {
                 <div class="col-md-4 order-md-last pb-3">
                     <!-- Approve -->
-                    @if (domainMeta!.canModerateDomain) {
-                        <button [appSpinner]="updating()" [class.active]="!comment.isPending && comment.isApproved"
+                    @if (meta.canModerateDomain) {
+                        <button [appSpinner]="updating()" [class.active]="!comm.isPending && comm.isApproved"
                                 (click)="moderate(true)"
                                 type="button" class="btn btn-outline-success w-100 mb-2">
                             <fa-icon [icon]="faCheck" class="me-1"/>
@@ -19,8 +22,8 @@
                         </button>
                     }
                     <!-- Reject -->
-                    @if (domainMeta!.canModerateDomain) {
-                        <button [appSpinner]="updating()" [class.active]="!comment.isPending && !comment.isApproved"
+                    @if (meta.canModerateDomain) {
+                        <button [appSpinner]="updating()" [class.active]="!comm.isPending && !comm.isApproved"
                                 (click)="moderate(false)"
                                 type="button" class="btn btn-outline-warning w-100 mb-2">
                             <fa-icon [icon]="faXmark" class="me-1"/>
@@ -42,17 +45,17 @@
                     <!-- Permalink -->
                     <div>
                         <dt i18n>Permalink</dt>
-                        <dd><a [appExternalLink]="comment.url">{{ comment.url }}</a></dd>
+                        <dd><a [appExternalLink]="comm.url">{{ comm.url }}</a></dd>
                     </div>
                     <!-- Parent comment -->
-                    @if (comment.parentId) {
+                    @if (comm.parentId) {
                         <div>
                             <dt i18n>Parent comment</dt>
-                            <dd><a [routerLink]="['..', comment.parentId]">{{ comment.parentId }}</a></dd>
+                            <dd><a [routerLink]="['..', comm.parentId]">{{ comm.parentId }}</a></dd>
                         </div>
                     }
                     <!-- Domain page -->
-                    @if (page) {
+                    @if (page(); as page) {
                         <div>
                             <dt i18n>Domain page</dt>
                             <dd><a [routerLink]="[Paths.manage.domains, page.domainId, 'pages', page.id]">{{ page.path }}</a></dd>
@@ -61,30 +64,30 @@
                     <!-- Status -->
                     <div>
                         <dt i18n>Status</dt>
-                        <dd><app-comment-status-badge [comment]="comment"/></dd>
+                        <dd><app-comment-status-badge [comment]="comm"/></dd>
                     </div>
                     <!-- Reason for pending status -->
-                    @if (comment.isPending && comment.pendingReason) {
+                    @if (comm.isPending && comm.pendingReason) {
                         <div>
                             <dt i18n>Reason for pending status</dt>
-                            <dd>{{ comment.pendingReason }}</dd>
+                            <dd>{{ comm.pendingReason }}</dd>
                         </div>
                     }
                     <!-- Score -->
                     <div>
                         <dt i18n>Score</dt>
                         <dd>
-                            <strong [class.text-danger]="comment.score! < 0"
-                                    [class.text-success]="comment.score! > 0">{{ comment.score }}</strong>
+                            <strong [class.text-danger]="comm.score! < 0"
+                                    [class.text-success]="comm.score! > 0">{{ comm.score }}</strong>
                         </dd>
                     </div>
                     <!-- Sticky -->
                     <div>
                         <dt i18n>Sticky</dt>
-                        <dd><app-checkmark [value]="comment.isSticky"/></dd>
+                        <dd><app-checkmark [value]="comm.isSticky"/></dd>
                     </div>
                     <!-- Created -->
-                    @if (comment.createdTime | datetime; as v) {
+                    @if (comm.createdTime | datetime; as v) {
                         <div>
                             <dt i18n>Created</dt>
                             <dd>{{ v }}</dd>
@@ -94,66 +97,66 @@
                     <div>
                         <dt i18n>Created by</dt>
                         <dd>
-                            <app-user-link [user]="commenter" [userName]="comment.authorName" [linkRoute]="commenterRoute"/>
-                            @if (comment.userCreated === AnonymousUser.id) {
+                            <app-user-link [user]="commenter()" [userName]="comm.authorName" [linkRoute]="commenterRoute()"/>
+                            @if (comm.userCreated === AnonymousUser.id) {
                                 <em class="ms-2" i18n>(unregistered user)</em>
                             }
                         </dd>
                     </div>
                     <!-- Author IP -->
-                    @if (comment.authorIP; as v) {
+                    @if (comm.authorIP; as v) {
                         <div>
                             <dt i18n>Author IP</dt>
                             <dd><span appCopyText class="text-copyable">{{ v }}</span></dd>
                         </div>
                     }
                     <!-- Author country -->
-                    @if (comment.authorCountry; as v) {
+                    @if (comm.authorCountry; as v) {
                         <div>
                             <dt i18n>Author country</dt>
                             <dd>{{ v }} — {{ v | countryName }}</dd>
                         </div>
                     }
                     <!-- Moderated -->
-                    @if (comment.moderatedTime | datetime; as v) {
+                    @if (comm.moderatedTime | datetime; as v) {
                         <div>
                             <dt i18n>Moderated</dt>
                             <dd>{{ v }}</dd>
                         </div>
                     }
                     <!-- Moderated by -->
-                    @if (userModerated) {
+                    @if (userModerated(); as u) {
                         <div>
                             <dt i18n>Moderated by</dt>
-                            <dd><app-user-link [user]="userModerated" [linkRoute]="userModeratedRoute"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
                         </div>
                     }
                     <!-- Deleted -->
-                    @if (comment.deletedTime | datetime; as v) {
+                    @if (comm.deletedTime | datetime; as v) {
                         <div>
                             <dt i18n>Deleted</dt>
                             <dd>{{ v }}</dd>
                         </div>
                     }
                     <!-- Deleted by -->
-                    @if (userDeleted) {
+                    @if (userDeleted(); as u) {
                         <div>
                             <dt i18n>Deleted by</dt>
-                            <dd><app-user-link [user]="userDeleted" [linkRoute]="userDeletedRoute"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
                         </div>
                     }
                     <!-- Edited -->
-                    @if (comment.editedTime | datetime; as v) {
+                    @if (comm.editedTime | datetime; as v) {
                         <div>
                             <dt i18n>Edited</dt>
                             <dd>{{ v }}</dd>
                         </div>
                     }
                     <!-- Edited by -->
-                    @if (userEdited) {
+                    @if (userEdited(); as u) {
                         <div>
                             <dt i18n>Edited by</dt>
-                            <dd><app-user-link [user]="userEdited" [linkRoute]="userEditedRoute"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
                         </div>
                     }
                 </dl>
@@ -161,7 +164,7 @@
         </div>
 
         <!-- Comment text -->
-        @if (comment.html) {
+        @if (comm.html) {
             <section>
                 <h3 i18n>Comment text</h3>
 
@@ -170,20 +173,20 @@
                     <li ngbNavItem>
                         <button ngbNavLink i18n>Formatted</button>
                         <ng-template ngbNavContent>
-                            <div class="comment-text" [innerHTML]="comment.html"></div>
+                            <div class="comment-text" [innerHTML]="comm.html"></div>
                         </ng-template>
                     </li>
                     <li ngbNavItem>
                         <button ngbNavLink i18n>HTML</button>
                         <ng-template ngbNavContent>
-                            <pre class="mb-0"><code [highlight]="comment.html" language="html"></code></pre>
+                            <pre class="mb-0"><code [highlight]="comm.html" language="html"></code></pre>
                         </ng-template>
                     </li>
-                    @if (comment.markdown) {
+                    @if (comm.markdown) {
                         <li ngbNavItem>
                             <button ngbNavLink i18n>Markdown</button>
                             <ng-template ngbNavContent>
-                                <pre class="mb-0"><code [highlight]="comment.markdown" language="markdown"></code></pre>
+                                <pre class="mb-0"><code [highlight]="comm.markdown" language="markdown"></code></pre>
                             </ng-template>
                         </li>
                     }
@@ -195,8 +198,9 @@
                 </div>
             </section>
         }
-    }
 
     <!-- Placeholder when no data -->
-    @if (!domainMeta?.domain || !comment) { <app-no-data/> }
+    } @else {
+        <app-no-data/>
+    }
 </div>

@@ -1,11 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { ApiGeneralService, Domain, ImportResult } from '../../../../../generated-api';
+import { UntilDestroy } from '@ngneat/until-destroy';
+import { ApiGeneralService, ImportResult } from '../../../../../generated-api';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
@@ -31,18 +31,18 @@ import { ConfigService } from '../../../../_services/config.service';
         ValidatableDirective,
     ],
 })
-export class DomainImportComponent implements OnInit {
+export class DomainImportComponent {
 
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
 
     readonly maxFileSize = inject(ConfigService).staticConfig.maxImportFileSize;
 
-    /** Target domain. */
-    domain?: Domain;
+    /** Target domain ID. */
+    readonly domainId = computed(() =>  this.domainSelectorSvc.domainMetaSignal()?.domain?.id);
 
     /** Import result. */
-    result?: ImportResult;
+    readonly result = signal<ImportResult | undefined>(undefined);
 
     readonly Paths = Paths;
     readonly importing = processingStatus();
@@ -63,23 +63,18 @@ export class DomainImportComponent implements OnInit {
         this.form.controls.source.setValue(source);
     }
 
-    ngOnInit(): void {
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(untilDestroyed(this))
-            .subscribe(meta => this.domain = meta.domain);
-    }
-
     submit() {
         // Mark all controls touched to display validation results
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        if (this.form.valid && this.domain) {
+        const id = this.domainId();
+        if (this.form.valid && id) {
             const val = this.form.value;
-            this.api.domainImport(this.domain.id!, val.source!, val.file)
+            this.api.domainImport(id, val.source!, val.file)
                 .pipe(this.importing.processing())
                 .subscribe(r => {
-                    this.result = r;
+                    this.result.set(r);
 
                     // Reload the domain to update its metrics
                     this.domainSelectorSvc.reload();

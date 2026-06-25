@@ -8,8 +8,8 @@
 
 <!-- Edit form -->
 @if (form) {
-    <form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-        <fieldset [disabled]="loading() || saving()">
+    <form [formGroup]="form" [appSpinner]="rsExtensions.isLoading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+        <fieldset [disabled]="rsExtensions.isLoading() || saving()">
             <!-- Tabs -->
             <ul ngbNav #nav="ngbNav" class="nav-tabs ps-3 mb-3">
                 <!-- General properties -->
@@ -60,19 +60,21 @@
                 </li>
 
                 <!-- Extensions -->
-                <li ngbNavItem formGroupName="extensions">
-                    <button ngbNavLink appValidatable [validityFrom]="ctlGroupExtensions" [validateUntouched]="true">
-                        <!-- Tab title -->
-                        <span class="fw-bold me-1" i18n>Extensions</span>
-                        <!-- Badge with a number -->
-                        @if (numExtensions; as n) {
-                            <span class="badge bg-secondary">{{ n }}</span>
-                        }
-                    </button>
-                    <ng-template ngbNavContent>
-                        <app-domain-edit-extensions [formGroup]="ctlGroupExtensions" [extensions]="extensions"/>
-                    </ng-template>
-                </li>
+                @if (rsExtensions.hasValue()) {
+                    <li ngbNavItem formGroupName="extensions">
+                        <button ngbNavLink appValidatable [validityFrom]="ctlGroupExtensions" [validateUntouched]="true">
+                            <!-- Tab title -->
+                            <span class="fw-bold me-1" i18n>Extensions</span>
+                            <!-- Badge with a number -->
+                            @if (numExtensions; as n) {
+                                <span class="badge bg-secondary">{{ n }}</span>
+                            }
+                        </button>
+                        <ng-template ngbNavContent>
+                            <app-domain-edit-extensions [formGroup]="ctlGroupExtensions" [extensions]="rsExtensions.value()"/>
+                        </ng-template>
+                    </li>
+                }
             </ul>
 
             <!-- Tab content -->

@@ -1,10 +1,11 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, first, Observable, of, ReplaySubject, switchMap, tap, timer } from 'rxjs';
-import { catchError, map, shareReplay } from 'rxjs/operators';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, first, Observable, of, ReplaySubject, switchMap, tap } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
 import { NgbConfig, NgbToastConfig } from '@ng-bootstrap/ng-bootstrap';
 import { ApiGeneralService, InstanceConfig, InstancePluginConfig, InstanceStaticConfig, ReleaseMetadata } from '../../generated-api';
 import { DynamicConfig } from '../_models/config';
+import { PrincipalService } from './principal.service';
 
 declare global {
     // noinspection JSUnusedGlobalSymbols
@@ -19,15 +20,12 @@ declare global {
 export class ConfigService {
 
     private readonly api = inject(ApiGeneralService);
+    private readonly principalSvc = inject(PrincipalService);
 
-    /**
-     * Toast hiding delay in milliseconds.
-     */
+    /** Toast hiding delay in milliseconds. */
     static readonly TOAST_DELAY = 10_000;
 
-    /**
-     * Whether the system is running under an end-2-end test.
-     */
+    /** Whether the system is running under an end-2-end test. */
     readonly isUnderTest = !!window.Cypress;
 
     /**
@@ -60,27 +58,30 @@ export class ConfigService {
     /** Dynamic instance configuration as a signal. */
     readonly dynamicConfig = toSignal(this.dynamicConfig$);
 
-    /** Periodically updated latest Comentario versions. */
-    private readonly versionData = toSignal(
-        timer(2000, 3600 * 1000).pipe(
-            // Fetch the version data
-            switchMap(() => this.api.configVersionsGet()),
-            // Turn any error into undefined
-            catchError(() => of(undefined))));
+    /** Latest Comentario versions resource (periodically updated). */
+    private readonly rsVersion = rxResource({
+        params: () => this.principalSvc.principal() ? {isSuper: this.principalSvc.principal()?.isSuperuser} : undefined,
+        stream: ({params}) => params.isSuper ? this.api.configVersionsGet() : of(undefined),
+    });
 
     /** Latest release metadata, if available. Only available for a superuser. */
-    readonly latestRelease = computed<ReleaseMetadata | undefined>(() => this.versionData()?.latestRelease);
+    readonly latestRelease = computed<ReleaseMetadata | undefined>(() => this.rsVersion.hasValue() ? this.rsVersion.value().latestRelease : undefined);
 
     /** Whether an upgrade is available for the current Comentario version. Only available for a superuser. */
-    readonly isUpgradable = computed<boolean | undefined>(() => this.versionData()?.isUpgradable);
+    readonly isUpgradable = computed<boolean | undefined>(() => this.rsVersion.hasValue() ? this.rsVersion.value().isUpgradable : undefined);
 
-    /** Enabled extensions obtained from the server. */
-    readonly extensions = this.api.configExtensionsGet().pipe(map(r => r.extensions), shareReplay(1));
+    /** Enabled extensions resource. */
+    readonly rsExtensions = rxResource({
+        stream: () => this.api.configExtensionsGet().pipe(map(r => r.extensions)),
+    });
 
     constructor() {
         // Disable animations with e2e to speed up the tests
         inject(NgbConfig).animation = !this.isUnderTest;
         inject(NgbToastConfig).delay = ConfigService.TOAST_DELAY;
+
+        // Refetch the versions data once in a while
+        setInterval(() => this.rsVersion.reload(), 3600 * 1000);
     }
 
     /**

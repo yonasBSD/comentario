@@ -131,12 +131,12 @@
         </dd>
     </div>
     <!-- Enabled extensions -->
-    @if (extensions?.length) {
+    @if (rsExtensions.hasValue() && rsExtensions.value().length) {
         <div>
             <dt i18n>Enabled extensions</dt>
             <dd>
                 <ul class="ps-3 mb-0">
-                    @for (ext of extensions; track ext.id) {
+                    @for (ext of rsExtensions.value(); track ext.id) {
                         <li>{{ ext.name }}</li>
                     }
                 </ul>

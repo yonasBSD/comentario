@@ -1,14 +1,13 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { BehaviorSubject, EMPTY, from, switchMap } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { EMPTY, from, switchMap } from 'rxjs';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faTrashAlt, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Highlight } from 'ngx-highlightjs';
-import { ApiGeneralService, Comment, Commenter, DomainPage, Principal, User } from '../../../../../../generated-api';
-import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
+import { ApiGeneralService, Comment, Principal, User } from '../../../../../../generated-api';
+import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { processingStatus } from '../../../../../_utils/processing-status';
 import { AnonymousUser, Paths } from '../../../../../_utils/consts';
 import { CommentService } from '../../../_services/comment.service';
@@ -23,7 +22,6 @@ import { CopyTextDirective } from '../../../../tools/_directives/copy-text.direc
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
 import { DialogService } from '../../../_services/dialog.service';
 
-@UntilDestroy()
 @Component({
     selector: 'app-comment-properties',
     templateUrl: './comment-properties.component.html',
@@ -56,43 +54,79 @@ export class CommentPropertiesComponent {
     /** ID of the comment to load properties for. */
     readonly id = input<string>();
 
+    /** Domain/user metadata. */
+    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+
+    /** Comment resource. */
+    readonly rsComment = rxResource({
+        params: () => {
+            const id = this.id();
+            const meta = this.domainMeta();
+            return id && meta?.domain ? {id, meta} : undefined;
+        },
+        stream: ({params}) => this.api.commentGet(params.id),
+    });
+
     /** The comment in question. */
-    comment?: Comment;
+    readonly comment = computed(() => this.rsComment.hasValue() ? this.rsComment.value().comment : undefined);
 
     /** The comment author (if any). */
-    commenter?: Commenter;
-
-    /** Link route for the commenter domain user. */
-    commenterRoute?: string[];
-
-    /** User who moderated the comment. */
-    userModerated?: User | Principal;
-
-    /** Link route for the user who moderated the comment. */
-    userModeratedRoute?: string[];
-
-    /** User who deleted the comment. */
-    userDeleted?: User | Principal;
-
-    /** Link route for the user who deleted the comment. */
-    userDeletedRoute?: string[];
-
-    /** User who edited the comment. */
-    userEdited?: User | Principal;
-
-    /** Link route for the user who edited the comment. */
-    userEditedRoute?: string[];
+    readonly commenter = computed(() => {
+        if (!this.rsComment.hasValue()) {
+            return undefined;
+        }
+        const c = this.rsComment.value().commenter;
+        // If the comment is by an unregistered user, imitate the anonymous user
+        if (!c && this.comment()?.userCreated === AnonymousUser.id) {
+            return AnonymousUser;
+        }
+        return c;
+    });
 
     /** Domain page the comment is on. */
-    page?: DomainPage;
+    readonly page = computed(() => this.rsComment.hasValue() ? this.rsComment.value().page : undefined);
 
-    /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    /** User who moderated the comment. */
+    readonly userModerated = computed(() =>
+        this.rsComment.hasValue() ?
+            this.fallbackToCurrent(this.rsComment.value().moderator, 'userModerated') :
+            undefined);
+
+    /** User who deleted the comment. */
+    readonly userDeleted = computed(() =>
+        this.rsComment.hasValue() ?
+            this.fallbackToCurrent(this.rsComment.value().deleter, 'userDeleted') :
+            undefined);
+
+    /** User who edited the comment. */
+    readonly userEdited = computed(() =>
+        this.rsComment.hasValue() ?
+            this.fallbackToCurrent(this.rsComment.value().editor, 'userEdited') :
+            undefined);
+
+    /** Link route for the commenter domain user. */
+    readonly commenterRoute = computed<string[] | undefined>(() => {
+        const meta = this.domainMeta();
+        const commenter = this.commenter();
+        const page = this.page();
+        // If the user is Anonymous, there's no domain user, but superuser may see the user properties
+        if (meta?.canManageDomain && commenter && page) {
+            if (commenter.id === AnonymousUser.id) {
+                if (meta.principal?.isSuperuser) {
+                    return [Paths.manage.users, commenter.id!];
+                }
+
+            // Non-anonymous existing user
+            } else {
+                return [Paths.manage.domains, page.domainId!, 'users', commenter.id!];
+            }
+        }
+        return undefined;
+    });
 
     readonly Paths = Paths;
     readonly AnonymousUser = AnonymousUser;
 
-    readonly loading  = processingStatus();
     readonly deleting = processingStatus();
     readonly updating = processingStatus();
 
@@ -101,46 +135,54 @@ export class CommentPropertiesComponent {
     readonly faTrashAlt = faTrashAlt;
     readonly faXmark    = faXmark;
 
-    private readonly reload$ = new BehaviorSubject<void>(undefined);
-
     constructor() {
-        // Load the comment properties initially, and reload on changes
-        effect(() => this.reload());
+        // If there's a comment and an action, apply it
+        effect(() => this.comment() && this.action && this.runAction());
     }
 
     delete() {
+        const c = this.comment();
+        if (!c) {
+            return;
+        }
+
         // Show a confirmation dialog
         from(this.dialogService.confirm($localize`Are you sure you want to delete this comment?`, $localize`Delete comment`))
             // Run deletion when confirmed
-            .pipe(switchMap(b => b ? this.api.commentDelete(this.comment!.id!).pipe(this.deleting.processing()): EMPTY))
+            .pipe(switchMap(b => b ? this.api.commentDelete(c.id!).pipe(this.deleting.processing()): EMPTY))
             .subscribe(() => {
-                this.reload$.next();
+                this.rsComment.reload();
                 this.commentService.refresh();
             });
     }
 
     moderate(approve: boolean) {
-        if (!this.comment) {
+        const c = this.comment();
+        if (!c) {
             return;
         }
 
         // If the comment is pending moderation, set to approved/rejected
-        let pending = !!this.comment.isPending;
+        let pending = !!c.isPending;
         if (pending) {
             pending = false;
 
         // Comment is already approved/rejected. If the state stays the same, make the comment pending again
-        } else if (this.comment.isApproved === approve) {
+        } else if (c.isApproved === approve) {
             pending = true;
         }
 
         // Update the comment
-        this.api.commentModerate(this.comment.id!, {pending, approve})
+        this.api.commentModerate(c.id!, {pending, approve})
             .pipe(this.updating.processing())
             .subscribe(() => {
-                this.reload$.next();
+                this.rsComment.reload();
                 this.commentService.refresh();
             });
+    }
+
+    routeForUser(user?: User | Principal): string[] | undefined {
+        return user ? [Paths.manage.users, user.id!] : undefined;
     }
 
     /**
@@ -150,19 +192,19 @@ export class CommentPropertiesComponent {
     private runAction() {
         switch (this.action) {
             case 'approve':
-                if (this.comment?.isPending) {
+                if (this.comment()?.isPending) {
                     this.moderate(true);
                 }
                 break;
 
             case 'reject':
-                if (this.comment?.isPending) {
+                if (this.comment()?.isPending) {
                     this.moderate(false);
                 }
                 break;
 
             case 'delete':
-                if (!this.comment?.isDeleted) {
+                if (!this.comment()?.isDeleted) {
                     this.delete();
                 }
                 break;
@@ -174,78 +216,19 @@ export class CommentPropertiesComponent {
     }
 
     /**
-     * Reload the comment properties.
+     * Return the given user, if any, falling back to the currently authenticated principal if the given comment
+     * property matches our ID.
+     * @param user User to test.
+     * @param commentProp Name of then comment property that provides a user ID.
      * @private
      */
-    private reload() {
-        // Subscribe to domain changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(
-                untilDestroyed(this),
-                // Nothing can be loaded unless there's a domain
-                filter(meta => !!meta.domain),
-                // Fetch the domain user and the corresponding user
-                switchMap(meta => {
-                    this.domainMeta = meta;
-                    const id = this.id();
-                    return id ?
-                        this.reload$.pipe(switchMap(() => this.api.commentGet(id).pipe(this.loading.processing()))) :
-                        EMPTY;
-                }))
-            .subscribe(r => {
-                this.comment       = r.comment;
-                this.commenter     = r.commenter;
-                this.userModerated = r.moderator;
-                this.userDeleted   = r.deleter;
-                this.userEdited    = r.editor;
-                this.page          = r.page;
-
-                // If the comment is by an unregistered user, imitate the anonymous user
-                if (!this.commenter && this.comment?.userCreated === AnonymousUser.id) {
-                    this.commenter = AnonymousUser;
-                }
-
-                // If moderator/deleter/editor refer to the current user, copy the principal into them
-                if (!this.userModerated && r.comment?.userModerated === this.domainMeta?.principal?.id) {
-                    this.userModerated = this.domainMeta?.principal;
-                }
-                if (!this.userDeleted && r.comment?.userDeleted === this.domainMeta?.principal?.id) {
-                    this.userDeleted = this.domainMeta?.principal;
-                }
-                if (!this.userEdited && r.comment?.userEdited === this.domainMeta?.principal?.id) {
-                    this.userEdited = this.domainMeta?.principal;
-                }
-
-                // Prepare link routes for users (Anonymous has no domain user, so no link)
-                const isSuper = this.domainMeta?.principal?.isSuperuser;
-                if (this.commenter && this.page && this.domainMeta?.canManageDomain) {
-                    // If the user is Anonymous, there's no domain user, but superuser may see the user properties
-                    if (this.commenter.id === AnonymousUser.id) {
-                        if (isSuper) {
-                            this.commenterRoute = [Paths.manage.users, this.commenter.id!];
-                        }
-
-                        // Non-anonymous existing user
-                    } else {
-                        this.commenterRoute = [Paths.manage.domains, this.page.domainId!, 'users', this.commenter.id!];
-                    }
-                }
-                if (isSuper) {
-                    if (this.userModerated) {
-                        this.userModeratedRoute = [Paths.manage.users, this.userModerated.id!];
-                    }
-                    if (this.userDeleted) {
-                        this.userDeletedRoute = [Paths.manage.users, this.userDeleted.id!];
-                    }
-                    if (this.userEdited) {
-                        this.userEditedRoute = [Paths.manage.users, this.userEdited.id!];
-                    }
-                }
-
-                // If there's a comment and an action, apply it
-                if (this.comment && this.action) {
-                    this.runAction();
-                }
-            });
+    private fallbackToCurrent(user: User | undefined, commentProp: keyof Comment): User | Principal | undefined {
+        if (!user) {
+            const p = this.domainMeta()?.principal;
+            if (p && this.comment()?.[commentProp] === p.id) {
+                return p;
+            }
+        }
+        return user;
     }
 }

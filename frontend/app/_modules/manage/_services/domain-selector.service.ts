@@ -1,12 +1,10 @@
-import { inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { HttpContext } from '@angular/common/http';
-import { BehaviorSubject, combineLatestWith, Observable, tap } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { effect, inject, Injectable, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, Observable, of, switchMap, throwError } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, Domain, DomainExtension, DomainGet200Response, DomainUser, DomainUserRole, Principal } from '../../../../generated-api';
 import { LocalSettingService } from '../../../_services/local-setting.service';
-import { HTTP_ERROR_HANDLING } from '../../../_services/http-error-handler.interceptor';
 import { processingStatus } from '../../../_utils/processing-status';
 import { DynamicConfig } from '../../../_models/config';
 import { Utils } from '../../../_utils/utils';
@@ -64,37 +62,29 @@ export class DomainSelectorService {
     private readonly api = inject(ApiGeneralService);
     private readonly localSettingSvc = inject(LocalSettingService);
 
-    private readonly reload$ = new BehaviorSubject<void>(undefined);
     private readonly domainMeta$ = new BehaviorSubject<DomainMeta | undefined>(undefined);
 
     /** Domain loading status. */
     readonly domainLoading = processingStatus();
 
-    /** The current domain/user metadata as a signal. */
-    readonly domainMetaSignal = toSignal(this.domainMeta(true));
+    /** ID of the currently selected domain. */
+    readonly domainId = signal<string | undefined>(
+        this.localSettingSvc.restoreValue<DomainSelectorSettings>('domainSelector')?.domainId);
 
-    private lastId?: string;
-    private lastPrincipal?: Principal;
-    private principal?: Principal;
+    /** Current domain/user metadata resource. */
+    readonly rsDomainMeta = rxResource({
+        params: () => ({principal: this.principalSvc.principal(), id: this.domainId()}),
+        stream: ({params}) => this.fetchDomain(params.principal, params.id),
+    });
+
+    /** The current domain/user metadata as a signal. */
+    readonly domainMetaSignal = this.rsDomainMeta.value;
 
     constructor() {
-        // Restore the last saved domain, if any
-        const settings = this.localSettingSvc.restoreValue<DomainSelectorSettings>('domainSelector');
-        if (settings) {
-            this.lastId = settings.domainId;
-        }
-
-        // Subscribe to authentication status changes
-        this.principalSvc.principal$
-            .pipe(
-                untilDestroyed(this),
-                // Store the current principal
-                tap(p => this.principal = p),
-                // Update whenever reload signal is emitted
-                combineLatestWith(this.reload$))
-            // If the user is not logged in, reset any selection. Ignore any occurring errors as this is an induced
-            // change
-            .subscribe(([p]) => this.setDomainId(p ? this.lastId : undefined, true, false));
+        // Store the last used domainId
+        effect(() =>
+            this.rsDomainMeta.hasValue() &&
+            this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: this.rsDomainMeta.value().domain?.id}));
     }
 
     /**
@@ -109,71 +99,33 @@ export class DomainSelectorService {
                 // Withhold undefined (=indeterminate) values
                 filter((meta): meta is DomainMeta => meta !== undefined),
                 // Enforce the principal if needed
-                tap(meta => {
-                    if (requirePrincipal && !meta.principal) {
-                        throw new Error('Not authenticated');
-                    }
-                }));
+                switchMap(meta => requirePrincipal && !meta.principal ? throwError(() => new Error('Not authenticated')) : of(meta)));
     }
 
     /**
      * Reload the currently selected domain, if any.
      */
     reload() {
-        this.reload$.next();
-    }
-
-    /**
-     * Select domain by its ID.
-     * @param id UUID of the domain to activate, or undefined to remove selection.
-     * @param force Whether to force-update the domain even if ID didn't change.
-     * @param errorHandling Whether to engage standard HTTP error handling.
-     */
-    setDomainId(id: string | undefined, force = false, errorHandling = true): void {
-        // Don't bother if the ID/principal aren't changing, unless force is true
-        if (!force && this.lastId === id && this.lastPrincipal === this.principal) {
-            return;
-        }
-
-        // Store the last used values
-        this.lastId = id;
-        this.lastPrincipal = this.principal;
-
-        // Remove any selection if there's no ID
-        if (!id) {
-            this.setDomain(undefined);
-            return;
-        }
-
-        // Put the current metadata into an indeterminate state
-        this.domainMeta$.next(undefined);
-
-        // Load domain and IdPs from the backend. Silently ignore possible errors during domain fetching
-        this.api.domainGet(id, undefined, undefined, {context: new HttpContext().set(HTTP_ERROR_HANDLING, errorHandling)})
-            .pipe(this.domainLoading.processing())
-            .subscribe({
-                next:  r => this.setDomain(r),
-                error: () => this.setDomain(undefined),
-            });
+        this.rsDomainMeta.reload();
     }
 
 
     /**
-     * Select domain by providing the domain instance and its federated IdP IDs.
+     * Fetch domain data from the server, if possible, and return an observable for its DomainMeta instance, or an empty
+     * one.
      */
-    private setDomain(v: DomainGet200Response | undefined) {
-        // Notify the subscribers
-        this.domainMeta$.next(new DomainMeta(
-            v?.domain,
-            v?.domainUser,
-            v?.configuration ? new DynamicConfig(v.configuration) : undefined,
-            v?.federatedIdpIds,
-            v?.extensions,
-            Utils.sortByKey(v?.attributes) as Record<string, string> | undefined,
-            this.principal,
-            this.principalSvc.updatedTime()));
-
-        // Store the last used domainId
-        this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: v?.domain?.id});
+    private fetchDomain(principal?: Principal, id?: string): Observable<DomainMeta> {
+        const o: Observable<DomainGet200Response | undefined> = principal && id ? this.api.domainGet(id) : of(undefined);
+        return o.pipe(
+            this.domainLoading.processing(),
+            map(r => new DomainMeta(
+                r?.domain,
+                r?.domainUser,
+                r?.configuration ? new DynamicConfig(r.configuration) : undefined,
+                r?.federatedIdpIds,
+                r?.extensions,
+                Utils.sortByKey(r?.attributes) as Record<string, string> | undefined,
+                principal,
+                this.principalSvc.updatedTime())));
     }
 }

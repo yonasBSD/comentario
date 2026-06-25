@@ -5,6 +5,6 @@
 </header>
 
 <!-- Domain stats, when there's a domain -->
-@if ((domainMeta$ | async)?.domain?.id; as id) {
+@if (domainId(); as id) {
     <app-stats [domainId]="id"/>
 }
