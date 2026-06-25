@@ -1,4 +1,4 @@
-@if (principal) {
+@if (principal(); as prince) {
     <!-- Heading -->
     <h1 i18n="heading">My profile</h1>
 
@@ -10,8 +10,8 @@
                 <div class="col-md-6">
                     <label for="currentUserId" class="form-label colon" i18n>User ID</label>
                     <div class="input-group">
-                        <input [value]="principal.id" type="text" class="form-control" id="currentUserId" disabled>
-                        <button [appCopyText]="principal.id" ngbTooltip
+                        <input [value]="prince.id" type="text" class="form-control" id="currentUserId" disabled>
+                        <button [appCopyText]="prince.id" ngbTooltip
                                 class="btn btn-outline-secondary" type="button" title="Copy" i18n-title>
                             <fa-icon [icon]="faCopy"/>
                         </button>
@@ -25,13 +25,13 @@
                         <input formControlName="email" type="email" class="form-control" id="email" size="45"
                                autocomplete="email" aria-describedby="emailUpdateHelp">
                         <!-- Update email button, local user only -->
-                        @if (updateEmailRoute; as r) {
+                        @if (updateEmailRoute(); as r) {
                             <a [routerLink]="r" class="btn btn-outline-secondary"
                                title="Update email" i18n><fa-icon [icon]="faPencil"/></a>
                         }
                     </div>
                     <!-- Update email info text if cannot edit -->
-                    @if (principal.isLocal && !updateEmailRoute) {
+                    @if (prince.isLocal && !updateEmailRoute()) {
                         <div id="emailUpdateHelp" class="form-text"
                              i18n>Contact your system administrator to change the email.</div>
                     }
@@ -71,7 +71,7 @@
             </fieldset>
 
             <!-- Change password controls -->
-            @if (principal.isLocal) {
+            @if (prince.isLocal) {
                 <fieldset [disabled]="saving()" id="changeProfileFields" class="row gy-3 mt-4">
                     <!-- Section heading -->
                     <div class="lead fw-bold" i18n>Change password</div>
@@ -103,7 +103,7 @@
                     <div class="d-grid d-sm-flex flex-wrap align-items-center gap-2 mb-3">
                         <!-- Avatar image -->
                         <div class="px-2 text-center text-sm-start">
-                            <app-user-avatar [user]="principal" [updated]="principalUpdated"
+                            <app-user-avatar [user]="prince" [updated]="principalUpdated()"
                                              [avatarOverride]="avatarFile" size="L" id="user-avatar-picture"/>
                         </div>
                         <!-- Buttons -->
@@ -159,7 +159,7 @@
                 <p i18n>Here you can terminate your service account.</p>
 
                 <!-- Superuser-specific warning -->
-                @if (principal.isSuperuser) {
+                @if (prince.isSuperuser) {
                     <p i18n>Since you are a superuser, you must make sure there are other superuser(s) in the system before you can proceed with deleting your account.</p>
                 }
 

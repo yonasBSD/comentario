@@ -188,7 +188,7 @@ export class DomainEditComponent implements OnInit {
                     // Return either a cloned domain config if there's a domain, or the vanilla domain defaults as config
                     return this.domainMeta?.config ?
                         of(this.domainMeta.config.clone()) :
-                        this.cfgSvc.dynamicConfig.pipe(untilDestroyed(this), first(), map(dc => dc.toDomainDefaults()));
+                        this.cfgSvc.dynamicConfig$.pipe(untilDestroyed(this), first(), map(dc => dc.toDomainDefaults()));
                 }))
             // Domain config arrived: create form subgroups for it
             .subscribe(cfg => {

@@ -57,7 +57,7 @@ export class DomainManagerComponent {
         const p = this.domainMeta()?.principal;
         return !!p?.isSuperuser ||
             !!p?.countDomainsOwned ||
-            !!this.configSvc.dynamicConfigSignal()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;
+            !!this.configSvc.dynamicConfig()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;
     });
 
     /** Sort used for ordering items. */

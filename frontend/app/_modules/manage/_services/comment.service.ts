@@ -1,5 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, combineLatestWith, Observable, of, switchMap } from 'rxjs';
+import { effect, inject, Injectable, signal } from '@angular/core';
+import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DomainSelectorService } from './domain-selector.service';
 import { ApiGeneralService } from '../../../../generated-api';
@@ -10,25 +10,28 @@ import { ApiGeneralService } from '../../../../generated-api';
 export class CommentService {
 
     private readonly api = inject(ApiGeneralService);
-
-    private readonly refresh$ = new BehaviorSubject<void>(undefined);
+    private readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
 
     /** Number of comments pending moderation for the current domain. */
-    readonly countPending: Observable<number> = inject(DomainSelectorService).domainMeta(true)
-        .pipe(
-            // Trigger a reload on request
-            combineLatestWith(this.refresh$),
-            // If the current user is a domain owner/moderator/superuser, fetch the pending comment count
-            switchMap(([meta]) => meta.canModerateDomain ?
-                this.api.commentCount(meta.domain!.id!, undefined, undefined, false, true, false, false) :
-                of(0)),
-            // Do not let error seep through
-            catchError(() => of(0)));
+    readonly countPending = signal(0);
+
+    constructor() {
+        effect(() => this.refresh());
+    }
 
     /**
      * Trigger a reload of the comment count.
      */
     refresh() {
-        this.refresh$.next();
+        // Reset the counter to zero unless the user is a domain owner/moderator/superuser
+        const meta = this.domainMeta();
+        if (!meta?.canModerateDomain) {
+            this.countPending.set(0);
+        } else {
+            this.api.commentCount(meta.domain!.id!, undefined, undefined, false, true, false, false)
+                // Do not let error seep through
+                .pipe(catchError(() => of(0)))
+                .subscribe(n => this.countPending.set(n));
+        }
     }
 }

@@ -79,7 +79,7 @@
             <p class="text-center" i18n>This application allows you to navigate domains, pages, and comments you authored.</p>
 
             <!-- Steps in case the user can add a domain -->
-            @if (canAddDomain === true) {
+            @if (canAddDomain() === true) {
                 <p class="text-center lead fw-bold fade-in-once-1s" i18n>Do you want to connect Comentario to your website?</p>
                 <ol class="fade-in-once-3s list-motley">
                     <li>

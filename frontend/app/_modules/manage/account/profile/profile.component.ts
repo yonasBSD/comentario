@@ -1,14 +1,14 @@
-import { Component, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { concat, EMPTY, first, Observable } from 'rxjs';
+import { concat, EMPTY, Observable } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCopy, faPencil, faSkullCrossbones, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { AuthService } from '../../../../_services/auth.service';
-import { ApiGeneralService, CurUserUpdateRequest, Principal } from '../../../../../generated-api';
+import { ApiGeneralService, CurUserUpdateRequest } from '../../../../../generated-api';
 import { ToastService } from '../../../../_services/toast.service';
 import { XtraValidators } from '../../../../_utils/xtra-validators';
 import { Utils } from '../../../../_utils/utils';
@@ -63,16 +63,32 @@ export class ProfileComponent {
     isDangerZoneCollapsed = true;
 
     /** Currently logged-in principal. */
-    principal?: Principal;
+    readonly principal = this.principalSvc.principal;
 
     /** Timestamp of the last principal update. */
-    principalUpdated?: number;
+    readonly principalUpdated = this.principalSvc.updatedTime;
 
     /** Selected (but not yet uploaded) avatar image. */
     avatarFile?: File | null;
 
-    /** Whether editing email is enabled. */
-    canEditEmail = false;
+    /** Route to send the user to for changing their email. If undefined, email change by the user isn't possible. */
+    readonly updateEmailRoute = computed(() => {
+        const p = this.principal();
+        // Email update is only possible when the user is local
+        if (p?.isLocal) {
+            // User can edit email themselves
+            if (this.cfgSvc.dynamicConfig()?.get(InstanceConfigItemKey.authEmailUpdateEnabled)?.val) {
+                return Paths.manage.account.email;
+
+                // User is a superuser
+            } else if (p.isSuperuser) {
+                return [Paths.manage.users, p.id!, 'edit'];
+            }
+        }
+
+        // Email change isn't possible
+        return undefined;
+    });
 
     /** UI plugs destined for the profile page. */
     readonly plugs = inject(PluginService).uiPlugsForLocation('profile');
@@ -110,10 +126,6 @@ export class ProfileComponent {
     readonly faTrashAlt        = faTrashAlt;
 
     constructor() {
-        this.cfgSvc.dynamicConfig
-            .pipe(first())
-            .subscribe(dc => this.canEditEmail = dc.get(InstanceConfigItemKey.authEmailUpdateEnabled)?.val as boolean);
-
         // Disable Purge comments if Delete comments is off
         this.deleteConfirmationForm.controls.deleteComments.valueChanges
             .pipe(untilDestroyed(this))
@@ -121,10 +133,7 @@ export class ProfileComponent {
 
         // Monitor principal changes
         effect(() => {
-            const p = this.principalSvc.principal();
-            this.principal = p;
-            this.principalUpdated = this.principalSvc.updatedTime();
-
+            const p = this.principal();
             if (p) {
                 // Make sure the current user's language is also on the list, event if it's not directly supported (in
                 // which case a reasonable fallback will be used)
@@ -151,26 +160,6 @@ export class ProfileComponent {
                 }
             }
         });
-    }
-
-    /**
-     * Route to send the user to for changing their email. If undefined, email change by the user isn't possible.
-     */
-    get updateEmailRoute(): string | string[] | undefined {
-        // Email update is only possible when the user is local
-        if (this.principal?.isLocal) {
-            // User can edit email themselves
-            if (this.canEditEmail) {
-                return Paths.manage.account.email;
-
-            // User is a superuser
-            } else if (this.principal.isSuperuser) {
-                return [Paths.manage.users, this.principal.id!, 'edit'];
-            }
-        }
-
-        // Email change isn't possible
-        return undefined;
     }
 
     deleteAccount() {
@@ -239,7 +228,7 @@ export class ProfileComponent {
     }
 
     removeAvatar() {
-        this.clearAvatar(true, !!this.principal?.hasAvatar);
+        this.clearAvatar(true, !!this.principal()?.hasAvatar);
     }
 
     avatarSelected() {

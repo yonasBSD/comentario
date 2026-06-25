@@ -4,7 +4,7 @@
     <ng-container i18n>Items marked with <sup class="text-secondary"><fa-icon [icon]="faStarOfLife"/></sup> can also be changed at domain level.</ng-container>
 </app-info-block>
 
-@if (bySection) {
+@if (bySection(); as sections) {
     <div class="row">
         <!-- Buttons -->
         <div class="col-sm-auto order-sm-last pb-3">
@@ -28,7 +28,7 @@
         <!-- Config items -->
         <div class="col-sm">
             <dl class="detail-table dt-50" id="dynamicConfigItems">
-                @for (secItems of bySection | keyvalue; track secItems.key) {
+                @for (secItems of sections | keyvalue; track secItems.key) {
                     <!-- Section heading -->
                     <div>
                         <dt>{{ secItems.key | dynConfigSectionName }}</dt>

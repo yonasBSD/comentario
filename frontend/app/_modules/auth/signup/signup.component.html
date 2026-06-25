@@ -3,7 +3,7 @@
     <h1 i18n="heading">Sign up</h1>
 
     <!-- Sign up closed -->
-    @if (!signupAllowed) {
+    @if (!signupAllowed()) {
         <div class="text-center">
             <!-- Alert -->
             <div class="alert alert-secondary">
@@ -19,7 +19,7 @@
         </div>
 
     <!-- Signup message and form -->
-    } @else if (!isComplete) {
+    } @else if (!isComplete()) {
         <div class="row justify-content-center">
             <!-- Sign-up form -->
             <div class="col-sm-6 col-lg-5 col-xl-4">
@@ -71,7 +71,7 @@
         </div>
 
     <!-- Sign-up complete -->
-    } @else if (isComplete) {
+    } @else if (isComplete()) {
         <div animate.enter="fade-in" class="text-center" id="signup-complete">
             <p i18n>Your registration is almost complete!</p>
             <p><fa-icon [icon]="faCheck" size="3x" class="text-success"/></p>

@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { AsyncPipe, NgOptimizedImage } from '@angular/common';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -7,7 +7,7 @@ import { faArrowDownUpAcrossLine, faAt, faChartLine, faChevronRight, faComments,
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Paths } from '../../../_utils/consts';
 import { AuthService } from '../../../_services/auth.service';
-import { DomainMeta, DomainSelectorService } from '../_services/domain-selector.service';
+import { DomainSelectorService } from '../_services/domain-selector.service';
 import { CommentService } from '../_services/comment.service';
 import { ConfigService } from '../../../_services/config.service';
 import { UpdatesBadgeComponent } from '../badges/updates-badge/updates-badge.component';
@@ -23,7 +23,6 @@ import { ConfirmDirective } from '../../tools/_directives/confirm.directive';
         FaIconComponent,
         RouterLink,
         RouterLinkActive,
-        AsyncPipe,
         UpdatesBadgeComponent,
         UserAvatarComponent,
         ConfirmDirective,
@@ -33,20 +32,20 @@ import { ConfirmDirective } from '../../tools/_directives/confirm.directive';
 })
 export class ControlCenterComponent implements OnInit {
 
-    private readonly router            = inject(Router);
-    private readonly authSvc           = inject(AuthService);
-    private readonly domainSelectorSvc = inject(DomainSelectorService);
+    private readonly router = inject(Router);
+    private readonly authSvc = inject(AuthService);
 
     /** Whether the sidebar is open by the user (only applies to small screens). */
     expanded = false;
 
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    readonly principal = computed(() => this.domainMeta()?.principal);
 
     readonly Paths = Paths;
 
-    readonly pendingCommentCount$ = inject(CommentService).countPending;
-    readonly configUpdates$       = inject(ConfigService).isUpgradable;
+    readonly pendingCommentCount = inject(CommentService).countPending;
+    readonly configUpdates = inject(ConfigService).isUpgradable;
 
     // Icons
     readonly faArrowDownUpAcrossLine = faArrowDownUpAcrossLine;
@@ -63,24 +62,11 @@ export class ControlCenterComponent implements OnInit {
     readonly faUsersRectangle        = faUsersRectangle;
     readonly faWrench                = faWrench;
 
-    get isSuper(): boolean | undefined {
-        return this.domainMeta?.principal?.isSuperuser;
-    }
-
-    get canManageDomain(): boolean | undefined {
-        return this.domainMeta?.canManageDomain;
-    }
-
     ngOnInit(): void {
         // Collapse the sidebar on route change
         this.router.events
             .pipe(untilDestroyed(this), filter(e => e instanceof NavigationStart))
             .subscribe(() => this.expanded = false);
-
-        // Monitor selected domain/user changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(untilDestroyed(this))
-            .subscribe(meta => this.domainMeta = meta);
     }
 
     logout() {

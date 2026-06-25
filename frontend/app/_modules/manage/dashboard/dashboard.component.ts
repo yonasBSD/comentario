@@ -1,6 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { concatMap, first, tap } from 'rxjs';
+import { concatMap, tap } from 'rxjs';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, StatsTotals } from '../../../../generated-api';
 import { processingStatus } from '../../../_utils/processing-status';
@@ -47,17 +47,12 @@ export class DashboardComponent implements OnInit {
     hasData?: boolean;
 
     /** Whether the current user is able to register a new domain. `undefined` until becomes known. */
-    canAddDomain?: boolean;
+    readonly canAddDomain = computed(() => this.configSvc.dynamicConfig()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val);
 
     readonly Paths = Paths;
     readonly loading = processingStatus();
 
     ngOnInit(): void {
-        // Fetch dynamic config
-        this.configSvc.dynamicConfig
-            .pipe(first())
-            .subscribe(dc => this.canAddDomain = !!dc.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val);
-
         // Fetch the totals from the backend. Serialise data fetching to unburden the backend
         this.api.dashboardTotals()
             .pipe(

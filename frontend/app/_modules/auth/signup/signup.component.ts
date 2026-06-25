@@ -1,7 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { first } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { processingStatus } from '../../../_utils/processing-status';
@@ -35,8 +34,8 @@ export class SignupComponent {
     private readonly toastSvc = inject(ToastService);
     private readonly cfgSvc   = inject(ConfigService);
 
-    isComplete = false;
-    signupAllowed = false;
+    readonly isComplete = signal(false);
+    readonly signupAllowed = computed<boolean>(() => !!this.cfgSvc.dynamicConfig()?.get(InstanceConfigItemKey.authSignupEnabled)?.val);
 
     readonly Paths = Paths;
     readonly submitting = processingStatus();
@@ -52,12 +51,6 @@ export class SignupComponent {
     // Icons
     readonly faBan   = faBan;
     readonly faCheck = faCheck;
-
-    constructor() {
-        this.cfgSvc.dynamicConfig
-            .pipe(first())
-            .subscribe(dc => this.signupAllowed = dc.get(InstanceConfigItemKey.authSignupEnabled)?.val as boolean);
-    }
 
     submit(): void {
         // Mark all controls touched to display validation results
@@ -79,7 +72,7 @@ export class SignupComponent {
 
                     // Show the info message otherwise
                     } else {
-                        this.isComplete = true;
+                        this.isComplete.set(true);
                     }
                 });
         }

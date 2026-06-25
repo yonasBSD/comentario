@@ -23,24 +23,26 @@
     </div>
     <!-- Comentario version -->
     <div>
+        @let upg = isUpgradable();
+        @let rel = latestRelease();
         <dt>
             <span class="position-relative">
                 <ng-container i18n>Comentario version</ng-container>
                 <!-- Updates badge -->
-                @if (isUpgradable) {<app-updates-badge/>}
+                @if (upg) {<app-updates-badge/>}
             </span>
         </dt>
-        <dd [class.bg-warning-subtle]="isUpgradable && latestRelease" class="d-flex flex-wrap">
+        <dd [class.bg-warning-subtle]="upg && rel" class="d-flex flex-wrap">
             <div class="me-3">{{ cfg.version }}</div>
-            @if (isUpgradable === false) {
+            @if (upg === false) {
                 <!-- No upgrade available -->
                 <div class="fst-italic" i18n>No upgrade available.</div>
-            } @else if (isUpgradable && latestRelease) {
+            } @else if (upg && rel) {
                 <!-- Upgrade version link -->
                 <div class="fw-bold">
-                    <a [appExternalLink]="latestRelease.pageUrl">
+                    <a [appExternalLink]="rel.pageUrl">
                         <ng-container i18n>Upgrade available</ng-container>:&ngsp;
-                        <ng-container>{{ latestRelease.name }}</ng-container>
+                        <ng-container>{{ rel.name }}</ng-container>
                     </a>
                 </div>
             }

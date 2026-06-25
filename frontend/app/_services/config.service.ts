@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, first, Observable, of, ReplaySubject, switchMap, tap, timer } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
@@ -36,12 +36,12 @@ export class ConfigService {
      */
     readonly config$ = new ReplaySubject<InstanceConfig>(1);
 
+    private _staticConfig?: InstanceStaticConfig;
+    private _pluginConfig?: InstancePluginConfig;
     private readonly _dynamicReload$ = new BehaviorSubject<void>(undefined);
 
-    /**
-     * Dynamic instance configuration obtained from the server.
-     */
-    readonly dynamicConfig = this._dynamicReload$
+    /** Dynamic instance configuration obtained from the server. */
+    readonly dynamicConfig$ = this._dynamicReload$
         .pipe(
             // Fetch the config from the backend
             switchMap(() => this.api.configGet()),
@@ -57,30 +57,25 @@ export class ConfigService {
             // Cache the last result
             shareReplay(1));
 
-    /**
-     * Dynamic instance configuration as a signal.
-     */
-    readonly dynamicConfigSignal = toSignal(this.dynamicConfig);
+    /** Dynamic instance configuration as a signal. */
+    readonly dynamicConfig = toSignal(this.dynamicConfig$);
 
-    /**
-     * Enabled extensions obtained from the server.
-     */
-    readonly extensions = this.api.configExtensionsGet().pipe(map(r => r.extensions), shareReplay(1));
-
-    /**
-     * Observable for obtaining the latest Comentario versions, updated periodically (once an hour).
-     */
-    private readonly _versionData$ = timer(2000, 3600 * 1000)
-        .pipe(
+    /** Periodically updated latest Comentario versions. */
+    private readonly versionData = toSignal(
+        timer(2000, 3600 * 1000).pipe(
             // Fetch the version data
             switchMap(() => this.api.configVersionsGet()),
             // Turn any error into undefined
-            catchError(() => of(undefined)),
-            // Cache the last result
-            shareReplay(1));
+            catchError(() => of(undefined))));
 
-    private _staticConfig?: InstanceStaticConfig;
-    private _pluginConfig?: InstancePluginConfig;
+    /** Latest release metadata, if available. Only available for a superuser. */
+    readonly latestRelease = computed<ReleaseMetadata | undefined>(() => this.versionData()?.latestRelease);
+
+    /** Whether an upgrade is available for the current Comentario version. Only available for a superuser. */
+    readonly isUpgradable = computed<boolean | undefined>(() => this.versionData()?.isUpgradable);
+
+    /** Enabled extensions obtained from the server. */
+    readonly extensions = this.api.configExtensionsGet().pipe(map(r => r.extensions), shareReplay(1));
 
     constructor() {
         // Disable animations with e2e to speed up the tests
@@ -107,26 +102,11 @@ export class ConfigService {
         }
         return this._pluginConfig;
     }
-
-    /**
-     * Latest release metadata, if available. Only available for a superuser.
-     */
-    get latestRelease(): Observable<ReleaseMetadata | undefined> {
-        return this._versionData$.pipe(map(d => d?.latestRelease));
-    }
-
-    /**
-     * Whether an upgrade is available for the current Comentario version. Only available for a superuser.
-     */
-    get isUpgradable(): Observable<boolean | undefined> {
-        return this._versionData$.pipe(map(d => d?.isUpgradable));
-    }
-
     /**
      * Initialise the app configuration.
      */
     init(): Observable<unknown> {
-        return this.dynamicConfig.pipe(first());
+        return this.dynamicConfig$.pipe(first());
     }
 
     /**

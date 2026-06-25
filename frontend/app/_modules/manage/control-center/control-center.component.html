@@ -50,22 +50,22 @@
             <!--------------------------------------------------------------------------------------------------------->
             <!-- Domain items: if there's a domain -->
             <!--------------------------------------------------------------------------------------------------------->
-            @if (domainMeta?.domain; as d) {
+            @if (domainMeta()?.domain; as domain) {
                 <ul animate.enter="fade-in" class="nav">
                     <!-- Domain properties -->
                     <li class="nav-item">
-                        <a [routerLink]="[Paths.manage.domains, d.id]" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="cc-link">
+                        <a [routerLink]="[Paths.manage.domains, domain.id]" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="cc-link">
                             <fa-icon class="cc-icon" [icon]="faAt"/>
                             <span class="visually-hidden" i18n>Domain</span>
                             <div class="cc-hide-collapsed overflow-hidden">
-                                <div class="text-truncate">{{ d.host }}</div>
+                                <div class="text-truncate">{{ domain.host }}</div>
                             </div>
                         </a>
                     </li>
 
                     <!-- Pages -->
                     <li class="nav-item">
-                        <a [routerLink]="[Paths.manage.domains, d.id, 'pages']" routerLinkActive="active" class="cc-link">
+                        <a [routerLink]="[Paths.manage.domains, domain.id, 'pages']" routerLinkActive="active" class="cc-link">
                             <fa-icon class="cc-icon" [icon]="faFileLines"/>
                             <div class="cc-hide-collapsed" i18n>Pages</div>
                         </a>
@@ -73,12 +73,12 @@
 
                     <!-- Comments -->
                     <li class="nav-item">
-                        <a [routerLink]="[Paths.manage.domains, d.id, 'comments']" routerLinkActive="active" class="cc-link">
+                        <a [routerLink]="[Paths.manage.domains, domain.id, 'comments']" routerLinkActive="active" class="cc-link">
                             <span class="cc-icon">
                                 <span class="position-relative">
                                     <fa-icon [icon]="faComments"/>
                                     <!-- Number of comments pending moderation -->
-                                    @if (pendingCommentCount$ | async; as cnt) {
+                                    @if (pendingCommentCount(); as cnt) {
                                         <app-updates-badge [numUpdates]="cnt"  title="Comments pending moderation" i18n-title/>
                                     }
                                 </span>
@@ -88,24 +88,24 @@
                     </li>
 
                     <!-- Owner items -->
-                    @if (canManageDomain) {
+                    @if (domainMeta()?.canManageDomain) {
                         <!-- Domain users -->
                         <li class="nav-item">
-                            <a [routerLink]="[Paths.manage.domains, d.id, 'users']" routerLinkActive="active" class="cc-link">
+                            <a [routerLink]="[Paths.manage.domains, domain.id, 'users']" routerLinkActive="active" class="cc-link">
                                 <fa-icon class="cc-icon" [icon]="faUsersRectangle"/>
                                 <div class="cc-hide-collapsed" i18n>Domain users</div>
                             </a>
                         </li>
                         <!-- Stats -->
                         <li class="nav-item">
-                            <a [routerLink]="[Paths.manage.domains, d.id, 'stats']" routerLinkActive="active" class="cc-link">
+                            <a [routerLink]="[Paths.manage.domains, domain.id, 'stats']" routerLinkActive="active" class="cc-link">
                                 <fa-icon class="cc-icon" [icon]="faChartLine"/>
                                 <div class="cc-hide-collapsed" i18n>Statistics</div>
                             </a>
                         </li>
                         <!-- Operations -->
                         <li class="nav-item">
-                            <a [routerLink]="[Paths.manage.domains, d.id, 'operations']" routerLinkActive="active" class="cc-link">
+                            <a [routerLink]="[Paths.manage.domains, domain.id, 'operations']" routerLinkActive="active" class="cc-link">
                                 <fa-icon class="cc-icon" [icon]="faArrowDownUpAcrossLine"/>
                                 <div class="cc-hide-collapsed" i18n>Operations</div>
                             </a>
@@ -114,7 +114,7 @@
                 </ul>
             }
 
-            @if (isSuper) {
+            @if (principal()?.isSuperuser) {
                 <ul class="nav">
                     <!--------------------------------------------------------------------------------------------------------->
                     <!-- Administration: super user only -->
@@ -146,7 +146,7 @@
                                 <span class="position-relative">
                                     <fa-icon [icon]="faWrench"/>
                                     <!-- Updates badge -->
-                                    @if (configUpdates$ | async) {<app-updates-badge/>}
+                                    @if (configUpdates()) {<app-updates-badge/>}
                                 </span>
                             </span>
                             <div class="cc-hide-collapsed" i18n>Configuration</div>
@@ -167,12 +167,12 @@
                 <li class="nav-item">
                     <a [routerLink]="Paths.manage.account.profile" routerLinkActive="active" class="cc-link" id="sidebarProfile">
                         <!-- User's avatar -->
-                        <app-user-avatar [user]="domainMeta?.principal"
-                                         [updated]="domainMeta?.principalUpdated"
+                        <app-user-avatar [user]="principal()"
+                                         [updated]="domainMeta()?.principalUpdated"
                                          size="S" class="cc-avatar"/>
                         <div class="cc-hide-collapsed">
                             <!-- User's name -->
-                            <div class="text-truncate" style="max-width: 200px">{{ domainMeta?.principal?.name }}</div>
+                            <div class="text-truncate" style="max-width: 200px">{{ principal()?.name }}</div>
                         </div>
                     </a>
                 </li>

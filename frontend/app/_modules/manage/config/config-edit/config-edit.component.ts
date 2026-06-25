@@ -46,7 +46,7 @@ export class ConfigEditComponent implements OnInit {
 
     ngOnInit(): void {
         // Fetch the config
-        this.configSvc.dynamicConfig
+        this.configSvc.dynamicConfig$
             .pipe(
                 untilDestroyed(this),
                 first(),

@@ -1,7 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { KeyValuePipe, LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPencil, faStarOfLife, faUndo } from '@fortawesome/free-solid-svg-icons';
 import { ConfigService } from '../../../../_services/config.service';
@@ -9,7 +9,6 @@ import { ApiGeneralService } from '../../../../../generated-api';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { ConfigKeyDomainDefaultsPrefix } from '../../../../_models/config';
-import { TypedConfigItem } from '../../../../_models/typed-config-item';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { ConfirmDirective } from '../../../tools/_directives/confirm.directive';
@@ -36,14 +35,14 @@ import { DynConfigItemValueComponent } from '../../dyn-config-item-value/dyn-con
         DynConfigItemValueComponent,
     ],
 })
-export class DynamicConfigComponent implements OnInit {
+export class DynamicConfigComponent {
 
     private readonly configSvc = inject(ConfigService);
     private readonly api       = inject(ApiGeneralService);
     private readonly toastSvc  = inject(ToastService);
 
     /** Config items, grouped by section. */
-    bySection?: Record<string, TypedConfigItem[]>;
+    readonly bySection = computed(() => this.configSvc.dynamicConfig()?.bySection);
 
     readonly resetting = processingStatus();
     readonly domainDefaultsPrefix = ConfigKeyDomainDefaultsPrefix;
@@ -52,11 +51,6 @@ export class DynamicConfigComponent implements OnInit {
     readonly faPencil     = faPencil;
     readonly faStarOfLife = faStarOfLife;
     readonly faUndo       = faUndo;
-
-    ngOnInit(): void {
-        // Subscribe to param changes
-        this.configSvc.dynamicConfig.pipe(untilDestroyed(this)).subscribe(dc => this.bySection = dc.bySection);
-    }
 
     reset() {
         this.api.configDynamicReset()

@@ -1,9 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { first } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ConfigService } from '../../../../_services/config.service';
-import { DomainExtension, ReleaseMetadata } from '../../../../../generated-api';
+import { DomainExtension } from '../../../../../generated-api';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { ExternalLinkDirective } from '../../../tools/_directives/external-link.directive';
 import { UpdatesBadgeComponent } from '../../badges/updates-badge/updates-badge.component';
@@ -12,7 +11,6 @@ import { InfoIconComponent } from '../../../tools/info-icon/info-icon.component'
 import { IdentityProviderIconComponent } from '../../../tools/identity-provider-icon/identity-provider-icon.component';
 import { CheckmarkComponent } from '../../../tools/checkmark/checkmark.component';
 
-@UntilDestroy()
 @Component({
     selector: 'app-static-config',
     templateUrl: './static-config.component.html',
@@ -32,17 +30,13 @@ export class StaticConfigComponent implements OnInit {
     private readonly configSvc = inject(ConfigService);
 
     extensions?: DomainExtension[];
-    isUpgradable?: boolean;
-    latestRelease?: ReleaseMetadata;
+    readonly isUpgradable = this.configSvc.isUpgradable;
+    readonly latestRelease = this.configSvc.latestRelease;
 
     readonly cfg = this.configSvc.staticConfig;
 
     ngOnInit(): void {
         // Fetch enabled extensions
         this.configSvc.extensions.pipe(first()).subscribe(ex => this.extensions = ex);
-
-        // Fetch the available stable version
-        this.configSvc.latestRelease.pipe(untilDestroyed(this)).subscribe(r => this.latestRelease = r);
-        this.configSvc.isUpgradable .pipe(untilDestroyed(this)).subscribe(b => this.isUpgradable = b);
     }
 }
