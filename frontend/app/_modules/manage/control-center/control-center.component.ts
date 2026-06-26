@@ -39,8 +39,8 @@ export class ControlCenterComponent implements OnInit {
     expanded = false;
 
     /** Domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
-    readonly principal = computed(() => this.domainMeta()?.principal);
+    readonly domainMeta = inject(DomainSelectorService).domainMeta;
+    readonly principal = computed(() => this.domainMeta().principal);
 
     readonly Paths = Paths;
 

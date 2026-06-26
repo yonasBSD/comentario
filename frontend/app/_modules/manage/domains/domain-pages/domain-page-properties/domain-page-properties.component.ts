@@ -41,7 +41,7 @@ export class DomainPagePropertiesComponent {
     readonly id = input<string>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    readonly domainMeta = inject(DomainSelectorService).domainMeta;
 
     private readonly reload$ = new BehaviorSubject<void>(undefined);
 

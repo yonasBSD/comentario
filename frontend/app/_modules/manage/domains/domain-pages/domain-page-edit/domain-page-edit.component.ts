@@ -1,18 +1,15 @@
 import { Component, effect, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { EMPTY, switchMap } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
+import { ApiGeneralService } from '../../../../../../generated-api';
 import { processingStatus } from '../../../../../_utils/processing-status';
-import { DomainMeta, DomainSelectorService } from '../../../_services/domain-selector.service';
+import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ToastService } from '../../../../../_services/toast.service';
 import { Paths } from '../../../../../_utils/consts';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-page-edit',
     templateUrl: './domain-page-edit.component.html',
@@ -33,13 +30,15 @@ export class DomainPageEditComponent {
     /** ID of the domain page to edit. */
     readonly id = input<string>();
 
-    /** Domain page being edited. */
-    page?: DomainPage;
-
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
-    readonly loading = processingStatus();
+    /** Resource of the domain page being edited. */
+    readonly rsPage = rxResource({
+        params: () => this.id() ? {id: this.id()!} : undefined,
+        stream: ({params}) => this.api.domainPageGet(params.id),
+    });
+
     readonly saving  = processingStatus();
     readonly form = inject(FormBuilder).nonNullable.group({
         readOnly: false,
@@ -48,8 +47,28 @@ export class DomainPageEditComponent {
     });
 
     constructor() {
-        // Load the domain page initially, and reload on changes
-        effect(() => this.reload());
+        // Load the domain page initially
+        const ref = effect(() => {
+            if (!this.rsPage.hasValue()) {
+                return;
+            }
+
+            const page = this.rsPage.value().page;
+            this.form.setValue({
+                readOnly: !!page?.isReadonly,
+                path:     page?.path ?? '',
+                title:    page?.title ?? '',
+            });
+
+            // Only domain managers are allowed to edit the path/title
+            if (this.domainMeta().canManageDomain) {
+                this.form.controls.path .enable();
+                this.form.controls.title.enable();
+            }
+
+            // Only run once
+            ref.destroy();
+        });
     }
 
     submit() {
@@ -57,53 +76,21 @@ export class DomainPageEditComponent {
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        if (this.page && this.form.valid) {
+        if (this.rsPage.hasValue() && this.form.valid) {
+            const page = this.rsPage.value().page!;
             const val = this.form.value;
-            this.api.domainPageUpdate(this.page.id!, {
-                    isReadonly: val.readOnly!,
-                    path:       val.path  ?? this.page.path,
-                    title:      val.title ?? this.page.title,
+            this.api.domainPageUpdate(page.id!, {
+                    isReadonly: !!val.readOnly,
+                    path:       val.path  ?? page.path,
+                    title:      val.title ?? page.title,
                 })
                 .pipe(this.saving.processing())
                 .subscribe(() => {
                     // Add a success toast
                     this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
                     // Go back to the domain page properties
-                    this.router.navigate([Paths.manage.domains, this.page!.domainId!, 'pages', this.page!.id]);
+                    this.router.navigate([Paths.manage.domains, page.domainId!, 'pages', page.id]);
                 });
         }
-    }
-
-    /**
-     * Reload the domain page properties.
-     * @private
-     */
-    private reload() {
-        // Subscribe to domain changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(
-                untilDestroyed(this),
-                // Nothing can be loaded unless there's a domain
-                filter(meta => !!meta.domain),
-                // Fetch the domain page
-                switchMap(meta => {
-                    this.domainMeta = meta;
-                    const id = this.id();
-                    return id ? this.api.domainPageGet(id).pipe(this.loading.processing()) : EMPTY;
-                }))
-            .subscribe(r => {
-                this.page = r.page;
-                this.form.setValue({
-                    readOnly: !!r.page?.isReadonly,
-                    path:     r.page?.path ?? '',
-                    title:    r.page?.title ?? '',
-                });
-
-                // Only domain managers are allowed to edit the path/title
-                if (this.domainMeta?.canManageDomain) {
-                    this.form.controls.path .enable();
-                    this.form.controls.title.enable();
-                }
-            });
     }
 }

@@ -1,11 +1,9 @@
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, Observable, of, switchMap, throwError } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
-import { UntilDestroy } from '@ngneat/until-destroy';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ApiGeneralService, Domain, DomainExtension, DomainGet200Response, DomainUser, DomainUserRole, Principal } from '../../../../generated-api';
 import { LocalSettingService } from '../../../_services/local-setting.service';
-import { processingStatus } from '../../../_utils/processing-status';
 import { DynamicConfig } from '../../../_models/config';
 import { Utils } from '../../../_utils/utils';
 import { PrincipalService } from '../../../_services/principal.service';
@@ -54,52 +52,64 @@ export class DomainMeta {
     }
 }
 
-@UntilDestroy()
 @Injectable()
 export class DomainSelectorService {
 
     private readonly principalSvc = inject(PrincipalService);
     private readonly api = inject(ApiGeneralService);
     private readonly localSettingSvc = inject(LocalSettingService);
+    private readonly injector = inject(Injector);
 
-    private readonly domainMeta$ = new BehaviorSubject<DomainMeta | undefined>(undefined);
-
-    /** Domain loading status. */
-    readonly domainLoading = processingStatus();
+    /** Current domain/user metadata resource. */
+    private readonly rsDomainMeta = rxResource({
+        params: () => this.principalSvc.isAuthenticated() ? ({principal: this.principalSvc.principal()!, id: this.domainId()}) : undefined,
+        stream: ({params}) => this.fetchDomain(params.principal, params.id),
+    });
 
     /** ID of the currently selected domain. */
     readonly domainId = signal<string | undefined>(
         this.localSettingSvc.restoreValue<DomainSelectorSettings>('domainSelector')?.domainId);
 
-    /** Current domain/user metadata resource. */
-    readonly rsDomainMeta = rxResource({
-        params: () => ({principal: this.principalSvc.principal(), id: this.domainId()}),
-        stream: ({params}) => this.fetchDomain(params.principal, params.id),
-    });
-
     /** The current domain/user metadata as a signal. */
-    readonly domainMetaSignal = this.rsDomainMeta.value;
+    readonly domainMeta = computed<DomainMeta>(() => this.rsDomainMeta.hasValue() ? this.rsDomainMeta.value() : new DomainMeta());
+
+    /** The current domain as a signal. */
+    readonly domain = computed<Domain | undefined>(() => this.domainMeta().domain);
+
+    /** Domain loading status. */
+    readonly domainLoading = this.rsDomainMeta.isLoading;
 
     constructor() {
         // Store the last used domainId
         effect(() =>
-            this.rsDomainMeta.hasValue() &&
-            this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: this.rsDomainMeta.value().domain?.id}));
+            this.domain() &&
+            this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: this.domain()?.id}));
     }
 
-    /**
-     * Observable to get combined notifications about selected domain and/or current user changes.
-     * @param requirePrincipal When true, the observable will error if the current user is not authenticated (important
-     * for observables that trigger downstream HTTP requests, which can lead to principal updates after a 401 error and
-     * thus to infinite loops). When false, emits meta.principal === undefined in that case.
-     */
-    domainMeta(requirePrincipal: boolean): Observable<DomainMeta> {
-        return this.domainMeta$
-            .pipe(
-                // Withhold undefined (=indeterminate) values
-                filter((meta): meta is DomainMeta => meta !== undefined),
-                // Enforce the principal if needed
-                switchMap(meta => requirePrincipal && !meta.principal ? throwError(() => new Error('Not authenticated')) : of(meta)));
+    get metaAsync(): Promise<DomainMeta> {
+        return new Promise((resolve, reject) => {
+            const ref = effect(
+                () => {
+                    switch (this.rsDomainMeta.status()) {
+                        // Reject if errored
+                        case 'error':
+                            reject(this.rsDomainMeta.error());
+                            break;
+
+                        // Resolve if the value is available
+                        case 'resolved':
+                        case 'local':
+                            resolve(this.rsDomainMeta.value()!);
+                            break;
+
+                        // Any other status: keep waiting
+                        default:
+                            return;
+                    }
+                    ref.destroy();
+                },
+                {injector: this.injector});
+        });
     }
 
     /**
@@ -109,15 +119,13 @@ export class DomainSelectorService {
         this.rsDomainMeta.reload();
     }
 
-
     /**
      * Fetch domain data from the server, if possible, and return an observable for its DomainMeta instance, or an empty
      * one.
      */
-    private fetchDomain(principal?: Principal, id?: string): Observable<DomainMeta> {
-        const o: Observable<DomainGet200Response | undefined> = principal && id ? this.api.domainGet(id) : of(undefined);
+    private fetchDomain(principal: Principal, id?: string): Observable<DomainMeta> {
+        const o: Observable<DomainGet200Response | undefined> = id ? this.api.domainGet(id) : of(undefined);
         return o.pipe(
-            this.domainLoading.processing(),
             map(r => new DomainMeta(
                 r?.domain,
                 r?.domainUser,

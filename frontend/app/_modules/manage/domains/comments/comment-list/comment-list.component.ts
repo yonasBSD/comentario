@@ -70,7 +70,7 @@ export class CommentListComponent {
     readonly userId = input<string>();
 
     /** Domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
     /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
@@ -113,7 +113,7 @@ export class CommentListComponent {
         // If the user is not a moderator, disable the status filter
         effect(() => {
             Utils.enableControls(
-                !!this.domainMeta()?.canModerateDomain,
+                this.domainMeta().canModerateDomain,
                 this.filterForm.controls.approved,
                 this.filterForm.controls.pending,
                 this.filterForm.controls.rejected,
@@ -134,7 +134,7 @@ export class CommentListComponent {
             .pipe(this.commentUpdating.processing())
             .subscribe(() => {
                 // If deleted comments are to be shown, mark comment deleted
-                if (!this.domainMeta()?.canModerateDomain || this.filterForm.controls.deleted.value) {
+                if (!this.domainMeta().canModerateDomain || this.filterForm.controls.deleted.value) {
                     c.isDeleted = true;
                     c.html = '';
 
@@ -215,9 +215,9 @@ export class CommentListComponent {
     private reload() {
         // Nothing can be loaded unless there's a user and a domain is selected
         const meta = this.domainMeta();
-        const principal = meta?.principal;
-        const domain = meta?.domain;
-        if (!meta || !principal || !domain) {
+        const principal = meta.principal;
+        const domain = meta.domain;
+        if (!principal || !domain) {
             return;
         }
 

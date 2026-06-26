@@ -1,17 +1,16 @@
 import { Component, effect, inject } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
-import { ApiGeneralService, CommentSort, Domain, DomainExtension, DomainModNotifyPolicy } from '../../../../../generated-api';
+import { ApiGeneralService, CommentSort, Domain, DomainExtension, DomainModNotifyPolicy, FederatedIdentityProvider } from '../../../../../generated-api';
 import { Paths } from '../../../../_utils/consts';
 import { ConfigService } from '../../../../_services/config.service';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { Utils } from '../../../../_utils/utils';
-import { DomainSelectorService } from '../../_services/domain-selector.service';
+import { DomainMeta, DomainSelectorService } from '../../_services/domain-selector.service';
 import { XtraValidators } from '../../../../_utils/xtra-validators';
 import { DynamicConfig } from '../../../../_models/config';
 import { DomainEditExtensionsComponent } from './domain-edit-extensions/domain-edit-extensions.component';
@@ -27,7 +26,6 @@ interface ExtensionValue {
     config:  string;
 }
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-edit',
     templateUrl: './domain-edit.component.html',
@@ -46,7 +44,6 @@ interface ExtensionValue {
 })
 export class DomainEditComponent {
 
-    private readonly fb                = inject(FormBuilder);
     private readonly route             = inject(ActivatedRoute);
     private readonly router            = inject(Router);
     private readonly api               = inject(ApiGeneralService);
@@ -61,9 +58,6 @@ export class DomainEditComponent {
     /** Whether the domain is being created from scratch (as opposed to being cloned from the current one). */
     readonly isClean = !!this.route.snapshot.data.clean;
 
-    /** Domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
-
     /** The edit form. */
     form?: FormGroup;
 
@@ -77,10 +71,140 @@ export class DomainEditComponent {
     readonly saving  = processingStatus();
 
     /** Federated IdPs configured on the current instance. */
-    readonly fedIdps = this.cfgSvc.staticConfig.federatedIdps;
+    readonly federatedIdps = this.cfgSvc.staticConfig.federatedIdps;
 
     // Icons
     readonly faExclamationTriangle = faExclamationTriangle;
+
+    /**
+     * Create the main form and initialise its value.
+     * @param fb Form builder instance.
+     * @param isNew Whether the form is being created for adding a new domain, rather than editing an existing one.
+     * @param federatedIdps Federated IdPs configured on the current instance.
+     * @param dynConfig Dynamic domain config for the domain being edited.
+     * @param extensions Enabled domain extensions.
+     * @param meta Current domain metadata, only when cloning an existing domain, otherwise undefined.
+     * @private
+     */
+    private static createForm(fb: NonNullableFormBuilder, isNew: boolean, federatedIdps: FederatedIdentityProvider[] | undefined, dynConfig: DynamicConfig, extensions: DomainExtension[], meta?: DomainMeta): FormGroup {
+        // First, create a form
+        const f = fb.group({
+            general: fb.group({
+                isHttps:     true,
+                host:        [
+                    {value: '', disabled: !isNew}, // Host can't be changed for an existing domain
+                    [Validators.required, Validators.minLength(1), Validators.maxLength(259), XtraValidators.host],
+                ],
+                name:        ['', [Validators.maxLength(255)]],
+                defaultSort: CommentSort.Td as CommentSort,
+            }),
+            auth: fb.group({
+                anonymous: false,
+                local:     true,
+                sso:       false,
+                ssoUrl:    [
+                    {value: '', disabled: true},
+                    // Only allow insecure URL if the app itself runs on an HTTP host
+                    [Validators.required, XtraValidators.url(window.location.protocol === 'https:')],
+                ],
+                ssoNonInt: false,
+                fedIdps:   fb.array(Array(federatedIdps?.length).fill(true)), // Enable all by default
+            }),
+            mod: fb.group({
+                anonymous:     true,
+                authenticated: false,
+                numCommentsOn: false,
+                numComments:   [{value: 3, disabled: true}, [Validators.required, Validators.min(1), Validators.max(999)]],
+                userAgeDaysOn: false,
+                userAgeDays:   [{value: 7, disabled: true}, [Validators.required, Validators.min(1), Validators.max(999)]],
+                images:        true,
+                links:         true,
+                notifyPolicy:  DomainModNotifyPolicy.Pending as DomainModNotifyPolicy,
+            }),
+            extensions: this.createExtensionsFormGroup(fb, extensions),
+            config: fb.group({}),
+        });
+
+        // SSO URL is only relevant when SSO auth is enabled
+        f.controls.auth.controls.sso.valueChanges.subscribe(b =>
+            Utils.enableControls(b, f.controls.auth.controls.ssoUrl, f.controls.auth.controls.ssoNonInt));
+
+        // Disable numeric controls when the corresponding checkbox is off
+        f.controls.mod.controls.numCommentsOn.valueChanges.subscribe(b => Utils.enableControls(b, f.controls.mod.controls.numComments));
+        f.controls.mod.controls.userAgeDaysOn.valueChanges.subscribe(b => Utils.enableControls(b, f.controls.mod.controls.userAgeDays));
+
+        // Extensions: disable the config control when the extension is disabled
+        extensions.forEach((_, idx) =>
+            f.get(`extensions.${idx}.enabled`)!.valueChanges.subscribe(b => Utils.enableControls(b, f.get(`extensions.${idx}.config`)!)));
+
+        // If not creating from scratch, but cloning the current domain: prefill form values from it
+        if (meta?.domain) {
+            const d = meta.domain;
+            f.patchValue({
+                general: {
+                    isHttps:     d.isHttps,
+                    host:        d.host,
+                    name:        d.name,
+                    defaultSort: d.defaultSort,
+                },
+                auth: {
+                    anonymous: d.authAnonymous,
+                    local:     d.authLocal,
+                    sso:       d.authSso,
+                    ssoUrl:    d.ssoUrl,
+                    ssoNonInt: d.ssoNonInteractive,
+                    fedIdps:   federatedIdps?.map(idp => !!meta.federatedIdpIds?.includes(idp.id)),
+                },
+                mod: {
+                    anonymous:     d.modAnonymous,
+                    authenticated: d.modAuthenticated,
+                    numCommentsOn: !!d.modNumComments,
+                    numComments:   d.modNumComments || 3,
+                    userAgeDaysOn: !!d.modUserAgeDays,
+                    userAgeDays:   d.modUserAgeDays || 7,
+                    images:        d.modImages,
+                    links:         d.modLinks,
+                    notifyPolicy:  d.modNotifyPolicy,
+                }
+            });
+
+            // Update enabled extension controls
+            extensions
+                // Collect {index, extension} pairs for each known extension
+                ?.map((cfgEx, idx) => ({idx, ex: meta.extensions?.find(e => e.id === cfgEx.id)}))
+                // Filter out disabled extensions
+                .filter(el => el.ex)
+                // Update the extension group
+                .forEach(el => {
+                    const group = f.get(`extensions.${el.idx}`) as FormGroup<{enabled: AbstractControl<boolean>; config: AbstractControl<string>}>;
+                    group.controls.enabled.setValue(true);
+                    group.controls.config.setValue(el.ex!.config ?? '');
+                    group.controls.config.enable();
+                });
+        }
+
+        // Create form subgroups for the config
+        // Create subgroups per section in the config form group, with the section key as group name
+        const cfgGroup = f.controls.config;
+        Object.keys(dynConfig.bySection).forEach(s => cfgGroup.addControl(s, fb.group({}), {emitEvent: false}));
+        return f;
+    }
+
+    private static createExtensionsFormGroup(fb: NonNullableFormBuilder, extensions: DomainExtension[]): FormGroup {
+        return fb.group(
+            extensions.reduce(
+                (acc, ex, idx) => {
+                    // Create a subgroup per extension, with its index as subgroup name
+                    acc[String(idx)] = fb.group({
+                        // Disabled by default
+                        enabled: false,
+                        // Config defaults to the extension default
+                        config:  [{value: ex.config, disabled: true}, [Validators.maxLength(4096)]],
+                    });
+                    return acc;
+                },
+                {} as any) ?? {});
+    }
 
     /**
      * Number of authentication methods enabled.
@@ -126,90 +250,30 @@ export class DomainEditComponent {
     }
 
     constructor() {
-        let inited = false;
-        effect(() => {
-            // Only complete this once
-            if (inited) {
+        // Create the edit form once all data is available
+        const fb = inject(FormBuilder).nonNullable;
+        const ref = effect(() => {
+            // Make sure all the required data is there
+            const dynConfig = this.cfgSvc.dynamicConfig();
+            const meta = this.isClean ? undefined : this.domainSelectorSvc.domainMeta();
+            if (!dynConfig || !this.rsExtensions.hasValue() || (!this.isClean && !meta)) {
                 return;
             }
 
-            // Init the form
-            this.initForm();
-            if (!this.form) {
-                return;
-            }
+            // Use a cloned domain config as the starting config, if any, otherwise vanilla domain defaults
+            this.config = meta?.config?.clone() ?? dynConfig.toDomainDefaults();
 
-            // If not creating from scratch, but cloning the current domain: prefill form values from it
-            if (!this.isClean) {
-                // First, make sure the domain data is acquired
-                const meta = this.domainMeta();
-                const d = meta?.domain;
-                if (!d || !this.rsExtensions.hasValue()) {
-                    return;
-                }
+            // Create and prefill the initial form
+            this.form = DomainEditComponent.createForm(
+                fb,
+                this.isNew,
+                this.federatedIdps,
+                dynConfig,
+                this.rsExtensions.value() ?? [],
+                meta);
 
-                // Then update the form
-                this.form!.patchValue({
-                    general: {
-                        isHttps:     d.isHttps,
-                        host:        d.host,
-                        name:        d.name,
-                        defaultSort: d.defaultSort,
-                    },
-                    auth: {
-                        anonymous: d.authAnonymous,
-                        local:     d.authLocal,
-                        sso:       d.authSso,
-                        ssoUrl:    d.ssoUrl,
-                        ssoNonInt: d.ssoNonInteractive,
-                        fedIdps:   this.fedIdps?.map(idp => !!meta.federatedIdpIds?.includes(idp.id)),
-                    },
-                    mod: {
-                        anonymous:     d.modAnonymous,
-                        authenticated: d.modAuthenticated,
-                        numCommentsOn: !!d.modNumComments,
-                        numComments:   d.modNumComments || 3,
-                        userAgeDaysOn: !!d.modUserAgeDays,
-                        userAgeDays:   d.modUserAgeDays || 7,
-                        images:        d.modImages,
-                        links:         d.modLinks,
-                        notifyPolicy:  d.modNotifyPolicy,
-                    }
-                });
-
-                // Update enabled extension controls
-                this.rsExtensions.value()
-                    // Collect {index, extension} pairs for each known extension
-                    ?.map((cfgEx, idx) => ({idx, ex: meta.extensions?.find(e => e.id === cfgEx.id)}))
-                    // Filter out disabled extensions
-                    .filter(el => el.ex)
-                    // Update the extension group
-                    .forEach(el => {
-                        const group = this.form!.get(`extensions.${el.idx}`) as FormGroup<{enabled: AbstractControl<boolean>; config: AbstractControl<string>}>;
-                        group.controls.enabled.setValue(true);
-                        group.controls.config.setValue(el.ex!.config ?? '');
-                        group.controls.config.enable();
-                    });
-
-                // Use a cloned domain config as the starting config
-                this.config = meta.config?.clone();
-            }
-
-            // If no config is created yet
-            if (!this.config) {
-                // Make sure the dynamic config is loaded
-                const dc = this.cfgSvc.dynamicConfig();
-                if (!dc) {
-                    return;
-                }
-
-                // Use the vanilla domain defaults as config
-                this.config = dc.toDomainDefaults();
-            }
-
-            // Finally, create form subgroups for the config
-            this.setupFormConfigGroups();
-            inited = true;
+            // Only run this once
+            ref.destroy();
         });
     }
 
@@ -223,7 +287,7 @@ export class DomainEditComponent {
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        const dom = this.domainMeta()?.domain;
+        const dom = this.domainSelectorSvc.domain();
         if (this.form.valid) {
             const vals = this.form.value;
             const domain: Domain = {
@@ -253,7 +317,9 @@ export class DomainEditComponent {
             const configuration = this.config?.items.map(i => ({key: i.key, value: i.value}));
 
             // Collect IDs of enabled IdPs
-            const federatedIdpIds = this.fedIdps?.filter((_, idx) => vals.auth.fedIdps?.[idx]).map(idp => idp.id);
+            const federatedIdpIds = this.cfgSvc.staticConfig.federatedIdps
+                ?.filter((_, idx) => vals.auth.fedIdps?.[idx])
+                .map(idp => idp.id);
 
             // Collect {id, config} of enabled extensions
             const extensions = this.rsExtensions.hasValue() ?
@@ -281,96 +347,6 @@ export class DomainEditComponent {
                     // Navigate to the edited/created domain
                     return this.router.navigate([Paths.manage.domains, newDomain.id]);
                 });
-        }
-    }
-
-    private initForm(): void {
-        // Ignore if the form is already created. Make sure the extension config is available otherwise
-        if (this.form || !this.rsExtensions.hasValue()) {
-            return;
-        }
-        const extensions = this.rsExtensions.value();
-
-        const f = this.fb.nonNullable.group({
-            general: this.fb.nonNullable.group({
-                isHttps:     true,
-                host:        [
-                    {value: '', disabled: !this.isNew}, // Host can't be changed for an existing domain
-                    [Validators.required, Validators.minLength(1), Validators.maxLength(259), XtraValidators.host],
-                ],
-                name:        ['', [Validators.maxLength(255)]],
-                defaultSort: CommentSort.Td,
-            }),
-            auth: this.fb.nonNullable.group({
-                anonymous: false,
-                local:     true,
-                sso:       false,
-                ssoUrl:    [
-                    {value: '', disabled: true},
-                    // Only allow insecure URL if the app itself runs on an HTTP host
-                    [Validators.required, XtraValidators.url(window.location.protocol === 'https:')],
-                ],
-                ssoNonInt: false,
-                fedIdps:   this.fb.array(Array(this.fedIdps?.length).fill(true)), // Enable all by default
-            }),
-            mod: this.fb.nonNullable.group({
-                anonymous:     true,
-                authenticated: false,
-                numCommentsOn: false,
-                numComments:   [{value: 3, disabled: true}, [Validators.required, Validators.min(1), Validators.max(999)]],
-                userAgeDaysOn: false,
-                userAgeDays:   [{value: 7, disabled: true}, [Validators.required, Validators.min(1), Validators.max(999)]],
-                images:        true,
-                links:         true,
-                notifyPolicy:  DomainModNotifyPolicy.Pending,
-            }),
-            extensions: this.getExtensionsFormGroup(extensions),
-            config: this.fb.nonNullable.group({}),
-        });
-
-        // SSO URL is only relevant when SSO auth is enabled
-        f.controls.auth.controls.sso.valueChanges
-            .pipe(untilDestroyed(this))
-            .subscribe(b => Utils.enableControls(b, f.controls.auth.controls.ssoUrl, f.controls.auth.controls.ssoNonInt));
-
-        // Disable numeric controls when the corresponding checkbox is off
-        f.controls.mod.controls.numCommentsOn.valueChanges
-            .pipe(untilDestroyed(this))
-            .subscribe(b => Utils.enableControls(b, f.controls.mod.controls.numComments));
-        f.controls.mod.controls.userAgeDaysOn.valueChanges
-            .pipe(untilDestroyed(this))
-            .subscribe(b => Utils.enableControls(b, f.controls.mod.controls.userAgeDays));
-
-        // Extensions: disable the config control when the extension is disabled
-        extensions?.forEach((_, idx) =>
-            f.get(`extensions.${idx}.enabled`)!.valueChanges
-                .pipe(untilDestroyed(this))
-                .subscribe(b => Utils.enableControls(b, f.get(`extensions.${idx}.config`)!)));
-        this.form = f;
-    }
-
-    private getExtensionsFormGroup(extensions?: DomainExtension[]): FormGroup {
-        return this.fb.nonNullable.group(
-            extensions?.reduce(
-                (acc, ex, idx) => {
-                    // Create a subgroup per extension, with its index as subgroup name
-                    acc[String(idx)] = this.fb.nonNullable.group({
-                        // Disabled by default
-                        enabled: false,
-                        // Config defaults to the extension default
-                        config:  [{value: ex.config, disabled: true}, [Validators.maxLength(4096)]],
-                    });
-                    return acc;
-                },
-                {} as any) ?? {});
-    }
-
-    private setupFormConfigGroups() {
-        if (this.config) {
-            // Create subgroups per section in the config form group, with the section key as group name
-            const cfgGroup = this.ctlGroupConfig;
-            Object.keys(this.config.bySection)
-                .forEach(s => cfgGroup.addControl(s, this.fb.nonNullable.group({}), {emitEvent: false}));
         }
     }
 }

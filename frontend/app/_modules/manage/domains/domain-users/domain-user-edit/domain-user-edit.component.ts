@@ -1,10 +1,9 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { EMPTY, switchMap } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { ApiGeneralService, DomainUser, DomainUserRole, Principal } from '../../../../../../generated-api';
+import { UntilDestroy } from '@ngneat/until-destroy';
+import { ApiGeneralService, DomainUserRole, Principal } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { processingStatus } from '../../../../../_utils/processing-status';
 import { Paths } from '../../../../../_utils/consts';
@@ -40,11 +39,17 @@ export class DomainUserEditComponent {
     /** ID of the domain user to edit. */
     readonly id = input<string>();
 
-    /** The domain user in question. */
-    domainUser?: DomainUser;
+    /** Domain/user metadata. */
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
+
+    /** The resource of the domain user in question. */
+    readonly rsDomainUser = rxResource({
+        params: () => this.id() && this.domainMeta().domain ? {id: this.id()!, domain: this.domainMeta().domain!} : undefined,
+        stream: ({params}) => this.api.domainUserGet(params.id, params.domain.id!),
+    });
 
     /** User's email. */
-    email?: string;
+    readonly email = computed(() => this.rsDomainUser.hasValue() ? this.rsDomainUser.value().user?.email : undefined);
 
     /** Currently authenticated principal. */
     principal?: Principal;
@@ -60,8 +65,30 @@ export class DomainUserEditComponent {
     });
 
     constructor() {
-        // Load the domain user initially, and reload on changes
-        effect(() => this.reload());
+        // Load the domain user initially
+        const ref = effect(() => {
+            if (!this.rsDomainUser.hasValue()) {
+                return;
+            }
+
+            const du = this.rsDomainUser.value().domainUser!;
+            this.form.setValue({
+                role:                du.role,
+                notifyReplies:       du.notifyReplies,
+                notifyModerator:     du.notifyModerator,
+                notifyCommentStatus: du.notifyCommentStatus,
+                customName:          du.customName || '',
+            });
+
+            // Only superuser can change their own role
+            const principal = this.domainMeta().principal;
+            if (du.userId === principal?.id && !principal?.isSuperuser) {
+                this.form.controls.role.disable();
+            }
+
+            // Only run once
+            ref.destroy();
+        });
 
         // Enable moderator controls for moderators/owners only
         this.form.controls.role.valueChanges.subscribe(r =>
@@ -76,12 +103,13 @@ export class DomainUserEditComponent {
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        if (this.form.valid) {
-            const val = {role: this.domainUser?.role, ...this.form.value};
+        if (this.rsDomainUser.hasValue() && this.form.valid) {
+            const du = this.rsDomainUser.value().domainUser!;
+            const val = {role: du.role, ...this.form.value};
             this.api.domainUserUpdate(
-                    this.domainUser!.userId!,
+                    du.userId,
                     {
-                        domainId:            this.domainUser!.domainId!,
+                        domainId:            du.domainId,
                         role:                val.role,
                         notifyReplies:       val.notifyReplies,
                         notifyModerator:     val.notifyModerator,
@@ -93,44 +121,8 @@ export class DomainUserEditComponent {
                     // Add a success toast
                     this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
                     // Go back to the domain user properties
-                    this.router.navigate([Paths.manage.domains, this.domainUser!.domainId!, 'users', this.domainUser!.userId]);
+                    this.router.navigate([Paths.manage.domains, du.domainId, 'users', du.userId]);
                 });
         }
-    }
-
-    /**
-     * Reload the domain user properties.
-     * @private
-     */
-    private reload() {
-        // Subscribe to domain changes
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(
-                untilDestroyed(this),
-                // Nothing can be loaded unless there's a domain
-                filter(meta => !!meta.domain),
-                // Fetch the domain user
-                switchMap(meta => {
-                    this.principal = meta.principal;
-                    const id = this.id();
-                    return id ? this.api.domainUserGet(id, meta.domain!.id!).pipe(this.loading.processing()) : EMPTY;
-                }))
-            .subscribe(r => {
-                this.domainUser = r.domainUser;
-                this.email      = r.user!.email;
-                const du = this.domainUser!;
-                this.form.setValue({
-                    role:                du.role,
-                    notifyReplies:       du.notifyReplies,
-                    notifyModerator:     du.notifyModerator,
-                    notifyCommentStatus: du.notifyCommentStatus,
-                    customName:          du.customName || '',
-                });
-
-                // Only superuser can change their own role
-                if (this.domainUser?.userId === this.principal?.id && !this.principal?.isSuperuser) {
-                    this.form.controls.role.disable();
-                }
-            });
     }
 }

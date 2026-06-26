@@ -50,7 +50,7 @@
             <!--------------------------------------------------------------------------------------------------------->
             <!-- Domain items: if there's a domain -->
             <!--------------------------------------------------------------------------------------------------------->
-            @if (domainMeta()?.domain; as domain) {
+            @if (domainMeta().domain; as domain) {
                 <ul animate.enter="fade-in" class="nav">
                     <!-- Domain properties -->
                     <li class="nav-item">
@@ -88,7 +88,7 @@
                     </li>
 
                     <!-- Owner items -->
-                    @if (domainMeta()?.canManageDomain) {
+                    @if (domainMeta().canManageDomain) {
                         <!-- Domain users -->
                         <li class="nav-item">
                             <a [routerLink]="[Paths.manage.domains, domain.id, 'users']" routerLinkActive="active" class="cc-link">
@@ -168,7 +168,7 @@
                     <a [routerLink]="Paths.manage.account.profile" routerLinkActive="active" class="cc-link" id="sidebarProfile">
                         <!-- User's avatar -->
                         <app-user-avatar [user]="principal()"
-                                         [updated]="domainMeta()?.principalUpdated"
+                                         [updated]="domainMeta().principalUpdated"
                                          size="S" class="cc-avatar"/>
                         <div class="cc-hide-collapsed">
                             <!-- User's name -->

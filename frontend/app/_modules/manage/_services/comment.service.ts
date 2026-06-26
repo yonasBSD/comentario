@@ -1,6 +1,6 @@
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { DomainSelectorService } from './domain-selector.service';
 import { ApiGeneralService } from '../../../../generated-api';
 
@@ -10,28 +10,24 @@ import { ApiGeneralService } from '../../../../generated-api';
 export class CommentService {
 
     private readonly api = inject(ApiGeneralService);
-    private readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    private readonly domainMeta = inject(DomainSelectorService).domainMeta;
+
+    /** Resource for the number of comments pending moderation for the current domain. */
+    private rsCount = rxResource({
+        params: () => this.domainMeta() ? {meta: this.domainMeta()!} : undefined,
+        stream: ({params}) =>
+            params.meta.canModerateDomain ?
+                this.api.commentCount(params.meta.domain!.id!, undefined, undefined, false, true, false, false) :
+                of(0),
+    });
 
     /** Number of comments pending moderation for the current domain. */
-    readonly countPending = signal(0);
-
-    constructor() {
-        effect(() => this.refresh());
-    }
+    readonly countPending = computed<number>(() => this.rsCount.hasValue() ? this.rsCount.value() : 0);
 
     /**
      * Trigger a reload of the comment count.
      */
     refresh() {
-        // Reset the counter to zero unless the user is a domain owner/moderator/superuser
-        const meta = this.domainMeta();
-        if (!meta?.canModerateDomain) {
-            this.countPending.set(0);
-        } else {
-            this.api.commentCount(meta.domain!.id!, undefined, undefined, false, true, false, false)
-                // Do not let error seep through
-                .pipe(catchError(() => of(0)))
-                .subscribe(n => this.countPending.set(n));
-        }
+        this.rsCount.reload();
     }
 }

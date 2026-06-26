@@ -1,11 +1,10 @@
-import { Directive, input, signal, ValueProvider } from '@angular/core';
+import { Directive, input, ResourceRef, signal, ValueProvider } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { Observable, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { HighlightLoader } from 'ngx-highlightjs';
 import { vi } from 'vitest';
 import { DomainMeta, DomainSelectorService } from '../_modules/manage/_services/domain-selector.service';
-import { processingStatus } from '../_utils/processing-status';
 import { ConfigService } from '../_services/config.service';
 import { DynamicConfig } from '../_models/config';
 import { LocalSettingService } from '../_services/local-setting.service';
@@ -94,7 +93,7 @@ export const provideMockConfigService = () => mockProvider(ConfigService, {
     },
     latestRelease:  signal({ name: '', version: '', pageUrl: '' }),
     isUpgradable:   signal(false),
-    extensions:     of([]),
+    rsExtensions:   {hasValue: () => false, destroy: () => undefined} as ResourceRef<any>,
     dynamicConfig$: of(new DynamicConfig()),
     dynamicConfig:  signal(new DynamicConfig()),
     canLoadMore:    () => false,
@@ -110,17 +109,18 @@ export const provideMockAuthService = () => mockProvider(AuthService, {
 export const provideMockCommentService = () => mockProvider(CommentService, {countPending: of(0)});
 
 export const provideMockPrincipalService = () => mockProvider(PrincipalService, {
-    principal$:  of({}),
-    principal:   signal(undefined),
-    updatedTime: signal(0),
+    principal$:      of({}),
+    principal:       signal(undefined),
+    isAuthenticated: signal(false),
+    updatedTime:     signal(0),
 });
 
 export const provideMockToastService = () => mockProvider(ToastService);
 
-export const provideMockDomainSelectorService = (domainEmitter?: Observable<DomainMeta>) => mockProvider(DomainSelectorService, {
-    domainLoading:    processingStatus(),
-    domainMetaSignal: signal(undefined),
-    domainMeta:       () => domainEmitter || of(new DomainMeta()),
+export const provideMockDomainSelectorService = () => mockProvider(DomainSelectorService, {
+    domainLoading: signal(false),
+    domainMeta:    signal(new DomainMeta()),
+    domain:        signal(undefined),
 });
 
 export const provideMockDomainEventService = () => mockProvider(DomainEventService, {events: new Subject()});

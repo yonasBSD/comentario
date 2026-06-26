@@ -5,7 +5,7 @@
 </header>
 
 <!-- Info block -->
-@if (domainMeta()?.userKind; as uk) {
+@if (domainMeta().userKind; as uk) {
     <app-info-block>
         @switch (uk) {
             @case ('superuser') {

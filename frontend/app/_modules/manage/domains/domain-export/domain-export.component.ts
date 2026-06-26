@@ -25,7 +25,7 @@ export class DomainExportComponent {
     private readonly toastSvc = inject(ToastService);
 
     /** The current domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    readonly domain = inject(DomainSelectorService).domain;
 
     readonly Paths = Paths;
     readonly exporting = processingStatus();
@@ -38,7 +38,7 @@ export class DomainExportComponent {
         this.form.markAllAsTouched();
 
         // Trigger an export if the form is valid
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domain();
         if (this.form.valid && domain) {
             this.api.domainExport(domain.id!, this.form.controls.exportAvatars.value)
                 .pipe(this.exporting.processing())

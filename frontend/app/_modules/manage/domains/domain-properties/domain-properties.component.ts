@@ -1,14 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DecimalPipe, KeyValuePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { combineLatestWith, first } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEdit, faTicket } from '@fortawesome/free-solid-svg-icons';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { DomainExtension, FederatedIdentityProvider } from '../../../../../generated-api';
 import { ConfigService } from '../../../../_services/config.service';
 import { Paths } from '../../../../_utils/consts';
-import { DomainMeta, DomainSelectorService } from '../../_services/domain-selector.service';
+import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { DomainBadgeComponent } from '../../badges/domain-badge/domain-badge.component';
 import { DomainInstallComponent } from './domain-install/domain-install.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
@@ -55,32 +54,17 @@ import { CopyTextDirective } from '../../../tools/_directives/copy-text.directiv
         CopyTextDirective,
     ],
 })
-export class DomainPropertiesComponent implements OnInit {
+export class DomainPropertiesComponent {
 
     private readonly cfgSvc            = inject(ConfigService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
 
     /** Domain/user metadata. */
-    domainMeta?: DomainMeta;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
-    /** List of federated identity providers configured in the domain. */
-    fedIdps?: FederatedIdentityProvider[];
-
-    /** List of extensions enabled in the domain. */
-    extensions?: DomainExtension[];
-
-    readonly domainLoading = this.domainSelectorSvc.domainLoading;
-    readonly Paths = Paths;
-
-    // Icons
-    readonly faEdit   = faEdit;
-    readonly faTicket = faTicket;
-
-    /**
-     * Whether any specific moderator approval policy is in place.
-     */
-    get hasApprovalPolicy(): boolean {
-        const d = this.domainMeta?.domain;
+    /** Whether any specific moderator approval policy is in place. */
+    readonly hasApprovalPolicy = computed<boolean>(() => {
+        const d = this.domainMeta().domain;
         return !!d && !!(
             d.modAnonymous ||
             d.modAuthenticated ||
@@ -88,20 +72,27 @@ export class DomainPropertiesComponent implements OnInit {
             d.modUserAgeDays ||
             d.modImages ||
             d.modLinks);
-    }
+    });
 
-    ngOnInit(): void {
-        // Subscribe to domain changes to obtain domain and IdP data
-        this.domainSelectorSvc.domainMeta(true)
-            .pipe(
-                untilDestroyed(this),
-                combineLatestWith(this.cfgSvc.extensions.pipe(first())))
-            .subscribe(([meta, exts]) => {
-                this.domainMeta = meta;
-                // Only add those federated identity providers available globally
-                this.fedIdps = this.cfgSvc.staticConfig.federatedIdps?.filter(idp => meta.federatedIdpIds?.includes(idp.id));
-                // Only add those extensions available globally
-                this.extensions = exts?.filter(ex => meta.extensions?.some(me => me.id === ex.id));
-            });
-    }
+    /** List of federated identity providers configured in the domain. */
+    readonly fedIdps = computed<FederatedIdentityProvider[] | undefined>(() => {
+        // Only keep those federated identity providers available globally
+        const domainIdpIds = this.domainMeta().federatedIdpIds;
+        return this.cfgSvc.staticConfig.federatedIdps?.filter(idp => domainIdpIds?.includes(idp.id));
+    });
+
+    /** Enabled domain extensions. */
+    readonly extensions = computed<DomainExtension[] | undefined>(() => {
+        const rse = this.cfgSvc.rsExtensions;
+        // Only keep those extensions available globally
+        const domainExts = this.domainMeta().extensions;
+        return rse.hasValue() ?  rse.value()?.filter(ex => domainExts?.some(me => me.id === ex.id)) : undefined;
+    });
+
+    readonly domainLoading = this.domainSelectorSvc.domainLoading;
+    readonly Paths = Paths;
+
+    // Icons
+    readonly faEdit   = faEdit;
+    readonly faTicket = faTicket;
 }

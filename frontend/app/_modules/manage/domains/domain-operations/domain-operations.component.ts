@@ -36,7 +36,7 @@ export class DomainOperationsComponent {
     private readonly domainEventSvc    = inject(DomainEventService);
 
     /** The current domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+    readonly domain = this.domainSelectorSvc.domain;
 
     isDangerZoneCollapsed = true;
 
@@ -64,11 +64,11 @@ export class DomainOperationsComponent {
     readonly faTrashAlt       = faTrashAlt;
 
     get freezeAction(): string {
-        return this.domainMeta()?.domain?.isReadonly ? $localize`Unfreeze` : $localize`Freeze`;
+        return this.domain()?.isReadonly ? $localize`Unfreeze` : $localize`Freeze`;
     }
 
     delete() {
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domain();
         if (domain) {
             // Run deletion with the API
             this.api.domainDelete(domain.id!)
@@ -87,7 +87,7 @@ export class DomainOperationsComponent {
     }
 
     purgeDomain() {
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domain();
         if (domain) {
             // Run purging with the API
             this.api.domainPurge(domain.id!, this.purgeForm.value)
@@ -99,7 +99,7 @@ export class DomainOperationsComponent {
     }
 
     clearDomain() {
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domain();
         if (domain) {
             // Run cleaning with the API
             this.api.domainClear(domain.id!)
@@ -114,7 +114,7 @@ export class DomainOperationsComponent {
     }
 
     toggleFrozen() {
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domain();
         if (domain) {
             // Run toggle with the API
             this.api.domainReadonly(domain.id!, {readonly: !domain.isReadonly})

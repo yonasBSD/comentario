@@ -35,7 +35,7 @@ export class DomainRssLinkComponent {
     readonly pageId = input<string>();
 
     /** Domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    readonly domainMeta = inject(DomainSelectorService).domainMeta;
 
     readonly form = inject(FormBuilder).nonNullable.group({
         userFilter: 'all' as UserFilterKind,
@@ -54,7 +54,7 @@ export class DomainRssLinkComponent {
         const meta = this.domainMeta();
 
         // Return an empty string if no selected domain or RSS isn't enabled
-        if (!meta || !meta.config?.get(DomainConfigItemKey.enableRss).val || !meta.domain?.id) {
+        if (!meta.config?.get(DomainConfigItemKey.enableRss).val || !meta.domain?.id) {
             return '';
         }
 

@@ -8,7 +8,7 @@
 
 <!-- Properties -->
 <div [appSpinner]="loading()" spinnerSize="lg">
-    @if (meta && dp) {
+    @if (dp) {
         <div class="row">
             <!-- Buttons: only for moderator+ -->
             @if (meta.canModerateDomain) {
@@ -57,10 +57,11 @@
             <!-- Comment list -->
             <app-comment-list [pageId]="dp.id"/>
         </section>
-    }
 
     <!-- Placeholder when no data -->
-    @if (!meta?.domain || !dp) { <app-no-data/> }
+    } @else {
+        <app-no-data/>
+    }
 </div>
 
 <!-- Delete confirmation template -->

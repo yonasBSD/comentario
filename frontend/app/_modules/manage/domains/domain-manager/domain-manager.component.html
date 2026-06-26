@@ -3,9 +3,9 @@
 
 <!-- Info block -->
 @let meta = domainMeta();
-@if (meta?.userKind) {
+@if (meta.userKind; as uk) {
     <app-info-block>
-        @switch (meta!.userKind) {
+        @switch (uk) {
             @case ('superuser') {
                 <ng-container i18n>As a superuser, you see all domains registered in the system. Other users only see domains they registered on.</ng-container>
             }
@@ -57,7 +57,7 @@
 
 <div *appLoader="(!domains.length && domainsLoading()) || domainLoading()">
     <!-- Domain list -->
-    @let selectedId = meta?.domain?.id;
+    @let selectedId = meta.domain?.id;
     <div class="list-group" id="domain-list">
         @for (d of domains; track d.id) {
             <a animate.enter="fade-in" [routerLink]="d.id" [class.active]="d.id === selectedId"

@@ -49,12 +49,12 @@ export class DomainManagerComponent {
     private readonly configSvc         = inject(ConfigService);
 
     /** Domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
     /** Whether the user is allowed to add a domain. */
     readonly canAdd = computed<boolean>(() => {
         // If the user isn't a superuser and owns no domains yet, check whether new owners are allowed
-        const p = this.domainMeta()?.principal;
+        const p = this.domainMeta().principal;
         return !!p?.isSuperuser ||
             !!p?.countDomainsOwned ||
             !!this.configSvc.dynamicConfig()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;
@@ -124,7 +124,7 @@ export class DomainManagerComponent {
                 this.canLoadMore = this.configSvc.canLoadMore(r.domains);
 
                 // If there's a selected domain, add it to the list
-                const curDomain = this.domainMeta()?.domain;
+                const curDomain = this.domainMeta().domain;
                 if (curDomain) {
                     // If not in the search mode, or the current domain is on the list, insert it as the first item
                     if (!this.filterActive() || this.domains.some(d => d.id === curDomain.id)) {

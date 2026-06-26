@@ -1,5 +1,5 @@
 @let meta = domainMeta();
-@let domain = meta?.domain;
+@let domain = meta.domain;
 
 <!-- Header with the badge -->
 <header class="d-flex flex-wrap align-items-center">
@@ -8,7 +8,7 @@
 </header>
 
 <!-- Info block -->
-@if (meta?.userKind; as uk) {
+@if (meta.userKind; as uk) {
     <app-info-block>
         @switch (uk) {
             @case ('superuser') {

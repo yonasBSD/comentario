@@ -57,7 +57,7 @@ export class DomainUserManagerComponent {
     private readonly configSvc         = inject(ConfigService);
 
     /** Domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
@@ -98,7 +98,7 @@ export class DomainUserManagerComponent {
 
     private reload() {
         // Nothing can be loaded unless a domain is selected
-        const domain = this.domainMeta()?.domain;
+        const domain = this.domainMeta().domain;
         if (!domain) {
             return;
         }

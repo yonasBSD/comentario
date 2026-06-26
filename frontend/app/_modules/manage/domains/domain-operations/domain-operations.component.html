@@ -1,6 +1,5 @@
-@let domain = domainMeta()?.domain;
-@let domainId   = domain?.id;
-@let domainHost = domain?.host;
+@let domainId   = domain()?.id;
+@let domainHost = domain()?.host;
 
 <!-- Header with the badge -->
 <header class="d-flex flex-wrap align-items-center mb-3">
@@ -132,7 +131,7 @@
 
 <!-- Freeze domain confirmation dialog content template -->
 <ng-template #freezeDlg>
-    @if (domain?.isReadonly) {
+    @if (domain()?.isReadonly) {
         <p i18n>Are you sure you want to unfreeze the domain? This will enable adding comments on it.</p>
     } @else {
         <p i18n>Are you sure you want to freeze the domain? This will make the domain read-only, disabling adding comments.</p>

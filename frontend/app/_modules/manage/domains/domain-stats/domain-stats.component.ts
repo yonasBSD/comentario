@@ -16,5 +16,5 @@ export class DomainStatsComponent {
     private readonly domainSelectorSvc = inject(DomainSelectorService);
 
     /** ID of the currently selected domain. */
-    readonly domainId = computed(() => this.domainSelectorSvc.domainMetaSignal()?.domain?.id);
+    readonly domainId = computed(() => this.domainSelectorSvc.domain()?.id);
 }

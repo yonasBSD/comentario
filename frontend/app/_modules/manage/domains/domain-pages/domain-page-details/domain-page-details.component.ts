@@ -28,8 +28,8 @@ export class DomainPageDetailsComponent {
     /** The domain page in question. */
     readonly page = input<DomainPage>();
 
-    /** The current domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    /** The current domain signal. */
+    readonly domain = inject(DomainSelectorService).domain;
 
     readonly Paths = Paths;
 }

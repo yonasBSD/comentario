@@ -49,7 +49,7 @@ export class DomainUserPropertiesComponent {
     readonly id = input<string>();
 
     /** The current domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    readonly domainMeta = inject(DomainSelectorService).domainMeta;
 
     /** The domain user in question, and the corresponding user. */
     readonly userDomainUser = toSignal<UserDomainUser>(
@@ -61,7 +61,7 @@ export class DomainUserPropertiesComponent {
                     EMPTY)));
 
     /** Whether the currently authenticated principal is a superuser. */
-    readonly isSuperuser = computed<boolean>(() => !!this.domainMeta()?.principal?.isSuperuser);
+    readonly isSuperuser = computed<boolean>(() => !!this.domainMeta().principal?.isSuperuser);
 
     readonly Paths = Paths;
     readonly loading = processingStatus();

@@ -1,4 +1,4 @@
 <!-- If a domain is selected -->
-@if (domainHost(); as h) {
+@if (domain()?.host; as h) {
     <span class="badge rounded-end-pill bg-info mw-100 text-truncate">{{ h }}</span>
 }

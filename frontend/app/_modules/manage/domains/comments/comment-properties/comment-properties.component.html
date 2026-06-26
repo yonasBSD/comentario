@@ -5,9 +5,9 @@
 
 <div [appSpinner]="rsComment.isLoading()" spinnerSize="lg">
     @let meta = domainMeta();
-    @let domain = meta?.domain;
+    @let domain = meta.domain;
     @let comm = comment();
-    @if (meta && domain && comm) {
+    @if (domain && comm) {
         <div class="row">
             <!-- Buttons: non-deleted, moderators or own comments only -->
             @if (!comm.isDeleted && (meta.canModerateDomain || comm.userCreated === meta.principal?.id)) {

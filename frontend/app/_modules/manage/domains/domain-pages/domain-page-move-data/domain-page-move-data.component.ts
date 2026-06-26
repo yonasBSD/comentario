@@ -49,11 +49,11 @@ export class DomainPageMoveDataComponent {
     /** ID of the source domain page. */
     readonly id = input<string>();
 
-    /** The current domain/user metadata. */
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
+    /** Current domain signal. */
+    readonly domain = inject(DomainSelectorService).domain;
 
     /** Current domain ID. */
-    readonly domainId = computed(() => this.domainMeta()?.domain?.id);
+    readonly domainId = computed(() => this.domain()?.id);
 
     readonly loading    = processingStatus();
     readonly submitting = processingStatus();
@@ -69,7 +69,7 @@ export class DomainPageMoveDataComponent {
 
     /** Source page URL. */
     readonly sourcePageUrl = computed(() => {
-        const du = this.domainMeta()?.domain?.rootUrl;
+        const du = this.domain()?.rootUrl;
         const pu = this.sourcePage()?.path;
         return du && pu ? Utils.joinUrl(du, pu) : undefined;
     });
@@ -79,7 +79,7 @@ export class DomainPageMoveDataComponent {
 
     /** Target page URL. */
     readonly targetPageUrl = computed(() => {
-        const du = this.domainMeta()?.domain?.rootUrl;
+        const du = this.domain()?.rootUrl;
         const pu = this.targetPage()?.path;
         return du && pu ? Utils.joinUrl(du, pu) : undefined;
     });

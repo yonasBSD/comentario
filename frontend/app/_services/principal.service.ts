@@ -17,6 +17,9 @@ export class PrincipalService {
     /** Current principal as a signal. */
     readonly principal = toSignal(this.principal$);
 
+    /** Whether the user is authenticated. */
+    readonly isAuthenticated = computed<boolean>(() => !!this.principal());
+
     // noinspection CommaExpressionJS
     /** Timestamp of the last time the principal was updated (fetched or reset). */
     readonly updatedTime = computed(() => (this.principal(), Date.now()));

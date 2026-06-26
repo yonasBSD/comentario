@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 
 /**
@@ -8,11 +8,7 @@ import { DomainSelectorService } from '../../_services/domain-selector.service';
     selector: 'app-domain-badge',
     templateUrl: './domain-badge.component.html',
     host: {class: 'overflow-hidden'},
-    imports: [],
 })
 export class DomainBadgeComponent {
-
-    readonly domainMeta = inject(DomainSelectorService).domainMetaSignal;
-    readonly domainHost = computed(() => this.domainMeta()?.domain?.host);
-
+    readonly domain = inject(DomainSelectorService).domain;
 }

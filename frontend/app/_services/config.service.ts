@@ -38,7 +38,7 @@ export class ConfigService {
     private _pluginConfig?: InstancePluginConfig;
     private readonly _dynamicReload$ = new BehaviorSubject<void>(undefined);
 
-    /** Dynamic instance configuration obtained from the server. */
+    /** @deprecated Dynamic instance configuration obtained from the server. */ // TODO remove
     readonly dynamicConfig$ = this._dynamicReload$
         .pipe(
             // Fetch the config from the backend
@@ -60,7 +60,7 @@ export class ConfigService {
 
     /** Latest Comentario versions resource (periodically updated). */
     private readonly rsVersion = rxResource({
-        params: () => this.principalSvc.principal() ? {isSuper: this.principalSvc.principal()?.isSuperuser} : undefined,
+        params: () => this.principalSvc.isAuthenticated() ? {isSuper: this.principalSvc.principal()?.isSuperuser} : undefined,
         stream: ({params}) => params.isSuper ? this.api.configVersionsGet() : of(undefined),
     });
 
@@ -72,6 +72,8 @@ export class ConfigService {
 
     /** Enabled extensions resource. */
     readonly rsExtensions = rxResource({
+        // This endpoint requires the user to be authenticated
+        params: () => this.principalSvc.isAuthenticated() ? {} : undefined,
         stream: () => this.api.configExtensionsGet().pipe(map(r => r.extensions)),
     });
 

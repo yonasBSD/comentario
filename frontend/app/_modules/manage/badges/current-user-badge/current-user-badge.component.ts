@@ -18,6 +18,7 @@ import { PrincipalService } from '../../../../_services/principal.service';
 })
 export class CurrentUserBadgeComponent {
 
+    /** Currently authenticated principal. */
     private readonly principal = inject(PrincipalService).principal;
 
     /** ID of the user to render a badge (or no badge) for. */
@@ -27,10 +28,7 @@ export class CurrentUserBadgeComponent {
     readonly badgeClasses = input<string | string[]>();
 
     /** Whether the user denoted by userId is the currently authenticated one. */
-    readonly isCurrent = computed(() => {
-        const uid = this.userId();
-        return uid && uid === this.principal()?.id;
-    });
+    readonly isCurrent = computed(() => this.userId() && this.userId() === this.principal()?.id);
 
     // Icons
     readonly faUserCheck = faUserCheck;

@@ -55,15 +55,11 @@ export class CommentPropertiesComponent {
     readonly id = input<string>();
 
     /** Domain/user metadata. */
-    readonly domainMeta = this.domainSelectorSvc.domainMetaSignal;
+    readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
     /** Comment resource. */
     readonly rsComment = rxResource({
-        params: () => {
-            const id = this.id();
-            const meta = this.domainMeta();
-            return id && meta?.domain ? {id, meta} : undefined;
-        },
+        params: () => this.id() && this.domainMeta()?.domain ? {id: this.id()!} : undefined,
         stream: ({params}) => this.api.commentGet(params.id),
     });
 
@@ -110,7 +106,7 @@ export class CommentPropertiesComponent {
         const commenter = this.commenter();
         const page = this.page();
         // If the user is Anonymous, there's no domain user, but superuser may see the user properties
-        if (meta?.canManageDomain && commenter && page) {
+        if (meta.canManageDomain && commenter && page) {
             if (commenter.id === AnonymousUser.id) {
                 if (meta.principal?.isSuperuser) {
                     return [Paths.manage.users, commenter.id!];
@@ -224,7 +220,7 @@ export class CommentPropertiesComponent {
      */
     private fallbackToCurrent(user: User | undefined, commentProp: keyof Comment): User | Principal | undefined {
         if (!user) {
-            const p = this.domainMeta()?.principal;
+            const p = this.domainMeta().principal;
             if (p && this.comment()?.[commentProp] === p.id) {
                 return p;
             }

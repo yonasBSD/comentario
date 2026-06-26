@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { AuthService } from '../_services/auth.service';
@@ -24,7 +24,7 @@ export class HomeComponent {
     private readonly principalSvc = inject(PrincipalService);
     private readonly toastSvc     = inject(ToastService);
 
-    readonly isAuthenticated = computed(() => !!this.principalSvc.principal());
+    readonly isAuthenticated = this.principalSvc.isAuthenticated;
 
     readonly Paths = Paths;
     readonly embedUrl = inject(ConfigService).staticConfig.homeContentUrl;

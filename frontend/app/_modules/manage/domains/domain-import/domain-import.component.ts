@@ -39,7 +39,7 @@ export class DomainImportComponent {
     readonly maxFileSize = inject(ConfigService).staticConfig.maxImportFileSize;
 
     /** Target domain ID. */
-    readonly domainId = computed(() =>  this.domainSelectorSvc.domainMetaSignal()?.domain?.id);
+    readonly domainId = computed(() =>  this.domainSelectorSvc.domain()?.id);
 
     /** Import result. */
     readonly result = signal<ImportResult | undefined>(undefined);
