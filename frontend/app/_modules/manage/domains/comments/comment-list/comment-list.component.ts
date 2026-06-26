@@ -22,6 +22,7 @@ import { ConfirmDirective } from '../../../../tools/_directives/confirm.directiv
 import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.component';
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
+import { PrincipalService } from '../../../../../_services/principal.service';
 
 /** Criteria used to filter the list. */
 interface CommentListFilter {
@@ -71,6 +72,9 @@ export class CommentListComponent {
 
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMeta;
+
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
 
     /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
@@ -215,7 +219,7 @@ export class CommentListComponent {
     private reload() {
         // Nothing can be loaded unless there's a user and a domain is selected
         const meta = this.domainMeta();
-        const principal = meta.principal;
+        const principal = this.principal();
         const domain = meta.domain;
         if (!principal || !domain) {
             return;

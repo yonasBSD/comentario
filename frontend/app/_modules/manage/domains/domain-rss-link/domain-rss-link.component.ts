@@ -12,6 +12,7 @@ import { DomainConfigItemKey } from '../../../../_models/config';
 import { Utils } from '../../../../_utils/utils';
 import { environment } from '../../../../../environments/environment';
 import { ExternalLinkDirective } from '../../../tools/_directives/external-link.directive';
+import { PrincipalService } from '../../../../_services/principal.service';
 
 type UserFilterKind = 'all' | 'author' | 'replies';
 
@@ -36,6 +37,9 @@ export class DomainRssLinkComponent {
 
     /** Domain/user metadata. */
     readonly domainMeta = inject(DomainSelectorService).domainMeta;
+
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
 
     readonly form = inject(FormBuilder).nonNullable.group({
         userFilter: 'all' as UserFilterKind,
@@ -68,7 +72,7 @@ export class DomainRssLinkComponent {
         }
 
         // User ID
-        const userId = meta.principal?.id;
+        const userId = this.principal()?.id;
         if (userId) {
             switch (this.userFilter()) {
                 case 'author':

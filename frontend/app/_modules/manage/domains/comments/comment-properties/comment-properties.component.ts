@@ -21,6 +21,7 @@ import { CountryNamePipe } from '../../../_pipes/country-name.pipe';
 import { CopyTextDirective } from '../../../../tools/_directives/copy-text.directive';
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
 import { DialogService } from '../../../_services/dialog.service';
+import { PrincipalService } from '../../../../../_services/principal.service';
 
 @Component({
     selector: 'app-comment-properties',
@@ -56,6 +57,9 @@ export class CommentPropertiesComponent {
 
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMeta;
+
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
 
     /** Comment resource. */
     readonly rsComment = rxResource({
@@ -108,7 +112,7 @@ export class CommentPropertiesComponent {
         // If the user is Anonymous, there's no domain user, but superuser may see the user properties
         if (meta.canManageDomain && commenter && page) {
             if (commenter.id === AnonymousUser.id) {
-                if (meta.principal?.isSuperuser) {
+                if (this.principal()?.isSuperuser) {
                     return [Paths.manage.users, commenter.id!];
                 }
 
@@ -220,7 +224,7 @@ export class CommentPropertiesComponent {
      */
     private fallbackToCurrent(user: User | undefined, commentProp: keyof Comment): User | Principal | undefined {
         if (!user) {
-            const p = this.domainMeta().principal;
+            const p = this.principal();
             if (p && this.comment()?.[commentProp] === p.id) {
                 return p;
             }

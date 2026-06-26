@@ -87,7 +87,7 @@
             </div>
             <div class="col-sm-3 d-flex align-items-center">
                 <button [disable]="!domainId" [appSpinner]="purging()" [appConfirm]="purgeDomainDlg"
-                        [confirmActionEnabled]="purgeForm.controls.markedDeleted.value || purgeForm.controls.userCreatedDeleted.value"
+                        [confirmActionEnabled]="purgeConfirmationForm().valid()"
                         confirmAction="Purge comments" (confirmed)="purgeDomain()" class="btn btn-danger w-100"
                         i18n-confirmAction>
                     <fa-icon [icon]="faEraser" class="me-1"/>
@@ -141,15 +141,15 @@
 <!-- Clear domain confirmation dialog content template -->
 <ng-template #purgeDomainDlg>
     <div i18n>Permanently remove from domain <code>{{ domainHost }}</code>:</div>
-    <form [formGroup]="purgeForm" class="mb-3 ps-2">
+    <form class="mb-3 ps-2">
         <!-- Marked as deleted -->
         <div class="form-check">
-            <input formControlName="markedDeleted" type="checkbox" class="form-check-input" id="purge-marked-deleted">
+            <input [formField]="purgeConfirmationForm.markedDeleted" type="checkbox" class="form-check-input" id="purge-marked-deleted">
             <label class="form-check-label" for="purge-marked-deleted" i18n>Comments marked as deleted</label>
         </div>
         <!-- By deleted users -->
         <div class="form-check">
-            <input formControlName="userCreatedDeleted" type="checkbox" class="form-check-input" id="purge-user-created-deleted">
+            <input [formField]="purgeConfirmationForm.userCreatedDeleted" type="checkbox" class="form-check-input" id="purge-user-created-deleted">
             <label class="form-check-label" for="purge-user-created-deleted" i18n>Comments created by now deleted users</label>
         </div>
     </form>

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
 import { finalize, Observable, of, tap } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { ApiGeneralService, Configuration, Principal } from '../../generated-api';
 import { HTTP_ERROR_HANDLING } from './http-error-handler.interceptor';
 import { PrincipalService } from './principal.service';
@@ -70,11 +70,14 @@ export class AuthService {
     }
 
     /**
-     * An Observable that returns a Principal and never errors, returning a null instead.
+     * An Observable that returns a Principal and never errors, returning an undefined instead.
      */
     private safeFetchPrincipal(): Observable<Principal | undefined> {
         return this.api.curUserGet()
-            // In case of error (shouldn't normally happen) we simply consider user isn't authenticated
-            .pipe(catchError(() => of(undefined)));
+            .pipe(
+                // Map null (not authenticated) to undefined
+                map(p => p ?? undefined),
+                // In case of error (shouldn't normally happen) we simply consider user isn't authenticated
+                catchError(() => of(undefined)));
     }
 }

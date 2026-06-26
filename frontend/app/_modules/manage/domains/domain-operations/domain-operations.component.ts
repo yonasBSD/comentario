@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, validateTree } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCalendarXmark, faCircleQuestion, faClone, faEraser, faFileExport, faFileImport, faSnowflake, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
@@ -24,7 +24,7 @@ import { DomainEventService } from '../../_services/domain-event.service';
         SpinnerDirective,
         ConfirmDirective,
         NgbCollapseModule,
-        ReactiveFormsModule,
+        FormField,
     ],
 })
 export class DomainOperationsComponent {
@@ -47,9 +47,19 @@ export class DomainOperationsComponent {
 
     readonly Paths = Paths;
 
-    readonly purgeForm = inject(FormBuilder).nonNullable.group({
+    /** Purge domain confirmation model. */
+    readonly purgeConfirmationModel = signal({
         markedDeleted:      true,
         userCreatedDeleted: false,
+    });
+
+    /** Purge domain confirmation form. */
+    readonly purgeConfirmationForm = form(this.purgeConfirmationModel, path => {
+        validateTree(
+            path,
+            ({value}) => value().markedDeleted || value().userCreatedDeleted ?
+                null :
+                {kind: 'action-required', message: 'At least one action needs to be enabled'});
     });
 
     // Icons
@@ -75,7 +85,7 @@ export class DomainOperationsComponent {
                 .pipe(this.deleting.processing())
                 .subscribe(() => {
                     // Deselect the domain
-                    this.domainSelectorSvc.domainId.set(undefined);
+                    this.domainSelectorSvc.selectDomainId(undefined);
                     // Emit a domain event
                     this.domainEventSvc.events.next({kind: 'delete', domain});
                     // Add a toast
@@ -90,7 +100,7 @@ export class DomainOperationsComponent {
         const domain = this.domain();
         if (domain) {
             // Run purging with the API
-            this.api.domainPurge(domain.id!, this.purgeForm.value)
+            this.api.domainPurge(domain.id!, this.purgeConfirmationModel())
                 .pipe(this.purging.processing())
                 // Add a toast
                 .subscribe(r =>

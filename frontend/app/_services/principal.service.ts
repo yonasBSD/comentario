@@ -1,6 +1,4 @@
-import { computed, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Observable, ReplaySubject } from 'rxjs';
+import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
 import { Principal } from '../../generated-api';
 
 /**
@@ -11,14 +9,37 @@ import { Principal } from '../../generated-api';
 })
 export class PrincipalService {
 
-    /** Current principal observable. */
-    readonly principal$: Observable<Principal | undefined> = new ReplaySubject(1);
+    private readonly injector = inject(Injector);
 
-    /** Current principal as a signal. */
-    readonly principal = toSignal(this.principal$);
+    /** Internal principal value, null if unknown, undefined when unauthenticated. */
+    private readonly _principal = signal<Principal | undefined | null>(null);
+
+    /**
+     * The last available principal presented as a Promise, which will get resolved as soon as its status becomes
+     * definite. Intended to be used solely in guards.
+     */
+    get principalAsync(): Promise<Principal | undefined> {
+        return new Promise(resolve => {
+            const ref = effect(
+                () => {
+                    const p = this._principal();
+                    // null means the principal is being initialised/fetched
+                    if (p === null) {
+                        return;
+                    }
+                    // Any other value is definitive
+                    resolve(p);
+                    ref.destroy();
+                },
+                {injector: this.injector});
+        });
+    }
+
+    /** Current principal as a signal. Will return undefined until the real status becomes known. */
+    readonly principal = computed<Principal | undefined>(() => this._principal() ?? undefined);
 
     /** Whether the user is authenticated. */
-    readonly isAuthenticated = computed<boolean>(() => !!this.principal());
+    readonly isAuthenticated = computed<boolean>(() => !!this._principal());
 
     // noinspection CommaExpressionJS
     /** Timestamp of the last time the principal was updated (fetched or reset). */
@@ -26,6 +47,6 @@ export class PrincipalService {
 
     /** Set the current principal value, or remove it if `undefined` is passed. */
     setPrincipal(p: Principal | undefined) {
-        (this.principal$ as ReplaySubject<Principal | undefined>).next(p);
+        this._principal.set(p);
     }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { ConfigService } from '../../../_services/config.service';
 import { UpdatesBadgeComponent } from '../badges/updates-badge/updates-badge.component';
 import { UserAvatarComponent } from '../../tools/user-avatar/user-avatar.component';
 import { ConfirmDirective } from '../../tools/_directives/confirm.directive';
+import { PrincipalService } from '../../../_services/principal.service';
 
 @UntilDestroy()
 @Component({
@@ -34,13 +35,15 @@ export class ControlCenterComponent implements OnInit {
 
     private readonly router = inject(Router);
     private readonly authSvc = inject(AuthService);
+    private readonly principalSvc = inject(PrincipalService);
 
     /** Whether the sidebar is open by the user (only applies to small screens). */
     expanded = false;
 
     /** Domain/user metadata. */
     readonly domainMeta = inject(DomainSelectorService).domainMeta;
-    readonly principal = computed(() => this.domainMeta().principal);
+    readonly principal = this.principalSvc.principal;
+    readonly principalUpdated = this.principalSvc.updatedTime;
 
     readonly Paths = Paths;
 

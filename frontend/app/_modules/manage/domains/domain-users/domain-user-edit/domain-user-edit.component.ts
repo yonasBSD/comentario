@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UntilDestroy } from '@ngneat/until-destroy';
-import { ApiGeneralService, DomainUserRole, Principal } from '../../../../../../generated-api';
+import { ApiGeneralService, DomainUserRole } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { processingStatus } from '../../../../../_utils/processing-status';
 import { Paths } from '../../../../../_utils/consts';
@@ -14,6 +14,7 @@ import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.compone
 import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-badge/domain-user-role-badge.component';
 import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
 import { Utils } from '../../../../../_utils/utils';
+import { PrincipalService } from '../../../../../_services/principal.service';
 
 @UntilDestroy()
 @Component({
@@ -42,6 +43,9 @@ export class DomainUserEditComponent {
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
+
     /** The resource of the domain user in question. */
     readonly rsDomainUser = rxResource({
         params: () => this.id() && this.domainMeta().domain ? {id: this.id()!, domain: this.domainMeta().domain!} : undefined,
@@ -50,9 +54,6 @@ export class DomainUserEditComponent {
 
     /** User's email. */
     readonly email = computed(() => this.rsDomainUser.hasValue() ? this.rsDomainUser.value().user?.email : undefined);
-
-    /** Currently authenticated principal. */
-    principal?: Principal;
 
     readonly loading = processingStatus();
     readonly saving  = processingStatus();
@@ -81,7 +82,7 @@ export class DomainUserEditComponent {
             });
 
             // Only superuser can change their own role
-            const principal = this.domainMeta().principal;
+            const principal = this.principal();
             if (du.userId === principal?.id && !principal?.isSuperuser) {
                 this.form.controls.role.disable();
             }

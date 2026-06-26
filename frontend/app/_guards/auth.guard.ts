@@ -1,7 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Router, UrlTree } from '@angular/router';
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
 import { AuthService } from '../_services/auth.service';
 import { Paths } from '../_utils/consts';
 import { Utils } from '../_utils/utils';
@@ -16,10 +14,10 @@ import { PrincipalService } from '../_services/principal.service';
 })
 export class AuthGuard {
 
-    private readonly router    = inject(Router);
-    private readonly authSvc   = inject(AuthService);
-    private readonly toastSvc  = inject(ToastService);
-    private readonly principal = inject(PrincipalService).principal$;
+    private readonly router = inject(Router);
+    private readonly authSvc = inject(AuthService);
+    private readonly toastSvc = inject(ToastService);
+    private readonly principalSvc = inject(PrincipalService);
 
     static readonly hasTokenInNavigation:    CanActivateFn = () => inject(AuthGuard).hasTokenInNavigation();
     static readonly isAuthenticatedMatch:    CanMatchFn    = (_route, segments) => inject(AuthGuard).isAuthenticated(segments.map(u => u.path).join('/'));
@@ -42,30 +40,21 @@ export class AuthGuard {
     /**
      * Check whether the user is authenticated and return either true or the login route, wrapped in an observable.
      */
-    isAuthenticated(url: string): Observable<boolean | UrlTree> {
-        // Only allow if the user is authenticated
-        return this.principal
-            .pipe(
-                take(1),
-                map(p => {
-                    // User authenticated
-                    if (p) {
-                        return true;
-                    }
+    async isAuthenticated(url: string): Promise<boolean | UrlTree> {
+        // User authenticated
+        if (await this.principalSvc.principalAsync) {
+            return true;
+        }
 
-                    // Not authenticated: store the original URL and redirect to login
-                    this.authSvc.afterLoginRedirectUrl = url;
-                    return this.router.parseUrl(Paths.auth.login);
-                }));
+        // Not authenticated: store the original URL and redirect to login
+        this.authSvc.afterLoginRedirectUrl = url;
+        return this.router.parseUrl(Paths.auth.login);
     }
 
     /**
      * Check whether the user is not authenticated and return either true or the dashboard route.
      */
-    isUnauthenticated(): Observable<boolean | UrlTree> {
-        return this.principal
-            .pipe(
-                take(1),
-                map(p => p ? this.router.parseUrl(Paths.manage.dashboard) : true));
+    async isUnauthenticated(): Promise<boolean | UrlTree> {
+        return !await this.principalSvc.principalAsync || this.router.parseUrl(Paths.manage.dashboard);
     }
 }

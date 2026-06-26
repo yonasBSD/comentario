@@ -2,6 +2,7 @@ import { ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree } from '@angular
 import { inject, Injectable } from '@angular/core';
 import { DomainSelectorService } from '../_services/domain-selector.service';
 import { Paths } from '../../../_utils/consts';
+import { PrincipalService } from '../../../_services/principal.service';
 
 /**
  * Guard class for verifying access to managed objects.
@@ -10,6 +11,7 @@ import { Paths } from '../../../_utils/consts';
 export class ManageGuard {
 
     private readonly router = inject(Router);
+    private readonly principalSvc = inject(PrincipalService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
 
     static readonly selectDomain:       CanActivateFn = (route) => inject(ManageGuard).selectDomain(route);
@@ -23,9 +25,9 @@ export class ManageGuard {
     /**
      * Try to select the domain given in the ID route parameter and return either true, or the domain manager route.
      */
-    selectDomain(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
-        this.domainSelectorSvc.domainId.set(route.paramMap.get('domainId') || undefined);
-        return this.isDomainSelected();
+    async selectDomain(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
+        this.domainSelectorSvc.selectDomainId(route.paramMap.get('domainId') || undefined);
+        return await this.isDomainSelected();
     }
 
     /**
@@ -33,7 +35,7 @@ export class ManageGuard {
      */
     async isDomainSelected(): Promise<boolean | UrlTree> {
         const meta = await this.domainSelectorSvc.metaAsync;
-        return meta.domain ? true : this.router.parseUrl(Paths.manage.domains);
+        return !!meta.domain || this.router.parseUrl(Paths.manage.domains);
     }
 
     /**
@@ -68,15 +70,15 @@ export class ManageGuard {
      * Check if the current user is a superuser, and return either true, or the dashboard route.
      */
     async isSuper(): Promise<boolean | UrlTree> {
-        const meta = await this.domainSelectorSvc.metaAsync;
-        return meta.principal?.isSuperuser || this.router.parseUrl(Paths.manage.dashboard);
+        const p = await this.principalSvc.principalAsync;
+        return p?.isSuperuser || this.router.parseUrl(Paths.manage.dashboard);
     }
 
     /**
      * Check if the current user is a locally authenticated one, and return either true, or the profile route.
      */
     async isLocal(): Promise<boolean | UrlTree> {
-        const meta = await this.domainSelectorSvc.metaAsync;
-        return meta.principal?.isLocal || this.router.parseUrl(Paths.manage.account.profile);
+        const p = await this.principalSvc.principalAsync;
+        return p?.isLocal || this.router.parseUrl(Paths.manage.account.profile);
     }
 }

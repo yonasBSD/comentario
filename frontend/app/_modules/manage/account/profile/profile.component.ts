@@ -1,8 +1,8 @@
-import { Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { concat, EMPTY, Observable } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCopy, faPencil, faSkullCrossbones, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -25,7 +25,6 @@ import { ConfirmDirective } from '../../../tools/_directives/confirm.directive';
 import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
 import { PrincipalService } from '../../../../_services/principal.service';
 
-@UntilDestroy()
 @Component({
     selector: 'app-profile',
     imports: [
@@ -41,6 +40,7 @@ import { PrincipalService } from '../../../../_services/principal.service';
         SpinnerDirective,
         UserAvatarComponent,
         ValidatableDirective,
+        FormField,
     ],
     templateUrl: './profile.component.html',
 })
@@ -62,7 +62,7 @@ export class ProfileComponent {
     /** Whether the "Danger zone" is collapsed. */
     isDangerZoneCollapsed = true;
 
-    /** Currently logged-in principal. */
+    /** Currently authenticated principal. */
     readonly principal = this.principalSvc.principal;
 
     /** Timestamp of the last principal update. */
@@ -110,10 +110,15 @@ export class ProfileComponent {
         langId:      [this.cfgSvc.staticConfig.defaultLangId, [Validators.required]],
     });
 
-    readonly deleteConfirmationForm = this.fb.nonNullable.group({
-        deleteComments: false,
-        purgeComments:  [{value: false, disabled: true}],
-        agreed:         false,
+    // Delete profile confirmation dialog
+
+    /** Delete profile data model. */
+    readonly deleteProfileModel = signal({agreed: false, deleteComments: false, purgeComments: false});
+
+    /** Delete profile confirmation form. */
+    readonly deleteConfirmationForm = form(this.deleteProfileModel, path => {
+        required(path.agreed);
+        disabled(path.purgeComments, {when: ({valueOf}) => !valueOf(path.deleteComments)});
     });
 
     readonly Paths = Paths;
@@ -126,11 +131,6 @@ export class ProfileComponent {
     readonly faTrashAlt        = faTrashAlt;
 
     constructor() {
-        // Disable Purge comments if Delete comments is off
-        this.deleteConfirmationForm.controls.deleteComments.valueChanges
-            .pipe(untilDestroyed(this))
-            .subscribe(b => Utils.enableControls(b, this.deleteConfirmationForm.controls.purgeComments));
-
         // Monitor principal changes
         effect(() => {
             const p = this.principal();
@@ -147,7 +147,6 @@ export class ProfileComponent {
                 // Local user: the old password is required and enabled if there's a new one
                 if (p.isLocal) {
                     this.userForm.controls.newPassword.valueChanges
-                        .pipe(untilDestroyed(this))
                         .subscribe(s => {
                             Utils.enableControls(!!s, this.userForm.controls.curPassword);
                             this.userForm.controls.curPassword.updateValueAndValidity();
@@ -164,7 +163,7 @@ export class ProfileComponent {
 
     deleteAccount() {
         // Run deletion with the API
-        const vals = this.deleteConfirmationForm.value;
+        const vals = this.deleteProfileModel();
         this.api.authDeleteProfile(vals)
             .pipe(this.deleting.processing())
             .subscribe(r => {

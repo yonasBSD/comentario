@@ -132,7 +132,7 @@
                     }
 
                     <!-- Action buttons: non-deleted, moderators or own comments only -->
-                    @if (!c.isDeleted && (mod || c.userCreated === meta?.principal?.id)) {
+                    @if (!c.isDeleted && (mod || c.userCreated === principal()?.id)) {
                         <div class="mt-3 col-12 col-sm-auto btn-group btn-group-sm" role="group">
                             <!-- Approve -->
                             @if (mod) {

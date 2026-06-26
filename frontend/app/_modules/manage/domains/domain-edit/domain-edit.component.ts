@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, effect, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -44,6 +44,7 @@ interface ExtensionValue {
 })
 export class DomainEditComponent {
 
+    private readonly changeDetectorRef = inject(ChangeDetectorRef);
     private readonly route             = inject(ActivatedRoute);
     private readonly router            = inject(Router);
     private readonly api               = inject(ApiGeneralService);
@@ -271,6 +272,10 @@ export class DomainEditComponent {
                 dynConfig,
                 this.rsExtensions.value() ?? [],
                 meta);
+
+            // We need to call this, otherwise the newly created form doesn't get detected.
+            // TODO get rid of this
+            this.changeDetectorRef.markForCheck();
 
             // Only run this once
             ref.destroy();

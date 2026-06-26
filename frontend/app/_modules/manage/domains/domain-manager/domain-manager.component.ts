@@ -19,6 +19,7 @@ import { SortPropertyComponent } from '../../sort-selector/sort-property/sort-pr
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
+import { PrincipalService } from '../../../../_services/principal.service';
 
 /** Criteria used to filter the list. */
 interface DomainManagerFilter {
@@ -51,10 +52,13 @@ export class DomainManagerComponent {
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
+
     /** Whether the user is allowed to add a domain. */
     readonly canAdd = computed<boolean>(() => {
         // If the user isn't a superuser and owns no domains yet, check whether new owners are allowed
-        const p = this.domainMeta().principal;
+        const p = this.principal();
         return !!p?.isSuperuser ||
             !!p?.countDomainsOwned ||
             !!this.configSvc.dynamicConfig()?.get(InstanceConfigItemKey.operationNewOwnerEnabled)?.val;

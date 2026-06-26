@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { HttpContext } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiGeneralService, Domain, DomainExtension, DomainGet200Response, DomainUser, DomainUserRole, Principal } from '../../../../generated-api';
@@ -7,6 +8,7 @@ import { LocalSettingService } from '../../../_services/local-setting.service';
 import { DynamicConfig } from '../../../_models/config';
 import { Utils } from '../../../_utils/utils';
 import { PrincipalService } from '../../../_services/principal.service';
+import { HTTP_ERROR_HANDLING } from '../../../_services/http-error-handler.interceptor';
 
 interface DomainSelectorSettings {
     domainId?: string;
@@ -40,13 +42,11 @@ export class DomainMeta {
         readonly extensions?: DomainExtension[],
         /** Domain attributes (superuser only). */
         readonly attributes?: Record<string, string>,
-        /** Authenticated principal, if any. */
-        readonly principal?: Principal,
-        /** Timestamp of the last time the principal was updated (fetched or reset). */
-        readonly principalUpdated?: number,
+        /** Whether the current user is a superuser. */
+        isSuperuser?: boolean,
     ) {
         // Calculate additional properties
-        this.userKind = principal?.isSuperuser ? 'superuser' : domainUser?.role;
+        this.userKind = isSuperuser ? 'superuser' : domainUser?.role;
         this.canManageDomain = !!(domain && (this.userKind === 'superuser' || this.userKind === DomainUserRole.Owner));
         this.canModerateDomain = this.canManageDomain || this.userKind === DomainUserRole.Moderator;
     }
@@ -60,15 +60,15 @@ export class DomainSelectorService {
     private readonly localSettingSvc = inject(LocalSettingService);
     private readonly injector = inject(Injector);
 
+    /** ID of the currently selected domain. */
+    private readonly domainId = signal<string | undefined>(
+        this.localSettingSvc.restoreValue<DomainSelectorSettings>('domainSelector')?.domainId);
+
     /** Current domain/user metadata resource. */
     private readonly rsDomainMeta = rxResource({
         params: () => this.principalSvc.isAuthenticated() ? ({principal: this.principalSvc.principal()!, id: this.domainId()}) : undefined,
         stream: ({params}) => this.fetchDomain(params.principal, params.id),
     });
-
-    /** ID of the currently selected domain. */
-    readonly domainId = signal<string | undefined>(
-        this.localSettingSvc.restoreValue<DomainSelectorSettings>('domainSelector')?.domainId);
 
     /** The current domain/user metadata as a signal. */
     readonly domainMeta = computed<DomainMeta>(() => this.rsDomainMeta.hasValue() ? this.rsDomainMeta.value() : new DomainMeta());
@@ -80,25 +80,27 @@ export class DomainSelectorService {
     readonly domainLoading = this.rsDomainMeta.isLoading;
 
     constructor() {
-        // Store the last used domainId
-        effect(() =>
-            this.domain() &&
-            this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: this.domain()?.id}));
+        // Store (or remove) the last used domainId
+        effect(() => this.localSettingSvc.storeValue<DomainSelectorSettings>('domainSelector', {domainId: this.domain()?.id}));
     }
 
+    /**
+     * The last available domainMeta presented as a Promise, which will get resolved as soon as the status becomes
+     * definite. Intended to be used solely in guards.
+     */
     get metaAsync(): Promise<DomainMeta> {
-        return new Promise((resolve, reject) => {
+        return new Promise(resolve => {
             const ref = effect(
                 () => {
                     switch (this.rsDomainMeta.status()) {
-                        // Reject if errored
+                        // If errored, return an empty DomainMeta instead of rejecting: it allows to avoid handling
+                        // async exceptions
                         case 'error':
-                            reject(this.rsDomainMeta.error());
+                            resolve(new DomainMeta());
                             break;
 
                         // Resolve if the value is available
                         case 'resolved':
-                        case 'local':
                             resolve(this.rsDomainMeta.value()!);
                             break;
 
@@ -120,11 +122,24 @@ export class DomainSelectorService {
     }
 
     /**
+     * Set the currently selected domain by its ID. Calling this with a truthy value results in fetching the requested
+     * domain data from the backend.
+     * @param id ID of the domain to select, or undefined to deselect domain altogether.
+     */
+    selectDomainId(id: string | undefined) {
+        this.domainId.set(id);
+    }
+
+    /**
      * Fetch domain data from the server, if possible, and return an observable for its DomainMeta instance, or an empty
      * one.
      */
     private fetchDomain(principal: Principal, id?: string): Observable<DomainMeta> {
-        const o: Observable<DomainGet200Response | undefined> = id ? this.api.domainGet(id) : of(undefined);
+        const o: Observable<DomainGet200Response | undefined> = id ?
+            // Inhibit error handling while fetching domain to avoid error toasts while navigating (not perfect, but
+            // will do for now)
+            this.api.domainGet(id, undefined, undefined, {context: new HttpContext().set(HTTP_ERROR_HANDLING, false)}) :
+            of(undefined);
         return o.pipe(
             map(r => new DomainMeta(
                 r?.domain,
@@ -133,7 +148,6 @@ export class DomainSelectorService {
                 r?.federatedIdpIds,
                 r?.extensions,
                 Utils.sortByKey(r?.attributes) as Record<string, string> | undefined,
-                principal,
-                this.principalSvc.updatedTime())));
+                principal.isSuperuser)));
     }
 }

@@ -10,7 +10,7 @@
     @if (domain && comm) {
         <div class="row">
             <!-- Buttons: non-deleted, moderators or own comments only -->
-            @if (!comm.isDeleted && (meta.canModerateDomain || comm.userCreated === meta.principal?.id)) {
+            @if (!comm.isDeleted && (meta.canModerateDomain || comm.userCreated === principal()?.id)) {
                 <div class="col-md-4 order-md-last pb-3">
                     <!-- Approve -->
                     @if (meta.canModerateDomain) {

@@ -16,6 +16,7 @@ import { DatetimePipe } from '../../../_pipes/datetime.pipe';
 import { UserDetailsComponent } from '../../../users/user-details/user-details.component';
 import { CommentListComponent } from '../../comments/comment-list/comment-list.component';
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
+import { PrincipalService } from '../../../../../_services/principal.service';
 
 /**
  * Object combining a domain user and a corresponding user; is implemented by the domainUserGet()'s response.
@@ -51,6 +52,9 @@ export class DomainUserPropertiesComponent {
     /** The current domain/user metadata. */
     readonly domainMeta = inject(DomainSelectorService).domainMeta;
 
+    /** Currently authenticated principal. */
+    readonly principal = inject(PrincipalService).principal;
+
     /** The domain user in question, and the corresponding user. */
     readonly userDomainUser = toSignal<UserDomainUser>(
         toObservable(this.domainMeta)
@@ -61,7 +65,7 @@ export class DomainUserPropertiesComponent {
                     EMPTY)));
 
     /** Whether the currently authenticated principal is a superuser. */
-    readonly isSuperuser = computed<boolean>(() => !!this.domainMeta().principal?.isSuperuser);
+    readonly isSuperuser = computed<boolean>(() => !!this.principal()?.isSuperuser);
 
     readonly Paths = Paths;
     readonly loading = processingStatus();
