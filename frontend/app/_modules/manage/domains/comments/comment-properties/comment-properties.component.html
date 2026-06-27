@@ -128,7 +128,7 @@
                     @if (userModerated(); as u) {
                         <div>
                             <dt i18n>Moderated by</dt>
-                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="userModeratedRoute()"/></dd>
                         </div>
                     }
                     <!-- Deleted -->
@@ -142,7 +142,7 @@
                     @if (userDeleted(); as u) {
                         <div>
                             <dt i18n>Deleted by</dt>
-                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="userDeletedRoute()"/></dd>
                         </div>
                     }
                     <!-- Edited -->
@@ -156,7 +156,7 @@
                     @if (userEdited(); as u) {
                         <div>
                             <dt i18n>Edited by</dt>
-                            <dd><app-user-link [user]="u" [linkRoute]="routeForUser(u)"/></dd>
+                            <dd><app-user-link [user]="u" [linkRoute]="userEditedRoute()"/></dd>
                         </div>
                     }
                 </dl>

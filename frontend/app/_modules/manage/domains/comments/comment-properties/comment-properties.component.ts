@@ -124,6 +124,15 @@ export class CommentPropertiesComponent {
         return undefined;
     });
 
+    /** Route for the property of the user who moderated the comment. */
+    readonly userModeratedRoute = computed(() => this.routeForUser(this.userModerated()));
+
+    /** Route for the property of the user who deleted the comment. */
+    readonly userDeletedRoute = computed(() => this.routeForUser(this.userDeleted()));
+
+    /** Route for the property of the user who edited the comment. */
+    readonly userEditedRoute = computed(() => this.routeForUser(this.userEdited()));
+
     readonly Paths = Paths;
     readonly AnonymousUser = AnonymousUser;
 
@@ -137,7 +146,14 @@ export class CommentPropertiesComponent {
 
     constructor() {
         // If there's a comment and an action, apply it
-        effect(() => this.comment() && this.action && this.runAction());
+        const ref = effect(() => {
+            if (this.comment() && this.action) {
+                this.runAction();
+            }
+
+            // Only run this once
+            ref.destroy();
+        });
     }
 
     delete() {
@@ -181,8 +197,14 @@ export class CommentPropertiesComponent {
             });
     }
 
-    routeForUser(user?: User | Principal): string[] | undefined {
-        return user ? [Paths.manage.users, user.id!] : undefined;
+    /**
+     * Return a route for navigating to the given user's details, if possible.
+     * @param user User or principal to get route for.
+     * @private
+     */
+    private routeForUser(user?: User | Principal): string[] | undefined {
+        // Only root can see user's properties
+        return this.principal()?.isSuperuser && user ? [Paths.manage.users, user.id!] : undefined;
     }
 
     /**
@@ -209,10 +231,6 @@ export class CommentPropertiesComponent {
                 }
                 break;
         }
-
-
-        // Remove the action to prevent re-doing it
-        this.action = undefined;
     }
 
     /**
