@@ -1,9 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { first } from 'rxjs';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { ConfigService } from '../../../../_services/config.service';
 import { processingStatus } from '../../../../_utils/processing-status';
@@ -27,7 +26,7 @@ import { ConfigSectionEditComponent } from '../config-section-edit/config-sectio
         RouterLink,
     ],
 })
-export class ConfigEditComponent implements OnInit {
+export class ConfigEditComponent {
 
     private readonly router    = inject(Router);
     private readonly fb        = inject(FormBuilder);
@@ -41,33 +40,29 @@ export class ConfigEditComponent implements OnInit {
     /** Edit form. */
     form = this.fb.group({});
 
-    readonly loading = processingStatus();
-    readonly saving  = processingStatus();
+    readonly saving = processingStatus();
 
-    ngOnInit(): void {
-        // Fetch the config
-        this.configSvc.dynamicConfig$
-            .pipe(
-                untilDestroyed(this),
-                first(),
-                this.loading.processing())
-            .subscribe(c => {
-                // Make a clone of the original config
-                this.config = c.clone();
+    constructor() {
+        const ref = effect(() => {
+            // Make a clone of the original config
+            this.config = this.configSvc.dynamicConfig().clone();
 
-                // Create a form group per config section
-                Object.keys(this.config!.bySection).forEach(s => this.form.addControl(s, this.fb.group({}), {emitEvent: false}));
-            });
+            // Create a form group per config section
+            Object.keys(this.config.bySection).forEach(s => this.form.addControl(s, this.fb.group({}), {emitEvent: false}));
+
+            // Only run this once
+            ref.destroy();
+        });
     }
 
     submit() {
         // Make sure the form is valid
-        if (!this.form.valid) {
+        if (!this.config || !this.form.valid) {
             return;
         }
 
         // Submit the config to the backend
-        this.api.configDynamicUpdate(this.config!.items)
+        this.api.configDynamicUpdate(this.config.items)
             .pipe(this.saving.processing())
             .subscribe(() => {
                 // Reload the config

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { DOCUMENT, Location } from '@angular/common';
 import { Route, Router } from '@angular/router';
 import { BehaviorSubject, EMPTY, first, forkJoin, materialize, Observable, switchMap, takeWhile, tap, throwError, timeout, timer } from 'rxjs';
@@ -7,7 +7,7 @@ import { PluginPlugComponent } from '../plugin-plug/plugin-plug.component';
 import { ConfigService } from '../../../_services/config.service';
 import { LANGUAGE } from '../../../../environments/languages';
 import { Language, PluginRouteData } from '../../../_models/models';
-import { InstanceConfig, InstancePluginConfig, PluginConfig, PluginUIPlugConfig } from '../../../../generated-api';
+import { PluginConfig, PluginUIPlugConfig } from '../../../../generated-api';
 import { UIPlug } from '../_models/plugs';
 import { PluginMessageService } from './plugin-message.service';
 import { Utils } from '../../../_utils/utils';
@@ -51,18 +51,16 @@ export class PluginService {
     /**
      * Initialise the service.
      */
-    init(): Observable<unknown> {
+    async init(): Promise<void> {
         // Because this is invoked as a part of the app init process, we need to wait for the config to arrive
-        return this.configSvc.config$
-            .pipe(
-                tap(cfg => {
-                    // Reload the routing config when ready
-                    this.updateRoutes(cfg.pluginConfig);
-                    // Create plugin status entries
-                    this.createStatusEntries(cfg);
-                }),
-                // Complete as soon as we have the config
-                first());
+        await this.configSvc.init();
+
+        // Reload the routing config when ready
+        this.updateRoutes();
+
+        // Create plugin status entries
+        this.createStatusEntries();
+        return Promise.resolve();
     }
 
     /**
@@ -132,14 +130,14 @@ export class PluginService {
     /**
      * Create plugin status entries based on the provided config.
      */
-    private createStatusEntries(cfg: InstanceConfig) {
+    private createStatusEntries() {
         // Iterate the known plugins
-        cfg.pluginConfig.plugins?.forEach(plugin => {
+        this.configSvc.pluginConfig.plugins?.forEach(plugin => {
             // Create a caching subject for plugin's availability
             const status = new BehaviorSubject<boolean>(false);
 
             // Wait for all required resources to complete loading (or error)
-            forkJoin(this.pluginResources(cfg.staticConfig.baseUrl, plugin))
+            forkJoin(this.pluginResources(this.configSvc.staticConfig.baseUrl, plugin))
                 .pipe(
                     // Catch completion and errors
                     materialize(),
@@ -226,9 +224,9 @@ export class PluginService {
     /**
      * Update the currently configured routing data by adding plugin routes to the list.
      */
-    private updateRoutes(pluginCfg: InstancePluginConfig) {
+    private updateRoutes() {
         // Prepare plugin routes
-        const routes = pluginCfg.plugins
+        const routes = this.configSvc.pluginConfig.plugins
             ?.flatMap(plugin => {
                 const paths: any = {};
                 return plugin.uiPlugs

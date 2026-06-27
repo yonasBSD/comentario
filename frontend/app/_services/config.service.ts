@@ -1,9 +1,9 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, first, Observable, of, ReplaySubject, switchMap, tap } from 'rxjs';
-import { map, shareReplay } from 'rxjs/operators';
+import { computed, effect, inject, Injectable, Injector } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { NgbConfig, NgbToastConfig } from '@ng-bootstrap/ng-bootstrap';
-import { ApiGeneralService, InstanceConfig, InstancePluginConfig, InstanceStaticConfig, ReleaseMetadata } from '../../generated-api';
+import { ApiGeneralService, InstancePluginConfig, InstanceStaticConfig, ReleaseMetadata } from '../../generated-api';
 import { DynamicConfig } from '../_models/config';
 import { PrincipalService } from './principal.service';
 
@@ -19,6 +19,7 @@ declare global {
 })
 export class ConfigService {
 
+    private readonly injector = inject(Injector);
     private readonly api = inject(ApiGeneralService);
     private readonly principalSvc = inject(PrincipalService);
 
@@ -28,35 +29,17 @@ export class ConfigService {
     /** Whether the system is running under an end-2-end test. */
     readonly isUnderTest = !!window.Cypress;
 
-    /**
-     * Observable for instance configuration obtained from the server. Supposed to only be used during app
-     * initialisation, because once it's complete one can start using the cached configs (staticConfig etc.)
-     */
-    readonly config$ = new ReplaySubject<InstanceConfig>(1);
-
     private _staticConfig?: InstanceStaticConfig;
     private _pluginConfig?: InstancePluginConfig;
-    private readonly _dynamicReload$ = new BehaviorSubject<void>(undefined);
 
-    /** @deprecated Dynamic instance configuration obtained from the server. */ // TODO remove
-    readonly dynamicConfig$ = this._dynamicReload$
-        .pipe(
-            // Fetch the config from the backend
-            switchMap(() => this.api.configGet()),
-            // Notify the observable
-            tap(this.config$),
-            // Store its static/plugin parts permanently
-            tap(cfg => {
-                this._staticConfig = cfg.staticConfig;
-                this._pluginConfig = cfg.pluginConfig ?? {};
-            }),
-            // Convert the dynamic part into a map
-            map(cfg => new DynamicConfig(cfg.dynamicConfig)),
-            // Cache the last result
-            shareReplay(1));
+    /** Instance config resource.*/
+    private readonly rsConfig = rxResource({stream: () => this.api.configGet()});
 
-    /** Dynamic instance configuration as a signal. */
-    readonly dynamicConfig = toSignal(this.dynamicConfig$);
+    /**
+     * Dynamic instance configuration as a signal. Since fetching happens during the app's initialisation, the value is
+     * always available (after that), but it will error if config fetching failed.
+     */
+    readonly dynamicConfig = computed<DynamicConfig>(() => new DynamicConfig(this.rsConfig.value()?.dynamicConfig));
 
     /** Latest Comentario versions resource (periodically updated). */
     private readonly rsVersion = rxResource({
@@ -108,8 +91,36 @@ export class ConfigService {
     /**
      * Initialise the app configuration.
      */
-    init(): Observable<unknown> {
-        return this.dynamicConfig$.pipe(first());
+    async init(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const ref = effect(
+                () => {
+                    switch (this.rsConfig.status()) {
+                        // Reject on config load error
+                        case 'error':
+                            reject(this.rsConfig.error());
+                            break;
+
+                        // Config is available
+                        case 'resolved': {
+                            // Cache static/plugin configs
+                            const cfg = this.rsConfig.value()!;
+                            this._staticConfig = cfg.staticConfig;
+                            this._pluginConfig = cfg.pluginConfig ?? {};
+
+                            // Resolve the init promise
+                            resolve();
+                            break;
+                        }
+
+                        // Any other status: keep waiting
+                        default:
+                            return;
+                    }
+                    ref.destroy();
+                },
+                {injector: this.injector});
+        });
     }
 
     /**
@@ -125,6 +136,6 @@ export class ConfigService {
      * Trigger an update of the dynamic configuration.
      */
     dynamicReload(): void {
-        this._dynamicReload$.next(undefined);
+        this.rsConfig.reload();
     }
 }
