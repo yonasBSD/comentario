@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { inject, provideAppInitializer, Provider, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { PlatformLocation } from '@angular/common';
+import { provideSignalFormsConfig } from '@angular/forms/signals';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { environment } from './environments/environment';
@@ -30,6 +31,13 @@ bootstrapApplication(AppComponent, {
     providers: [
         provideZoneChangeDetection(),
         provideRouting(),
+        provideSignalFormsConfig({
+            // Map Angular control states to Bootstrap validation classes
+            classes: {
+                'is-valid':   f => f.state().touched() && f.state().valid(),
+                'is-invalid': f => f.state().touched() && f.state().invalid(),
+            }
+        }),
         // HTTP client
         provideHttpClient(withInterceptors([httpErrorHandlerInterceptor])),
         // ngx-highlightjs

@@ -184,15 +184,23 @@ Cypress.Commands.addQuery(
 Cypress.Commands.add(
     'isValid',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector) => cy.wrap(element).siblings('.invalid-feedback').should('be.hidden').wrap(element));
+    (element: JQueryWithSelector) => {
+        // No validation error (new approach)
+        expect(element.find('app-validation-errors')).not.exist;
+
+        // Also check for the legacy approach: if there's invalid-feedback, it must be hidden
+        const feedback = element.siblings('.invalid-feedback');
+        feedback[0] && cy.wrap(feedback).should('not.be.visible');
+        return cy.wrap(element);
+    });
 
 Cypress.Commands.add(
     'isInvalid',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, text?: string) =>
+    (element: JQueryWithSelector, ...messages: string[]) =>
         cy.wrap(element).should('have.class', 'is-invalid')
-            .siblings('.invalid-feedback').should('be.visible')
-            .should(fb => text && expect(fb.text()).eq(text))
+            .siblings('app-validation-errors,.invalid-feedback').should('be.visible')
+            .should(fb => messages.forEach(s => s && expect(fb.text()).contains(s)))
             .wrap(element));
 
 Cypress.Commands.add(
@@ -508,13 +516,17 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyEmailInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector) => cy.wrap(element)
-        .clear().isInvalid('Please enter a valid email.')
-        .type('abc').isInvalid()
-        .type('@').isInvalid()
-        .type('example.com').isValid()
-        .setValue('x@y' + '.whatever'.repeat(28)).isInvalid() // 255 chars is too much
-        .type('{backspace}').isValid()); // 254 chars is exactly right
+    (element: JQueryWithSelector, options?: Cypress.EmailValidationOptions) => {
+        const legacyErr = 'Please enter a valid email.'; // Legacy validation feedback message used for any invalid value
+        cy.wrap(element)
+            .clear()    .isInvalid(options?.errRequired  ?? legacyErr)
+            .type('abc').isInvalid(options?.errMinLength ?? legacyErr, options?.errMinLength)
+            .type('@')  .isInvalid(options?.errMinLength ?? legacyErr, options?.errMinLength)
+            .type('example.com').isValid()
+            .setValue('abracadabra').isInvalid(options?.errEmail ?? legacyErr)
+            .setValue('x@y' + '.whatever'.repeat(28)).isInvalid(options?.errMaxLength ?? legacyErr) // 255 chars is too much
+            .type('{backspace}').isValid();
+    }); // 254 chars is exactly right
 
 Cypress.Commands.add(
     'verifyUrlInputValidation',
@@ -564,6 +576,54 @@ Cypress.Commands.add(
         // Check max length
         return el.setValue('xY1!'.repeat(16)).isInvalid() // 64 chars is too much
             .type('{backspace}').isValid(); // 63 is good enough
+    });
+
+Cypress.Commands.add(
+    'verifyNewPasswordInputValidation',
+    {prevSubject: 'element'},
+    (element: JQueryWithSelector, options?: {required?: boolean, strong?: boolean}) => {
+        const el  = cy.wrap(element);
+        const inp = cy.wrap(element).find('input').type('x').clear();
+
+        // Check required
+        if (options?.required) {
+            el.isInvalid('Please enter a password.');
+        } else {
+            el.isValid();
+        }
+
+        // Check strongness
+        if (options?.strong) {
+            inp.type('p');
+            el.isInvalid(
+                'Password must be at least 8 characters long.',
+                'Password must contain an uppercase letter (A-Z).',
+                'Password must contain a digit or a special symbol.');
+            inp.setValue('P');
+            el.isInvalid(
+                'Password must be at least 8 characters long.',
+                'Password must contain a lowercase letter (a-z).',
+                'Password must contain a digit or a special symbol.');
+            inp.type('Pass');
+            el.isInvalid(
+                'Password must be at least 8 characters long.',
+                'Password must contain a digit or a special symbol.');
+            inp.type('word');
+            el.isInvalid(
+                'Password must contain a digit or a special symbol.');
+            inp.type('!');
+            el.isValid();
+        } else {
+            inp.type('p');
+            el.isValid();
+        }
+
+        // Check max length
+        inp.setValue('xY1!'.repeat(16));
+        el.isInvalid(); // 64 chars is too much
+        inp.type('{backspace}');
+        el.isValid(); // 63 is good enough
+        return el;
     });
 
 Cypress.Commands.add(

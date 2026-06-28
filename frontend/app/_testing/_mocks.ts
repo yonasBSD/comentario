@@ -108,10 +108,11 @@ export const provideMockAuthService = () => mockProvider(AuthService, {
 export const provideMockCommentService = () => mockProvider(CommentService, {countPending: of(0)});
 
 export const provideMockPrincipalService = () => mockProvider(PrincipalService, {
-    principal$:      of({}),
-    principal:       signal(undefined),
-    isAuthenticated: signal(false),
-    updatedTime:     signal(0),
+    principal$:        of({}),
+    principal:         signal(undefined),
+    isAuthStatusKnown: signal(true),
+    isAuthenticated:   signal(false),
+    updatedTime:       signal(0),
 });
 
 export const provideMockToastService = () => mockProvider(ToastService);

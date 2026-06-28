@@ -36,26 +36,28 @@ export class HomeComponent {
         unsubscribed:       () => this.toastSvc.success('unsubscribed-ok'),
     };
 
-    private paramsProcessed = false;
     private canRedirect = true;
 
     constructor() {
-        effect(() => {
-            const auth = this.isAuthenticated();
-
-            // Handle any startup parameters, once
-            if (!this.paramsProcessed) {
-                this.paramsProcessed = true;
-                Object.entries(this.paramHandlers)
-                    .find(([key, handler]) =>
-                        this.routeParams.has(key) && (handler(this.routeParams.get(key)!, this.routeParams) || true /* Stop on first match */));
+        const ref = effect(() => {
+            // Wait for the auth status to become known
+            if (!this.principalSvc.isAuthStatusKnown()) {
+                return;
             }
+
+            // Handle any startup parameters
+            Object.entries(this.paramHandlers)
+                .find(([key, handler]) =>
+                    this.routeParams.has(key) && (handler(this.routeParams.get(key)!, this.routeParams) || true /* Stop on first match */));
 
             // If no upcoming redirect and no embed either
             if (this.canRedirect && !this.embedUrl) {
                 // Redirect a logged in user to the dashboard, otherwise to the login
-                this.router.navigate([auth ? Paths.manage.dashboard : Paths.auth.login]);
+                this.router.navigate([this.isAuthenticated() ? Paths.manage.dashboard : Paths.auth.login]);
             }
+
+            // Only run this once
+            ref.destroy();
         });
     }
 

@@ -5,19 +5,19 @@
     <div class="row justify-content-center">
         <!-- Login form -->
         <div class="col-sm-6 col-lg-5 col-xl-4">
-            <form [formGroup]="form" (ngSubmit)="submit()" id="login-form">
+            <form [formRoot]="loginForm" id="login-form">
                 <!-- Email -->
                 <div class="mb-3">
                     <label for="email" class="form-label colon" i18n>Your email</label>
-                    <input appValidatable formControlName="email" type="email" class="form-control" id="email" size="45"
+                    <input appValidatable [formField]="loginForm.email" type="email" class="form-control" id="email" size="45"
                            autocomplete="email" placeholder="user@example.com">
-                    <div class="invalid-feedback" i18n>Please enter a valid email.</div>
+                    <app-validation-errors [formField]="loginForm.email"/>
                 </div>
                 <!-- Password -->
                 <div class="mb-3">
                     <label for="password_input" class="form-label colon" i18n>Password</label>
-                    <app-password-input formControlName="password" [required]="true" id="password"
-                                        autocomplete="current-password"/>
+                    <app-password-input-new [formField]="loginForm.password" id="password" autocomplete="current-password"/>
+                    <app-validation-errors [formField]="loginForm.password"/>
                 </div>
                 <!-- Submit button -->
                 <div class="mb-3 text-center">

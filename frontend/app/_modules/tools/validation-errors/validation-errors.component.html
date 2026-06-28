@@ -1,0 +1,7 @@
+@if (errorMessages(); as errs) {
+    <div class="invalid-feedback d-block">
+        @for (e of errs; track e) {
+            <div>{{ e }}</div>
+        }
+    </div>
+}

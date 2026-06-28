@@ -36,6 +36,9 @@ export class PrincipalService {
     /** Current principal as a signal. Will return undefined until the real status becomes known. */
     readonly principal = computed<Principal | undefined>(() => this._principal() ?? undefined);
 
+    /** Whether the authentication status is known (definitive). */
+    readonly isAuthStatusKnown = computed<boolean>(() => this._principal() !== null);
+
     /** Whether the user is authenticated. */
     readonly isAuthenticated = computed<boolean>(() => !!this._principal());
 
