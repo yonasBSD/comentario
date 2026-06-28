@@ -94,7 +94,6 @@ export const provideMockConfigService = () => mockProvider(ConfigService, {
     latestRelease:  signal({ name: '', version: '', pageUrl: '' }),
     isUpgradable:   signal(false),
     rsExtensions:   {hasValue: () => false, destroy: () => undefined} as ResourceRef<any>,
-    dynamicConfig$: of(new DynamicConfig()),
     dynamicConfig:  signal(new DynamicConfig()),
     canLoadMore:    () => false,
 });
