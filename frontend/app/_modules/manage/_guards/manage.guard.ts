@@ -1,5 +1,5 @@
 import { ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree } from '@angular/router';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { DomainSelectorService } from '../_services/domain-selector.service';
 import { Paths } from '../../../_utils/consts';
 import { PrincipalService } from '../../../_services/principal.service';
@@ -7,7 +7,7 @@ import { PrincipalService } from '../../../_services/principal.service';
 /**
  * Guard class for verifying access to managed objects.
  */
-@Injectable()
+@Service({autoProvided: false})
 export class ManageGuard {
 
     private readonly router = inject(Router);

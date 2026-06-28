@@ -1,10 +1,8 @@
-import { Injectable, LOCALE_ID, inject } from '@angular/core';
+import { inject, LOCALE_ID, Service } from '@angular/core';
 import { ConfigService } from './config.service';
 import { Utils } from '../_utils/utils';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class DocsService {
 
     private readonly locale      = inject(LOCALE_ID);

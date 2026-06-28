@@ -1,4 +1,4 @@
-import { effect, inject, Injectable, Signal } from '@angular/core';
+import { effect, inject, Service, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, startWith } from 'rxjs/operators';
 import { FormGroup } from '@angular/forms';
@@ -18,9 +18,7 @@ export interface ViewConfig<F extends Record<string, any>, S extends string> {
 /**
  * Service that facilitates view filtering (using a filter form) and sorting.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class ViewFilterSortService {
 
     private readonly localSettingSvc = inject(LocalSettingService);

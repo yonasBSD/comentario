@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { DOCUMENT, Location } from '@angular/common';
 import { Route, Router } from '@angular/router';
 import { BehaviorSubject, EMPTY, first, forkJoin, materialize, Observable, switchMap, takeWhile, tap, throwError, timeout, timer } from 'rxjs';
@@ -29,9 +29,7 @@ interface PluginConfigAndStatus {
     status: Observable<boolean>;
 }
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class PluginService {
 
     private readonly doc       = inject<Document>(DOCUMENT);

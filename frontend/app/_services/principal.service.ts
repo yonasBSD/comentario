@@ -1,12 +1,10 @@
-import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
+import { computed, effect, inject, Injector, Service, signal } from '@angular/core';
 import { Principal } from '../../generated-api';
 
 /**
  * Service that keeps and provides the currently authenticated principal, if any.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class PrincipalService {
 
     private readonly injector = inject(Injector);

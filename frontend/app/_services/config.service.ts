@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, Injector } from '@angular/core';
+import { computed, effect, inject, Injector, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -14,9 +14,7 @@ declare global {
     }
 }
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class ConfigService {
 
     private readonly injector = inject(Injector);

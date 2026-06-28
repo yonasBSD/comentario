@@ -1,10 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { Subject } from 'rxjs';
 import { DomainEvent } from '../_models/domain-event';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class DomainEventService {
 
     /** Emitted domain events. */

@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
 import { finalize, Observable, of, tap } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -6,9 +6,7 @@ import { ApiGeneralService, Configuration, Principal } from '../../generated-api
 import { HTTP_ERROR_HANDLING } from './http-error-handler.interceptor';
 import { PrincipalService } from './principal.service';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class AuthService {
 
     private readonly apiConfig    = inject(Configuration);

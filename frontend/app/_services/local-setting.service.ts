@@ -1,12 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 /**
  * Service that provides a functional interface to the browser's localStorage.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class LocalSettingService {
 
     /**

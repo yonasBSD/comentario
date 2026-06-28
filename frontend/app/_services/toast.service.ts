@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 
 export enum Severity {
@@ -48,9 +48,7 @@ export class Toast {
 /**
  * Service for showing toasts for the user.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class ToastService {
 
     readonly toasts = signal<Toast[]>([]);

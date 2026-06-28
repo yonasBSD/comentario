@@ -1,12 +1,10 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { DomainSelectorService } from './domain-selector.service';
 import { ApiGeneralService } from '../../../../generated-api';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class CommentService {
 
     private readonly api = inject(ApiGeneralService);

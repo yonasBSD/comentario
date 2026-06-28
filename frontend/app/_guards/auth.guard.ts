@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../_services/auth.service';
 import { Paths } from '../_utils/consts';
@@ -9,9 +9,7 @@ import { PrincipalService } from '../_services/principal.service';
 /**
  * Guard class that verifies various authentication and authorisation aspects.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class AuthGuard {
 
     private readonly router = inject(Router);

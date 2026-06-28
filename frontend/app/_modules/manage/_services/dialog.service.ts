@@ -1,4 +1,4 @@
-import { inject, Injectable, TemplateRef } from '@angular/core';
+import { inject, Service, TemplateRef } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { ConfirmDialogComponent } from '../../tools/confirm-dialog/confirm-dialog.component';
@@ -15,9 +15,7 @@ export interface ConfirmationDialogOptions {
 /**
  * Service for showing modal dialogs.
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class DialogService {
 
     private readonly modal = inject(NgbModal);

@@ -1,4 +1,4 @@
-import { effect, Injectable, Injector, inject } from '@angular/core';
+import { effect, inject, Injector, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -17,9 +17,7 @@ type PluginPortEventHandler<T extends PluginPortEventBase> = (data: T) => void;
  * Service that maintains communication with plugins.
  * WARNING: unstable API!
  */
-@Injectable({
-    providedIn: 'root',
-})
+@Service()
 export class PluginMessageService {
 
     private readonly injector       = inject(Injector);

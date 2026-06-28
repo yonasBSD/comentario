@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, Injector, signal } from '@angular/core';
+import { computed, effect, inject, Injector, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpContext } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
@@ -52,7 +52,7 @@ export class DomainMeta {
     }
 }
 
-@Injectable()
+@Service({autoProvided: false})
 export class DomainSelectorService {
 
     private readonly principalSvc = inject(PrincipalService);
