@@ -6,7 +6,11 @@
         "declaration": false,
         "forceConsistentCasingInFileNames": true,
         "importHelpers": true,
-        "lib": ["ES6", "DOM", "DOM.Iterable"],
+        "lib": [
+            "ES6",
+            "DOM",
+            "DOM.Iterable"
+        ],
         "module": "ES2022",
         "moduleResolution": "bundler",
         "noFallthroughCasesInSwitch": true,
@@ -20,7 +24,7 @@
         "target": "ES6",
         "typeRoots": [
             "node_modules",
-            "node_modules/@types",
+            "node_modules/@types"
         ],
         "useDefineForClassFields": false
     }
