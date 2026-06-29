@@ -56,7 +56,9 @@
                        target="_blank" rel="nofollow noopener noreferrer" title="Open in new tab" i18n-title>
                         <fa-icon [icon]="faUpRightFromSquare"/>
                     </a>
-                    <div class="invalid-feedback" i18n>Please select a value.</div>
+                    <div class="invalid-feedback">
+                        <div i18n>Please select a value.</div>
+                    </div>
                 </div>
                 <div id="targetPageDetails" class="form-text">
                     <ng-container *ngTemplateOutlet="pageDetails; context: {$implicit: targetPage()}"/>

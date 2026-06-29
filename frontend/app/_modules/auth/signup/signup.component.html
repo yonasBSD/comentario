@@ -29,7 +29,9 @@
                         <label for="email" class="form-label colon" i18n>Your email</label>
                         <input appValidatable formControlName="email" type="email" class="form-control" id="email"
                                size="45" autocomplete="email" placeholder="user@example.com">
-                        <div class="invalid-feedback" i18n>Please enter a valid email.</div>
+                        <div class="invalid-feedback">
+                            <div i18n>Please enter a valid email.</div>
+                        </div>
                     </div>
 
                     <!-- Password -->
@@ -44,7 +46,9 @@
                         <label for="name" class="form-label colon" i18n>Your name</label>
                         <input appValidatable formControlName="name" type="text" class="form-control" id="name"
                                size="45" autocomplete="name" placeholder="John Doe" i18n-placeholder>
-                        <div class="invalid-feedback" i18n>Please enter a valid name.</div>
+                        <div class="invalid-feedback">
+                            <div i18n>Please enter a valid name.</div>
+                        </div>
                     </div>
 
                     <!-- Legal clause -->

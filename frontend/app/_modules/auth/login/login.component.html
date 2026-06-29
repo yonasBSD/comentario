@@ -9,15 +9,16 @@
                 <!-- Email -->
                 <div class="mb-3">
                     <label for="email" class="form-label colon" i18n>Your email</label>
-                    <input appValidatable [formField]="loginForm.email" type="email" class="form-control" id="email" size="45"
-                           autocomplete="email" placeholder="user@example.com">
-                    <app-validation-errors [formField]="loginForm.email"/>
+                    <input [formField]="loginForm.email" type="email" class="form-control" id="email" size="45"
+                           autocomplete="email" placeholder="user@example.com"
+                           appValidationErrors>
                 </div>
                 <!-- Password -->
                 <div class="mb-3">
-                    <label for="password_input" class="form-label colon" i18n>Password</label>
-                    <app-password-input-new [formField]="loginForm.password" id="password" autocomplete="current-password"/>
-                    <app-validation-errors [formField]="loginForm.password"/>
+                    <label for="password" class="form-label colon" i18n>Password</label>
+                    <input [formField]="loginForm.password" type="password" class="form-control" id="password" size="45"
+                           autocomplete="current-password"
+                           appPasswordInput appValidationErrors>
                 </div>
                 <!-- Submit button -->
                 <div class="mb-3 text-center">

@@ -11,7 +11,6 @@ context('Login', () => {
         cy.get('#login-form')                    .as('form');
         cy.get('#email')                         .as('email');
         cy.get('#password')                      .as('password');
-        cy.get('#password_input')                .as('passwordInput');
         cy.get('button[type=submit]')            .as('submit');
         cy.contains('a', 'Forgot your password?').as('forgotPwdLink');
     });
@@ -31,7 +30,7 @@ context('Login', () => {
         cy.get('@form').contains('label', 'Your email');
         cy.get('@form').contains('label', 'Password');
         cy.get('@email')        .should('be.visible').should('be.enabled').should('have.value', '');
-        cy.get('@passwordInput').should('be.visible').should('be.enabled').should('have.value', '');
+        cy.get('@password')     .should('be.visible').should('be.enabled').should('have.value', '');
         cy.get('@submit')       .should('be.visible').should('be.enabled').should('have.text',  'Sign in');
         cy.get('@forgotPwdLink').should('be.visible');
 
@@ -56,15 +55,10 @@ context('Login', () => {
         cy.isAt(PATHS.auth.login);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation({
-            errEmail:     'Please enter a valid email.',
-            errMaxLength: 'Value must not be longer than 254 characters.',
-            errMinLength: 'Value must not be shorter than 6 characters.',
-            errRequired:  'Please enter a value.',
-        });
+        cy.get('@email').verifyEmailInputValidation2();
 
         // Password
-        cy.get('@password').verifyNewPasswordInputValidation({required: true});
+        cy.get('@password').verifyPasswordInputValidation({required: true});
     });
 
     it('logs user in and out', () => {

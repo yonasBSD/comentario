@@ -58,7 +58,9 @@
                         <input appValidatable formControlName="ssoUrl" type="url" class="form-control" id="sso-url"
                                placeholder="https://sso.example.com">
                         <!-- Invalid feedback -->
-                        <div class="invalid-feedback" i18n>Please enter a valid URL.</div>
+                        <div class="invalid-feedback">
+                            <div i18n>Please enter a valid URL.</div>
+                        </div>
                     </div>
                     <!-- SSO -->
                     <div class="form-check form-switch">

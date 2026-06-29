@@ -26,7 +26,9 @@
                     <input appValidatable formControlName="host" type="text" class="form-control" id="host"
                            placeholder="example.com">
                     <!-- Invalid feedback -->
-                    <div class="invalid-feedback" i18n>Please enter a valid domain host.</div>
+                    <div class="invalid-feedback">
+                        <div i18n>Please enter a valid domain host.</div>
+                    </div>
                 </div>
                 @if (isNew()) {
                     <small id="nameHelpBlock" class="form-text text-warning-emphasis">
@@ -46,7 +48,9 @@
             <div class="col-sm-9">
                 <input appValidatable formControlName="name" type="text" class="form-control" id="name"
                        placeholder="My blog" i18n-placeholder>
-                <div class="invalid-feedback" i18n>Value is too long.</div>
+                <div class="invalid-feedback">
+                    <div i18n>Value is too long.</div>
+                </div>
             </div>
         </div>
 

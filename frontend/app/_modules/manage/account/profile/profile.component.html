@@ -42,7 +42,9 @@
                     <label for="name" class="form-label colon" i18n>Name</label>
                     <input appValidatable formControlName="name" type="text" class="form-control" id="name"
                            autocomplete="name" placeholder="John Doe" i18n-placeholder>
-                    <div class="invalid-feedback" i18n>Please enter a valid name.</div>
+                    <div class="invalid-feedback">
+                        <div i18n>Please enter a valid name.</div>
+                    </div>
                 </div>
 
                 <!-- Website URL -->
@@ -51,7 +53,9 @@
                     <input appValidatable formControlName="websiteUrl" type="url" class="form-control" id="websiteUrl"
                            autocomplete="url" placeholder="http://example.com">
                     <!-- Invalid feedback -->
-                    <div class="invalid-feedback" i18n>Please enter a valid URL.</div>
+                    <div class="invalid-feedback">
+                        <div i18n>Please enter a valid URL.</div>
+                    </div>
                 </div>
 
                 <!-- Preferred language -->
@@ -66,7 +70,9 @@
                         }
                     </select>
                     <!-- Invalid feedback -->
-                    <div class="invalid-feedback" i18n>Please select a value.</div>
+                    <div class="invalid-feedback">
+                        <div i18n>Please select a value.</div>
+                    </div>
                 </div>
             </fieldset>
 

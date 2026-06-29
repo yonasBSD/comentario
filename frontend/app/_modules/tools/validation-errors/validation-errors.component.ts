@@ -1,25 +1,20 @@
 import { Component, computed, input } from '@angular/core';
-import { EmailValidationError, Field, MaxLengthValidationError, MinLengthValidationError, RequiredValidationError, ValidationError } from '@angular/forms/signals';
+import { EmailValidationError, MaxLengthValidationError, MinLengthValidationError, RequiredValidationError, ValidationError } from '@angular/forms/signals';
 
 @Component({
     selector: 'app-validation-errors',
-    templateUrl: './validation-errors.component.html',
-    imports: [],
+    template: '@for (m of messages(); track m) {<div>{{ m }}</div>}',
+    host: {
+        class: 'invalid-feedback',
+    },
 })
 export class ValidationErrorsComponent {
 
-    /** Form field to display validation errors for. */
-    readonly formField = input.required<Field<any>>();
+    /** Validation errors to display. */
+    readonly errors = input.required<ValidationError.WithFieldTree[]>();
 
-    /** Errors to show (if any). */
-    readonly errorMessages = computed(() => {
-        const f = this.formField()();
-        // Only show when touched, and there's any error
-        return f.touched() && f.invalid() ?
-            // Map errors to messages, then deduplicate
-            [...new Set(f.errors().map(e => this.getMessage(e)))] :
-            undefined;
-    });
+    /** Error messages to show, deduplicated. */
+    readonly messages = computed(() => [...new Set(this.errors().map(e => this.getMessage(e)))]);
 
     /**
      * Return a localised message for the given error.

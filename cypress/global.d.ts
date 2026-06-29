@@ -67,17 +67,6 @@ declare namespace Cypress {
         value:     number;
     }
 
-    interface EmailValidationOptions {
-        /** Error message displayed when there's no value. */
-        errRequired?: string;
-        /** Error message displayed when the entered email isn't valid. */
-        errEmail?: string;
-        /** Error message displayed when the entered value is too long. */
-        errMaxLength?: string;
-        /** Error message displayed when the entered value is too short. */
-        errMinLength?: string;
-    }
-
     interface LoginOptions {
         /** Whether to go to the login page before trying to login. Defaults to true. */
         goTo?: boolean;
@@ -402,8 +391,15 @@ declare namespace Cypress {
         /**
          * Run common email input validations against the passed element.
          * NB: the input must be touched.
+         * @deprecated
          */
-        verifyEmailInputValidation(options?: EmailValidationOptions): Chainable<JQueryWithSelector>;
+        verifyEmailInputValidation(): Chainable<JQueryWithSelector>;
+
+        /**
+         * Run common email input validations against the passed element (new version).
+         * NB: the input must be touched.
+         */
+        verifyEmailInputValidation2(): Chainable<JQueryWithSelector>;
 
         /**
          * Run common URL input validations against the passed element.
@@ -417,15 +413,8 @@ declare namespace Cypress {
         /**
          * Run common password input validations against the passed element.
          * NB: the input must be touched.
-         * @deprecated
          */
         verifyPasswordInputValidation(options?: {required?: boolean, strong?: boolean}): Chainable<JQueryWithSelector>;
-
-        /**
-         * Run common password input validations against the passed NEW STYLE element.
-         * NB: the input must be touched.
-         */
-        verifyNewPasswordInputValidation(options?: {required?: boolean, strong?: boolean}): Chainable<JQueryWithSelector>;
 
         /**
          * Run common validations against the passed RSS link component.

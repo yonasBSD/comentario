@@ -8,10 +8,9 @@ import { processingStatus } from '../../../_utils/processing-status';
 import { ToastService } from '../../../_services/toast.service';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { FederatedLoginComponent } from '../federated-login/federated-login.component';
-import { ValidatableDirective } from '../../tools/_directives/validatable.directive';
-import { PasswordInputNewComponent } from '../../tools/password-input-new/password-input-new.component';
 import { requiredPassword } from '../../../_utils/schemas';
-import { ValidationErrorsComponent } from '../../tools/validation-errors/validation-errors.component';
+import { PasswordInputDirective } from '../../tools/password-input-new/password-input.directive';
+import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
 
 @Component({
     selector: 'app-login',
@@ -20,11 +19,10 @@ import { ValidationErrorsComponent } from '../../tools/validation-errors/validat
         SpinnerDirective,
         RouterLink,
         FederatedLoginComponent,
-        ValidatableDirective,
         FormRoot,
         FormField,
-        PasswordInputNewComponent,
-        ValidationErrorsComponent,
+        PasswordInputDirective,
+        ValidationErrorsDirective,
     ],
 })
 export class LoginComponent implements OnInit {
@@ -59,7 +57,7 @@ export class LoginComponent implements OnInit {
                     await firstValueFrom(this.authSvc.login(form.email().value(), form.password().value())
                         .pipe(this.submitting.processing()));
 
-                        // Redirect to saved URL or the dashboard on success
+                    // Redirect to saved URL or the dashboard on success
                     await this.router.navigateByUrl(this.authSvc.afterLoginRedirectUrl || Paths.manage.dashboard);
                 },
             },

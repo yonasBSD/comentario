@@ -51,7 +51,9 @@
             <label for="customName" class="col-sm-3 col-form-label colon fw-bold" i18n>Custom name</label>
             <div class="col-sm-9">
                 <input appValidatable formControlName="customName" type="text" class="form-control" id="customName" maxlength="63">
-                <div class="invalid-feedback" i18n>Please enter a valid name.</div>
+                <div class="invalid-feedback">
+                    <div i18n>Please enter a valid name.</div>
+                </div>
                 <div class="form-text" i18n>If set, will be displayed as comments' author. Only used if enabled in domain settings.</div>
             </div>
         </div>
