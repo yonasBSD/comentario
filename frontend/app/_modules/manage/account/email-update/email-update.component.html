@@ -2,26 +2,23 @@
 <h1 i18n="heading">Update email</h1>
 
 <!-- Update email form if not submitted yet -->
-@if (!submitted) {
-    <form [formGroup]="form" (ngSubmit)="submit()" id="email-update-form">
+@if (!submitted()) {
+    <form [formRoot]="emailUpdateForm" id="emailUpdateForm">
         <fieldset [disabled]="submitting()">
             <!-- Email -->
             <div class="mb-3 row">
                 <label for="email" class="col-sm-3 col-form-label colon fw-bold" i18n>Your new email</label>
                 <div class="col-sm-9">
-                    <input appValidatable formControlName="email" type="email" class="form-control" id="email" size="45"
-                           autocomplete="email" placeholder="user@example.com">
-                    <div class="invalid-feedback">
-                        <div i18n>Please enter a valid email.</div>
-                    </div>
+                    <input [formField]="emailUpdateForm.email" type="email" class="form-control" id="email" size="45"
+                           autocomplete="email" placeholder="user@example.com" appValidationErrors>
                 </div>
             </div>
             <!-- Password -->
             <div class="mb-3 row">
-                <label for="password_input" class="col-sm-3 col-form-label colon fw-bold" i18n>Your current password</label>
+                <label for="password" class="col-sm-3 col-form-label colon fw-bold" i18n>Your current password</label>
                 <div class="col-sm-9">
-                    <app-password-input formControlName="password" [required]="true" id="password"
-                                        autocomplete="current-password"/>
+                    <input [formField]="emailUpdateForm.password" type="password" class="form-control" id="password"
+                           size="45" autocomplete="current-password" appPasswordInput appValidationErrors>
                 </div>
             </div>
 

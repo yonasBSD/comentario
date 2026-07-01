@@ -1,7 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../_services/auth.service';
 import { Paths } from '../../../_utils/consts';
 import { processingStatus } from '../../../_utils/processing-status';
@@ -43,7 +42,7 @@ export class LoginComponent implements OnInit {
         this.loginModel,
         path => {
             Schemas.email(path.email);
-            Schemas.requiredPassword(path.password);
+            Schemas.password(path.password);
         },
         {submission: {action: f => this.submit(f)}});
 
@@ -62,8 +61,7 @@ export class LoginComponent implements OnInit {
         this.toastSvc.clear();
 
         // Submit the form
-        await firstValueFrom(this.authSvc.login(form.email().value(), form.password().value())
-            .pipe(this.submitting.processing()));
+        await this.submitting.asPromise(this.authSvc.login(form.email().value(), form.password().value()));
 
         // Redirect to saved URL or the dashboard on success
         await this.router.navigateByUrl(this.authSvc.afterLoginRedirectUrl || Paths.manage.dashboard);

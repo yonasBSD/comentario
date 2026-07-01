@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { processingStatus } from '../../../_utils/processing-status';
@@ -70,12 +69,7 @@ export class SignupComponent {
         this.toastSvc.clear();
 
         // Submit the form
-        const r = await firstValueFrom(this.api.authSignup({
-                email:    form.email().value(),
-                password: form.password().value(),
-                name:     form.name().value(),
-            })
-            .pipe(this.submitting.processing()));
+        const r = await this.submitting.asPromise(this.api.authSignup(form().value()));
 
         // If there's no confirmation email expected, redirect the user to login at once
         if (r.isConfirmed) {

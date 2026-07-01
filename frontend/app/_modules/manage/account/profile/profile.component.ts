@@ -1,8 +1,6 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { disabled, form, FormField, required } from '@angular/forms/signals';
+import { Component, computed, effect, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { disabled, FieldTree, form, FormField, FormRoot, hidden, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { concat, EMPTY, Observable } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleDown, faCopy, faPencil, faSkullCrossbones, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -10,20 +8,19 @@ import { processingStatus } from '../../../../_utils/processing-status';
 import { AuthService } from '../../../../_services/auth.service';
 import { ApiGeneralService, CurUserUpdateRequest } from '../../../../../generated-api';
 import { ToastService } from '../../../../_services/toast.service';
-import { XtraValidators } from '../../../../_utils/xtra-validators';
-import { Utils } from '../../../../_utils/utils';
 import { PluginService } from '../../../plugin/_services/plugin.service';
 import { Paths } from '../../../../_utils/consts';
 import { ConfigService } from '../../../../_services/config.service';
 import { InstanceConfigItemKey } from '../../../../_models/config';
 import { CopyTextDirective } from '../../../tools/_directives/copy-text.directive';
-import { PasswordInputComponent } from '../../../tools/password-input/password-input.component';
 import { UserAvatarComponent } from '../../../tools/user-avatar/user-avatar.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { PluginPlugComponent } from '../../../plugin/plugin-plug/plugin-plug.component';
 import { ConfirmDirective } from '../../../tools/_directives/confirm.directive';
-import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
 import { PrincipalService } from '../../../../_services/principal.service';
+import { Schemas } from '../../../../_utils/schemas';
+import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
+import { PasswordInputDirective } from '../../../tools/password-input-new/password-input.directive';
 
 @Component({
     selector: 'app-profile',
@@ -33,20 +30,19 @@ import { PrincipalService } from '../../../../_services/principal.service';
         FaIconComponent,
         NgbCollapseModule,
         NgbTooltipModule,
-        PasswordInputComponent,
         PluginPlugComponent,
-        ReactiveFormsModule,
         RouterLink,
         SpinnerDirective,
         UserAvatarComponent,
-        ValidatableDirective,
         FormField,
+        FormRoot,
+        ValidationErrorsDirective,
+        PasswordInputDirective,
     ],
     templateUrl: './profile.component.html',
 })
 export class ProfileComponent {
 
-    private readonly fb = inject(FormBuilder);
     private readonly router = inject(Router);
     private readonly authSvc = inject(AuthService);
     private readonly principalSvc = inject(PrincipalService);
@@ -57,7 +53,7 @@ export class ProfileComponent {
     private readonly avatarFileInput = viewChild<ElementRef<HTMLInputElement>>('avatarFileInput');
 
     /** Whether the avatar has been changed by the user. */
-    avatarChanged = false;
+    readonly avatarChanged = signal(false);
 
     /** Whether the "Danger zone" is collapsed. */
     isDangerZoneCollapsed = true;
@@ -67,6 +63,9 @@ export class ProfileComponent {
 
     /** Timestamp of the last principal update. */
     readonly principalUpdated = this.principalSvc.updatedTime;
+
+    /** Whether the current user is a federated one. */
+    readonly isFederatedUser = computed<boolean>(() => !this.principal()?.isLocal);
 
     /** Selected (but not yet uploaded) avatar image. */
     avatarFile?: File | null;
@@ -97,18 +96,50 @@ export class ProfileComponent {
     readonly languages = this.cfgSvc.staticConfig.uiLanguages || [];
 
     /** Processing statuses. */
-    readonly saving          = processingStatus();
+    readonly savingProfile   = processingStatus();
+    readonly savingAvatar    = processingStatus();
     readonly deleting        = processingStatus();
     readonly settingGravatar = processingStatus();
 
-    readonly userForm = this.fb.nonNullable.group({
-        email:       {value: '', disabled: true},
-        name:        ['', [Validators.required, Validators.minLength(2), Validators.maxLength(63)]],
-        websiteUrl:  ['', [XtraValidators.url(false)]],
-        newPassword: '',
-        curPassword: [{value: '', disabled: true}],
-        langId:      [this.cfgSvc.staticConfig.defaultLangId, [Validators.required]],
+    readonly profileModel = linkedSignal(() => {
+        const p = this.principal();
+        return {
+            email:       p?.email ?? '',
+            name:        p?.name ?? '',
+            websiteUrl:  p?.websiteUrl ?? '',
+            newPassword: '',
+            curPassword: '',
+            langId:      p?.langId ?? this.cfgSvc.staticConfig.defaultLangId,
+        };
     });
+
+    readonly profileForm = form(
+        this.profileModel,
+        path => {
+            // Email: always disabled
+            disabled(path.email);
+
+            // Name: disabled for federated
+            Schemas.fullName(path.name);
+            disabled(path.name, {when: this.isFederatedUser});
+
+            // Website URL: disabled for federated
+            Schemas.url(path.websiteUrl, false);
+            disabled(path.websiteUrl, {when: this.isFederatedUser});
+
+            // Preferred language
+            required(path.langId);
+
+            // New password: hidden for federated
+            Schemas.strongPassword(path.newPassword, false);
+            hidden(path.newPassword, {when: this.isFederatedUser});
+
+            // Current password: hidden for federated, disabled unless New password is given
+            Schemas.password(path.curPassword);
+            hidden(path.curPassword, {when: this.isFederatedUser});
+            disabled(path.curPassword, {when: ({valueOf}) => !valueOf(path.newPassword)});
+        },
+        {submission: {action: f => this.submit(f)}});
 
     // Delete profile confirmation dialog
 
@@ -131,32 +162,12 @@ export class ProfileComponent {
     readonly faTrashAlt        = faTrashAlt;
 
     constructor() {
-        // Monitor principal changes
+        // Make sure the current user's language is also on the list, event if it's not directly supported (in which
+        // case a reasonable fallback will be used)
         effect(() => {
             const p = this.principal();
-            if (p) {
-                // Make sure the current user's language is also on the list, event if it's not directly supported (in
-                // which case a reasonable fallback will be used)
-                if (!this.languages.find(l => l.id === p.langId)) {
-                    this.languages.splice(0, 0, {id: p.langId, nameNative: p.langId});
-                }
-
-                // Update the form
-                this.userForm.patchValue({email: p.email, name: p.name, websiteUrl: p.websiteUrl, langId: p.langId});
-
-                // Local user: the old password is required and enabled if there's a new one
-                if (p.isLocal) {
-                    this.userForm.controls.newPassword.valueChanges
-                        .subscribe(s => {
-                            Utils.enableControls(!!s, this.userForm.controls.curPassword);
-                            this.userForm.controls.curPassword.updateValueAndValidity();
-                        });
-
-                } else {
-                    // Disable profile controls for a federated user
-                    ['email', 'name', 'websiteUrl', 'curPassword', 'newPassword']
-                        .forEach(c => this.userForm.get(c)!.disable());
-                }
+            if (p && !this.languages.some(l => l.id === p.langId)) {
+                this.languages.splice(0, 0, {id: p.langId, nameNative: p.langId});
             }
         });
     }
@@ -180,34 +191,24 @@ export class ProfileComponent {
                 this.router.navigate(['/']);
             });
     }
-
-    submit() {
-        // Mark all controls touched to display validation results
-        this.userForm.markAllAsTouched();
-
-        // Submit the form if it's valid
-        if (!this.userForm.valid) {
-            return;
-        }
-
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.profileModel>>) {
         // Update profile/avatar
-        concat(this.saveProfile(), this.saveAvatar())
-            .pipe(this.saving.processing())
-            .subscribe({
-                complete: () => {
-                    // Reset form status
-                    this.userForm.markAsPristine();
+        await Promise.all([this.saveProfile(form), this.saveAvatar()]);
 
-                    // Reset avatar status
-                    this.clearAvatar(false, false);
+        // Reset form status
+        this.profileForm().reset();
 
-                    // Update the logged-in principal
-                    this.authSvc.update();
+        // Reset avatar status
+        this.clearAvatar(false, false);
 
-                    // Add a success toast
-                    this.toastSvc.success('data-saved');
-                },
-            });
+        // Update the logged-in principal
+        this.authSvc.update();
+
+        // Add a success toast
+        this.toastSvc.success('data-saved');
     }
 
     uploadAvatar() {
@@ -242,7 +243,7 @@ export class ProfileComponent {
             this.toastSvc.error('invalid-avatar-size');
         } else {
             this.avatarFile = f;
-            this.avatarChanged = true;
+            this.avatarChanged.set(true);
         }
     }
 
@@ -253,21 +254,35 @@ export class ProfileComponent {
     private clearAvatar(forceRemove: boolean, changed: boolean) {
         this.avatarFile = forceRemove ? null : undefined;
         this.avatarFileInput()!.nativeElement.value = '';
-        this.avatarChanged = changed;
+        this.avatarChanged.set(changed);
     }
 
     /**
      * Submit the user's avatar change, if any, to the backend.
      */
-    private saveAvatar(): Observable<void> {
+    private async saveAvatar(): Promise<void> {
         // Only save the avatar if it's changed
-        return this.avatarChanged ? this.api.curUserSetAvatar(this.avatarFile ?? undefined) : EMPTY;
+        return this.avatarChanged() ?
+            this.savingAvatar.asPromise(this.api.curUserSetAvatar(this.avatarFile ?? undefined)) :
+            Promise.resolve();
     }
 
     /**
      * Submit the user's profile to the backend.
      */
-    private saveProfile(): Observable<void> {
-        return this.api.curUserUpdate(this.userForm.value as CurUserUpdateRequest);
+    private saveProfile(form: FieldTree<ReturnType<typeof this.profileModel>>): Promise<void> {
+        const v = form().value();
+        const dto: CurUserUpdateRequest = {
+            langId: v.langId,
+        };
+        if (!this.isFederatedUser()) {
+            dto.name        = v.name;
+            dto.websiteUrl  = v.websiteUrl;
+            if (v.newPassword) {
+                dto.newPassword = v.newPassword;
+                dto.curPassword = v.curPassword;
+            }
+        }
+        return this.savingProfile.asPromise(this.api.curUserUpdate(dto));
     }
 }

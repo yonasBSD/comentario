@@ -5,12 +5,12 @@ context('Email update page', () => {
     const pagePath = PATHS.manage.account.email;
 
     const makeAliases = () => {
-        cy.get('app-email-update')                       .as('emailUpdate');
-        cy.get('@emailUpdate').find('#email-update-form').as('form');
-        cy.get('@form').find('#email')                   .as('email')    .should('be.visible').and('be.enabled').and('have.value', '');
-        cy.get('@form').find('#password_input')          .as('password') .should('be.visible').and('be.enabled').and('have.value', '');
-        cy.get('@form').contains('a', 'Cancel')          .as('btnCancel').should('be.visible');
-        cy.get('@form').find('button[type=submit]')      .as('btnSubmit').should('be.visible').and('be.enabled');
+        cy.get('app-email-update')                     .as('emailUpdate');
+        cy.get('@emailUpdate').find('#emailUpdateForm').as('form');
+        cy.get('@form').find('#email')                 .as('email')    .should('be.visible').and('be.enabled').and('have.value', '');
+        cy.get('@form').find('#password')              .as('password') .should('be.visible').and('be.enabled').and('have.value', '');
+        cy.get('@form').contains('a', 'Cancel')        .as('btnCancel').should('be.visible');
+        cy.get('@form').find('button[type=submit]')    .as('btnSubmit').should('be.visible').and('be.enabled');
 
         // No "Submitted" message
         verifySubmitted(false);
@@ -32,7 +32,7 @@ context('Email update page', () => {
         cy.isAt(pagePath);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation();
+        cy.get('@email').verifyEmailInputValidation2();
 
         // Password
         cy.get('@password').verifyPasswordInputValidation({required: true});

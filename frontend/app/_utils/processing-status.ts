@@ -1,5 +1,5 @@
 import { Signal, signal, WritableSignal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 
 /**
  * Processing status holder that allows to show a spinner while an Observable is live.
@@ -11,6 +11,9 @@ export interface ProcessingStatus extends Signal<boolean> {
      * subscription is completed or errored.
      */
     processing<T>(): (observable: Observable<T>) => Observable<T>;
+
+    /** Subscribe to the provided observable and return its first emitted result, while keeping the status active. */
+    asPromise<T>(o: Observable<T>): Promise<T>;
 }
 
 /**
@@ -39,5 +42,6 @@ export function processingStatus(): ProcessingStatus {
                     fn.set(false);
                 };
             });
+    fn.asPromise = (o: Observable<any>) => firstValueFrom(o.pipe(fn.processing()));
     return fn;
 }

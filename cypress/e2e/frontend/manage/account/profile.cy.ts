@@ -24,12 +24,12 @@ context('Profile', () => {
 
         // Password fields
         if (hasPassword) {
-            cy.get('@profile').find('#newPassword_input').as('newPwd').should('be.visible').and('be.enabled').and('have.value', '');
+            cy.get('@profile').find('#newPassword').as('newPwd').should('be.visible').and('be.enabled').and('have.value', '');
             // The Current password field is initially disabled, until the user types something into the New password
-            cy.get('@profile').find('#curPassword_input').as('curPwd').should('be.visible').and('be.disabled').and('have.value', '');
+            cy.get('@profile').find('#curPassword').as('curPwd').should('be.visible').and('be.disabled').and('have.value', '');
         } else {
-            cy.get('@profile').find('#curPassword_input').should('not.exist');
-            cy.get('@profile').find('#newPassword_input').should('not.exist');
+            cy.get('@profile').find('#curPassword').should('not.exist');
+            cy.get('@profile').find('#newPassword').should('not.exist');
         }
 
         // Avatar
@@ -123,26 +123,27 @@ context('Profile', () => {
             // Name. Clear and try to submit to engage validation
             cy.get('@name').clear();
             cy.get('@submit').focus().should('be.enabled').click();
-            cy.get('@name').verifyTextInputValidation(2, 63, true, 'Please enter a valid name.', 'Please enter a valid name.', 'Please enter a valid name.');
+            cy.get('@name').verifyTextInputValidation(2, 63, true);
 
             // Website URL
             cy.get('@websiteUrl').verifyUrlInputValidation(false, false, 'Please enter a valid URL.');
 
             // Preferred language
             cy.get('@lang')
-                .setValue(null).isInvalid('Please select a value.')
+                .setValue(null).isInvalid('Please enter a value.')
                 .select(0).isValid();
 
             // Verify the current password is disabled unless there's a value in the New password field
             cy.get('@curPwd').should('be.disabled').isValid();
             cy.get('@newPwd').setValue('x');
-            cy.get('@curPwd').should('be.enabled').isInvalid();
+            cy.get('@curPwd').should('be.enabled');
             cy.get('@newPwd').clear();
-            cy.get('@curPwd').should('be.disabled').isValid();
+            cy.get('@curPwd').should('be.disabled');
 
             // Check password input validations
             cy.get('@newPwd').verifyPasswordInputValidation({required: false, strong: true});
-            cy.get('@curPwd').verifyPasswordInputValidation({required: true,  strong: false});
+            cy.get('@curPwd').focus().blur()
+                .verifyPasswordInputValidation({required: true,  strong: false});
         });
 
         it('allows to change profile', () => {

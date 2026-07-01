@@ -9,7 +9,7 @@
             <!-- Non-default value template -->
             <ng-template #nonDefault>
                 <!-- Revert to default button -->
-                <span [id]="item.controlName + '-revert'"
+                <span animate.enter="fade-in-fast" [id]="item.controlName + '-revert'"
                       (click)="revert(item, $event)"
                       (keydown.enter)="revert(item, $event)"
                       (keydown.space)="revert(item, $event)"

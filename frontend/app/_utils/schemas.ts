@@ -5,7 +5,7 @@ import { email, maxLength, minLength, pattern, required, SchemaPath } from '@ang
  */
 export class Schemas {
 
-    /** An email, optionally required. */
+    /** An email. */
     static email(path: SchemaPath<string>, isRequired = true) {
         if (isRequired) {
             required(path);
@@ -15,26 +15,19 @@ export class Schemas {
         maxLength(path, 254);
     };
 
-    /** A simple, not required password. */
-    static password(path: SchemaPath<string>) {
+    /** A simple password. */
+    static password(path: SchemaPath<string>, isRequired = true) {
         const maxLen = 63;
+        if (isRequired) {
+            required(path, {message: $localize`Please enter a password.`});
+        }
         maxLength(path, maxLen, {message: $localize`Password must be no longer than ${maxLen} characters.`});
     };
 
-    /** A required password. */
-    static requiredPassword(path: SchemaPath<string>) {
-        this.password(path);
-        required(path, {message: $localize`Please enter a password.`});
-    };
-
-    /** A strong password, optionally required. */
+    /** A strong password. */
     static strongPassword(path: SchemaPath<string>, isRequired = true) {
-        if (isRequired) {
-            this.requiredPassword(path);
-        } else {
-            this.password(path);
-        }
         const minLen = 8;
+        this.password(path, isRequired);
         minLength(path, minLen,                                   {message: $localize`Password must be at least ${minLen} characters long.`});
         pattern  (path, /[A-Z]/,                                  {message: $localize`Password must contain an uppercase letter (A-Z).`});
         pattern  (path, /[a-z]/,                                  {message: $localize`Password must contain a lowercase letter (a-z).`});
@@ -46,5 +39,14 @@ export class Schemas {
         required(path);
         minLength(path, 2);
         maxLength(path, 63);
+    }
+
+    /** A URL, optionally enforcing HTTPS. */
+    static url(path: SchemaPath<string>, forceHttps: boolean) {
+        if (forceHttps) {
+            pattern(path, /^https:\/\/.{1,2076}$/, {message: $localize`Please enter a valid, secure URL.`});
+        } else {
+            pattern(path, /^https?:\/\/.{1,2076}$/, {message: $localize`Please enter a valid URL.`});
+        }
     }
 }

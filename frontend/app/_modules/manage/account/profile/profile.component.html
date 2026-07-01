@@ -1,11 +1,12 @@
+@let saving = savingProfile() || savingAvatar();
 @if (principal(); as prince) {
     <!-- Heading -->
     <h1 i18n="heading">My profile</h1>
 
     <!-- Profile form -->
     <section>
-        <form [formGroup]="userForm" (ngSubmit)="submit()" id="profileForm">
-            <fieldset [disabled]="saving()" id="profileFields" class="row gy-3">
+        <form [formRoot]="profileForm" id="profileForm">
+            <fieldset [disabled]="saving" id="profileFields" class="row gy-3">
                 <!-- User ID -->
                 <div class="col-md-6">
                     <label for="currentUserId" class="form-label colon" i18n>User ID</label>
@@ -22,7 +23,7 @@
                 <div class="col-md-6">
                     <label for="email" class="form-label colon" i18n>Email</label>
                     <div class="input-group">
-                        <input formControlName="email" type="email" class="form-control" id="email" size="45"
+                        <input [formField]="profileForm.email" type="email" class="form-control" id="email" size="45"
                                autocomplete="email" aria-describedby="emailUpdateHelp">
                         <!-- Update email button, local user only -->
                         @if (updateEmailRoute(); as r) {
@@ -40,28 +41,21 @@
                 <!-- Name -->
                 <div class="col-md-6">
                     <label for="name" class="form-label colon" i18n>Name</label>
-                    <input appValidatable formControlName="name" type="text" class="form-control" id="name"
-                           autocomplete="name" placeholder="John Doe" i18n-placeholder>
-                    <div class="invalid-feedback">
-                        <div i18n>Please enter a valid name.</div>
-                    </div>
+                    <input [formField]="profileForm.name" type="text" class="form-control" id="name"
+                           autocomplete="name" placeholder="John Doe" i18n-placeholder appValidationErrors>
                 </div>
 
                 <!-- Website URL -->
                 <div class="col-md-6">
                     <label for="websiteUrl" class="form-label colon" i18n>Website URL</label>
-                    <input appValidatable formControlName="websiteUrl" type="url" class="form-control" id="websiteUrl"
-                           autocomplete="url" placeholder="http://example.com">
-                    <!-- Invalid feedback -->
-                    <div class="invalid-feedback">
-                        <div i18n>Please enter a valid URL.</div>
-                    </div>
+                    <input [formField]="profileForm.websiteUrl" type="url" class="form-control" id="websiteUrl"
+                           autocomplete="url" placeholder="http://example.com" appValidationErrors>
                 </div>
 
                 <!-- Preferred language -->
                 <div class="col-md-6">
                     <label for="lang" class="form-label colon" i18n>Preferred language</label>
-                    <select appValidatable formControlName="langId" class="form-select" id="lang">
+                    <select [formField]="profileForm.langId" class="form-select" id="lang" appValidationErrors>
                         @for (lang of languages; track lang.id) {
                             <option [value]="lang.id" [class.text-black-50]="!lang.nameEnglish">
                                 <ng-container>{{ lang.nameNative }}</ng-container>
@@ -69,38 +63,35 @@
                             </option>
                         }
                     </select>
-                    <!-- Invalid feedback -->
-                    <div class="invalid-feedback">
-                        <div i18n>Please select a value.</div>
-                    </div>
                 </div>
             </fieldset>
 
             <!-- Change password controls -->
             @if (prince.isLocal) {
-                <fieldset [disabled]="saving()" id="changeProfileFields" class="row gy-3 mt-4">
+                <fieldset [disabled]="saving" id="changeProfileFields" class="row gy-3 mt-4">
                     <!-- Section heading -->
                     <div class="lead fw-bold" i18n>Change password</div>
 
                     <!-- New password -->
                     <div class="col-md-6">
-                        <label for="newPassword_input" class="form-label colon" i18n>New password</label>
-                        <app-password-input formControlName="newPassword" [strong]="true"
-                                            autocomplete="new-password" id="newPassword"
-                                            placeholder="(unchanged)" i18n-placeholder/>
+                        <label for="newPassword" class="form-label colon" i18n>New password</label>
+                        <input [formField]="profileForm.newPassword" type="password" class="form-control"
+                               id="newPassword" size="45" autocomplete="new-password" placeholder="(unchanged)"
+                               i18n-placeholder appPasswordInput appValidationErrors>
                     </div>
 
                     <!-- Current password -->
                     <div class="col-md-6">
-                        <label for="curPassword_input" class="form-label colon" i18n>Current password</label>
-                        <app-password-input formControlName="curPassword" [required]="true"
-                                            autocomplete="current-password" id="curPassword"/>
+                        <label for="curPassword" class="form-label colon" i18n>Current password</label>
+                        <input [formField]="profileForm.curPassword" type="password" class="form-control"
+                               id="curPassword" size="45" autocomplete="current-password" placeholder="(unchanged)"
+                               i18n-placeholder appPasswordInput appValidationErrors>
                     </div>
                 </fieldset>
             }
 
             <!-- Avatar -->
-            <fieldset [disabled]="saving()" id="avatarFields" class="row gy-3 mt-4">
+            <fieldset [disabled]="saving" id="avatarFields" class="row gy-3 mt-4">
                 <!-- Section heading -->
                 <div class="lead fw-bold" i18n>Avatar</div>
 
@@ -130,7 +121,7 @@
 
             <!-- Save button -->
             <div class="form-footer">
-                <button [appSpinner]="saving()" [disable]="!userForm.dirty && !avatarChanged" type="submit" class="btn btn-primary" i18n="action">Save</button>
+                <button [appSpinner]="saving" [disable]="!profileForm().dirty() && !avatarChanged()" type="submit" class="btn btn-primary" i18n="action">Save</button>
             </div>
         </form>
     </section>

@@ -1,7 +1,6 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
 import { processingStatus } from '../../../_utils/processing-status';
 import { ApiGeneralService, Configuration } from '../../../../generated-api';
 import { Paths } from '../../../_utils/consts';
@@ -31,11 +30,11 @@ export class ResetPasswordComponent implements OnDestroy {
 
     readonly submitting = processingStatus();
 
-    readonly resetPasswordModel = signal({newPassword: ''});
+    readonly resetPasswordModel = signal({password: ''});
 
     readonly resetPasswordForm = form(
         this.resetPasswordModel,
-        path => Schemas.strongPassword(path.newPassword),
+        path => Schemas.strongPassword(path.password),
         {submission: {action: f => this.submit(f)}});
 
     constructor() {
@@ -53,8 +52,7 @@ export class ResetPasswordComponent implements OnDestroy {
      */
     async submit(form: FieldTree<ReturnType<typeof this.resetPasswordModel>>) {
         // Submit the form
-        await firstValueFrom(this.api.authPwdResetChange({password: form.newPassword().value()})
-            .pipe(this.submitting.processing()));
+        await this.submitting.asPromise(this.api.authPwdResetChange(form().value()));
 
         // Add a success toast
         this.toastSvc.success({messageId: 'password-changed', keepOnRouteChange: true});
