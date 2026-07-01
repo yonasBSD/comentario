@@ -32,7 +32,7 @@ context('Email update page', () => {
         cy.isAt(pagePath);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation2();
+        cy.get('@email').verifyEmailInputValidation();
 
         // Password
         cy.get('@password').verifyPasswordInputValidation({required: true});

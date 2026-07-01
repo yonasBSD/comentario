@@ -126,11 +126,11 @@ context('Profile', () => {
             cy.get('@name').verifyTextInputValidation(2, 63, true);
 
             // Website URL
-            cy.get('@websiteUrl').verifyUrlInputValidation(false, false, 'Please enter a valid URL.');
+            cy.get('@websiteUrl').verifyUrlInputValidation(false, false);
 
             // Preferred language
             cy.get('@lang')
-                .setValue(null).isInvalid('Please enter a value.')
+                .setValue(null).isInvalid('Please select a value.')
                 .select(0).isValid();
 
             // Verify the current password is disabled unless there's a value in the New password field

@@ -31,7 +31,12 @@ export class ValidationErrorsDirective {
                 if (!this.errComp) {
                     this.errComp = this.vc.createComponent(
                         ValidationErrorsComponent,
-                        {bindings: [inputBinding('errors', f.errors)]});
+                        {
+                            bindings: [
+                                inputBinding('errors',   f.errors),
+                                inputBinding('isSelect', () => this.vc.element.nativeElement instanceof HTMLSelectElement),
+                            ],
+                        });
                     // Move the container to the correct parent, if necessary
                     this.appendTo()?.nativeElement?.append(this.errComp.location.nativeElement);
                 }

@@ -7,7 +7,7 @@ import { Paths } from '../../../_utils/consts';
 import { ToastService } from '../../../_services/toast.service';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { Schemas } from '../../../_utils/schemas';
-import { PasswordInputDirective } from '../../tools/password-input-new/password-input.directive';
+import { PasswordInputDirective } from '../../tools/password-input/password-input.directive';
 import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
 
 @Component({

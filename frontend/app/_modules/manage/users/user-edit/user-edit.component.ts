@@ -1,32 +1,31 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { EMPTY, switchMap } from 'rxjs';
+import { disabled, FieldTree, form, FormField, FormRoot, hidden, maxLength, required } from '@angular/forms/signals';
 import { map } from 'rxjs/operators';
 import { ApiGeneralService, User } from '../../../../../generated-api';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { ToastService } from '../../../../_services/toast.service';
 import { Paths } from '../../../../_utils/consts';
-import { Utils } from '../../../../_utils/utils';
-import { XtraValidators } from '../../../../_utils/xtra-validators';
 import { ConfigService } from '../../../../_services/config.service';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
-import { PasswordInputComponent } from '../../../tools/password-input/password-input.component';
 import { InfoIconComponent } from '../../../tools/info-icon/info-icon.component';
-import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
 import { PrincipalService } from '../../../../_services/principal.service';
+import { Schemas } from '../../../../_utils/schemas';
+import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
+import { PasswordInputDirective } from '../../../tools/password-input/password-input.directive';
 
 @Component({
     selector: 'app-user-edit',
     templateUrl: './user-edit.component.html',
     imports: [
-        ReactiveFormsModule,
         SpinnerDirective,
-        PasswordInputComponent,
         InfoIconComponent,
         RouterLink,
-        ValidatableDirective,
+        FormRoot,
+        FormField,
+        ValidationErrorsDirective,
+        PasswordInputDirective,
     ],
 })
 export class UserEditComponent {
@@ -40,91 +39,102 @@ export class UserEditComponent {
     readonly id = input<string>();
 
     /** User being edited. */
-    readonly user = toSignal(toObservable(this.id)
-        .pipe(switchMap(id => id ? this.api.userGet(id).pipe(this.loading.processing(), map(r => r.user)) : EMPTY)));
+    readonly rsUser = rxResource({
+        params: () => this.id() ? {id: this.id()!} : undefined,
+        stream: ({params}) => this.api.userGet(params.id).pipe(map(r => r.user)),
+    });
+
+    /** Whether the user is a federated one. */
+    readonly isFederated = computed<boolean>(() =>
+        this.rsUser.hasValue() &&
+        !!(this.rsUser.value()?.federatedIdP || this.rsUser.value()?.federatedSso));
 
     /** Available interface languages. */
     readonly languages = inject(ConfigService).staticConfig.uiLanguages || [];
 
-    /** ID of the currently authenticated user. */
-    readonly curUserId = computed(() => this.principalSvc.principal()?.id);
+    /** Whether the currently authenticated user edits themselves. */
+    readonly selfUser = computed<boolean>(() => this.rsUser.hasValue() && this.rsUser.value()?.id === this.principalSvc.principal()?.id);
 
-    readonly loading = processingStatus();
     readonly saving  = processingStatus();
 
-    readonly form = inject(FormBuilder).nonNullable.group({
-        name:       ['', [Validators.required, Validators.minLength(2), Validators.maxLength(63)]],
-        email:      ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],
-        password:   '',
-        websiteUrl: ['', [XtraValidators.url(false)]],
-        langId:     ['', [Validators.required]],
-        remarks:    ['', [Validators.maxLength(4096)]],
-        confirmed:  false,
-        superuser:  false,
+    readonly userEditModel = linkedSignal(() => {
+        const u = this.rsUser.hasValue() ? this.rsUser.value() : undefined;
+        return {
+            name:       u?.name       ?? '',
+            email:      u?.email      ?? '',
+            password:   u?.password   ?? '',
+            websiteUrl: u?.websiteUrl ?? '',
+            langId:     u?.langId     ?? '',
+            remarks:    u?.remarks    ?? '',
+            confirmed:  !!u?.confirmed,
+            superuser:  !!u?.isSuperuser,
+        };
     });
 
-    constructor() {
-        effect(() => {
-            const u = this.user();
-            if (u) {
-                // Make sure the current user's language is also on the list, event if it's not directly supported (in
-                // which case a reasonable fallback will be used)
-                if (!this.languages.find(l => l.id === u.langId)) {
-                    this.languages.splice(0, 0, {id: u.langId, nameNative: u.langId});
-                }
+    readonly userEditForm = form(
+        this.userEditModel,
+        path => {
+            // Name: non-federated only
+            Schemas.fullName(path.name);
+            disabled(path.name, {when: this.isFederated});
 
-                // Update the form
-                this.form.setValue({
-                    name:       u.name ?? '',
-                    email:      u.email ?? '',
-                    password:   '',
-                    websiteUrl: u.websiteUrl ?? '',
-                    langId:     u.langId,
-                    remarks:    u.remarks ?? '',
-                    confirmed:  !!u.confirmed,
-                    superuser:  !!u.isSuperuser,
-                });
-            }
+            // Email: non-federated only
+            Schemas.email(path.email);
+            disabled(path.email, {when: this.isFederated});
 
-            // If the user is a federated one, disable irrelevant controls
-            if (u?.federatedIdP || u?.federatedSso) {
-                ['name', 'email', 'password', 'websiteUrl'].forEach(c => this.form.get(c)!.disable());
-            }
+            // Password: optional, hidden for federated
+            Schemas.strongPassword(path.password, false);
+            hidden(path.password, {when: this.isFederated});
+
+            // Email: non-federated only
+            Schemas.url(path.websiteUrl, false);
+            disabled(path.websiteUrl, {when: this.isFederated});
+
+            // Language, mandatory
+            required(path.langId);
+
+            // Remarks, optional
+            maxLength(path.remarks, 4096);
 
             // Disable checkboxes when the user edits themselves
-            Utils.enableControls(
-                this.curUserId() !== u?.id,
-                this.form.controls.confirmed, this.form.controls.superuser);
+            disabled(path.confirmed, {when: this.selfUser});
+            disabled(path.superuser, {when: this.selfUser});
+        },
+        {submission: {action: f => this.submit(f)}});
+
+    constructor() {
+        // Make sure the current user's language is also on the list, even if it's not directly supported (in which case
+        // a reasonable fallback will be used)
+        effect(() => {
+            if (this.rsUser.hasValue() && this.rsUser.value()) {
+                const langId = this.rsUser.value()!.langId;
+                if (!this.languages.find(l => l.id === langId)) {
+                    this.languages.splice(0, 0, {id: langId, nameNative: langId});
+                }
+            }
         });
     }
 
-    submit(): void {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
 
-        // Submit the form if it's valid
-        const uid = this.user()?.id;
-        if (uid && this.form.valid) {
-            const selfEdit = this.curUserId() === uid;
-            const vals = this.form.value;
-            const dto: User = {
-                name:        vals.name,
-                email:       vals.email,
-                password:    vals.password,
-                websiteUrl:  vals.websiteUrl,
-                langId:      vals.langId!,
-                remarks:     vals.remarks,
-                confirmed:   selfEdit || vals.confirmed,
-                isSuperuser: selfEdit || vals.superuser,
-            };
-            this.api.userUpdate(uid, {user: dto})
-                .pipe(this.saving.processing())
-                .subscribe(r => {
-                    // Add a success toast
-                    this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
-                    // Navigate to the user properties
-                    return this.router.navigate([Paths.manage.users, r.user!.id]);
-                });
-        }
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.userEditModel>>) {
+        // Submit the form
+        const v = form().value();
+        const user: User = {
+            langId:      v.langId,
+            remarks:     v.remarks,
+            confirmed:   this.selfUser() || v.confirmed,
+            isSuperuser: this.selfUser() || v.superuser,
+            ...(this.isFederated() ? {} : {email: v.email, name: v.name, websiteUrl: v.websiteUrl, password: v.password}),
+        };
+        const r = await this.saving.asPromise(this.api.userUpdate(this.rsUser.value()!.id!, {user}));
+
+        // Add a success toast
+        this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
+
+        // Navigate to the user properties
+        await this.router.navigate([Paths.manage.users, r.user!.id]);
     }
 }

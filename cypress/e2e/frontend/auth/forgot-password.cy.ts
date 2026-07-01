@@ -37,7 +37,7 @@ context('Forgot password', () => {
         cy.isAt(PATHS.auth.forgotPassword);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation2();
+        cy.get('@email').verifyEmailInputValidation();
     });
 
     it('allows existing user to reset password', () => {

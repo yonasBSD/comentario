@@ -391,17 +391,10 @@ declare namespace Cypress {
         verifyNumericInputValidation(min: number, max: number, required: boolean, errMessageRequired?: string, errMessageRange?: string): Chainable<JQueryWithSelector>;
 
         /**
-         * Run common email input validations against the passed element.
-         * NB: the input must be touched.
-         * @deprecated
-         */
-        verifyEmailInputValidation(): Chainable<JQueryWithSelector>;
-
-        /**
          * Run common email input validations against the passed element (new version).
          * NB: the input must be touched.
          */
-        verifyEmailInputValidation2(): Chainable<JQueryWithSelector>;
+        verifyEmailInputValidation(): Chainable<JQueryWithSelector>;
 
         /**
          * Run common URL input validations against the passed element.
@@ -410,7 +403,7 @@ declare namespace Cypress {
          * @param secureOnly Whether only secure URLs are allowed.
          * @param errMessage Error message to expect on an invalid input.
          */
-        verifyUrlInputValidation(required: boolean, secureOnly: boolean, errMessage: string): Chainable<JQueryWithSelector>;
+        verifyUrlInputValidation(required: boolean, secureOnly: boolean, errMessage?: string): Chainable<JQueryWithSelector>;
 
         /**
          * Run common password input validations against the passed element.

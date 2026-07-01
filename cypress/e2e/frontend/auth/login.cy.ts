@@ -55,7 +55,7 @@ context('Login', () => {
         cy.isAt(PATHS.auth.login);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation2();
+        cy.get('@email').verifyEmailInputValidation();
 
         // Password
         cy.get('@password').verifyPasswordInputValidation({required: true});

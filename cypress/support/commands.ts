@@ -510,17 +510,6 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyEmailInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector) => cy.wrap(element)
-        .clear().isInvalid('Please enter a valid email.')
-        .type('abc').isInvalid()
-        .type('@').isInvalid()
-        .type('example.com').isValid()
-        .setValue('x@y' + '.whatever'.repeat(28)).isInvalid() // 255 chars is too much
-        .type('{backspace}').isValid()); // 254 chars is exactly right
-
-Cypress.Commands.add(
-    'verifyEmailInputValidation2',
-    {prevSubject: 'element'},
     (element: JQueryWithSelector) =>
         cy.wrap(element)
             .clear()
@@ -541,7 +530,7 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyUrlInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, required: boolean, secureOnly: boolean, errMessage: string) => cy.wrap(element)
+    (element: JQueryWithSelector, required: boolean, secureOnly: boolean, errMessage = 'Please enter a valid URL.') => cy.wrap(element)
         .clear().then(e => required ? cy.wrap(e).isInvalid(errMessage) : cy.wrap(e).isValid())
         .setValue('a').isInvalid(errMessage)
         .setValue('http://a').then(e => secureOnly ? cy.wrap(e).isInvalid(errMessage) : cy.wrap(e).isValid())

@@ -13,7 +13,7 @@ import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { FederatedLoginComponent } from '../federated-login/federated-login.component';
 import { Schemas } from '../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
-import { PasswordInputDirective } from '../../tools/password-input-new/password-input.directive';
+import { PasswordInputDirective } from '../../tools/password-input/password-input.directive';
 
 @Component({
     selector: 'app-signup',

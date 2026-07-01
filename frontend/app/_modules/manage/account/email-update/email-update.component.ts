@@ -9,7 +9,7 @@ import { AuthService } from '../../../../_services/auth.service';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { Schemas } from '../../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
-import { PasswordInputDirective } from '../../../tools/password-input-new/password-input.directive';
+import { PasswordInputDirective } from '../../../tools/password-input/password-input.directive';
 
 @Component({
     selector: 'app-email-update',

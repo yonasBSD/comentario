@@ -20,7 +20,7 @@ import { ConfirmDirective } from '../../../tools/_directives/confirm.directive';
 import { PrincipalService } from '../../../../_services/principal.service';
 import { Schemas } from '../../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
-import { PasswordInputDirective } from '../../../tools/password-input-new/password-input.directive';
+import { PasswordInputDirective } from '../../../tools/password-input/password-input.directive';
 
 @Component({
     selector: 'app-profile',

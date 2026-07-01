@@ -13,14 +13,14 @@ context('User Edit page', () => {
         cy.get('@userEdit').find('h1').should('have.text', 'Edit user').and('be.visible');
 
         // Form controls
-        cy.get('@userEdit').find('#name')          .as('name');
-        cy.get('@userEdit').find('#email')         .as('email');
-        cy.get('@userEdit').find('#password_input').as('password').should('have.value', '').and('have.attr', 'placeholder', '(unchanged)');
-        cy.get('@userEdit').find('#websiteUrl')    .as('websiteUrl');
-        cy.get('@userEdit').find('#lang')          .as('lang');
-        cy.get('@userEdit').find('#remarks')       .as('remarks');
-        cy.get('@userEdit').find('#confirmed')     .as('confirmed');
-        cy.get('@userEdit').find('#superuser')     .as('superuser');
+        cy.get('@userEdit').find('#name')      .as('name');
+        cy.get('@userEdit').find('#email')     .as('email');
+        cy.get('@userEdit').find('#password')  .as('password').should('have.value', '').and('have.attr', 'placeholder', '(unchanged)');
+        cy.get('@userEdit').find('#websiteUrl').as('websiteUrl');
+        cy.get('@userEdit').find('#lang')      .as('lang');
+        cy.get('@userEdit').find('#remarks')   .as('remarks');
+        cy.get('@userEdit').find('#confirmed') .as('confirmed');
+        cy.get('@userEdit').find('#superuser') .as('superuser');
 
         // Buttons
         cy.get('@userEdit').contains('.form-footer a', 'Cancel')    .as('btnCancel');
@@ -52,14 +52,14 @@ context('User Edit page', () => {
         cy.isAt(pagePathKing);
 
         // Verify validations
-        cy.get('@name')      .verifyTextInputValidation(2, 63, true, 'Please enter a valid name.', 'Please enter a valid name.', 'Please enter a valid name.');
+        cy.get('@name')      .verifyTextInputValidation(2, 63, true);
         cy.get('@email')     .verifyEmailInputValidation();
         cy.get('@password')  .verifyPasswordInputValidation({required: false, strong: true});
-        cy.get('@websiteUrl').verifyUrlInputValidation(false, false, 'Please enter a valid URL.');
+        cy.get('@websiteUrl').verifyUrlInputValidation(false, false);
         cy.get('@lang')
             .setValue(null).isInvalid('Please select a value.')
             .select(0).isValid();
-        cy.get('@remarks')   .verifyTextInputValidation(0, 4096, false, 'Please enter a valid value.', 'Please enter a valid value.', 'Please enter a valid value.');
+        cy.get('@remarks')   .verifyTextInputValidation(0, 4096, false);
 
         // Test cancelling: we return to user properties
         cy.get('@btnCancel').click();
