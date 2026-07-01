@@ -117,7 +117,7 @@ context('Domain Edit page', () => {
         }
 
         // -- Name
-        cy.get('@name').verifyTextInputValidation(0, 255, false, 'Value is too long.')
+        cy.get('@name').verifyTextInputValidation(0, 255, false, undefined, undefined, 'Value is too long.')
             .clear();
 
         // Authentication -> SSO

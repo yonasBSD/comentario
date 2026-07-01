@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { processingStatus } from '../../../_utils/processing-status';
@@ -9,10 +10,11 @@ import { ConfigService } from '../../../_services/config.service';
 import { ApiGeneralService } from '../../../../generated-api';
 import { ToastService } from '../../../_services/toast.service';
 import { InstanceConfigItemKey } from '../../../_models/config';
-import { PasswordInputComponent } from '../../tools/password-input/password-input.component';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { FederatedLoginComponent } from '../federated-login/federated-login.component';
-import { ValidatableDirective } from '../../tools/_directives/validatable.directive';
+import { Schemas } from '../../../_utils/schemas';
+import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
+import { PasswordInputDirective } from '../../tools/password-input-new/password-input.directive';
 
 @Component({
     selector: 'app-signup',
@@ -20,11 +22,12 @@ import { ValidatableDirective } from '../../tools/_directives/validatable.direct
     imports: [
         FaIconComponent,
         RouterLink,
-        ReactiveFormsModule,
-        PasswordInputComponent,
         SpinnerDirective,
         FederatedLoginComponent,
-        ValidatableDirective,
+        FormRoot,
+        FormField,
+        ValidationErrorsDirective,
+        PasswordInputDirective,
     ],
 })
 export class SignupComponent {
@@ -39,11 +42,18 @@ export class SignupComponent {
 
     readonly Paths = Paths;
     readonly submitting = processingStatus();
-    readonly form = inject(FormBuilder).nonNullable.group({
-        email:    ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],
-        password: '',
-        name:     ['', [Validators.required, Validators.minLength(2), Validators.maxLength(63)]],
-    });
+
+    readonly signupModel = signal({email: '', password: '', name: ''});
+
+    readonly signupForm = form(
+        this.signupModel,
+        path => {
+            Schemas.email(path.email);
+            Schemas.strongPassword(path.password);
+            Schemas.fullName(path.name);
+        },
+        {submission: {action: f => this.submit(f)}},
+    );
 
     readonly tosUrl     = this.cfgSvc.staticConfig.termsOfServiceUrl;
     readonly privacyUrl = this.cfgSvc.staticConfig.privacyPolicyUrl;
@@ -52,29 +62,28 @@ export class SignupComponent {
     readonly faBan   = faBan;
     readonly faCheck = faCheck;
 
-    submit(): void {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.signupModel>>) {
+        // Remove any toasts
+        this.toastSvc.clear();
 
-        // Submit the form if it's valid
-        if (this.form.valid) {
-            // Remove any toasts
-            this.toastSvc.clear();
+        // Submit the form
+        const r = await firstValueFrom(this.api.authSignup({
+                email:    form.email().value(),
+                password: form.password().value(),
+                name:     form.name().value(),
+            })
+            .pipe(this.submitting.processing()));
 
-            // Submit the form
-            const vals = this.form.value as Required<typeof this.form.value>;
-            this.api.authSignup({email: vals.email, password: vals.password, name: vals.name})
-                .pipe(this.submitting.processing())
-                .subscribe(r => {
-                    // If there's no confirmation email expected, redirect the user to login at once
-                    if (r.isConfirmed) {
-                        this.router.navigate([Paths.auth.login]);
-
-                    // Show the info message otherwise
-                    } else {
-                        this.isComplete.set(true);
-                    }
-                });
+        // If there's no confirmation email expected, redirect the user to login at once
+        if (r.isConfirmed) {
+            await this.router.navigate([Paths.auth.login]);
+            return;
         }
+
+        // Show the info message otherwise
+        this.isComplete.set(true);
     }
 }

@@ -123,7 +123,7 @@ context('Profile', () => {
             // Name. Clear and try to submit to engage validation
             cy.get('@name').clear();
             cy.get('@submit').focus().should('be.enabled').click();
-            cy.get('@name').verifyTextInputValidation(2, 63, true, 'Please enter a valid name.');
+            cy.get('@name').verifyTextInputValidation(2, 63, true, 'Please enter a valid name.', 'Please enter a valid name.', 'Please enter a valid name.');
 
             // Website URL
             cy.get('@websiteUrl').verifyUrlInputValidation(false, false, 'Please enter a valid URL.');

@@ -193,7 +193,8 @@ Cypress.Commands.add(
     {prevSubject: 'element'},
     (element: JQueryWithSelector, ...messages: string[]) =>
         messages.length ?
-            cy.wrap(element).should('have.class', 'is-invalid').siblings('.invalid-feedback').texts('div').should('arrayMatch', messages).wrap(element) :
+            cy.wrap(element).should('have.class', 'is-invalid')
+                .siblings('.invalid-feedback').texts('div').should('arrayMatch', messages.map(m => m || null)).wrap(element) :
             cy.wrap(element).should('have.class', 'is-invalid').wrap(element));
 
 Cypress.Commands.add(
@@ -466,22 +467,22 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyTextInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, minLength: number, maxLength: number, required: boolean, errMessage: string) => {
+    (element: JQueryWithSelector, minLength: number, maxLength: number, required: boolean, errMessageRequired?: string, errMessageShort?: string, errMessageLong?: string) => {
         // If the input is required, verify it gets invalid on no entry
         if (required) {
-            cy.wrap(element).clear().isInvalid(errMessage);
+            cy.wrap(element).clear().isInvalid(errMessageRequired ?? 'Please enter a value.');
         }
 
         // Check minimum length, if provided
         if (minLength > 0) {
             cy.wrap(element)
-                .setValue('x'.repeat(minLength-1)).isInvalid(errMessage)
+                .setValue('x'.repeat(minLength-1)).isInvalid(errMessageShort ?? `Value must not be shorter than ${minLength} characters.`)
                 .type('x').isValid();
         }
 
         // Check maximum length
         cy.wrap(element)
-            .setValue('b'.repeat(maxLength+1)).isInvalid(errMessage)
+            .setValue('b'.repeat(maxLength+1)).isInvalid(errMessageLong ?? `Value must not be longer than ${maxLength} characters.`)
             .type('{backspace}').isValid();
     });
 

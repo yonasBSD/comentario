@@ -52,14 +52,14 @@ context('User Edit page', () => {
         cy.isAt(pagePathKing);
 
         // Verify validations
-        cy.get('@name')      .verifyTextInputValidation(2, 63, true, 'Please enter a valid name.');
+        cy.get('@name')      .verifyTextInputValidation(2, 63, true, 'Please enter a valid name.', 'Please enter a valid name.', 'Please enter a valid name.');
         cy.get('@email')     .verifyEmailInputValidation();
         cy.get('@password')  .verifyPasswordInputValidation({required: false, strong: true});
         cy.get('@websiteUrl').verifyUrlInputValidation(false, false, 'Please enter a valid URL.');
         cy.get('@lang')
             .setValue(null).isInvalid('Please select a value.')
             .select(0).isValid();
-        cy.get('@remarks')   .verifyTextInputValidation(0, 4096, false, 'Please enter a valid value.');
+        cy.get('@remarks')   .verifyTextInputValidation(0, 4096, false, 'Please enter a valid value.', 'Please enter a valid value.', 'Please enter a valid value.');
 
         // Test cancelling: we return to user properties
         cy.get('@btnCancel').click();

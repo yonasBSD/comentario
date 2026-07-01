@@ -13,7 +13,7 @@ context('Signup', () => {
         cy.contains('app-signup .alert', 'Sign-up closed').should('be.visible');
 
         // No form
-        cy.get('#signup-form').should('not.exist');
+        cy.get('#signupForm').should('not.exist');
 
         // There's a login link though
         cy.contains('app-signup a', 'Already have an account?').click();
@@ -46,9 +46,9 @@ context('Signup', () => {
             cy.get('@signup').find('h1').should('have.text', 'Sign up').and('be.visible');
 
             // Signup form
-            cy.get('@signup').find('#signup-form')     .as('form');
+            cy.get('@signup').find('#signupForm')      .as('form');
             cy.get('@form').find('#email')             .as('email')   .should('be.visible').should('be.enabled').should('have.value', '');
-            cy.get('@form').find('#password_input')    .as('password').should('be.visible').should('be.enabled').should('have.value', '');
+            cy.get('@form').find('#password')          .as('password').should('be.visible').should('be.enabled').should('have.value', '');
             cy.get('@form').find('#name')              .as('name')    .should('be.visible').should('be.enabled').should('have.value', '');
             cy.get('@form').find('button[type=submit]').as('submit')  .should('be.visible').should('be.enabled').should('have.text',  'Sign up');
         });
@@ -82,13 +82,13 @@ context('Signup', () => {
             cy.isAt(PATHS.auth.signup);
 
             // Email
-            cy.get('@email').verifyEmailInputValidation();
+            cy.get('@email').verifyEmailInputValidation2();
 
             // Password
             cy.get('@password').verifyPasswordInputValidation({required: true, strong: true});
 
             // Name
-            cy.get('@name').verifyTextInputValidation(2, 63, true, 'Please enter a valid name.');
+            cy.get('@name').verifyTextInputValidation(2, 63, true);
         });
 
         it('allows user to sign up with confirmation', () => {

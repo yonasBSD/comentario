@@ -40,4 +40,11 @@ export class Schemas {
         pattern  (path, /[a-z]/,                                  {message: $localize`Password must contain a lowercase letter (a-z).`});
         pattern  (path, /[-\d!"#$%&'()*+,./:;<=>?@[\\\]^_`{|}~]/, {message: $localize`Password must contain a digit or a special symbol.`});
     };
+
+    /** A full name of the user, required. */
+    static fullName(path: SchemaPath<string>) {
+        required(path);
+        minLength(path, 2);
+        maxLength(path, 63);
+    }
 }

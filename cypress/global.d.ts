@@ -373,9 +373,11 @@ declare namespace Cypress {
          * @param minLength Minimum allowed input length.
          * @param maxLength Maximum allowed input length.
          * @param required Whether the input is required.
-         * @param errMessage Error message to expect on an invalid input.
+         * @param errMessageRequired Error message to expect on missing value.
+         * @param errMessageShort Error message to expect on a too-short value.
+         * @param errMessageLong Error message to expect on a too-long value.
          */
-        verifyTextInputValidation(minLength: number, maxLength: number, required: boolean, errMessage: string): Chainable<JQueryWithSelector>;
+        verifyTextInputValidation(minLength: number, maxLength: number, required: boolean, errMessageRequired?: string, errMessageShort?: string, errMessageLong?: string): Chainable<JQueryWithSelector>;
 
         /**
          * Run common numeric input validations against the passed element.

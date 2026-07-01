@@ -43,7 +43,7 @@ export class LoginComponent implements OnInit {
         this.loginModel,
         path => {
             Schemas.email(path.email);
-            Schemas.strongPassword(path.password);
+            Schemas.requiredPassword(path.password);
         },
         {submission: {action: f => this.submit(f)}});
 
