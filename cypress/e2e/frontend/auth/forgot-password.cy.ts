@@ -8,9 +8,9 @@ context('Forgot password', () => {
         cy.isAt(PATHS.auth.forgotPassword);
 
         // Aliases
-        cy.get('#forgot-password-form').as('form');
-        cy.get('#email')               .as('email');
-        cy.get('button[type=submit]')  .as('submit');
+        cy.get('#forgotPasswordForm').as('form');
+        cy.get('#email')             .as('email');
+        cy.get('button[type=submit]').as('submit');
     });
 
     it('stays on the page after reload', () => cy.verifyStayOnReload(PATHS.auth.forgotPassword));
@@ -37,7 +37,7 @@ context('Forgot password', () => {
         cy.isAt(PATHS.auth.forgotPassword);
 
         // Email
-        cy.get('@email').verifyEmailInputValidation();
+        cy.get('@email').verifyEmailInputValidation2();
     });
 
     it('allows existing user to reset password', () => {
@@ -72,9 +72,9 @@ context('Forgot password', () => {
 
         // Validate its elements
         cy.get('h1').should('have.text', 'Reset password');
-        cy.get('#reset-password-form').as('rpForm')    .contains('label', 'New password');
-        cy.get('#newPassword_input')  .as('rpPassword').should('be.visible').and('be.enabled').and('have.value', '');
-        cy.get('button[type=submit]') .as('rpSubmit')  .should('be.visible').and('be.enabled').and('have.text',  'Change password');
+        cy.get('#resetPasswordForm') .as('rpForm')    .contains('label', 'New password');
+        cy.get('#newPassword')       .as('rpPassword').should('be.visible').and('be.enabled').and('have.value', '');
+        cy.get('button[type=submit]').as('rpSubmit')  .should('be.visible').and('be.enabled').and('have.text',  'Change password');
 
         // Click on the submit button and get error feedback for each field
         cy.get('@rpSubmit').click();

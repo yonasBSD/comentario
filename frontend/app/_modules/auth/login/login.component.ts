@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
+import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../_services/auth.service';
@@ -8,7 +8,7 @@ import { processingStatus } from '../../../_utils/processing-status';
 import { ToastService } from '../../../_services/toast.service';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
 import { FederatedLoginComponent } from '../federated-login/federated-login.component';
-import { requiredPassword } from '../../../_utils/schemas';
+import { Schemas } from '../../../_utils/schemas';
 import { PasswordInputDirective } from '../../tools/password-input-new/password-input.directive';
 import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
 
@@ -38,30 +38,14 @@ export class LoginComponent implements OnInit {
     readonly Paths = Paths;
 
     readonly loginModel = signal({email: '', password: ''});
+
     readonly loginForm = form(
         this.loginModel,
         path => {
-            required(path.email);
-            email(path.email);
-            minLength(path.email, 6);
-            maxLength(path.email, 254);
-            requiredPassword(path.password);
+            Schemas.email(path.email);
+            Schemas.strongPassword(path.password);
         },
-        {
-            submission: {
-                action: async form => {
-                    // Remove any toasts
-                    this.toastSvc.clear();
-
-                    // Submit the form
-                    await firstValueFrom(this.authSvc.login(form.email().value(), form.password().value())
-                        .pipe(this.submitting.processing()));
-
-                    // Redirect to saved URL or the dashboard on success
-                    await this.router.navigateByUrl(this.authSvc.afterLoginRedirectUrl || Paths.manage.dashboard);
-                },
-            },
-        });
+        {submission: {action: f => this.submit(f)}});
 
     ngOnInit(): void {
         // If there's the 'confirmed' parameter in the URL, display a toast
@@ -69,4 +53,20 @@ export class LoginComponent implements OnInit {
             this.toastSvc.success('email-confirmed');
         }
     }
+
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.loginModel>>) {
+        // Remove any toasts
+        this.toastSvc.clear();
+
+        // Submit the form
+        await firstValueFrom(this.authSvc.login(form.email().value(), form.password().value())
+            .pipe(this.submitting.processing()));
+
+        // Redirect to saved URL or the dashboard on success
+        await this.router.navigateByUrl(this.authSvc.afterLoginRedirectUrl || Paths.manage.dashboard);
+    }
 }
+

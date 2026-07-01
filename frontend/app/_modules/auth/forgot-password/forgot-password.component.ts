@@ -1,19 +1,22 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FieldTree, form, FormField, FormRoot } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { processingStatus } from '../../../_utils/processing-status';
 import { ToastService } from '../../../_services/toast.service';
 import { ApiGeneralService } from '../../../../generated-api';
 import { SpinnerDirective } from '../../tools/_directives/spinner.directive';
-import { ValidatableDirective } from '../../tools/_directives/validatable.directive';
+import { Schemas } from '../../../_utils/schemas';
+import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
 
 @Component({
     selector: 'app-forgot-password',
     templateUrl: './forgot-password.component.html',
     imports: [
-        ReactiveFormsModule,
         SpinnerDirective,
-        ValidatableDirective,
+        FormRoot,
+        FormField,
+        ValidationErrorsDirective,
     ],
 })
 export class ForgotPasswordComponent {
@@ -24,24 +27,26 @@ export class ForgotPasswordComponent {
 
     readonly submitting = processingStatus();
 
-    readonly form = inject(FormBuilder).nonNullable.group({
-        email: ['', [Validators.required, Validators.email, Validators.minLength(6), Validators.maxLength(254)]],
-    });
+    readonly forgotPasswordModel = signal({email: ''});
 
-    submit(): void {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
+    readonly forgotPasswordForm = form(
+        this.forgotPasswordModel,
+        path => Schemas.email(path.email),
+        {submission: {action: f => this.submit(f)}});
 
-        // Submit the form if it's valid
-        if (this.form.valid) {
-            this.api.authPwdResetSendEmail({email: this.form.controls.email.value})
-                .pipe(this.submitting.processing())
-                .subscribe(() => {
-                    // Add a success toast
-                    this.toastSvc.success({messageId: 'pwd-reset-email-sent', keepOnRouteChange: true});
-                    // Go home
-                    return this.router.navigate(['/']);
-                });
-        }
+
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.forgotPasswordModel>>) {
+        // Submit the reset request
+        await firstValueFrom(this.api.authPwdResetSendEmail({email: form.email().value()})
+            .pipe(this.submitting.processing()));
+
+        // Add a success toast
+        this.toastSvc.success({messageId: 'pwd-reset-email-sent', keepOnRouteChange: true});
+
+        // Go home
+        await this.router.navigate(['/']);
     }
 }
