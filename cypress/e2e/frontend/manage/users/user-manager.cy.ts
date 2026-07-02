@@ -15,6 +15,7 @@ context('User Manager', () => {
         USERS.commenterTwo,
         USERS.commenterThree,
         USERS.banned,
+        USERS.appleUser,
         USERS.facebookUser,
         USERS.githubUser,
         USERS.gitlabUser,

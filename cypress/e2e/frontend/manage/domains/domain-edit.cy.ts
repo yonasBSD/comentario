@@ -406,6 +406,7 @@ context('Domain Edit page', () => {
                         ['Authentication methods',
                             [
                                 'Local (password-based)',
+                                'Apple',
                                 'Facebook',
                                 'GitHub',
                                 'GitLab',
