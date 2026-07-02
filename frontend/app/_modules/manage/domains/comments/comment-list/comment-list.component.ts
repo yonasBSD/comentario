@@ -1,9 +1,10 @@
-import { Component, effect, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, ResourceSnapshot } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faQuestion, faTrashAlt, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { ApiGeneralService, Comment, Commenter } from '../../../../../../generated-api';
+import { ApiGeneralService, Comment, Commenter, CommentList200Response } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { Sort } from '../../../_models/sort';
@@ -79,9 +80,6 @@ export class CommentListComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
 
-    readonly commentsLoading = processingStatus();
-    readonly commentUpdating = processingStatus();
-
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         approved: true,
         pending:  true,
@@ -96,14 +94,80 @@ export class CommentListComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
+    /** Resource for the current comment page. */
+    readonly rsCommentsPage = rxResource({
+        params: () => {
+            const p = this.principal();
+            const d = this.domainMeta().domain;
+            if (!p || !d) {
+                return undefined;
+            }
+            const isMod  = this.domainMeta().canModerateDomain;
+            return {
+                domainId: d.id!,
+                pageId:   this.pageId(),
+                pageNum:  this.pageNum(),
+                isMod,
+                // If no user explicitly provided and the current user isn't a moderator, limit the comment list to
+                // their comments only
+                userId:   this.userId() || (isMod ? undefined : p.id),
+                filter:   this.filter(),
+                sort:     this.sort.spec(),
+            };
+        },
+        stream: ({params}) => this.api.commentList(
+            params.domainId,
+            params.pageId,
+            params.userId,
+            !params.isMod || params.filter.approved,
+            !params.isMod || params.filter.pending,
+            !params.isMod || params.filter.rejected,
+            !params.isMod || params.filter.deleted,
+            params.filter.pattern,
+            params.pageNum,
+            params.sort.property,
+            params.sort.descending),
+        defaultValue: {comments: [], commenters: []},
+    });
+
+    readonly commentUpdating = processingStatus();
+
     /** Loaded list of comments. */
-    readonly comments: Comment[] = [];
+    readonly comments = linkedSignal<ResourceSnapshot<CommentList200Response>, Comment[]>({
+        source:      this.rsCommentsPage.snapshot,
+        computation: (snap, prev) => {
+            const r: Comment[] = [];
+
+            // Reset the list on the first page, otherwise reuse the existing list unless there was an error
+            if (this.pageNum() > 1 && prev && prev.source.status !== 'error') {
+                r.push(...prev.value);
+            }
+
+            // Append the current value if loading has finished
+            if (snap.status === 'resolved' && snap.value.comments) {
+                r.push(...snap.value.comments);
+            }
+            return r;
+        },
+    });
+
+    /** Loaded commenters, as a map (user ID => commenter). */
+    readonly commenters = linkedSignal<ResourceSnapshot<CommentList200Response>, Map<string, Commenter>>({
+        source:      this.rsCommentsPage.snapshot,
+        computation: (snap, prev) => {
+            // Empty the map on the first page, otherwise reuse the existing values
+            const r = this.pageNum() > 1 && prev?.value ? prev.value : new Map<string, Commenter>();
+
+            // Otherwise complete it with added records
+            if (snap.status === 'resolved') {
+                snap.value?.commenters?.forEach(cr => r.set(cr.id!, cr));
+            }
+            return r;
+        },
+    });
 
     /** Whether there are more results to load. */
-    canLoadMore = true;
-
-    /** Loaded commenters. */
-    readonly commenters = new Map<string, Commenter>();
+    readonly canLoadMore = computed<boolean>(() => this.rsCommentsPage.hasValue() && this.configSvc.canLoadMore(this.rsCommentsPage.value().comments));
 
     readonly Paths = Paths;
 
@@ -115,17 +179,13 @@ export class CommentListComponent {
 
     constructor() {
         // If the user is not a moderator, disable the status filter
-        effect(() => {
+        effect(() =>
             Utils.enableControls(
                 this.domainMeta().canModerateDomain,
                 this.filterForm.controls.approved,
                 this.filterForm.controls.pending,
                 this.filterForm.controls.rejected,
-                this.filterForm.controls.deleted);
-        });
-
-        // Reload on sort/filter/page changes
-        effect(() => this.reload());
+                this.filterForm.controls.deleted));
     }
 
     loadMore() {
@@ -144,10 +204,7 @@ export class CommentListComponent {
 
                 // Remove the comment from the list otherwise
                 } else {
-                    const i = this.comments.findIndex(item => item.id === c.id);
-                    if (i >= 0) {
-                        this.comments.splice(i, 1);
-                    }
+                    this.comments.update(items => items.filter(item => item.id !== c.id));
                 }
 
                 // Poke the comment service
@@ -210,55 +267,5 @@ export class CommentListComponent {
             deleted:  false,
             pattern:  '',
         });
-    }
-
-    /**
-     * Reload the comment list.
-     * @private
-     */
-    private reload() {
-        // Nothing can be loaded unless there's a user and a domain is selected
-        const meta = this.domainMeta();
-        const principal = this.principal();
-        const domain = meta.domain;
-        if (!principal || !domain) {
-            return;
-        }
-
-        // Reset the list on the first page
-        const pageNum = this.pageNum();
-        if (pageNum === 1) {
-            this.comments.splice(0);
-            this.commenters.clear();
-        }
-
-        // Load comment list
-        const filter = this.filter();
-        const sort   = this.sort.spec();
-        const isMod  = meta.canModerateDomain;
-        this.api.commentList(
-                domain.id!,
-                this.pageId(),
-                // If no user explicitly provided and the current user isn't a moderator, limit the comment list to their
-                // comments only
-                this.userId() || (isMod ? undefined : principal.id),
-                !isMod || filter.approved,
-                !isMod || filter.pending,
-                !isMod || filter.rejected,
-                !isMod || filter.deleted,
-                filter.pattern,
-                pageNum,
-                sort.property,
-                sort.descending)
-            .pipe(this.commentsLoading.processing())
-            .subscribe(r => {
-                if (r.comments) {
-                    this.comments.push(...r.comments);
-                }
-                this.canLoadMore = this.configSvc.canLoadMore(r.comments);
-
-                // Make a map of user ID => commenter
-                r.commenters?.forEach(cr => this.commenters.set(cr.id!, cr));
-            });
     }
 }

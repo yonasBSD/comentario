@@ -80,10 +80,12 @@
     </form>
 </div>
 
-<div *appLoader="(!comments.length && commentsLoading()) || commentUpdating()">
+@let cms = comments();
+@let crs = commenters();
+<div *appLoader="(!cms.length && rsCommentsPage.isLoading()) || commentUpdating()">
     <!-- Comment list -->
     <div class="list-group" id="comment-list">
-        @for (c of comments; track c.id) {
+        @for (c of cms; track c.id) {
             <a animate.enter="fade-in"
                [routerLink]="[Paths.manage.domains, meta?.domain!.id!, 'comments', c.id]"
                [class.list-group-item-pending]="c.isPending"
@@ -95,7 +97,7 @@
                     <!-- User created and status badge -->
                     <div class="col-12 col-sm ps-0 d-flex align-items-center">
                         <!-- User avatar and name -->
-                        <app-user-link [user]="commenters.get(c.userCreated!)" [userName]="c.authorName" class="text-truncate"/>
+                        <app-user-link [user]="crs.get(c.userCreated!)" [userName]="c.authorName" class="text-truncate"/>
 
                         <!-- Status badge, sm+ -->
                         <app-comment-status-badge [comment]="c" [subtle]="true" class="ms-2 d-none d-sm-inline"/>
@@ -164,5 +166,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="commentsLoading()" [count]="comments.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore()" [loading]="rsCommentsPage.isLoading()" [count]="cms.length" (loadMore)="loadMore()"/>
 </div>
