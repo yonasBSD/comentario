@@ -248,6 +248,14 @@ func authOauthCallback(req *http.Request, providerID string) middleware.Responde
 		fedUserName = user.Name
 	}
 	if fedUserName == "" {
+		// This can happen with Apple when the user's account was deleted, but the Apple ID grant still exists: guide
+		// the user to reset it
+		if idpID == "apple" {
+			return oauthFailure(
+				nonIntSSO,
+				"user name missing: sign in to appleid.apple.com, remove this website under Sign in with Apple, then try again",
+				nil)
+		}
 		return oauthFailure(nonIntSSO, "user name missing", nil)
 	}
 
