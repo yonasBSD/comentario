@@ -560,7 +560,7 @@ definitions:
     description: Federated identity provider ID
     type: string
     maxLength: 37
-    pattern: '^facebook|github|gitlab|google|twitter|(oidc:[-a-z0-9]{1,32})$'
+    pattern: '^apple|facebook|github|gitlab|google|twitter|(oidc:[-a-z0-9]{1,32})$'
     x-isnullable: false
 
   host:
@@ -1629,7 +1629,7 @@ parameters:
     description: Federated identity provider ID. The same as the federatedIdpId type, but also includes 'sso'
     type: string
     maxLength: 37
-    pattern: '^facebook|github|gitlab|google|twitter|sso|(oidc:[-a-z0-9]{1,32})$'
+    pattern: '^apple|facebook|github|gitlab|google|twitter|sso|(oidc:[-a-z0-9]{1,32})$'
 
   pathDailyMetric:
     name: metric
@@ -2090,6 +2090,24 @@ paths:
       tags:
         - ApiGeneral
       security: []
+      produces:
+        - text/html
+      parameters:
+        - $ref: "#/parameters/federatedIdpId"
+      responses:
+        200:
+          description: User has successfully signed in
+        401:
+          $ref: "#/responses/OAuthFailure"
+
+    post:
+      operationId: AuthOauthCallbackPost
+      summary: Same as the GET callback endpoint, for providers that use the form_post response mode (e.g. Apple)
+      tags:
+        - ApiGeneral
+      security: []
+      consumes:
+        - application/x-www-form-urlencoded
       produces:
         - text/html
       parameters:
