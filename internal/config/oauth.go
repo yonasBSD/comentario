@@ -3,8 +3,10 @@ package config
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/markbates/goth"
+	"github.com/markbates/goth/providers/apple"
 	"github.com/markbates/goth/providers/facebook"
 	"github.com/markbates/goth/providers/github"
 	"github.com/markbates/goth/providers/gitlab"
@@ -13,11 +15,13 @@ import (
 	"github.com/markbates/goth/providers/twitter"
 	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/data"
+	"gitlab.com/comentario/comentario/internal/util"
 )
 
 // FederatedIdProviders accumulates information about all supported ID providers
 var FederatedIdProviders = map[models.FederatedIdpID]*data.FederatedIdentityProvider{
 	// Predefined providers
+	"apple":    {ID: "apple", Name: "Apple", GothName: "apple"},
 	"facebook": {ID: "facebook", Name: "Facebook", GothName: "facebook"},
 	"github":   {ID: "github", Name: "GitHub", GothName: "github"},
 	"gitlab":   {ID: "gitlab", Name: "GitLab", GothName: "gitlab"},
@@ -41,6 +45,9 @@ func GetFederatedIdP(id models.FederatedIdpID) (known, configured bool, provider
 
 // oauthConfigure configures federated (OAuth) authentication
 func oauthConfigure() error {
+	if err := appleOauthConfigure(); err != nil {
+		return err
+	}
 	facebookOauthConfigure()
 	githubOauthConfigure()
 	gitlabOauthConfigure()
@@ -52,6 +59,42 @@ func oauthConfigure() error {
 // oauthCallbackURL returns the full callback URL for the provider with the given ID
 func oauthCallbackURL(id string) string {
 	return ServerConfig.URLForAPI(fmt.Sprintf("oauth/%s/callback", id), nil)
+}
+
+// appleOauthConfigure configures federated authentication via Apple
+func appleOauthConfigure() error {
+	c := &SecretsConfig.IdP.Apple
+	if !c.Usable() {
+		logger.Debug("Apple auth isn't configured or enabled")
+		return nil
+	}
+
+	// Apple expects a signed JWT as the client secret, which has to be generated from the private key. Issue it for
+	// the maximum validity period Apple allows (six months): it only gets generated on server startup
+	now := time.Now()
+	secret, err := apple.MakeSecret(apple.SecretParams{
+		PKCS8PrivateKey: c.Secret,
+		TeamId:          c.TeamID,
+		KeyId:           c.KeyID,
+		ClientId:        c.Key,
+		Iat:             int(now.Unix()),
+		Exp:             int(now.Add(util.AppleSecretDuration).Unix()),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to generate Apple client secret: %w", err)
+	}
+
+	logger.Infof("Registering Apple OAuth2 provider for client %s", c.Key)
+	goth.UseProviders(
+		apple.New(
+			c.Key,
+			*secret,
+			oauthCallbackURL("apple"),
+			nil,
+			apple.ScopeName,
+			apple.ScopeEmail),
+	)
+	return nil
 }
 
 // facebookOauthConfigure configures federated authentication via Facebook
