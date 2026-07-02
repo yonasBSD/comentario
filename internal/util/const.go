@@ -44,6 +44,7 @@ const (
 // Durations
 
 const (
+	AppleSecretDuration      = 180 * OneDay     // How long a generated Apple client secret stays valid (Apple's maximum is six months)
 	UserSessionDuration      = 28 * OneDay      // How long a user session stays valid
 	AuthSessionDuration      = 15 * time.Minute // How long auth session stays valid
 	LangCookieDuration       = 365 * OneDay     // How long the language cookie stays valid
@@ -97,6 +98,10 @@ func init() {
 	XSRFSafePaths.Add(
 		// Embed endpoints are cross-site by design because scripts are always loaded from a different origin
 		"api/embed/",
+
+		// The Apple OAuth callback is a cross-site POST (Apple mandates the form_post response mode when requesting
+		// scopes); it's protected by the OAuth state parameter and the auth session cookie instead
+		"api/oauth/apple/callback",
 
 		// Avoid setting the XSRF session cookies on static resources because it prevents caching them (when combined
 		// with the "Vary: Cookie" HTTP header automatically added by the runtime)
