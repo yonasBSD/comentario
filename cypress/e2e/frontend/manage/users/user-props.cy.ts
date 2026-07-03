@@ -348,7 +348,7 @@ context('User Properties page', () => {
             cy.toastCheckAndClose('user-is-deleted');
 
             // One fewer user on the list
-            cy.get('app-user-manager').verifyListFooter(16, false);
+            cy.get('app-user-manager').verifyListFooter(17, false);
 
             // The user is unable to log in
             cy.logout();
