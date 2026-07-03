@@ -44,12 +44,13 @@
     </div>
 </div>
 
-<div *appLoader="!domainUsers.length && domainUsersLoading()">
+@let dus = domainUsers();
+<div *appLoader="!dus.length && rsDomainUsersPage.isLoading()">
     <!-- Page list -->
     <div class="list-group" id="domain-user-list">
-        @for (du of domainUsers; track du.userId) {
+        @for (du of dus; track du.userId) {
             <a animate.enter="fade-in" [routerLink]="du.userId" class="list-group-item list-group-item-action">
-                @if (userMap.get(du.userId!); as u) {
+                @if (users().get(du.userId!); as u) {
                     <div class="row flex-nowrap">
                         <!-- Avatar -->
                         <div class="col-auto d-flex align-items-center pe-2">
@@ -110,6 +111,6 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="domainUsersLoading()" [count]="domainUsers.length"
+    <app-list-footer [canLoadMore]="canLoadMore()" [loading]="rsDomainUsersPage.isLoading()" [count]="dus.length"
                      (loadMore)="loadMore()"/>
 </div>

@@ -1,8 +1,10 @@
+@let meta = domainMeta();
+@let doms = domains();
+
 <!-- Heading -->
 <h1 class="mb-0" i18n="heading">Domains</h1>
 
 <!-- Info block -->
-@let meta = domainMeta();
 @if (meta.userKind; as uk) {
     <app-info-block>
         @switch (uk) {
@@ -19,7 +21,7 @@
 }
 
 <!-- Toolbar. Hide when no domains are available and none can be added -->
-@if (canAdd() || domains.length || filterActive()) {
+@if (canAdd() || doms.length || filterActive()) {
     <div class="mb-3">
         <div class="row g-2 flex-grow-1">
             <!-- New domain button -->
@@ -55,11 +57,11 @@
     </div>
 }
 
-<div *appLoader="(!domains.length && domainsLoading()) || domainLoading()">
+<div *appLoader="(!doms.length && rsDomainsPage.isLoading()) || domainLoading()">
     <!-- Domain list -->
     @let selectedId = meta.domain?.id;
     <div class="list-group" id="domain-list">
-        @for (d of domains; track d.id) {
+        @for (d of doms; track d.id) {
             <a animate.enter="fade-in" [routerLink]="d.id" [class.active]="d.id === selectedId"
                class="list-group-item list-group-item-action">
                 <div class="row">
@@ -73,7 +75,7 @@
                     <div class="col">
                         <div>
                             <span class="fw-bold domain-host">{{ d.host }}</span>
-                            <app-domain-user-role-badge [role]="domainUsers.get(d.id!)?.role" class="ms-2"/>
+                            <app-domain-user-role-badge [role]="domainUsers().get(d.id!)?.role" class="ms-2"/>
                         </div>
                         @if (d.name) {
                             <div class="domain-name">{{ d.name }}</div>
@@ -106,9 +108,9 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [count]="domains.length" [loading]="domainsLoading()" (loadMore)="loadMore()">
+    <app-list-footer [canLoadMore]="canLoadMore()" [count]="doms.length" [loading]="rsDomainsPage.isLoading()" (loadMore)="loadMore()">
         <!-- No data placeholder -->
-        @if (!domainsLoading() && !filterActive()) {
+        @if (!rsDomainsPage.isLoading() && !filterActive()) {
             <div>
                 <p class="text-dimmed">
                     <ng-container i18n>You have no connected domains.</ng-container>

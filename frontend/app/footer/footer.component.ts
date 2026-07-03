@@ -31,7 +31,7 @@ export class FooterComponent {
     readonly principal = inject(PrincipalService).principal;
 
     readonly Paths = Paths;
-    readonly year = `2022–${new Date().getFullYear()}`;
+    readonly year = new Date().getFullYear();
 
     /** UI plugs destined for the footer. */
     readonly plugs = inject(PluginService).uiPlugsForLocation('footer.menu');

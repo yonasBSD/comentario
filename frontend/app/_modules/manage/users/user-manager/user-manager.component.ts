@@ -1,12 +1,12 @@
-import { Component, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faLock, faUserLock } from '@fortawesome/free-solid-svg-icons';
-import { ApiGeneralService, User } from '../../../../../generated-api';
+import { ApiGeneralService } from '../../../../../generated-api';
 import { Sort } from '../../_models/sort';
-import { processingStatus } from '../../../../_utils/processing-status';
 import { ConfigService } from '../../../../_services/config.service';
 import { InfoBlockComponent } from '../../../tools/info-block/info-block.component';
 import { SortSelectorComponent } from '../../sort-selector/sort-selector.component';
@@ -19,6 +19,7 @@ import { ListFooterComponent } from '../../../tools/list-footer/list-footer.comp
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
+import { paged } from '../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface UserManagerFilter {
@@ -53,7 +54,6 @@ export class UserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created', 'federatedIdP'], 'email', false);
 
-    readonly usersLoading = processingStatus();
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',
     });
@@ -64,43 +64,25 @@ export class UserManagerComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
+    /** Resource for the last requested users page. */
+    readonly rsUsersPage = rxResource({
+        params:       () => ({filter: this.filter(), pageNum: this.pageNum(), sort: this.sort.spec()}),
+        stream:       ({params}) => this.api.userList(params.filter.pattern, params.pageNum, params.sort.property, params.sort.descending),
+        defaultValue: {users: []},
+    });
+
     /** Loaded list of users. */
-    readonly users: User[] = [];
+    readonly users = paged(this.rsUsersPage.snapshot, this.pageNum, v => v.users);
 
     /** Whether there are more results to load. */
-    canLoadMore = true;
+    readonly canLoadMore = computed(() => this.rsUsersPage.hasValue() && this.configSvc.canLoadMore(this.rsUsersPage.value().users));
 
     // Icons
     readonly faBan      = faBan;
     readonly faLock     = faLock;
     readonly faUserLock = faUserLock;
 
-    constructor() {
-        // Reload on sort/filter/page changes
-        effect(() => this.reload());
-    }
-
     loadMore() {
         this.pageNum.update(i => i+1);
-    }
-
-    private reload() {
-        // Reset the list on the first page
-        const pageNum = this.pageNum();
-        if (pageNum === 1) {
-            this.users.splice(0);
-        }
-
-        // Fetch user list
-        const filter = this.filter();
-        const sort   = this.sort.spec();
-        this.api.userList(filter.pattern, pageNum, sort.property, sort.descending)
-            .pipe(this.usersLoading.processing())
-            .subscribe(r => {
-                if (r.users) {
-                    this.users.push(...r.users);
-                }
-                this.canLoadMore = this.configSvc.canLoadMore(r.users);
-            });
     }
 }

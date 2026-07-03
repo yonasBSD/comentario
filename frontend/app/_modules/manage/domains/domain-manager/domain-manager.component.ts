@@ -1,11 +1,10 @@
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, ResourceSnapshot } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { ApiGeneralService, Domain, DomainUser } from '../../../../../generated-api';
-import { processingStatus } from '../../../../_utils/processing-status';
+import { ApiGeneralService, DomainList200Response, DomainUser } from '../../../../../generated-api';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
 import { ConfigService } from '../../../../_services/config.service';
@@ -20,6 +19,8 @@ import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
 import { PrincipalService } from '../../../../_services/principal.service';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { paged } from '../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainManagerFilter {
@@ -67,7 +68,6 @@ export class DomainManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['name', 'host', 'created', 'countComments', 'countViews'], 'host', false);
 
-    readonly domainsLoading = processingStatus();
     readonly domainLoading = this.domainSelectorSvc.domainLoading;
 
     readonly filterForm = inject(FormBuilder).nonNullable.group({
@@ -83,67 +83,63 @@ export class DomainManagerComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
-    readonly Paths = Paths;
+    /** Resource for the last requested domains page. */
+    readonly rsDomainsPage = rxResource({
+        params:       () => ({filter: this.filter(), pageNum: this.pageNum(), sort: this.sort.spec()}),
+        stream:       ({params}) => this.api.domainList(params.filter.pattern, params.pageNum, params.sort.property, params.sort.descending),
+        defaultValue: {domains: []},
+    });
 
     /** Loaded list of domains. */
-    readonly domains: Domain[] = [];
+    readonly domains = paged(this.rsDomainsPage.snapshot, this.pageNum, v => {
+        const domainPage = v.domains ?? [];
+
+        // If there's a selected domain, add it to the list
+        const curDomain = this.domainMeta().domain;
+        if (curDomain) {
+            // When loading the very first portion of domains: if not in the search mode, or the current domain passes
+            // the filter, insert it as the first item
+            if (this.pageNum() === 1) {
+                const s = this.filter().pattern?.toLowerCase();
+                if (!s || curDomain.host.toLocaleLowerCase().includes(s) || curDomain.name?.toLocaleLowerCase().includes(s)) {
+                    domainPage.splice(0, 0, curDomain);
+                }
+            }
+
+            // Make sure it isn't duplicated on the list
+            const idx = domainPage.findIndex((d, i) => i > 0 && d.id === curDomain.id);
+            if (idx > 0) {
+                domainPage.splice(idx, 1);
+            }
+        }
+        return domainPage;
+    });
 
     /** Whether there are more results to load. */
-    canLoadMore = true;
+    readonly canLoadMore = computed(() => this.rsDomainsPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainsPage.value().domains));
 
-    /** Map that connects domain IDs to domain users. */
-    readonly domainUsers = new Map<string, DomainUser>();
+    /** Loaded domain users for the currently authenticated user, as a map (domain ID => domainUser). */
+    readonly domainUsers = linkedSignal<ResourceSnapshot<DomainList200Response>, Map<string, DomainUser>>({
+        source:      this.rsDomainsPage.snapshot,
+        computation: (snap, prev) => {
+            // Empty the map on the first page, otherwise reuse the existing values
+            const r = this.pageNum() > 1 && prev?.value ? prev.value : new Map<string, DomainUser>();
+
+            // Otherwise complete it with added records
+            if (snap.status === 'resolved') {
+                snap.value?.domainUsers?.forEach(du => r.set(du.domainId!, du));
+            }
+            return r;
+        },
+    });
+
+    readonly Paths = Paths;
 
     // Icons
     readonly faCheck = faCheck;
     readonly faPlus  = faPlus;
 
-    constructor() {
-        // Reload on sort/filter/page changes
-        effect(() => this.reload());
-    }
-
     loadMore() {
         this.pageNum.update(i => i+1);
-    }
-
-    private reload() {
-        // Reset the list on the first page
-        const pageNum = this.pageNum();
-        if (pageNum === 1) {
-            this.domains.splice(0);
-            this.domainUsers.clear();
-        }
-
-        // Fetch domain list
-        const filter = this.filter();
-        const sort   = this.sort.spec();
-        this.api.domainList(filter.pattern, pageNum, sort.property, sort.descending)
-            .pipe(this.domainsLoading.processing())
-            .subscribe(r => {
-                // Add all loaded domains
-                if (r.domains) {
-                    this.domains.push(...r.domains);
-                }
-                this.canLoadMore = this.configSvc.canLoadMore(r.domains);
-
-                // If there's a selected domain, add it to the list
-                const curDomain = this.domainMeta().domain;
-                if (curDomain) {
-                    // If not in the search mode, or the current domain is on the list, insert it as the first item
-                    if (!this.filterActive() || this.domains.some(d => d.id === curDomain.id)) {
-                        this.domains.splice(0, 0, curDomain);
-                    }
-
-                    // Make sure it isn't duplicated on the list
-                    const idx = this.domains.findIndex((d, i) => i > 0 && d.id === curDomain.id);
-                    if (idx > 0) {
-                        this.domains.splice(idx, 1);
-                    }
-                }
-
-                // Make a map of domain ID => domain users
-                r.domainUsers?.forEach(du => this.domainUsers.set(du.domainId!, du));
-            });
     }
 }

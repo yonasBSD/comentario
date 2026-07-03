@@ -55,10 +55,11 @@
     </div>
 </div>
 
-<div *appLoader="!domainPages.length && pagesLoading()">
+@let pages = domainPages();
+<div *appLoader="!pages.length && rsDomainPagesPage.isLoading()">
     <!-- Page list -->
     <div class="list-group" id="domain-page-list">
-        @for (p of domainPages; track p.id) {
+        @for (p of pages; track p.id) {
             <a animate.enter="fade-in" [routerLink]="p.id" class="list-group-item list-group-item-action">
                 <div class="row flex-nowrap">
                     <!-- Host/path -->
@@ -112,5 +113,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="pagesLoading()" [count]="domainPages.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore()" [loading]="rsDomainPagesPage.isLoading()" [count]="pages.length" (loadMore)="loadMore()"/>
 </div>

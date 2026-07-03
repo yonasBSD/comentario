@@ -31,10 +31,11 @@
     </div>
 </div>
 
-<div *appLoader="!users.length && usersLoading()">
+@let usr = users();
+<div *appLoader="!usr.length && rsUsersPage.isLoading()">
     <!-- User list -->
     <div class="list-group" id="user-list">
-        @for (u of users; track u.id) {
+        @for (u of usr; track u.id) {
             <a animate.enter="fade-in" [routerLink]="u.id" [class.text-dimmed]="u.banned || u.isLocked"
                class="list-group-item list-group-item-action">
                 <div class="row flex-nowrap">
@@ -99,5 +100,5 @@
     </div>
 
     <!-- List footer -->
-    <app-list-footer [canLoadMore]="canLoadMore" [loading]="usersLoading()" [count]="users.length" (loadMore)="loadMore()"/>
+    <app-list-footer [canLoadMore]="canLoadMore()" [loading]="rsUsersPage.isLoading()" [count]="usr.length" (loadMore)="loadMore()"/>
 </div>

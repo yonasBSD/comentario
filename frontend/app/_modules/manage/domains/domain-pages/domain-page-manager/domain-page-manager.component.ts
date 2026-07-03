@@ -1,13 +1,13 @@
-import { Component, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
+import { ApiGeneralService } from '../../../../../../generated-api';
 import { Sort } from '../../../_models/sort';
-import { processingStatus } from '../../../../../_utils/processing-status';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
@@ -18,6 +18,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../../_utils/utils';
+import { paged } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainPageManagerFilter {
@@ -54,8 +55,6 @@ export class DomainPageManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['path', 'title', 'created', 'countComments', 'countViews'], 'path', false);
 
-    readonly pagesLoading = processingStatus();
-
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',
     });
@@ -66,47 +65,25 @@ export class DomainPageManagerComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
+    /** Resource for the last requested domain pages page. */
+    readonly rsDomainPagesPage = rxResource({
+        params: () => this.domainMeta().domain ?
+            ({domainId: this.domainMeta().domain!.id!, filter: this.filter(), pageNum: this.pageNum(), sort: this.sort.spec()}) :
+            undefined,
+        stream:       ({params}) => this.api.domainPageList(params.domainId, params.filter.pattern, params.pageNum, params.sort.property, params.sort.descending),
+        defaultValue: {pages: []},
+    });
+
     /** Loaded list of domain pages. */
-    readonly domainPages: DomainPage[] = [];
+    readonly domainPages = paged(this.rsDomainPagesPage.snapshot, this.pageNum, v => v.pages);
 
     /** Whether there are more results to load. */
-    canLoadMore = true;
+    readonly canLoadMore = computed(() => this.rsDomainPagesPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainPagesPage.value().pages));
 
     // Icons
     readonly faUpRightFromSquare = faUpRightFromSquare;
 
-    constructor() {
-        // Reload on sort/filter/page changes
-        effect(() => this.reload());
-    }
-
     loadMore() {
         this.pageNum.update(i => i+1);
-    }
-
-    private reload() {
-        // Nothing can be loaded unless a domain is selected
-        const domain = this.domainMeta().domain;
-        if (!domain) {
-            return;
-        }
-
-        // Reset the list on the first page
-        const pageNum = this.pageNum();
-        if (pageNum === 1) {
-            this.domainPages.splice(0);
-        }
-
-        // Load domain page list
-        const filter = this.filter();
-        const sort   = this.sort.spec();
-        this.api.domainPageList(domain.id!, filter.pattern, pageNum, sort.property, sort.descending)
-            .pipe(this.pagesLoading.processing())
-            .subscribe(r => {
-                if (r.pages) {
-                    this.domainPages.push(...r.pages);
-                }
-                this.canLoadMore = this.configSvc.canLoadMore(r.pages);
-            });
     }
 }

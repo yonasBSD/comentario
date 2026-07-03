@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatestWith, EMPTY, switchMap, tap } from 'rxjs';
@@ -22,6 +22,7 @@ import { InfoBlockComponent } from '../../../tools/info-block/info-block.compone
 import { DatetimePipe } from '../../_pipes/datetime.pipe';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
 import { PrincipalService } from '../../../../_services/principal.service';
+import { paged } from '../../../../_utils/resource';
 
 @UntilDestroy()
 @Component({
@@ -76,12 +77,6 @@ export class UserPropertiesComponent {
     /** Domains of domainUsers. */
     readonly domains = computed<Map<string, Domain>>(() => new Map<string, Domain>(this._userResp()?.domains?.map(d => [d.id!, d])));
 
-    /** User sessions. */
-    userSessions?: UserSession[];
-
-    /** Whether there are more sessions to load. */
-    canLoadMoreSessions = true;
-
     /** Whether the user is the currently authenticated principal. */
     readonly isSelf = computed(() => this.id() && this.id() === this.principalSvc.principal()?.id);
 
@@ -111,7 +106,20 @@ export class UserPropertiesComponent {
     readonly faTrashAlt      = faTrashAlt;
 
     /** Last loaded session list page number. */
-    private loadedSessionsPageNum = 0;
+    private readonly sessionsPageNum = signal(1);
+
+    /** Resource for the last requested sessions page. */
+    readonly rsSessionsPage = rxResource({
+        params:       () => this.id() ? {id: this.id()!, pageNum: this.sessionsPageNum()} : undefined,
+        stream:       ({params}) => this.api.userSessionList(params.id, params.pageNum),
+        defaultValue: [],
+    });
+
+    /** Loaded list of sessions. */
+    readonly sessions = paged(this.rsSessionsPage.snapshot, this.sessionsPageNum, v => v);
+
+    /** Whether there are more sessions to load. */
+    readonly sessionsCanLoadMore = computed(() => this.rsSessionsPage.hasValue() && this.configSvc.canLoadMore(this.rsSessionsPage.value()));
 
     constructor() {
         // Ban and delete confirmation forms: disable Purge comments if Delete comments is off
@@ -119,9 +127,6 @@ export class UserPropertiesComponent {
             .forEach(f => f.controls.deleteComments.valueChanges
                 .pipe(untilDestroyed(this))
                 .subscribe(b => Utils.enableControls(b, f.controls.purgeComments)));
-
-        // Load the user's sessions
-        effect(() => this.loadSessions(true));
     }
 
     toggleBan() {
@@ -158,27 +163,8 @@ export class UserPropertiesComponent {
         }
     }
 
-    /**
-     * Load or reload sessions of the current user.
-     * @param reset Whether to reset the list prior to load.
-     */
-    loadSessions(reset: boolean) {
-        const uid = this.id();
-        if (uid) {
-            // Reset the content/page if needed
-            if (reset) {
-                this.userSessions = undefined;
-                this.loadedSessionsPageNum = 0;
-            }
-
-            // Load sessions
-            this.api.userSessionList(uid, ++this.loadedSessionsPageNum)
-                .pipe(this.loadingSessions.processing())
-                .subscribe(sessions => {
-                    this.userSessions = [...this.userSessions || [], ...sessions || []];
-                    this.canLoadMoreSessions = this.configSvc.canLoadMore(sessions);
-                });
-        }
+    loadMoreSessions() {
+        this.sessionsPageNum.update(i => i+1);
     }
 
     expireSessions() {
@@ -186,7 +172,10 @@ export class UserPropertiesComponent {
         if (id) {
             this.api.userSessionsExpire(id)
                 .pipe(this.expiringSessions.processing())
-                .subscribe(() => this.loadSessions(true));
+                .subscribe(() => {
+                    this.sessionsPageNum.set(1);
+                    this.rsSessionsPage.reload();
+                });
         }
     }
 

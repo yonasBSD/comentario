@@ -1,13 +1,13 @@
-import { Component, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, ResourceSnapshot } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Sort } from '../../../_models/sort';
-import { ApiGeneralService, DomainUser, User } from '../../../../../../generated-api';
+import { ApiGeneralService, DomainUserList200Response, User } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
-import { processingStatus } from '../../../../../_utils/processing-status';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
@@ -22,6 +22,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../../_utils/utils';
+import { paged } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainUserManagerFilter {
@@ -62,8 +63,6 @@ export class DomainUserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
 
-    readonly domainUsersLoading = processingStatus();
-
     readonly filterForm = inject(FormBuilder).nonNullable.group({
         pattern: '',
     });
@@ -74,55 +73,41 @@ export class DomainUserManagerComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
+    /** Resource for the last requested domain users page. */
+    readonly rsDomainUsersPage = rxResource({
+        params: () => this.domainMeta().domain ?
+            ({domainId: this.domainMeta().domain!.id!, filter: this.filter(), pageNum: this.pageNum(), sort: this.sort.spec()}) :
+            undefined,
+        stream:       ({params}) => this.api.domainUserList(params.domainId, params.filter.pattern, params.pageNum, params.sort.property, params.sort.descending),
+        defaultValue: {domainUsers: []},
+    });
+
     /** Loaded list of domain users. */
-    readonly domainUsers: DomainUser[] = [];
+    readonly domainUsers = paged(this.rsDomainUsersPage.snapshot, this.pageNum, v => v.domainUsers);
+
+    /** Loaded users, as a map (ID => user). */
+    readonly users = linkedSignal<ResourceSnapshot<DomainUserList200Response>, Map<string, User>>({
+        source:      this.rsDomainUsersPage.snapshot,
+        computation: (snap, prev) => {
+            // Empty the map on the first page, otherwise reuse the existing values
+            const r = this.pageNum() > 1 && prev?.value ? prev.value : new Map<string, User>();
+
+            // Otherwise complete it with added records
+            if (snap.status === 'resolved') {
+                snap.value?.users?.forEach(u => r.set(u.id!, u));
+            }
+            return r;
+        },
+    });
 
     /** Whether there are more results to load. */
-    canLoadMore = true;
-
-    /** Map of users for the loaded domain users. */
-    readonly userMap = new Map<string, User>();
+    readonly canLoadMore = computed(() => this.rsDomainUsersPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainUsersPage.value().domainUsers));
 
     // Icons
     readonly faBan      = faBan;
     readonly faUserLock = faUserLock;
 
-    constructor() {
-        // Reload on sort/filter/page changes
-        effect(() => this.reload());
-    }
-
     loadMore() {
         this.pageNum.update(i => i+1);
-    }
-
-    private reload() {
-        // Nothing can be loaded unless a domain is selected
-        const domain = this.domainMeta().domain;
-        if (!domain) {
-            return;
-        }
-
-        // Reset the list on the first page
-        const pageNum = this.pageNum();
-        if (pageNum === 1) {
-            this.domainUsers.splice(0);
-            this.userMap.clear();
-        }
-
-        // Load the domain user list
-        const filter = this.filter();
-        const sort   = this.sort.spec();
-        this.api.domainUserList(domain.id!, filter.pattern, pageNum, sort.property, sort.descending)
-            .pipe(this.domainUsersLoading.processing())
-            .subscribe(r => {
-                if (r.domainUsers) {
-                    this.domainUsers.push(...r.domainUsers);
-                }
-                this.canLoadMore = this.configSvc.canLoadMore(r.domainUsers);
-
-                // Make a map of user ID => user
-                r.users?.forEach(u => this.userMap.set(u.id!, u));
-            });
     }
 }

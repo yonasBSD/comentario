@@ -24,6 +24,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { PrincipalService } from '../../../../../_services/principal.service';
+import { paged } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface CommentListFilter {
@@ -94,7 +95,7 @@ export class CommentListComponent {
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
 
-    /** Resource for the current comment page. */
+    /** Resource for the last requested comments page. */
     readonly rsCommentsPage = rxResource({
         params: () => {
             const p = this.principal();
@@ -133,23 +134,7 @@ export class CommentListComponent {
     readonly commentUpdating = processingStatus();
 
     /** Loaded list of comments. */
-    readonly comments = linkedSignal<ResourceSnapshot<CommentList200Response>, Comment[]>({
-        source:      this.rsCommentsPage.snapshot,
-        computation: (snap, prev) => {
-            const r: Comment[] = [];
-
-            // Reset the list on the first page, otherwise reuse the existing list unless there was an error
-            if (this.pageNum() > 1 && prev && prev.source.status !== 'error') {
-                r.push(...prev.value);
-            }
-
-            // Append the current value if loading has finished
-            if (snap.status === 'resolved' && snap.value.comments) {
-                r.push(...snap.value.comments);
-            }
-            return r;
-        },
-    });
+    readonly comments = paged(this.rsCommentsPage.snapshot, this.pageNum, v => v.comments);
 
     /** Loaded commenters, as a map (user ID => commenter). */
     readonly commenters = linkedSignal<ResourceSnapshot<CommentList200Response>, Map<string, Commenter>>({
@@ -167,7 +152,7 @@ export class CommentListComponent {
     });
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed<boolean>(() => this.rsCommentsPage.hasValue() && this.configSvc.canLoadMore(this.rsCommentsPage.value().comments));
+    readonly canLoadMore = computed(() => this.rsCommentsPage.hasValue() && this.configSvc.canLoadMore(this.rsCommentsPage.value().comments));
 
     readonly Paths = Paths;
 
