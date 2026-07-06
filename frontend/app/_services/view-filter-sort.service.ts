@@ -1,7 +1,4 @@
-import { effect, inject, Service, Signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, startWith } from 'rxjs/operators';
-import { FormGroup } from '@angular/forms';
+import { debounced, effect, inject, Service, Signal, WritableSignal } from '@angular/core';
 import { Sort, SortSpec } from '../_modules/manage/_models/sort';
 import { LocalSettingService } from './local-setting.service';
 
@@ -24,64 +21,52 @@ export class ViewFilterSortService {
     private readonly localSettingSvc = inject(LocalSettingService);
 
     /**
-     * Create a filter signal for the current view. Must be invoked in an injection context.
+     * Create a filter signal for the current view based on an existing filter and sort models.
      * @param key Key used to store and retrieve view config to/from the storage.
-     * @param form Filter form.
+     * @param model Filter model.
      * @param sort Optional sort object used to order the view.
      */
-    filterSignal<F extends Record<string, any>>(key: string, form: FormGroup, sort?: Sort<string>): Signal<F> {
+    filterSignal<F extends Record<string, any>>(key: string, model: WritableSignal<F>, sort?: Sort<string>): Signal<F> {
         // Restore the view settings
-        this.restoreView(key, form, sort);
+        this.restoreView(key, model, sort);
 
-        // Create a filter signal that responds to form value changes
-        const fs = toSignal(
-            form.valueChanges.pipe(
-                // Postpone filter changes by the typing delay
-                debounceTime(500),
-                // Initial value
-                startWith(form.value),
-                // Compare filter values (by serialising them)
-                distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b))));
+        // Create a filter signal that responds to form value changes with a delay
+        const fs = debounced(model, 500);
 
         // Save the last used view config on filter/sort changes
-        effect(() => this.storeView(key, fs, sort));
-        return fs;
+        effect(() => this.storeView(key, fs.value, sort));
+        return fs.value;
     }
-
 
     /**
      * Store view settings.
      * @param key Key to retrieve from the storage.
-     * @param fs Signal that provides filter values.
+     * @param model Filter model to store.
      * @param sort Optional sort object to store.
      */
-    private storeView<F extends Record<string, any>, S extends string>(key: string, fs: Signal<F>, sort?: Sort<S>): void {
-        this.localSettingSvc.storeValue<ViewConfig<F, S>>(key, {filter: fs(), sort: sort?.spec()});
+    private storeView<F extends Record<string, any>, S extends string>(key: string, model: Signal<F>, sort?: Sort<S>): void {
+        this.localSettingSvc.storeValue<ViewConfig<F, S>>(key, {filter: model(), sort: sort?.spec()});
     }
 
     /**
      * Restore view settings.
      * @param key Key to retrieve from the storage.
-     * @param filterForm Filter form group to restore.
+     * @param model Filter model to restore.
      * @param sort Optional sort object to restore. If omitted, nothing is restored.
      */
-    private restoreView<F extends Record<string, any>, S extends string>(key: string, filterForm: FormGroup, sort?: Sort<S>): void {
+    private restoreView<F extends Record<string, any>, S extends string>(key: string, model: WritableSignal<F>, sort?: Sort<S>): void {
         // Load the view config, ignoring unless anything is restored
         const vc = this.localSettingSvc.restoreValue<ViewConfig<F, S>>(key);
 
         // Restore the filter form's control values, if any
         if (vc?.filter) {
-            filterForm.patchValue(
-                Object.keys(filterForm.controls)
-                    .reduce((acc, key) => {
-                            const v = vc.filter![key];
-                            if (v !== undefined) {
-                                acc[key] = v;
-                            }
+            model.set(
+                Object.entries(model())
+                    .reduce((acc, [k, v]) => {
+                            (acc as any)[k] = vc.filter![k] ?? v;
                             return acc;
                         },
-                        {} as Record<string, any>),
-                {emitEvent: false});
+                        {} as F));
         }
 
         // Restore sort, if any

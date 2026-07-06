@@ -1,7 +1,7 @@
-import { Component, computed, effect, inject, input, linkedSignal, ResourceSnapshot } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, ResourceSnapshot, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faQuestion, faTrashAlt, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, Comment, Commenter, CommentList200Response } from '../../../../../../generated-api';
@@ -37,7 +37,7 @@ interface CommentListFilter {
     /** Whether to display deleted comments. */
     deleted: boolean;
     /** Search substring. */
-    pattern?: string;
+    pattern: string;
 }
 
 @Component({
@@ -45,7 +45,6 @@ interface CommentListFilter {
     templateUrl: './comment-list.component.html',
     imports: [
         InfoBlockComponent,
-        ReactiveFormsModule,
         SortSelectorComponent,
         SortPropertyComponent,
         FaIconComponent,
@@ -57,6 +56,7 @@ interface CommentListFilter {
         ConfirmDirective,
         ListFooterComponent,
         LoaderDirective,
+        FormField,
     ],
 })
 export class CommentListComponent {
@@ -75,13 +75,16 @@ export class CommentListComponent {
     /** Domain/user metadata. */
     readonly domainMeta = this.domainSelectorSvc.domainMeta;
 
+    /** Whether the current user is a moderator. */
+    readonly isModerator = computed(() => this.domainMeta().canModerateDomain);
+
     /** Currently authenticated principal. */
     readonly principal = inject(PrincipalService).principal;
 
     /** Sort used for ordering items. */
     readonly sort = new Sort(['created', 'score'], 'created', true);
 
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
+    readonly filterModel = signal<CommentListFilter>({
         approved: true,
         pending:  true,
         rejected: true,
@@ -89,8 +92,16 @@ export class CommentListComponent {
         pattern:  '',
     });
 
+    readonly filterForm = form(this.filterModel, path => {
+        // If the user is not a moderator, disable the status filter
+        disabled(path.approved, {when: () => !this.isModerator()});
+        disabled(path.pending,  {when: () => !this.isModerator()});
+        disabled(path.rejected, {when: () => !this.isModerator()});
+        disabled(path.deleted,  {when: () => !this.isModerator()});
+    });
+
     /** Create a filter signal. */
-    readonly filter = inject(ViewFilterSortService).filterSignal<CommentListFilter>('commentList', this.filterForm, this.sort);
+    readonly filter = inject(ViewFilterSortService).filterSignal<CommentListFilter>('commentList', this.filterModel, this.sort);
 
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
@@ -103,15 +114,14 @@ export class CommentListComponent {
             if (!p || !d) {
                 return undefined;
             }
-            const isMod  = this.domainMeta().canModerateDomain;
             return {
                 domainId: d.id!,
                 pageId:   this.pageId(),
                 pageNum:  this.pageNum(),
-                isMod,
+                isMod:    this.isModerator(),
                 // If no user explicitly provided and the current user isn't a moderator, limit the comment list to
                 // their comments only
-                userId:   this.userId() || (isMod ? undefined : p.id),
+                userId:   this.userId() || (this.isModerator() ? undefined : p.id),
                 filter:   this.filter(),
                 sort:     this.sort.spec(),
             };
@@ -162,17 +172,6 @@ export class CommentListComponent {
     readonly faTrashAlt = faTrashAlt;
     readonly faXmark    = faXmark;
 
-    constructor() {
-        // If the user is not a moderator, disable the status filter
-        effect(() =>
-            Utils.enableControls(
-                this.domainMeta().canModerateDomain,
-                this.filterForm.controls.approved,
-                this.filterForm.controls.pending,
-                this.filterForm.controls.rejected,
-                this.filterForm.controls.deleted));
-    }
-
     loadMore() {
         this.pageNum.update(i => i+1);
     }
@@ -183,7 +182,7 @@ export class CommentListComponent {
             .pipe(this.commentUpdating.processing())
             .subscribe(() => {
                 // If deleted comments are to be shown, mark comment deleted
-                if (!this.domainMeta().canModerateDomain || this.filterForm.controls.deleted.value) {
+                if (!this.isModerator() || this.filterModel().deleted) {
                     c.isDeleted = true;
                     c.html = '';
 
@@ -225,7 +224,7 @@ export class CommentListComponent {
     }
 
     filterAll() {
-        this.filterForm.setValue({
+        this.filterModel.set({
             approved: true,
             pending:  true,
             rejected: true,
@@ -235,7 +234,7 @@ export class CommentListComponent {
     }
 
     filterPending() {
-        this.filterForm.setValue({
+        this.filterModel.set({
             approved: false,
             pending:  true,
             rejected: false,
@@ -245,7 +244,7 @@ export class CommentListComponent {
     }
 
     filterUndeleted() {
-        this.filterForm.setValue({
+        this.filterModel.set({
             approved: true,
             pending:  true,
             rejected: true,

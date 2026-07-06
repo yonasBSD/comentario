@@ -1,7 +1,8 @@
-import { Component, computed, inject, linkedSignal, ResourceSnapshot } from '@angular/core';
+import { Component, computed, inject, linkedSignal, ResourceSnapshot, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
+import { form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService, DomainList200Response, DomainUser } from '../../../../../generated-api';
@@ -19,13 +20,12 @@ import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
 import { PrincipalService } from '../../../../_services/principal.service';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { paged } from '../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainManagerFilter {
     /** Search substring. */
-    pattern?: string;
+    pattern: string;
 }
 
 @Component({
@@ -40,8 +40,8 @@ interface DomainManagerFilter {
         DecimalPipe,
         ListFooterComponent,
         SortPropertyComponent,
-        ReactiveFormsModule,
         LoaderDirective,
+        FormField,
     ],
 })
 export class DomainManagerComponent {
@@ -70,12 +70,12 @@ export class DomainManagerComponent {
 
     readonly domainLoading = this.domainSelectorSvc.domainLoading;
 
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
-        pattern: '',
-    });
+    readonly filterModel = signal<DomainManagerFilter>({pattern: ''});
+
+    readonly filterForm = form(this.filterModel);
 
     /** Create a filter signal. */
-    readonly filter = inject(ViewFilterSortService).filterSignal<DomainManagerFilter>('domainManager', this.filterForm, this.sort);
+    readonly filter = inject(ViewFilterSortService).filterSignal<DomainManagerFilter>('domainManager', this.filterModel, this.sort);
 
     /** Whether a filter is currently active. */
     readonly filterActive = computed<boolean>(() => !!this.filter().pattern);

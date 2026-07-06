@@ -24,7 +24,7 @@
 <!-- Toolbar -->
 <div class="mb-3">
     <!-- Filter form -->
-    <form [formGroup]="filterForm" class="row g-2 flex-grow-1">
+    <form class="row g-2 flex-grow-1">
         <!-- Placeholder to push other items to the right -->
         <div class="col-12 col-md">
             <!-- Quick filters: moderator+ -->
@@ -49,22 +49,22 @@
             @if (mod) {
                 <div class="btn-group ms-2" role="group">
                     <!-- Show approved -->
-                    <input formControlName="approved" type="checkbox" class="btn-check" id="comments-filter-approved" autocomplete="off">
+                    <input [formField]="filterForm.approved" type="checkbox" class="btn-check" id="comments-filter-approved">
                     <label for="comments-filter-approved" class="btn btn-outline-secondary" title="Show approved" i18n-title>
                         <fa-icon [icon]="faCheck"/>
                     </label>
                     <!-- Show pending -->
-                    <input formControlName="pending" type="checkbox" class="btn-check" id="comments-filter-pending" autocomplete="off">
+                    <input [formField]="filterForm.pending" type="checkbox" class="btn-check" id="comments-filter-pending">
                     <label for="comments-filter-pending" class="btn btn-outline-secondary" title="Show pending" i18n-title>
                         <fa-icon [icon]="faQuestion"/>
                     </label>
                     <!-- Show rejected -->
-                    <input formControlName="rejected" type="checkbox" class="btn-check" id="comments-filter-rejected" autocomplete="off">
+                    <input [formField]="filterForm.rejected" type="checkbox" class="btn-check" id="comments-filter-rejected">
                     <label for="comments-filter-rejected" class="btn btn-outline-secondary" title="Show rejected" i18n-title>
                         <fa-icon [icon]="faXmark"/>
                     </label>
                     <!-- Show deleted -->
-                    <input formControlName="deleted" type="checkbox" class="btn-check" id="comments-filter-deleted" autocomplete="off">
+                    <input [formField]="filterForm.deleted" type="checkbox" class="btn-check" id="comments-filter-deleted">
                     <label for="comments-filter-deleted" class="btn btn-outline-secondary" title="Show deleted" i18n-title>
                         <fa-icon [icon]="faTrashAlt"/>
                     </label>
@@ -74,7 +74,7 @@
 
         <!-- Pattern -->
         <div class="col-12 col-sm-auto">
-            <input formControlName="pattern" id="filterPattern" class="form-control" type="search"
+            <input [formField]="filterForm.pattern" id="filterPattern" class="form-control" type="search"
                    placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
         </div>
     </form>

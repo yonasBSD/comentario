@@ -1,8 +1,8 @@
-import { Component, computed, inject, linkedSignal, ResourceSnapshot } from '@angular/core';
+import { Component, computed, inject, linkedSignal, ResourceSnapshot, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { form, FormField } from '@angular/forms/signals';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Sort } from '../../../_models/sort';
@@ -27,7 +27,7 @@ import { paged } from '../../../../../_utils/resource';
 /** Criteria used to filter the list. */
 interface DomainUserManagerFilter {
     /** Search substring. */
-    pattern?: string;
+    pattern: string;
 }
 
 @Component({
@@ -38,7 +38,6 @@ interface DomainUserManagerFilter {
         InfoBlockComponent,
         SortSelectorComponent,
         SortPropertyComponent,
-        ReactiveFormsModule,
         RouterLink,
         UserAvatarComponent,
         DomainUserRoleBadgeComponent,
@@ -49,6 +48,7 @@ interface DomainUserManagerFilter {
         ListFooterComponent,
         LoaderDirective,
         DecimalPipe,
+        FormField,
     ],
 })
 export class DomainUserManagerComponent {
@@ -63,12 +63,12 @@ export class DomainUserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
 
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
-        pattern: '',
-    });
+    readonly filterModel = signal<DomainUserManagerFilter>({pattern: ''});
+
+    readonly filterForm = form(this.filterModel);
 
     /** Create a filter signal. */
-    readonly filter = inject(ViewFilterSortService).filterSignal<DomainUserManagerFilter>('domainUserManager', this.filterForm, this.sort);
+    readonly filter = inject(ViewFilterSortService).filterSignal<DomainUserManagerFilter>('domainUserManager', this.filterModel, this.sort);
 
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));

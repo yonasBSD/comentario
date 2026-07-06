@@ -1,9 +1,8 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { form, FormField } from '@angular/forms/signals';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { UntilDestroy } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { ApiGeneralService } from '../../../../../../generated-api';
@@ -23,10 +22,9 @@ import { paged } from '../../../../../_utils/resource';
 /** Criteria used to filter the list. */
 interface DomainPageManagerFilter {
     /** Search substring. */
-    pattern?: string;
+    pattern: string;
 }
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-page-manager',
     templateUrl: './domain-page-manager.component.html',
@@ -35,12 +33,12 @@ interface DomainPageManagerFilter {
         InfoBlockComponent,
         SortSelectorComponent,
         SortPropertyComponent,
-        ReactiveFormsModule,
         RouterLink,
         DecimalPipe,
         FaIconComponent,
         ListFooterComponent,
         LoaderDirective,
+        FormField,
     ],
 })
 export class DomainPageManagerComponent {
@@ -55,12 +53,12 @@ export class DomainPageManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['path', 'title', 'created', 'countComments', 'countViews'], 'path', false);
 
-    readonly filterForm = inject(FormBuilder).nonNullable.group({
-        pattern: '',
-    });
+    readonly filterModel = signal<DomainPageManagerFilter>({pattern: ''});
+
+    readonly filterForm = form(this.filterModel);
 
     /** Create a filter signal. */
-    readonly filter = inject(ViewFilterSortService).filterSignal<DomainPageManagerFilter>('domainPageManager', this.filterForm, this.sort);
+    readonly filter = inject(ViewFilterSortService).filterSignal<DomainPageManagerFilter>('domainPageManager', this.filterModel, this.sort);
 
     /** Current page number, reset on filter/sort change. */
     readonly pageNum = linkedSignal(() => Utils.dependentValue(1, this.sort.spec, this.filter));
