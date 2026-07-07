@@ -77,6 +77,7 @@ context('Domain Properties page', () => {
                 [
                     'Commenting without registration',
                     'Local (password-based)',
+                    'Apple',
                     'Facebook',
                     'GitHub',
                     'GitLab',
@@ -227,6 +228,7 @@ context('Domain Properties page', () => {
                 [
                     'Commenting without registration',
                     'Local (password-based)',
+                    'Apple',
                     'Facebook',
                     'GitHub',
                     'GitLab',

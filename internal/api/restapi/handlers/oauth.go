@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/swag/conv"
@@ -34,11 +35,21 @@ type ssoPayload struct {
 }
 
 func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Responder {
+	return authOauthCallback(params.HTTPRequest, params.Provider)
+}
+
+// AuthOauthCallbackPost handles callbacks from providers using the form_post response mode (e.g. Apple)
+func AuthOauthCallbackPost(params api_general.AuthOauthCallbackPostParams) middleware.Responder {
+	return authOauthCallback(params.HTTPRequest, params.Provider)
+}
+
+// authOauthCallback handles a federated authentication callback, delivered as either a GET or a POST request
+func authOauthCallback(req *http.Request, providerID string) middleware.Responder {
 	// SSO authentication is a special case
 	var provider goth.Provider
 	var idpID string
-	if params.Provider != "sso" {
-		idpID = params.Provider
+	if providerID != "sso" {
+		idpID = providerID
 
 		// It's a goth provider: find it
 		var errm *exmodels.Error
@@ -50,7 +61,7 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 
 	// Obtain the auth session ID from the cookie
 	var authSession *data.AuthSession
-	if cookie, err := params.HTTPRequest.Cookie(util.CookieNameAuthSession); err != nil {
+	if cookie, err := req.Cookie(util.CookieNameAuthSession); err != nil {
 		return oauthFailure(false, "auth session cookie missing", err)
 
 		// Parse the session ID
@@ -89,7 +100,14 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 		return oauthFailure(false, "host is missing in request", nil)
 	}
 
-	reqParams := params.HTTPRequest.URL.Query()
+	// Take the request parameters from the query string, or, for a form_post callback, from the form data
+	reqParams := req.URL.Query()
+	if req.Method == http.MethodPost {
+		if err := req.ParseForm(); err != nil {
+			return oauthFailure(false, "failed to parse form data", err)
+		}
+		reqParams = req.PostForm
+	}
 	var fedUser goth.User
 	var userWebsiteURL string
 	var userRole models.DomainUserRole
@@ -159,7 +177,7 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 		}
 
 		// Validate the session state
-		if msg, err := validateAuthSessionState(sess, params.HTTPRequest); err != nil {
+		if msg, err := validateAuthSessionState(sess, reqParams); err != nil {
 			return oauthFailure(false, msg, err)
 		}
 
@@ -173,6 +191,22 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 		fedUser, err = provider.FetchUser(sess)
 		if err != nil {
 			return oauthFailure(false, "fetching user failed", err)
+		}
+
+		// Apple provides no user profile endpoint, but passes the user's name in the "user" form parameter, and only
+		// upon the very first authorisation
+		if fedUser.Name == "" {
+			if s := reqParams.Get("user"); s != "" {
+				var u struct {
+					Name struct {
+						FirstName string `json:"firstName"`
+						LastName  string `json:"lastName"`
+					} `json:"name"`
+				}
+				if json.Unmarshal([]byte(s), &u) == nil {
+					fedUser.Name = strings.TrimSpace(u.Name.FirstName + " " + u.Name.LastName)
+				}
+			}
 		}
 	}
 
@@ -190,9 +224,6 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 	if fedUserName == "" {
 		fedUserName = fedUser.NickName
 	}
-	if fedUserName == "" {
-		return oauthFailure(nonIntSSO, "user name missing", nil)
-	}
 
 	// Try to find an existing user by their federated ID
 	user, err := svc.Services.UserService(nil).FindUserByFederatedID(idpID, fedUser.UserID)
@@ -209,6 +240,23 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 	// Any DB error other than "not found"
 	if err != nil {
 		return oauthFailureInternal(nonIntSSO, err)
+	}
+
+	// If the provider didn't return a name (Apple only provides it upon the very first authorisation), fall back to
+	// the name of the existing user, if any; it's only required for a signup
+	if fedUserName == "" && user != nil {
+		fedUserName = user.Name
+	}
+	if fedUserName == "" {
+		// This can happen with Apple when the user's account was deleted, but the Apple ID grant still exists: guide
+		// the user to reset it
+		if idpID == "apple" {
+			return oauthFailure(
+				nonIntSSO,
+				"user name missing: sign in to appleid.apple.com, remove this website under Sign in with Apple, then try again",
+				nil)
+		}
+		return oauthFailure(nonIntSSO, "user name missing", nil)
 	}
 
 	// Wrap the stuff in a transaction
@@ -251,8 +299,8 @@ func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Re
 			// Insert a new user
 			user = data.NewUser(fedUser.Email, fedUserName).
 				WithConfirmed(true). // Confirm the user right away as we trust the IdP
-				WithLangFromReq(params.HTTPRequest).
-				WithSignup(params.HTTPRequest, authSession.Host, !config.ServerConfig.Logging.FullIPs).
+				WithLangFromReq(req).
+				WithSignup(req, authSession.Host, !config.ServerConfig.Logging.FullIPs).
 				WithFederated(fedUser.UserID, idpID).
 				WithWebsiteURL(userWebsiteURL)
 			if err := svc.Services.UserService(tx).Create(user); err != nil {
@@ -522,8 +570,8 @@ func oauthFailureInternal(nonInteractive bool, err error) middleware.Responder {
 }
 
 // validateAuthSessionState verifies the session token initially submitted, if any, is matching the one returned with
-// the given callback request
-func validateAuthSessionState(sess goth.Session, req *http.Request) (string, error) {
+// the given callback request parameters
+func validateAuthSessionState(sess goth.Session, reqParams url.Values) (string, error) {
 	// Fetch the original session's URL
 	rawAuthURL, err := sess.GetAuthURL()
 	if err != nil {
@@ -538,7 +586,7 @@ func validateAuthSessionState(sess goth.Session, req *http.Request) (string, err
 
 	// If there was a state initially, the value returned with the request must be the same
 	if originalState := authURL.Query().Get("state"); originalState != "" {
-		if reqState := req.URL.Query().Get("state"); reqState != originalState {
+		if reqState := reqParams.Get("state"); reqState != originalState {
 			return "auth session state mismatch", fmt.Errorf("want %q, got %q", originalState, reqState)
 		}
 	}
