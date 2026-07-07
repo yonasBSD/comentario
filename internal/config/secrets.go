@@ -51,6 +51,19 @@ type KeySecretURL struct {
 	URL       string `yaml:"url"` //  Server URL
 }
 
+// KeySecretApple is an extension to KeySecret for Sign in with Apple, whose client secret is a JWT generated from a
+// private key. Key holds the Services ID (client ID) and Secret the contents of the PKCS#8 private key (.p8) file
+type KeySecretApple struct {
+	KeySecret `yaml:",inline"`
+	TeamID    string `yaml:"teamId"` // Apple Developer Team ID
+	KeyID     string `yaml:"keyId"`  // ID of the private key
+}
+
+// Usable returns whether the instance isn't disabled and all the required properties are filled in
+func (c *KeySecretApple) Usable() bool {
+	return c.KeySecret.Usable() && c.TeamID != "" && c.KeyID != ""
+}
+
 // APIKey is a record containing an API key
 type APIKey struct {
 	Disableable `yaml:",inline"`
@@ -302,6 +315,7 @@ func (c *SMTPServerConfig) Validate() error {
 
 // FederatedIdPConfig describes federated identity providers settings
 type FederatedIdPConfig struct {
+	Apple    KeySecretApple `yaml:"apple"`    // Apple auth config
 	Facebook KeySecret      `yaml:"facebook"` // Facebook auth config
 	GitHub   KeySecret      `yaml:"github"`   // GitHub auth config
 	GitLab   KeySecretURL   `yaml:"gitlab"`   // GitLab auth config

@@ -11,6 +11,7 @@ tags:
     - local authentication
     - anonymous
     - unregistered
+    - Apple
     - Facebook
     - GitHub
     - GitLab
@@ -23,6 +24,7 @@ tags:
     - Single Sign-On
 seeAlso:
     - /configuration/frontend/domain
+    - /configuration/idps/apple
     - /configuration/idps/facebook
     - /configuration/idps/github
     - /configuration/idps/gitlab
@@ -40,6 +42,7 @@ These options include:
 * Commenting without registration
 * Local (password-based)
 * Social login via external identity providers:
+    * [Apple](/configuration/idps/apple)
     * [Facebook](/configuration/idps/facebook)
     * [GitHub](/configuration/idps/github)
     * [GitLab](/configuration/idps/gitlab)
