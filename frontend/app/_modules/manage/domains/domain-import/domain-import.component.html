@@ -100,14 +100,15 @@
         <hr>
 
         <!-- Edit form -->
-        <form [formGroup]="form" (ngSubmit)="submit()" (keydown.control.enter)="submit()">
+        <form [formRoot]="importForm">
+            @let src = importModel().source;
             <!-- Source format -->
             <div class="mb-3 row">
                 <div class="col-sm-2 col-form-label colon" i18n>Source format</div>
                 <div class="col-sm-10">
                     <div class="list-group">
                         <!-- Commento/Comentario -->
-                        <div [class.selected]="source === 'comentario'" (click)="source = 'comentario'" (keydown.enter)="source = 'comentario'"
+                        <div [class.selected]="src === 'comentario'" (click)="setSource('comentario')" (keydown.enter)="setSource('comentario')"
                              class="list-group-item list-group-item-action" role="button" tabindex="0" id="source-comentario">
                             <div class="fw-bold mb-2">
                                 <img ngSrc="images/icons/commento.svg" width="32" height="32" class="me-3" alt="Comentario">
@@ -119,7 +120,7 @@
                             </div>
                         </div>
                         <!-- Disqus -->
-                        <div [class.selected]="source === 'disqus'" (click)="source = 'disqus'" (keydown.enter)="source = 'disqus'"
+                        <div [class.selected]="src === 'disqus'" (click)="setSource('disqus')" (keydown.enter)="setSource('disqus')"
                              class="list-group-item list-group-item-action" role="button" tabindex="0" id="source-disqus">
                             <div class="fw-bold mb-2">
                                 <img ngSrc="images/icons/disqus.svg" width="32" height="32" class="me-3" alt="Disqus">
@@ -131,7 +132,7 @@
                             </div>
                         </div>
                         <!-- WordPress -->
-                        <div [class.selected]="source === 'wordpress'" (click)="source = 'wordpress'" (keydown.enter)="source = 'wordpress'"
+                        <div [class.selected]="src === 'wordpress'" (click)="setSource('wordpress')" (keydown.enter)="setSource('wordpress')"
                              class="list-group-item list-group-item-action" role="button" tabindex="0" id="source-wordpress">
                             <div class="fw-bold mb-2">
                                 <img ngSrc="images/icons/wordpress.svg" width="32" height="32" class="me-3" alt="WordPress">
@@ -150,14 +151,11 @@
             <div class="mb-3 row">
                 <label for="import-file-select" class="col-sm-2 col-form-label colon" i18n>Data file</label>
                 <div class="col-sm-10">
-                    @let c = form.controls.file;
-                    <input appValidatable [validityFrom]="c" (change)="onFileSelected($event)" type="file" class="form-control"
-                           id="import-file-select">
-                    <!-- Invalid feedback -->
-                    <div class="invalid-feedback">
-                        @if (c.errors?.required) { <div i18n>Please select a file.</div> }
-                        @if (c.errors?.maxSize)  { <div i18n>File size must not exceed {{ maxFileSize | number }} bytes.</div> }
-                    </div>
+                    <input [appValidationErrors]="importForm.file"
+                           [class.is-invalid]="importForm.file().touched() && importForm.file().invalid()"
+                           [class.is-valid]="importForm.file().touched() && importForm.file().valid()"
+                           (change)="onFileSelected($event)" (blur)="importForm.file().markAsTouched()"
+                           type="file" class="form-control" id="import-file-select">
                     <!-- Info -->
                     <div class="form-text" i18n>Comentario supports importing from .zip and .gz archives, as well as uncompressed files.</div>
                 </div>

@@ -13,8 +13,8 @@ export class ValidationErrorsComponent {
     /** Validation errors to display. */
     readonly errors = input.required<ValidationError.WithFieldTree[]>();
 
-    /** Whether the underlying control is a select (as opposed to an input). */
-    readonly isSelect = input(false);
+    /** Message to show when a required value is missing. */
+    readonly requiredMessage = input.required<string>();
 
     /** Error messages to show, deduplicated. */
     readonly messages = computed(() => [...new Set(this.errors().map(e => this.getMessage(e)))]);
@@ -40,7 +40,7 @@ export class ValidationErrorsComponent {
                 return $localize`Value must not be shorter than ${e.minLength} characters.`;
 
             case e instanceof RequiredValidationError:
-                return this.isSelect() ? $localize`Please select a value.` : $localize`Please enter a value.`;
+                return this.requiredMessage();
 
             // Error unknown: use a generic message
             default:

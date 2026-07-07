@@ -1,5 +1,5 @@
-import { ComponentRef, Directive, effect, ElementRef, inject, inputBinding, signal, ViewContainerRef } from '@angular/core';
-import { FormField } from '@angular/forms/signals';
+import { ComponentRef, Directive, effect, ElementRef, inject, input, inputBinding, signal, ViewContainerRef } from '@angular/core';
+import { Field, FormField } from '@angular/forms/signals';
 import { ValidationErrorsComponent } from './validation-errors.component';
 
 /**
@@ -11,10 +11,13 @@ import { ValidationErrorsComponent } from './validation-errors.component';
 })
 export class ValidationErrorsDirective {
 
-    private readonly field = inject(FormField);
+    private readonly field = inject(FormField, {optional: true});
     private readonly vc = inject(ViewContainerRef);
 
     private errComp?: ComponentRef<ValidationErrorsComponent>;
+
+    /** Optional field to take the validity status from in case no FormField is bound on the control. */
+    readonly appValidationErrors = input<Field<any> | ''>();
 
     /**
      * Optional parent element to append the errors container to. Needed when used together with the
@@ -24,8 +27,14 @@ export class ValidationErrorsDirective {
 
     constructor() {
         effect(() => {
+            // Fetch the reference field
+            const field = this.field?.field() ?? this.appValidationErrors();
+            if (!field) {
+                throw Error('You must bind a form field either via [FormField] or via [appValidationErrors]');
+            }
+
             // Only show when touched, and there's any error
-            const f = this.field.field()();
+            const f = field();
             if (f.touched() && f.invalid() && f.errors().length) {
                 // Create a ValidationErrorsComponent instance if it's not there
                 if (!this.errComp) {
@@ -33,8 +42,8 @@ export class ValidationErrorsDirective {
                         ValidationErrorsComponent,
                         {
                             bindings: [
-                                inputBinding('errors',   f.errors),
-                                inputBinding('isSelect', () => this.vc.element.nativeElement instanceof HTMLSelectElement),
+                                inputBinding('errors', f.errors),
+                                inputBinding('requiredMessage', () => this.requiredMessage),
                             ],
                         });
                     // Move the container to the correct parent, if necessary
@@ -47,5 +56,24 @@ export class ValidationErrorsDirective {
                 this.errComp = undefined;
             }
         });
+    }
+
+    /** Message to show when no value is provided. */
+    get requiredMessage(): string {
+        // Choose a message based on the type of the element
+        const el = this.vc.element.nativeElement;
+
+        // A <select>
+        if (el instanceof HTMLSelectElement) {
+            return $localize`Please select a value.`;
+        }
+
+        // A <input type="file">
+        if (el instanceof HTMLInputElement && el.type === 'file') {
+            return $localize`Please select a file.`;
+        }
+
+        // Anything else
+        return $localize`Please enter a value.`;
     }
 }

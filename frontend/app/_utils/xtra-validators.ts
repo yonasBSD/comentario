@@ -13,14 +13,6 @@ export class XtraValidators {
     }
 
     /**
-     * Return a validator for limiting the maximum (file) size.
-     * @param n Maximum size in bytes
-     */
-    static maxSize(n: number): ValidatorFn {
-        return (control: AbstractControl) => control.value?.size > n ? {maxSize: true} : null;
-    }
-
-    /**
      * Return a validator for checking a URL value.
      * @param forceHttps Whether to force HTTPS.
      */

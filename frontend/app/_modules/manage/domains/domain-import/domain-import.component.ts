@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { UntilDestroy } from '@ngneat/until-destroy';
@@ -9,11 +8,13 @@ import { ApiGeneralService, ImportResult } from '../../../../../generated-api';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { DomainSelectorService } from '../../_services/domain-selector.service';
-import { XtraValidators } from '../../../../_utils/xtra-validators';
 import { InfoIconComponent } from '../../../tools/info-icon/info-icon.component';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
-import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
 import { ConfigService } from '../../../../_services/config.service';
+import { FieldTree, form, FormRoot, required, validate } from '@angular/forms/signals';
+import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
+
+type ImportSource = 'comentario' | 'disqus' | 'wordpress';
 
 @UntilDestroy()
 @Component({
@@ -23,12 +24,13 @@ import { ConfigService } from '../../../../_services/config.service';
     imports: [
         InfoIconComponent,
         FaIconComponent,
-        ReactiveFormsModule,
         DecimalPipe,
         RouterLink,
         SpinnerDirective,
         NgOptimizedImage,
-        ValidatableDirective,
+        ValidationErrorsDirective,
+        FormRoot,
+
     ],
 })
 export class DomainImportComponent {
@@ -36,7 +38,7 @@ export class DomainImportComponent {
     private readonly api               = inject(ApiGeneralService);
     private readonly domainSelectorSvc = inject(DomainSelectorService);
 
-    readonly maxFileSize = inject(ConfigService).staticConfig.maxImportFileSize;
+    private readonly maxFileSize = inject(ConfigService).staticConfig.maxImportFileSize;
 
     /** Target domain ID. */
     readonly domainId = computed(() =>  this.domainSelectorSvc.domain()?.id);
@@ -46,43 +48,47 @@ export class DomainImportComponent {
 
     readonly Paths = Paths;
     readonly importing = processingStatus();
-    readonly form = inject(FormBuilder).nonNullable.group({
-        source: ['comentario' as 'comentario' | 'disqus' | 'wordpress', [Validators.required]],
-        file:   [undefined as any, [Validators.required, XtraValidators.maxSize(this.maxFileSize)]],
+
+    readonly importModel = signal({
+        source: 'comentario' as 'comentario' | 'disqus' | 'wordpress',
+        file: null as File | null,
     });
+
+    readonly importForm = form(
+        this.importModel,
+        path => {
+            required(path.source);
+            required(path.file);
+            validate(path.file, ({value}) =>
+                (value()?.size ?? 0) > this.maxFileSize ?
+                    {kind: 'maxsize', message: $localize`File size must not exceed ${this.maxFileSize} bytes.`} :
+                null);
+        },
+        {submission: {action: f => this.submit(f)}});
 
     // Icons
     readonly faCheck               = faCheck;
     readonly faExclamationTriangle = faExclamationTriangle;
 
-    get source() {
-        return this.form.controls.source.value;
+    setSource(source: ImportSource) {
+        this.importForm.source().value.set(source);
     }
 
-    set source(source: 'comentario' | 'disqus' | 'wordpress') {
-        this.form.controls.source.setValue(source);
-    }
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.importModel>>) {
+        // Send the file to the backend for import
+        this.result.set(
+            await this.importing.asPromise(
+                this.api.domainImport(this.domainId()!, form.source().value(), form.file().value()!)));
 
-    submit() {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
-
-        // Submit the form if it's valid
-        const id = this.domainId();
-        if (this.form.valid && id) {
-            const val = this.form.value;
-            this.api.domainImport(id, val.source!, val.file)
-                .pipe(this.importing.processing())
-                .subscribe(r => {
-                    this.result.set(r);
-
-                    // Reload the domain to update its metrics
-                    this.domainSelectorSvc.reload();
-                });
-        }
+        // Reload the domain to update its metrics
+        this.domainSelectorSvc.reload();
     }
 
     onFileSelected(event: Event) {
-        this.form.controls.file.setValue((event.target as HTMLInputElement).files?.[0]);
+        // We can't bind a FormField to a file input, so we need to handle file selection programmatically
+        this.importForm.file().value.set((event.target as HTMLInputElement).files?.[0] ?? null);
     }
 }
