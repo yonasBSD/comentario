@@ -82,6 +82,7 @@
 @include make-btn("secondary", colours.$white, colours.$secondary);
 @include make-btn("dark",      colours.$white, colours.$dark);
 @include make-btn("danger",    colours.$white, colours.$red-8);
+@include make-btn("apple",     colours.$white, colours.$black);
 @include make-btn("facebook",  colours.$white, #1877f2);
 @include make-btn("github",    colours.$white, colours.$black);
 @include make-btn("gitlab",    colours.$white, #fc6d26);

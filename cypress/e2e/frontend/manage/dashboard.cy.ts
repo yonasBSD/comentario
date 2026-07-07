@@ -200,7 +200,7 @@ context('Dashboard', () => {
                 metrics:
                     // language=yaml
                     `
-                    - {label: Users,        sublabel: total,        value: 16}
+                    - {label: Users,        sublabel: total,        value: 17}
                     - {label: Pages,        sublabel: you moderate, value: 20}
                     - {label: Domain users, sublabel: you manage,   value: 9}
                     - {label: Comments,     sublabel: total,        value: 41}

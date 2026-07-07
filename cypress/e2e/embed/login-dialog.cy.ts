@@ -90,6 +90,7 @@ context('Login dialog', () => {
     context('federated auth', () => {
 
         const knownIdps = [
+            {id: 'apple',         label: 'Apple'},
             {id: 'facebook',      label: 'Facebook'},
             {id: 'github',        label: 'GitHub'},
             {id: 'gitlab',        label: 'GitLab'},

@@ -18,7 +18,7 @@ tags:
 * **Multiple login options**
     * Optional commenting without registration, including anonymous comments;
     * Local authentication with email and password;
-    * Social login via Google, Twitter/X, Facebook, GitHub, GitLab;
+    * Social login via Google, Twitter/X, Facebook, GitHub, GitLab, Apple;
     * Single Sign-On ([interactive](/configuration/frontend/domain/authentication/sso/interactive) and [non-interactive](/configuration/frontend/domain/authentication/sso/non-interactive)).
 * **Hierarchical comments**\
   Each comment can be replied to, which results in [nested comments](/kb/comment-tree). The number of nesting levels is unlimited, but you can opt to limit the maximum visual nesting level. 

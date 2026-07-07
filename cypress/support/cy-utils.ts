@@ -157,6 +157,7 @@ export const USERS = {
     commenterTwo:   new User({id: '61e2ccdb-4c2f-4b48-9527-fb8443e01a6f', email: 'two@blog.com',                name: 'Commenter Two',   password: 'user'}),
     commenterThree: new User({id: 'a7ab1d55-cfaa-4f26-a1a6-88cc4c6ce96d', email: 'three@blog.com',              name: 'Commenter Three', password: 'user'}),
     banned:         new User({id: '460b2681-7411-4a38-b520-b23e2fac2230', email: 'banned@comentario.app',       name: 'Naughty One',     password: 'test', isBanned: true}),
+    appleUser:      new User({id: '8f58c399-adcf-4978-beec-968c76acad97', email: 'apple-user@icloud.com',       name: 'Apple User',      isFederated: true}),
     facebookUser:   new User({id: '30f5efad-a266-46f2-8108-acbebba991de', email: 'facebook-user@facebook.com',  name: 'Facebook User',   isFederated: true}),
     githubUser:     new User({id: '84ba64a4-a723-4bb2-a903-9c89132964f7', email: 'github-user@github.com',      name: 'GitHub User',     isFederated: true}),
     gitlabUser:     new User({id: '820a5748-2033-4cb7-90b4-3a7d1eee4cfd', email: 'gitlab-user@gitlab.com',      name: 'GitLab User',     isFederated: true}),

@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faIdCard, faQuestionCircle, IconDefinition } from '@fortawesome/free-solid-svg-icons';
-import { faFacebook, faGithub, faGitlab, faGoogle, faOpenid, faTwitter } from '@fortawesome/free-brands-svg-icons';
+import { faApple, faFacebook, faGithub, faGitlab, faGoogle, faOpenid, faTwitter } from '@fortawesome/free-brands-svg-icons';
 
 @Component({
     selector: 'app-idp-icon',
@@ -21,6 +21,9 @@ export class IdentityProviderIconComponent {
     /** Icon to render. */
     readonly icon = computed<IconDefinition | undefined>(() => {
         switch (this.idpId()) {
+            case 'apple':
+                return faApple;
+
             case 'facebook':
                 return faFacebook;
 
@@ -48,6 +51,9 @@ export class IdentityProviderIconComponent {
     readonly iconTitle = computed<string>(() => {
         const id = this.idpId();
         switch (id) {
+            case 'apple':
+                return 'Apple';
+
             case 'facebook':
                 return 'Facebook';
 

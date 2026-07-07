@@ -17,6 +17,7 @@ tags:
     - email
     - authentication
     - spam detection
+    - Apple
     - Facebook
     - GitHub
     - GitLab
@@ -30,6 +31,7 @@ tags:
     - APILayer
     - extension
 seeAlso:
+    - /configuration/idps/apple
     - /configuration/idps/facebook
     - /configuration/idps/github
     - /configuration/idps/gitlab
@@ -91,6 +93,11 @@ Below is a summary of the values in the secrets file, with their environment equ
 | `smtpServer.insecure`                                   | boolean | Whether to skip SMTP server's SSL certificate verification                                  |            `false`             | `COMENTARIO_SMTP_INSECURE`         |
 | `smtpServer.emailFrom`                                  | string  | 'From' address in sent emails                                                               | Value of `smtpServer.username` | `COMENTARIO_SMTP_EMAIL_FROM`       |
 | **[Identity providers](/configuration/idps)**           |         |                                                                                             |                                |                                    |
+| `idp.apple.disable`                                     | boolean | Whether to forcefully disable Apple authentication                                          |                                |                                    |
+| `idp.apple.key`                                         | string  | Services ID (client ID) for Apple authentication                                            |                                |                                    |
+| `idp.apple.secret`                                      | string  | Contents of the private key (`.p8`) file for Apple authentication                           |                                |                                    |
+| `idp.apple.teamId`                                      | string  | Apple Developer Team ID                                                                     |                                |                                    |
+| `idp.apple.keyId`                                       | string  | ID of the Apple private key                                                                 |                                |                                    |
 | `idp.facebook.disable`                                  | boolean | Whether to forcefully disable Facebook authentication                                       |                                |                                    |
 | `idp.facebook.key`                                      | string  | Client ID for Facebook authentication                                                       |                                |                                    |
 | `idp.facebook.secret`                                   | string  | Client secret for Facebook authentication                                                   |                                |                                    |

@@ -50,6 +50,7 @@ context('Domain Edit page', () => {
         // Methods
         cy.get('@domainEdit').find('#auth-anonymous').as('authAnonymous');
         cy.get('@domainEdit').find('#auth-local')    .as('authLocal');
+        cy.get('@domainEdit').find('#auth-apple')    .as('authApple');
         cy.get('@domainEdit').find('#auth-facebook') .as('authFacebook');
         cy.get('@domainEdit').find('#auth-github')   .as('authGithub');
         cy.get('@domainEdit').find('#auth-gitlab')   .as('authGitlab');
@@ -269,7 +270,7 @@ context('Domain Edit page', () => {
             it('has all necessary controls', () => {
                 // Check page content
                 cy.get('@domainEdit').texts('li[ngbnavitem]')
-                    .should('arrayMatch', ['General', 'Authentication' + '6', 'Moderation', 'Extensions']);
+                    .should('arrayMatch', ['General', 'Authentication' + '7', 'Moderation', 'Extensions']);
                 cy.get('@btnCancel').should('be.visible');
                 cy.get('@btnSubmit').should('be.visible').should('be.enabled').should('have.text', 'Create');
 
@@ -306,6 +307,7 @@ context('Domain Edit page', () => {
                 // -- Methods
                 cy.get('@authAnonymous').should('be.visible').and('be.enabled').and('not.be.checked');
                 cy.get('@authLocal')    .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@authApple')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authFacebook') .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authGithub')   .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authGitlab')   .should('be.visible').and('be.enabled').and('be.checked');
@@ -406,6 +408,7 @@ context('Domain Edit page', () => {
                         ['Authentication methods',
                             [
                                 'Local (password-based)',
+                                'Apple',
                                 'Facebook',
                                 'GitHub',
                                 'GitLab',
@@ -475,6 +478,7 @@ context('Domain Edit page', () => {
                 // -- Methods
                 cy.get('@authAnonymous').clickLabel();
                 cy.get('@authLocal')    .clickLabel();
+                cy.get('@authApple')    .clickLabel();
                 cy.get('@authFacebook') .clickLabel();
                 cy.get('@authGithub')   .clickLabel();
                 cy.get('@authGitlab')   .clickLabel();
@@ -615,7 +619,7 @@ context('Domain Edit page', () => {
             it('has all necessary controls', () => {
                 // Check page content
                 cy.get('@domainEdit').texts('li[ngbnavitem]')
-                    .should('arrayMatch', ['General', 'Authentication' + '8', 'Moderation', 'Extensions']);
+                    .should('arrayMatch', ['General', 'Authentication' + '9', 'Moderation', 'Extensions']);
                 cy.get('@btnCancel').should('be.visible');
                 cy.get('@btnSubmit').should('be.visible').should('be.enabled').should('have.text', 'Save');
 
@@ -651,6 +655,7 @@ context('Domain Edit page', () => {
                 // -- Methods
                 cy.get('@authAnonymous').should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authLocal')    .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@authApple')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authFacebook') .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authGithub')   .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@authGitlab')   .should('be.visible').and('be.enabled').and('be.checked');
@@ -734,6 +739,7 @@ context('Domain Edit page', () => {
                 // -- Methods
                 cy.get('@authAnonymous').clickLabel();
                 cy.get('@authLocal')    .clickLabel();
+                cy.get('@authApple')    .clickLabel();
                 cy.get('@authFacebook') .clickLabel();
                 cy.get('@authGithub')   .clickLabel();
                 cy.get('@authGitlab')   .clickLabel();
