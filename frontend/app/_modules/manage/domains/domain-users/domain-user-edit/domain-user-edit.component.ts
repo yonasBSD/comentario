@@ -15,6 +15,7 @@ import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-b
 import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
 import { Utils } from '../../../../../_utils/utils';
 import { PrincipalService } from '../../../../../_services/principal.service';
+import { resValue } from '../../../../../_utils/resource';
 
 @UntilDestroy()
 @Component({
@@ -53,7 +54,7 @@ export class DomainUserEditComponent {
     });
 
     /** User's email. */
-    readonly email = computed(() => this.rsDomainUser.hasValue() ? this.rsDomainUser.value().user?.email : undefined);
+    readonly email = computed(() => resValue(this.rsDomainUser)?.user?.email);
 
     readonly loading = processingStatus();
     readonly saving  = processingStatus();
@@ -68,11 +69,11 @@ export class DomainUserEditComponent {
     constructor() {
         // Load the domain user initially
         const ref = effect(() => {
-            if (!this.rsDomainUser.hasValue()) {
+            const du = resValue(this.rsDomainUser)?.domainUser;
+            if (!du) {
                 return;
             }
 
-            const du = this.rsDomainUser.value().domainUser!;
             this.form.setValue({
                 role:                du.role,
                 notifyReplies:       du.notifyReplies,
@@ -104,8 +105,8 @@ export class DomainUserEditComponent {
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        if (this.rsDomainUser.hasValue() && this.form.valid) {
-            const du = this.rsDomainUser.value().domainUser!;
+        const du = resValue(this.rsDomainUser)?.domainUser;
+        if (du && this.form.valid) {
             const val = {role: du.role, ...this.form.value};
             this.api.domainUserUpdate(
                     du.userId,

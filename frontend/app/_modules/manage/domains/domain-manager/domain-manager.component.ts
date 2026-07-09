@@ -20,7 +20,7 @@ import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
 import { PrincipalService } from '../../../../_services/principal.service';
-import { paged } from '../../../../_utils/resource';
+import { paged, resValue } from '../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainManagerFilter {
@@ -116,7 +116,7 @@ export class DomainManagerComponent {
     });
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed(() => this.rsDomainsPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainsPage.value().domains));
+    readonly canLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsDomainsPage)?.domains));
 
     /** Loaded domain users for the currently authenticated user, as a map (domain ID => domainUser). */
     readonly domainUsers = linkedSignal<ResourceSnapshot<DomainList200Response>, Map<string, DomainUser>>({

@@ -1,4 +1,13 @@
-import { linkedSignal, ResourceSnapshot, Signal, WritableSignal } from '@angular/core';
+import { linkedSignal, ResourceRef, ResourceSnapshot, Signal, WritableSignal } from '@angular/core';
+
+/**
+ * "Safe" version of the given resource's value, which returns the `undefined` if the resource has errored.
+ */
+export function resValue<R>(r: ResourceRef<R>): R | undefined;
+export function resValue<R>(r: ResourceRef<R>, defaultValue: NonNullable<R>): NonNullable<R>;
+export function resValue<R>(r: ResourceRef<R>, defaultValue?: R): R | undefined {
+    return r.hasValue() ? (r.value() ?? defaultValue) : defaultValue;
+}
 
 /**
  * Create a writable signal from a resource snapshot, which will contain an array of elements (E). The array gets

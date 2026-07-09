@@ -19,7 +19,7 @@ import { ListFooterComponent } from '../../../tools/list-footer/list-footer.comp
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../_utils/utils';
-import { paged } from '../../../../_utils/resource';
+import { paged, resValue } from '../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface UserManagerFilter {
@@ -75,7 +75,7 @@ export class UserManagerComponent {
     readonly users = paged(this.rsUsersPage.snapshot, this.pageNum, v => v.users);
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed(() => this.rsUsersPage.hasValue() && this.configSvc.canLoadMore(this.rsUsersPage.value().users));
+    readonly canLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsUsersPage)?.users));
 
     // Icons
     readonly faBan      = faBan;

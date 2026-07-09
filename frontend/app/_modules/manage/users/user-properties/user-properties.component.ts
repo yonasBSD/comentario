@@ -1,12 +1,10 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { BehaviorSubject, combineLatestWith, EMPTY, switchMap, tap } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faCalendarXmark, faEdit, faLockOpen, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
-import { ApiGeneralService, Domain, UserGet200Response, UserSession } from '../../../../../generated-api';
+import { ApiGeneralService, Domain, UserSession } from '../../../../../generated-api';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { ToastService } from '../../../../_services/toast.service';
@@ -22,9 +20,15 @@ import { InfoBlockComponent } from '../../../tools/info-block/info-block.compone
 import { DatetimePipe } from '../../_pipes/datetime.pipe';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
 import { PrincipalService } from '../../../../_services/principal.service';
-import { paged } from '../../../../_utils/resource';
+import { paged, resValue } from '../../../../_utils/resource';
 
-@UntilDestroy()
+interface WipeCommentsData {
+    /** Whether to mark all comments as deleted. */
+    deleteComments: boolean;
+    /** Whether to definitively delete all comments. */
+    purgeComments: boolean;
+}
+
 @Component({
     selector: 'app-user-properties',
     templateUrl: './user-properties.component.html',
@@ -40,63 +44,57 @@ import { paged } from '../../../../_utils/resource';
         InfoBlockComponent,
         DatetimePipe,
         NoDataComponent,
-        ReactiveFormsModule,
+        FormField,
+        FormField,
     ],
 })
 export class UserPropertiesComponent {
 
-    private readonly router       = inject(Router);
-    private readonly fb           = inject(FormBuilder);
-    private readonly api          = inject(ApiGeneralService);
-    private readonly principalSvc = inject(PrincipalService);
-    private readonly toastSvc     = inject(ToastService);
-    private readonly configSvc    = inject(ConfigService);
+    private readonly router    = inject(Router);
+    private readonly api       = inject(ApiGeneralService);
+    private readonly toastSvc  = inject(ToastService);
+    private readonly configSvc = inject(ConfigService);
+
+    private readonly principal = inject(PrincipalService).principal;
 
     /** ID of the user to display properties for. */
     readonly id = input<string>();
 
-    /** Signals to reload the current user and dependent objects. */
-    private readonly reload$ = new BehaviorSubject<any>(undefined);
-
-    /** API response, which combines the user, their attributes, and domain users. */
-    readonly _userResp = toSignal<UserGet200Response>(
-        toObservable(this.id)
-            .pipe(
-                combineLatestWith(this.reload$),
-                switchMap(([id]) => id ? this.api.userGet(id).pipe(this.loading.processing()) : EMPTY)));
+    /** Resource for the user in question. */
+    readonly rsUser = rxResource({
+        params: () => this.id() ? {id: this.id()!} : undefined,
+        stream: ({params}) => this.api.userGet(params.id),
+    });
 
     /** User in question, whose properties are displayed. */
-    readonly user = computed(() => this._userResp()?.user);
+    readonly user = computed(() => resValue(this.rsUser)?.user);
 
     /** Selected user's attributes. */
-    readonly userAttrs = computed(() => Utils.sortByKey(this._userResp()?.attributes as Record<string, string> | undefined));
+    readonly userAttrs = computed(() => Utils.sortByKey(resValue(this.rsUser)?.attributes as Record<string, string> | undefined));
 
     /** Domain users for the selected user. */
-    readonly domainUsers = computed(() => this._userResp()?.domainUsers);
+    readonly domainUsers = computed(() => resValue(this.rsUser)?.domainUsers);
 
     /** Domains of domainUsers. */
-    readonly domains = computed<Map<string, Domain>>(() => new Map<string, Domain>(this._userResp()?.domains?.map(d => [d.id!, d])));
+    readonly domains = computed<Map<string, Domain>>(() => new Map<string, Domain>(resValue(this.rsUser)?.domains?.map(d => [d.id!, d])));
 
     /** Whether the user is the currently authenticated principal. */
-    readonly isSelf = computed(() => this.id() && this.id() === this.principalSvc.principal()?.id);
+    readonly isSelf = computed(() => this.id() && this.id() === this.principal()?.id);
 
     readonly Paths = Paths;
-    readonly loading          = processingStatus();
-    readonly loadingSessions  = processingStatus();
+
     readonly unlocking        = processingStatus();
     readonly banning          = processingStatus();
     readonly deleting         = processingStatus();
     readonly expiringSessions = processingStatus();
 
-    readonly banConfirmationForm = this.fb.nonNullable.group({
-        deleteComments: false,
-        purgeComments:  [{value: false, disabled: true}],
-    });
+    /** Model for the Ban user and the Delete user confirmation dialogs. */
+    readonly wipeCommentsModel = signal<WipeCommentsData>({deleteComments: false, purgeComments: false});
 
-    readonly deleteConfirmationForm = this.fb.nonNullable.group({
-        deleteComments: false,
-        purgeComments:  [{value: false, disabled: true}],
-    });
+    /** Form for the Ban user and the Delete user confirmation dialogs. */
+    readonly wipeCommentsForm = form(
+        this.wipeCommentsModel,
+        path => disabled(path.purgeComments, {when: ({valueOf}) => !valueOf(path.deleteComments)}));
 
     // Icons
     readonly faBan           = faBan;
@@ -119,35 +117,36 @@ export class UserPropertiesComponent {
     readonly sessions = paged(this.rsSessionsPage.snapshot, this.sessionsPageNum, v => v);
 
     /** Whether there are more sessions to load. */
-    readonly sessionsCanLoadMore = computed(() => this.rsSessionsPage.hasValue() && this.configSvc.canLoadMore(this.rsSessionsPage.value()));
-
-    constructor() {
-        // Ban and delete confirmation forms: disable Purge comments if Delete comments is off
-        [this.banConfirmationForm, this.deleteConfirmationForm]
-            .forEach(f => f.controls.deleteComments.valueChanges
-                .pipe(untilDestroyed(this))
-                .subscribe(b => Utils.enableControls(b, f.controls.purgeComments)));
-    }
+    readonly sessionsCanLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsSessionsPage)));
 
     toggleBan() {
         const u = this.user();
         if (u) {
             const ban = !u.banned;
-            const vals = this.banConfirmationForm.value;
+            const vals = this.wipeCommentsModel();
             this.api.userBan(u.id!, {ban, deleteComments: vals.deleteComments, purgeComments: vals.purgeComments})
-                .pipe(this.banning.processing(), tap(this.reload$))
-                // Add a success toast
-                .subscribe(r => this.toastSvc.success({
-                    messageId: ban ? 'user-is-banned' : 'user-is-unbanned',
-                    details:   ban && vals.deleteComments ? $localize`${r.countDeletedComments} comments have been deleted` : undefined,
-                }));
+                .pipe(this.banning.processing())
+                .subscribe(r => {
+                    // Reload the user
+                    this.rsUser.reload();
+
+                    // Reset the form
+                    this.wipeCommentsModel.set({deleteComments: false, purgeComments: false});
+                    this.wipeCommentsForm().reset();
+
+                    // Add a success toast
+                    this.toastSvc.success({
+                        messageId: ban ? 'user-is-banned' : 'user-is-unbanned',
+                        details:   ban && vals.deleteComments ? $localize`${r.countDeletedComments} comments have been deleted` : undefined,
+                    });
+                });
         }
     }
 
     delete() {
         const u = this.user();
         if (u) {
-            const vals = this.deleteConfirmationForm.value;
+            const vals = this.wipeCommentsModel();
             this.api.userDelete(u.id!, vals)
                 .pipe(this.deleting.processing())
                 .subscribe(r => {
@@ -157,6 +156,7 @@ export class UserPropertiesComponent {
                         details:           vals.deleteComments ? $localize`${r.countDeletedComments} comments have been deleted` : undefined,
                         keepOnRouteChange: true,
                     });
+
                     // Navigate to the user list
                     this.router.navigate([Paths.manage.users]);
                 });
@@ -193,8 +193,14 @@ export class UserPropertiesComponent {
         const id = this.id();
         if (id) {
             this.api.userUnlock(id)
-                .pipe(this.unlocking.processing(), tap(this.reload$))
-                .subscribe(() => this.toastSvc.success('user-is-unlocked'));
+                .pipe(this.unlocking.processing())
+                .subscribe(() => {
+                    // Reload the user
+                    this.rsUser.reload();
+
+                    // Add a success toast
+                    this.toastSvc.success('user-is-unlocked');
+                });
         }
     }
 }

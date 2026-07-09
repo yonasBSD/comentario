@@ -20,6 +20,7 @@ import { DomainEditAuthComponent } from './domain-edit-auth/domain-edit-auth.com
 import { DomainEditModerationComponent } from './domain-edit-moderation/domain-edit-moderation.component';
 import { ValidatableDirective } from '../../../tools/_directives/validatable.directive';
 import { DomainEventService } from '../../_services/domain-event.service';
+import { resValue } from '../../../../_utils/resource';
 
 interface ExtensionValue {
     enabled: boolean;
@@ -327,15 +328,13 @@ export class DomainEditComponent {
                 .map(idp => idp.id);
 
             // Collect {id, config} of enabled extensions
-            const extensions = this.rsExtensions.hasValue() ?
-                this.rsExtensions.value()
-                    ?.map((cfgEx, idx) => {
-                        const vEx: ExtensionValue = vals.extensions[String(idx)];
-                        return {id: cfgEx.id, enabled: vEx.enabled, config: vEx.config};
-                    })
-                    .filter(e => e.enabled)
-                    .map(e => ({id: e.id, config: e.config})) :
-                undefined;
+            const extensions = resValue(this.rsExtensions)
+                ?.map((cfgEx, idx) => {
+                    const vEx: ExtensionValue = vals.extensions[String(idx)];
+                    return {id: cfgEx.id, enabled: vEx.enabled, config: vEx.config};
+                })
+                .filter(e => e.enabled)
+                .map(e => ({id: e.id, config: e.config}));
 
             // Run creation/updating with the API
             (this.isNew ?

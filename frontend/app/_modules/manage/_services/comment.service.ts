@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { DomainSelectorService } from './domain-selector.service';
 import { ApiGeneralService } from '../../../../generated-api';
+import { resValue } from '../../../_utils/resource';
 
 @Service()
 export class CommentService {
@@ -20,7 +21,7 @@ export class CommentService {
     });
 
     /** Number of comments pending moderation for the current domain. */
-    readonly countPending = computed<number>(() => this.rsCount.hasValue() ? this.rsCount.value() : 0);
+    readonly countPending = computed(() => resValue(this.rsCount, 0));
 
     /**
      * Trigger a reload of the comment count.

@@ -22,7 +22,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../../_utils/utils';
-import { paged } from '../../../../../_utils/resource';
+import { paged, resValue } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainUserManagerFilter {
@@ -101,7 +101,7 @@ export class DomainUserManagerComponent {
     });
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed(() => this.rsDomainUsersPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainUsersPage.value().domainUsers));
+    readonly canLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsDomainUsersPage)?.domainUsers));
 
     // Icons
     readonly faBan      = faBan;

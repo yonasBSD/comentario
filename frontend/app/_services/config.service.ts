@@ -3,9 +3,10 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NgbConfig, NgbToastConfig } from '@ng-bootstrap/ng-bootstrap';
-import { ApiGeneralService, InstancePluginConfig, InstanceStaticConfig, ReleaseMetadata } from '../../generated-api';
+import { ApiGeneralService, InstancePluginConfig, InstanceStaticConfig } from '../../generated-api';
 import { DynamicConfig } from '../_models/config';
 import { PrincipalService } from './principal.service';
+import { resValue } from '../_utils/resource';
 
 declare global {
     // noinspection JSUnusedGlobalSymbols
@@ -46,10 +47,10 @@ export class ConfigService {
     });
 
     /** Latest release metadata, if available. Only available for a superuser. */
-    readonly latestRelease = computed<ReleaseMetadata | undefined>(() => this.rsVersion.hasValue() ? this.rsVersion.value().latestRelease : undefined);
+    readonly latestRelease = computed(() => resValue(this.rsVersion)?.latestRelease);
 
     /** Whether an upgrade is available for the current Comentario version. Only available for a superuser. */
-    readonly isUpgradable = computed<boolean | undefined>(() => this.rsVersion.hasValue() ? this.rsVersion.value().isUpgradable : undefined);
+    readonly isUpgradable = computed(() => resValue(this.rsVersion)?.isUpgradable);
 
     /** Enabled extensions resource. */
     readonly rsExtensions = rxResource({

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { AuthRoutingModule } from './auth-routing.module';
 import { LoginComponent } from './login/login.component';
@@ -18,7 +18,6 @@ import { FederatedLoginComponent } from './federated-login/federated-login.compo
         ForgotPasswordComponent,
         FormsModule,
         LoginComponent,
-        ReactiveFormsModule,
         ResetPasswordComponent,
         SignupComponent,
     ],

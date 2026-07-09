@@ -9,6 +9,7 @@ import { ToastService } from '../../../../../_services/toast.service';
 import { Paths } from '../../../../../_utils/consts';
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
+import { resValue } from '../../../../../_utils/resource';
 
 @Component({
     selector: 'app-domain-page-edit',
@@ -49,16 +50,13 @@ export class DomainPageEditComponent {
     constructor() {
         // Load the domain page initially
         const ref = effect(() => {
-            if (!this.rsPage.hasValue()) {
+            const page = resValue(this.rsPage)?.page;
+            if (!page) {
                 return;
             }
 
-            const page = this.rsPage.value().page;
-            this.form.setValue({
-                readOnly: !!page?.isReadonly,
-                path:     page?.path ?? '',
-                title:    page?.title ?? '',
-            });
+            // Fill in the form
+            this.form.setValue({readOnly: page.isReadonly, path: page.path, title: page.title ?? ''});
 
             // Only domain managers are allowed to edit the path/title
             if (this.domainMeta().canManageDomain) {
@@ -76,8 +74,8 @@ export class DomainPageEditComponent {
         this.form.markAllAsTouched();
 
         // Submit the form if it's valid
-        if (this.rsPage.hasValue() && this.form.valid) {
-            const page = this.rsPage.value().page!;
+        const page = resValue(this.rsPage)?.page;
+        if (page && this.form.valid) {
             const val = this.form.value;
             this.api.domainPageUpdate(page.id!, {
                     isReadonly: !!val.readOnly,
