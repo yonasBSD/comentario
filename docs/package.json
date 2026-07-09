@@ -10,7 +10,7 @@
         "start": "hugo server -DFO"
     },
     "devDependencies": {
-        "@fortawesome/fontawesome-free": "^7.2.0",
+        "@fortawesome/fontawesome-free": "^7.3.0",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
         "jquery": "^4.0.0"
