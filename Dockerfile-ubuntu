@@ -2,7 +2,7 @@
 # Dockerfile to build Comentario Ubuntu-based image.
 # It assumes the frontend and the backend are built (using `yarn run build` and `goreleaser release`, accordingly).
 #=======================================================================================================================
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ARG TARGETOS
 ARG TARGETARCH

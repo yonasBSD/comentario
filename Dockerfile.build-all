@@ -17,9 +17,9 @@
 #=======================================================================================================================
 
 ARG GO_VERSION=1.26
-ARG GOSWAGGER_VERSION=0.33.1
+ARG GOSWAGGER_VERSION=0.35.0
 ARG NODE_VERSION=24
-ARG OPENJDK_VERSION=21
+ARG OPENJDK_VERSION=25
 
 # Backend build (server)
 FROM golang:${GO_VERSION}-alpine AS backend-build
