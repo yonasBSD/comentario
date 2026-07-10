@@ -13,6 +13,7 @@ import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { ConfigService } from '../../../../_services/config.service';
 import { FieldTree, form, FormRoot, required, validate } from '@angular/forms/signals';
 import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
+import { SubmitFormDirective } from '../../../tools/_directives/submit-form.directive';
 
 type ImportSource = 'comentario' | 'disqus' | 'wordpress';
 
@@ -30,7 +31,7 @@ type ImportSource = 'comentario' | 'disqus' | 'wordpress';
         NgOptimizedImage,
         ValidationErrorsDirective,
         FormRoot,
-
+        SubmitFormDirective,
     ],
 })
 export class DomainImportComponent {
@@ -50,8 +51,8 @@ export class DomainImportComponent {
     readonly importing = processingStatus();
 
     readonly importModel = signal({
-        source: 'comentario' as 'comentario' | 'disqus' | 'wordpress',
-        file: null as File | null,
+        source: 'comentario' as ImportSource,
+        file:   null as File | null,
     });
 
     readonly importForm = form(

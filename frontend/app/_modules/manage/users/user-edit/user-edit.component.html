@@ -2,7 +2,7 @@
 <h1 i18n="heading">Edit user</h1>
 
 <!-- Edit form -->
-<form [formRoot]="userEditForm" [appSpinner]="rsUser.isLoading()" spinnerSize="lg">
+<form [formRoot]="userEditForm" appSubmitForm [appSpinner]="rsUser.isLoading()" spinnerSize="lg">
     <fieldset [disabled]="rsUser.isLoading() || saving()">
         <!-- Name -->
         <div class="mb-3 row">

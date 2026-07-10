@@ -14,6 +14,7 @@ import { FederatedLoginComponent } from '../federated-login/federated-login.comp
 import { Schemas } from '../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
 import { PasswordInputDirective } from '../../tools/password-input/password-input.directive';
+import { SubmitFormDirective } from '../../tools/_directives/submit-form.directive';
 
 @Component({
     selector: 'app-signup',
@@ -27,6 +28,7 @@ import { PasswordInputDirective } from '../../tools/password-input/password-inpu
         FormField,
         ValidationErrorsDirective,
         PasswordInputDirective,
+        SubmitFormDirective,
     ],
 })
 export class SignupComponent {

@@ -15,6 +15,7 @@ import { Schemas } from '../../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
 import { PasswordInputDirective } from '../../../tools/password-input/password-input.directive';
 import { resValue } from '../../../../_utils/resource';
+import { SubmitFormDirective } from '../../../tools/_directives/submit-form.directive';
 
 @Component({
     selector: 'app-user-edit',
@@ -27,6 +28,7 @@ import { resValue } from '../../../../_utils/resource';
         FormField,
         ValidationErrorsDirective,
         PasswordInputDirective,
+        SubmitFormDirective,
     ],
 })
 export class UserEditComponent {

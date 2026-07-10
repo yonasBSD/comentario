@@ -10,6 +10,7 @@ import { FederatedLoginComponent } from '../federated-login/federated-login.comp
 import { Schemas } from '../../../_utils/schemas';
 import { PasswordInputDirective } from '../../tools/password-input/password-input.directive';
 import { ValidationErrorsDirective } from '../../tools/validation-errors/validation-errors.directive';
+import { SubmitFormDirective } from '../../tools/_directives/submit-form.directive';
 
 @Component({
     selector: 'app-login',
@@ -22,6 +23,7 @@ import { ValidationErrorsDirective } from '../../tools/validation-errors/validat
         FormField,
         PasswordInputDirective,
         ValidationErrorsDirective,
+        SubmitFormDirective,
     ],
 })
 export class LoginComponent implements OnInit {
