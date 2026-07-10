@@ -121,7 +121,7 @@ context('Domain User Edit page', () => {
                                 [
                                     ['Role',                         subj.expect],
                                     ['Reply notifications',          ''],
-                                    ['Moderator notifications',      ''],
+                                    ['Moderator notifications',      '✔'],
                                     ['Comment status notifications', ''],
                                     ['Created',                      REGEXES.datetime],
                                 ]);
@@ -129,10 +129,12 @@ context('Domain User Edit page', () => {
                     // Edit the user again
                     cy.get('@userProps').contains('a', 'Edit').click();
                     if (subj.toMod) {
-                        cy.get('@customName').should('have.value', 'Me O_O').setValue('Diego III');
+                        cy.get('@customName')     .should('have.value', 'Me O_O').setValue('Diego III');
+                        cy.get('@notifyModerator').should('not.be.checked');
+                    } else {
+                        cy.get('@notifyModerator').should('be.checked');
                     }
                     cy.get('@notifyReplies')      .should('not.be.checked').click();
-                    cy.get('@notifyModerator')    .should('not.be.checked');
                     cy.get('@notifyCommentStatus').should('not.be.checked').click();
                     cy.get('@btnSubmit').click();
 
@@ -152,7 +154,7 @@ context('Domain User Edit page', () => {
                             [
                                 ['Role',                         subj.expect],
                                 ['Reply notifications',          '✔'],
-                                ['Moderator notifications',      ''],
+                                ['Moderator notifications',      '✔'],
                                 ['Comment status notifications', '✔'],
                                 ['Created',                      REGEXES.datetime],
                             ]);

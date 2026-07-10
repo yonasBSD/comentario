@@ -5,13 +5,13 @@
 <div class="mb-3" id="domain-user-email">{{ email() }}</div>
 
 <!-- Info text if the role is unchangeable -->
-@if (form.controls.role.disabled) {
+@if (domainUserEditForm.role().disabled()) {
     <app-info-block class="mb-3" i18n>You cannot change your own role unless you're a superuser.</app-info-block>
 }
 
 <!-- Domain user edit form -->
-<form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-    <fieldset [disabled]="loading() || saving()">
+<form [formRoot]="domainUserEditForm" appSubmitForm [appSpinner]="rsDomainUser.isLoading()" spinnerSize="lg" id="domainUserEditForm">
+    <fieldset [disabled]="rsDomainUser.isLoading() || saving()">
         <!-- User role -->
         <div class="mb-3 row">
             <div class="col-sm-3">
@@ -21,25 +21,25 @@
             <div class="col-sm-9">
                 <!-- Owner -->
                 <div class="form-check mb-3">
-                    <input formControlName="role" class="form-check-input" type="radio" id="role-owner" value="owner">
+                    <input [formField]="domainUserEditForm.role" class="form-check-input" type="radio" id="role-owner" value="owner">
                     <label class="form-check-label" for="role-owner" i18n><app-domain-user-role-badge role="owner"/></label>
                     <div class="form-text" i18n>Domain owners can change domain settings or delete the domain. They can also manage other domain users.</div>
                 </div>
                 <!-- Moderator -->
                 <div class="form-check mb-3">
-                    <input formControlName="role" class="form-check-input" type="radio" id="role-moderator" value="moderator">
+                    <input [formField]="domainUserEditForm.role" class="form-check-input" type="radio" id="role-moderator" value="moderator">
                     <label class="form-check-label" for="role-moderator" i18n><app-domain-user-role-badge role="moderator"/></label>
                     <div class="form-text" i18n>Domain moderators can approve or reject comments on any page of the domain. They cannot see user list or change domain settings.</div>
                 </div>
                 <!-- Commenter -->
                 <div class="form-check mb-3">
-                    <input formControlName="role" class="form-check-input" type="radio" id="role-commenter" value="commenter">
+                    <input [formField]="domainUserEditForm.role" class="form-check-input" type="radio" id="role-commenter" value="commenter">
                     <label class="form-check-label" for="role-commenter" i18n><app-domain-user-role-badge role="commenter"/></label>
                     <div class="form-text" i18n>Commenters can write comments on any page of the domain (except locked ones). This is the default role a user gets after registration.</div>
                 </div>
                 <!-- Read-only -->
                 <div class="form-check mb-3">
-                    <input formControlName="role" class="form-check-input" type="radio" id="role-readonly" value="readonly">
+                    <input [formField]="domainUserEditForm.role" class="form-check-input" type="radio" id="role-readonly" value="readonly">
                     <label class="form-check-label" for="role-readonly" i18n><app-domain-user-role-badge role="readonly"/></label>
                     <div class="form-text" i18n>Read-only users can only view comments. Use this role to prevent a user from writing any comments.</div>
                 </div>
@@ -50,10 +50,7 @@
         <div class="mb-3 row">
             <label for="customName" class="col-sm-3 col-form-label colon fw-bold" i18n>Custom name</label>
             <div class="col-sm-9">
-                <input appValidatable formControlName="customName" type="text" class="form-control" id="customName" maxlength="63">
-                <div class="invalid-feedback">
-                    <div i18n>Please enter a valid name.</div>
-                </div>
+                <input [formField]="domainUserEditForm.customName" type="text" class="form-control" id="customName" appValidationErrors>
                 <div class="form-text" i18n>If set, will be displayed as comments' author. Only used if enabled in domain settings.</div>
             </div>
         </div>
@@ -66,17 +63,17 @@
             <div class="col-sm-9">
                 <!-- Reply notifications -->
                 <div class="form-check form-switch">
-                    <input formControlName="notifyReplies" class="form-check-input" type="checkbox" id="notify-replies">
+                    <input [formField]="domainUserEditForm.notifyReplies" class="form-check-input" type="checkbox" id="notify-replies">
                     <label class="form-check-label" for="notify-replies" i18n>Reply notifications</label>
                 </div>
                 <!-- Moderator notifications -->
                 <div class="form-check form-switch">
-                    <input formControlName="notifyModerator" class="form-check-input" type="checkbox" id="notify-moderator">
+                    <input [formField]="domainUserEditForm.notifyModerator" class="form-check-input" type="checkbox" id="notify-moderator">
                     <label class="form-check-label" for="notify-moderator" i18n>Moderator notifications</label>
                 </div>
                 <!-- Comment status notifications -->
                 <div class="form-check form-switch">
-                    <input formControlName="notifyCommentStatus" class="form-check-input" type="checkbox" id="notify-comment-status">
+                    <input [formField]="domainUserEditForm.notifyCommentStatus" class="form-check-input" type="checkbox" id="notify-comment-status">
                     <label class="form-check-label" for="notify-comment-status" i18n>Comment status notifications</label>
                 </div>
             </div>
