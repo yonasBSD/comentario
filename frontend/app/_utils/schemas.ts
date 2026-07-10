@@ -49,4 +49,13 @@ export class Schemas {
             pattern(path, /^https?:\/\/.{1,2076}$/, {message: $localize`Please enter a valid URL.`});
         }
     }
+
+    /** A page path on a domain. */
+    static pagePath(path: SchemaPath<string>, isRequired = true) {
+        if (isRequired) {
+            required(path);
+        }
+        pattern(path, /^\//, {message: $localize`Page path must begin with a "/".`});
+        maxLength(path, 2075);
+    }
 }

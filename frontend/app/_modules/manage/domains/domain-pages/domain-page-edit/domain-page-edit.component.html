@@ -5,24 +5,16 @@
 <div class="mb-3" id="domain-page-path">{{ rsPage.hasValue() ? rsPage.value().page!.path : '…' }}</div>
 
 <!-- Domain page edit form -->
-<form [formGroup]="form" [appSpinner]="rsPage.isLoading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
+<form [formRoot]="domainPageEditForm" appSubmitForm [appSpinner]="rsPage.isLoading()" spinnerSize="lg" id="domainPageEditForm">
     <fieldset [disabled]="rsPage.isLoading() || saving()">
         <!-- Path -->
         <div class="mb-3 row">
             <label for="path" class="col-sm-3 col-form-label colon fw-bold" i18n>Path</label>
             <div class="col-sm-9">
-                <input appValidatable formControlName="path" type="text" class="form-control" id="path"
-                       maxlength="2075" placeholder="/path/to/page">
-                <!-- Invalid feedback -->
-                <div class="invalid-feedback">
-                    @if (form.controls.path.errors; as err) {
-                        @if (err.required)  { <div i18n>Please enter a value.</div> }
-                        @if (err.pattern)   { <div i18n>Page path must begin with a <code>/</code>.</div> }
-                        @if (err.maxlength) { <div i18n>Value is too long.</div> }
-                    }
-                </div>
+                <input [formField]="domainPageEditForm.path" type="text" class="form-control" id="path"
+                       placeholder="/path/to/page" appValidationErrors>
                 <!-- Info -->
-                @if (domainMeta().canManageDomain) {
+                @if (canManage()) {
                     <div class="form-text" i18n>Changing this value will move all comments on the page to the new path.</div>
                 }
             </div>
@@ -32,14 +24,8 @@
         <div class="mb-3 row">
             <label for="path" class="col-sm-3 col-form-label colon fw-bold" i18n>Title</label>
             <div class="col-sm-9">
-                <input appValidatable formControlName="title" type="text" class="form-control" placeholder="(automatic)"
-                       id="title" maxlength="100" i18n-placeholder>
-                <!-- Invalid feedback -->
-                <div class="invalid-feedback">
-                    @if (form.controls.title.errors; as err) {
-                        @if (err.maxlength) { <div i18n>Value is too long.</div> }
-                    }
-                </div>
+                <input [formField]="domainPageEditForm.title" type="text" class="form-control" id="title"
+                       placeholder="(automatic)" i18n-placeholder appValidationErrors>
             </div>
         </div>
 
@@ -48,7 +34,7 @@
             <div class="offset-sm-3 col-sm-9">
                 <!-- Read only -->
                 <div class="form-check form-switch">
-                    <input formControlName="readOnly" class="form-check-input" type="checkbox" id="readOnly">
+                    <input [formField]="domainPageEditForm.isReadonly" class="form-check-input" type="checkbox" id="readOnly">
                     <label class="form-check-label" for="readOnly" i18n>Read only</label>
                 </div>
                 <div class="form-text" i18n>When a page is read-only, users cannot add comments to it.</div>
