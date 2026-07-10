@@ -15,10 +15,10 @@ context('Domain Properties page', () => {
         // Install section
         if (installSection) {
             cy.get('@domainProps').contains('h2', 'Installation').should('be.visible').and('have.text', 'Installation');
-            cy.get('@domainProps').find('#install-snippet').as('installSnippet').should('be.visible');
+            cy.get('@domainProps').find('#installSnippet').as('installSnippet').should('be.visible');
         } else {
             cy.get('@domainProps').contains('h2', 'Installation').should('not.exist');
-            cy.get('@domainProps').find('#install-snippet').should('not.exist');
+            cy.get('@domainProps').find('#installSnippet').should('not.exist');
         }
 
         // Buttons
@@ -264,26 +264,26 @@ context('Domain Properties page', () => {
             makeAliases(DOMAINS.localhost.host, true, true, true);
 
             // No options visible by default
-            cy.get('#install-snippet-options').should('not.be.visible');
+            cy.get('#installSnippetOptions').should('not.be.visible');
 
             // Check the default snippet
             checkSnippet('');
 
             // Expand options
             cy.get('@installSnippet').contains('button', 'Options').click();
-            cy.get('#install-snippet-options').should('be.visible');
+            cy.get('#installSnippetOptions').should('be.visible');
 
             // Check option defaults
-            cy.get('#opt-auto-init')               .as('optAutoInit')             .should('be.visible').and('be.checked');
-            cy.get('#opt-auto-non-interactive-sso').as('optAutoNonInteractiveSso').should('be.visible').and('not.be.checked');
-            cy.get('#opt-live-update')             .as('optLiveUpdate')           .should('be.visible').and('be.checked');
-            cy.get('#opt-no-fonts')                .as('optNoFonts')              .should('be.visible').and('not.be.checked');
-            cy.get('#opt-no-css')                  .as('optNoCss')                .should('be.visible').and('not.be.checked');
-            cy.get('#opt-lang')                    .as('optLang')                 .should('be.visible').and('have.value', '').and('be.enabled');
-            cy.get('#opt-css-override')            .as('optCssOverride')          .should('be.visible').and('have.value', '').and('be.enabled');
-            cy.get('#opt-max-level')               .as('optMaxLevel')             .should('be.visible').and('have.value', '10');
-            cy.get('#opt-page-id')                 .as('optPageId')               .should('be.visible').and('have.value', '');
-            cy.get('#opt-theme')                   .as('optTheme')                .should('be.visible').and('have.value', '');
+            cy.get('#optAutoInit')             .as('optAutoInit')             .should('be.visible').and('be.checked');
+            cy.get('#optAutoNonInteractiveSso').as('optAutoNonInteractiveSso').should('be.visible').and('not.be.checked');
+            cy.get('#optLiveUpdate')           .as('optLiveUpdate')           .should('be.visible').and('be.checked');
+            cy.get('#optNoFonts')              .as('optNoFonts')              .should('be.visible').and('not.be.checked');
+            cy.get('#optNoCss')                .as('optNoCss')                .should('be.visible').and('not.be.checked');
+            cy.get('#optLang')                 .as('optLang')                 .should('be.visible').and('have.value', '').and('be.enabled');
+            cy.get('#optCssOverride')          .as('optCssOverride')          .should('be.visible').and('have.value', '').and('be.enabled');
+            cy.get('#optMaxLevel')             .as('optMaxLevel')             .should('be.visible').and('have.value', '10');
+            cy.get('#optPageId')               .as('optPageId')               .should('be.visible').and('have.value', '');
+            cy.get('#optTheme')                .as('optTheme')                .should('be.visible').and('have.value', '');
 
             // Change options
             // -- auto-init
