@@ -96,6 +96,9 @@ context('Domain Export page', () => {
                                     }));
                             });
 
+                        // We're back to the Operations page
+                        cy.isAt(PATHS.manage.domains.id(DOMAINS.localhost.id).operations);
+
                         // There's a success toast
                         cy.toastCheckAndClose('file-downloaded');
                     }));
