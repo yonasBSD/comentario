@@ -1,4 +1,4 @@
-import { ComponentRef, Directive, effect, ElementRef, inject, input, inputBinding, signal, ViewContainerRef } from '@angular/core';
+import { ComponentRef, Directive, effect, ElementRef, inject, input, inputBinding, model, ViewContainerRef } from '@angular/core';
 import { Field, FormField } from '@angular/forms/signals';
 import { ValidationErrorsComponent } from './validation-errors.component';
 
@@ -20,10 +20,10 @@ export class ValidationErrorsDirective {
     readonly appValidationErrors = input<Field<any> | ''>();
 
     /**
-     * Optional parent element to append the errors container to. Needed when used together with the
-     * PasswordInputDirective, which wraps the input element in an input group.
+     * Optional parent element to append the errors container to. Needed when used on an input element inside an input
+     * group, because the errors should be added AFTER any controls attached to the input.
      */
-    readonly appendTo = signal<ElementRef | undefined>(undefined);
+    readonly appendErrorsTo = model<HTMLElement | ElementRef<HTMLElement> | undefined>(undefined);
 
     constructor() {
         effect(() => {
@@ -46,8 +46,13 @@ export class ValidationErrorsDirective {
                                 inputBinding('requiredMessage', () => this.requiredMessage),
                             ],
                         });
+
                     // Move the container to the correct parent, if necessary
-                    this.appendTo()?.nativeElement?.append(this.errComp.location.nativeElement);
+                    let parent = this.appendErrorsTo();
+                    if (parent instanceof ElementRef) {
+                        parent = parent.nativeElement;
+                    }
+                    (parent as HTMLElement)?.append(this.errComp.location.nativeElement);
                 }
 
             // No errors to display: destroy the ValidationErrorsComponent if it's there
@@ -68,7 +73,7 @@ export class ValidationErrorsDirective {
             return $localize`Please select a value.`;
         }
 
-        // A <input type="file">
+        // An <input type="file">
         if (el instanceof HTMLInputElement && el.type === 'file') {
             return $localize`Please select a file.`;
         }

@@ -1,12 +1,12 @@
-import { Component, computed, inject, input, viewChild } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FieldTree, form, FormField, FormRoot, validate } from '@angular/forms/signals';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, EMPTY, filter, mergeWith, OperatorFunction, Subject, switchMap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, mergeWith, OperatorFunction, Subject, switchMap } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { UntilDestroy } from '@ngneat/until-destroy';
 import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { processingStatus } from '../../../../../_utils/processing-status';
@@ -14,29 +14,30 @@ import { SpinnerDirective } from '../../../../tools/_directives/spinner.directiv
 import { ApiGeneralService, DomainPage } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { DatetimePipe } from '../../../_pipes/datetime.pipe';
-import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
-import { XtraValidators } from '../../../../../_utils/xtra-validators';
 import { DialogService } from '../../../_services/dialog.service';
 import { ToastService } from '../../../../../_services/toast.service';
 import { Paths } from '../../../../../_utils/consts';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Utils } from '../../../../../_utils/utils';
+import { resValue } from '../../../../../_utils/resource';
+import { SubmitFormDirective } from '../../../../tools/_directives/submit-form.directive';
+import { ValidationErrorsDirective } from '../../../../tools/validation-errors/validation-errors.directive';
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-page-move-data',
     templateUrl: './domain-page-move-data.component.html',
     imports: [
         InfoBlockComponent,
-        ReactiveFormsModule,
         SpinnerDirective,
         NgbTypeahead,
         RouterLink,
         DecimalPipe,
         DatetimePipe,
         NgTemplateOutlet,
-        ValidatableDirective,
         FaIconComponent,
+        FormRoot,
+        SubmitFormDirective,
+        FormField,
+        ValidationErrorsDirective,
     ],
 })
 export class DomainPageMoveDataComponent {
@@ -55,17 +56,14 @@ export class DomainPageMoveDataComponent {
     /** Current domain ID. */
     readonly domainId = computed(() => this.domain()?.id);
 
-    readonly loading    = processingStatus();
-    readonly submitting = processingStatus();
-
-    readonly form = inject(FormBuilder).group({
-        targetPage: [null as DomainPage | null, [XtraValidators.hasProperty('id')]],
+    /** Resource of the source domain page. */
+    readonly rsSourcePage = rxResource({
+        params: () => this.id() ? {id: this.id()!} : undefined,
+        stream: ({params}) => this.api.domainPageGet(params.id).pipe(map(r => r.page)),
     });
 
-    /** The source domain page. */
-    readonly sourcePage = toSignal(
-        toObservable(this.id)
-            .pipe(switchMap(id => id ? this.api.domainPageGet(id).pipe(this.loading.processing(), map(r => r.page)) : EMPTY)));
+    /** Source page. */
+    readonly sourcePage = computed(() => resValue(this.rsSourcePage));
 
     /** Source page URL. */
     readonly sourcePageUrl = computed(() => {
@@ -74,13 +72,22 @@ export class DomainPageMoveDataComponent {
         return du && pu ? Utils.joinUrl(du, pu) : undefined;
     });
 
-    /** The target domain page. */
-    readonly targetPage = toSignal(this.form.controls.targetPage.valueChanges);
+    readonly moveDataModel = signal({targetPage: null as DomainPage | null});
+
+    readonly moveDataForm = form(
+        this.moveDataModel,
+        path => {
+            validate(
+                path.targetPage,
+                ({value}) => value()?.id ? null : {kind: 'targetPage', message: $localize`Please select a value.`});
+        },
+        {submission: {action: f => this.submit(f)},
+    });
 
     /** Target page URL. */
     readonly targetPageUrl = computed(() => {
         const du = this.domain()?.rootUrl;
-        const pu = this.targetPage()?.path;
+        const pu = this.moveDataModel().targetPage?.path;
         return du && pu ? Utils.joinUrl(du, pu) : undefined;
     });
 
@@ -114,16 +121,19 @@ export class DomainPageMoveDataComponent {
     /** Typeahead input formatter. */
     readonly pageInputFormatter = (page: DomainPage) => page.path;
 
+    readonly submitting = processingStatus();
+
     // Icons
     readonly faUpRightFromSquare = faUpRightFromSquare;
 
-    async submit() {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
-
-        // Make sure there's a page and the form is valid
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.moveDataModel>>) {
+        // Make sure there are source and target pages
         const srcPage = this.sourcePage();
-        if (!srcPage || !this.form.valid) {
+        const tgtPage = form.targetPage().value();
+        if (!srcPage || !tgtPage) {
             return;
         }
 
@@ -136,13 +146,12 @@ export class DomainPageMoveDataComponent {
         }
 
         // Run data move with the API
-        this.api.domainPageMoveData(srcPage.id!, {targetPageId: this.form.controls.targetPage.value!.id!})
-            .pipe(this.submitting.processing())
-            .subscribe(() => {
-                // Add a success toast
-                this.toastSvc.success({messageId: 'data-updated', keepOnRouteChange: true});
-                // Go back to the page list
-                this.router.navigate([Paths.manage.domains, srcPage.domainId, 'pages']);
-            });
+        await this.submitting.asPromise(this.api.domainPageMoveData(srcPage.id!, {targetPageId: tgtPage.id!}));
+
+        // Add a success toast
+        this.toastSvc.success({messageId: 'data-updated', keepOnRouteChange: true});
+
+        // Go back to the page list
+        await this.router.navigate([Paths.manage.domains, srcPage.domainId, 'pages']);
     }
 }

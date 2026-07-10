@@ -23,6 +23,6 @@ export class PasswordInputDirective {
 
         // If there's a ValidationErrorsDirective, make sure it adds the error container as the last child to the
         // wrapper
-        this.errorsDirective?.appendTo.set(this.wrapper.location);
+        this.errorsDirective?.appendErrorsTo.set(this.wrapper.location);
     }
 }

@@ -17,8 +17,8 @@
 </app-info-block>
 
 <!-- Move data form -->
-<form [formGroup]="form" [appSpinner]="loading()" (ngSubmit)="submit()" (keydown.control.enter)="submit()" spinnerSize="lg">
-    <fieldset [disabled]="loading() || submitting()">
+<form [formRoot]="moveDataForm" appSubmitForm [appSpinner]="rsSourcePage.isLoading()" spinnerSize="lg">
+    <fieldset [disabled]="rsSourcePage.isLoading() || submitting()">
         <!-- Source -->
         <div class="mb-3 row">
             <label for="sourcePage" class="col-sm-3 col-form-label colon fw-bold" i18n>Move all data from page</label>
@@ -41,9 +41,8 @@
         <div class="mb-3 row">
             <label for="targetPage" class="col-sm-3 col-form-label colon fw-bold" i18n>To page</label>
             <div class="col-sm-9">
-                <div class="input-group">
-                    <input formControlName="targetPage"
-                           appValidatable
+                <div #group class="input-group">
+                    <input [formField]="moveDataForm.targetPage"
                            #targetTypeahead="ngbTypeahead"
                            [ngbTypeahead]="targetSearch"
                            [inputFormatter]="pageInputFormatter"
@@ -51,17 +50,15 @@
                            (focus)="targetFocus.next($any($event).target.value)"
                            (click)="targetClick.next($any($event).target.value)"
                            type="search" class="form-control" id="targetPage" placeholder="Click or type" required
-                           aria-describedby="targetPageDetails" i18n-placeholder>
+                           aria-describedby="targetPageDetails" i18n-placeholder
+                           appValidationErrors [appendErrorsTo]="group">
                     <a [href]="targetPageUrl()" [class.disabled]="!targetPageUrl()" class="btn btn-outline-secondary"
                        target="_blank" rel="nofollow noopener noreferrer" title="Open in new tab" i18n-title>
                         <fa-icon [icon]="faUpRightFromSquare"/>
                     </a>
-                    <div class="invalid-feedback">
-                        <div i18n>Please select a value.</div>
-                    </div>
                 </div>
                 <div id="targetPageDetails" class="form-text">
-                    <ng-container *ngTemplateOutlet="pageDetails; context: {$implicit: targetPage()}"/>
+                    <ng-container *ngTemplateOutlet="pageDetails; context: {$implicit: moveDataModel().targetPage}"/>
                 </div>
             </div>
         </div>
