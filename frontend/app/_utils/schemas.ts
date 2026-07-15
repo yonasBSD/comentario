@@ -41,6 +41,14 @@ export class Schemas {
         maxLength(path, 63);
     }
 
+    /** A hostname with an optional port. */
+    static host(path: SchemaPath<string>) {
+        pattern(
+            path,
+            /^([a-z\d]|[a-z\d][-a-z\d]{0,61}[a-z\d])(\.([a-z\d]|[a-z\d][-a-z\d]{0,61}[a-z\d]))*(:\d{1,5})?$/,
+            {message: $localize`Please enter a valid domain host.`});
+    }
+
     /** A URL, optionally enforcing HTTPS. */
     static url(path: SchemaPath<string>, forceHttps: boolean) {
         if (forceHttps) {

@@ -1,17 +1,17 @@
 import { Component, input } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Field } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { DomainExtension } from '../../../../../../generated-api';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
+import { ConfiguredDomainExtension } from '../domain-edit-model';
 
 @Component({
     selector: 'app-domain-edit-extensions',
     templateUrl: './domain-edit-extensions.component.html',
     imports: [
-        ReactiveFormsModule,
         InfoBlockComponent,
         InfoIconComponent,
         FaIconComponent,
@@ -20,10 +20,10 @@ import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
 })
 export class DomainEditExtensionsComponent {
 
-    /** Form group to bind controls to. */
-    readonly formGroup = input<FormGroup>();
+    /** Extensions settings field tree. */
+    readonly field = input.required<Field<Map<string, ConfiguredDomainExtension>>>();
 
-    /** Enabled domain extensions. */
+    /** Domain extensions enabled on the current instance. */
     readonly extensions = input<DomainExtension[]>();
 
     // Icons
