@@ -15,15 +15,13 @@
             <li ngbNavItem>
                 <button ngbNavLink [class.is-invalid]="domainEditForm.general().invalid()" class="fw-bold" i18n>General</button>
                 <ng-template ngbNavContent>
-                    <app-domain-edit-general [fieldTree]="domainEditForm.general"
-                                             [config]="config"
-                                             [isNew]="isNew"/>
+                    <app-domain-edit-general [fieldTree]="domainEditForm" [config]="domainConfig()" [isNew]="isNew"/>
                 </ng-template>
             </li>
 
             <!-- Authentication -->
             <li ngbNavItem>
-                <button ngbNavLink>
+                <button ngbNavLink [class.is-invalid]="domainEditForm.auth().invalid()">
                     <!-- Tab title -->
                     <span class="fw-bold me-1" i18n>Authentication</span>
                     <!-- Badge with a number -->
@@ -42,7 +40,7 @@
                         </div>
                     }
                     <!-- Auth properties -->
-                    <app-domain-edit-auth [fieldTree]="domainEditForm.auth" [config]="config"/>
+                    <app-domain-edit-auth [fieldTree]="domainEditForm" [config]="domainConfig()"/>
                 </ng-template>
             </li>
 
@@ -56,7 +54,7 @@
 
             <!-- Extensions -->
             @if (rsExtensions.hasValue()) {
-                <li ngbNavItem>
+                <li ngbNavItem [class.is-invalid]="domainEditForm.extensions().invalid()">
                     <button ngbNavLink>
                         <!-- Tab title -->
                         <span class="fw-bold me-1" i18n>Extensions</span>
@@ -66,7 +64,7 @@
                         }
                     </button>
                     <ng-template ngbNavContent>
-                        <app-domain-edit-extensions [field]="domainEditForm.extensions" [extensions]="rsExtensions.value()"/>
+                        <app-domain-edit-extensions [fieldTree]="domainEditForm.extensions" [extensions]="rsExtensions.value()"/>
                     </ng-template>
                 </li>
             }

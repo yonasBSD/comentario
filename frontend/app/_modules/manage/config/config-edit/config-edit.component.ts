@@ -1,76 +1,68 @@
-import { Component, effect, inject } from '@angular/core';
-import { KeyValuePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject, linkedSignal } from '@angular/core';
+import { FieldTree, form, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService } from '../../../../../generated-api';
 import { ConfigService } from '../../../../_services/config.service';
 import { processingStatus } from '../../../../_utils/processing-status';
 import { Paths } from '../../../../_utils/consts';
 import { ToastService } from '../../../../_services/toast.service';
-import { DynamicConfig } from '../../../../_models/config';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { DynConfigSectionNamePipe } from '../../_pipes/dyn-config-section-name.pipe';
 import { ConfigSectionEditComponent } from '../config-section-edit/config-section-edit.component';
+import { SubmitFormDirective } from '../../../tools/_directives/submit-form.directive';
 
-@UntilDestroy()
 @Component({
     selector: 'app-config-edit',
     templateUrl: './config-edit.component.html',
     imports: [
         SpinnerDirective,
-        ReactiveFormsModule,
-        KeyValuePipe,
         DynConfigSectionNamePipe,
         ConfigSectionEditComponent,
         RouterLink,
+        FormRoot,
+        SubmitFormDirective,
     ],
 })
 export class ConfigEditComponent {
 
     private readonly router    = inject(Router);
-    private readonly fb        = inject(FormBuilder);
     private readonly configSvc = inject(ConfigService);
     private readonly api       = inject(ApiGeneralService);
     private readonly toastSvc  = inject(ToastService);
 
-    /** Config being edited. */
-    config?: DynamicConfig;
+    /** Config being edited, a clone of the instance config. */
+    readonly config = linkedSignal(() => this.configSvc.dynamicConfig().clone());
+
+    /** Data model for the config being edited. */
+    readonly configEditModel = linkedSignal(() => this.config().toModel());
 
     /** Edit form. */
-    form = this.fb.group({});
+    readonly configEditForm = form(
+        this.configEditModel,
+        () => {
+            // !!!
+        },
+        {submission: {action: f => this.submit(f)}});
 
     readonly saving = processingStatus();
 
-    constructor() {
-        const ref = effect(() => {
-            // Make a clone of the original config
-            this.config = this.configSvc.dynamicConfig().clone();
-
-            // Create a form group per config section
-            Object.keys(this.config.bySection).forEach(s => this.form.addControl(s, this.fb.group({}), {emitEvent: false}));
-
-            // Only run this once
-            ref.destroy();
-        });
-    }
-
-    submit() {
-        // Make sure the form is valid
-        if (!this.config || !this.form.valid) {
-            return;
-        }
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.configEditModel>>) {
+        // Apply all changes to our (clone of the original) config
+        this.config().updateFromModel(form().value());
 
         // Submit the config to the backend
-        this.api.configDynamicUpdate(this.config.items)
-            .pipe(this.saving.processing())
-            .subscribe(() => {
-                // Reload the config
-                this.configSvc.dynamicReload();
-                // Add a success toast
-                this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
-                // Go back to the list
-                this.router.navigate([Paths.manage.config.dynamic]);
-            });
+        await this.saving.asPromise(this.api.configDynamicUpdate(this.config().items));
+
+        // Reload the config
+        this.configSvc.dynamicReload();
+
+        // Add a success toast
+        this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
+
+        // Go back to the list
+        await this.router.navigate([Paths.manage.config.dynamic]);
     }
 }

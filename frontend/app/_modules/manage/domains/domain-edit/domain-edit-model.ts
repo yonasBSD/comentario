@@ -1,4 +1,5 @@
 import { CommentSort, DomainModNotifyPolicy } from '../../../../../generated-api';
+import { ConfigItemValue } from '../../../../_models/typed-config-item';
 
 export interface DomainEditGeneralModel {
     /** Whether the domain URLs should use https://. */
@@ -22,8 +23,8 @@ export interface DomainEditAuthModel {
     ssoUrl: string;
     /** Whether SSO must run non-interactively. */
     ssoNonInt: boolean;
-    /** ID of the enabled federated IdPs. */
-    fedIdps: Set<string>;
+    /** Enabled status of federated IdPs by ID. */
+    federatedIdps: Record<string, boolean>;
 }
 
 export interface DomainEditModerationModel {
@@ -57,7 +58,8 @@ export interface DomainEditModel {
     general:    DomainEditGeneralModel;
     auth:       DomainEditAuthModel;
     moderation: DomainEditModerationModel;
-    extensions: Map<string, ConfiguredDomainExtension>;
+    extensions: Record<string, ConfiguredDomainExtension>;
+    config:     Record<string, Record<string, ConfigItemValue>>;
 }
 
 export const DEFAULT_DOMAIN_EDIT_GENERAL_MODEL: DomainEditGeneralModel = {
@@ -68,12 +70,12 @@ export const DEFAULT_DOMAIN_EDIT_GENERAL_MODEL: DomainEditGeneralModel = {
 };
 
 export const DEFAULT_DOMAIN_EDIT_AUTH_MODEL: DomainEditAuthModel = {
-    anonymous: false,
-    local:     true,
-    sso:       false,
-    ssoUrl:    '',
-    ssoNonInt: false,
-    fedIdps:   new Set(),
+    anonymous:     false,
+    local:         true,
+    sso:           false,
+    ssoUrl:        '',
+    ssoNonInt:     false,
+    federatedIdps: {},
 };
 
 export const DEFAULT_DOMAIN_EDIT_MODERATION_MODEL: DomainEditModerationModel = {

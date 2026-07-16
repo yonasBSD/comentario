@@ -4,10 +4,12 @@ import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { DynamicConfig } from '../../../../../_models/config';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
-import { DomainEditAuthModel } from '../domain-edit-model';
+import { DomainEditModel } from '../domain-edit-model';
 import { ValidationErrorsDirective } from '../../../../tools/validation-errors/validation-errors.directive';
 import { ConfigService } from '../../../../../_services/config.service';
 import { IdentityProviderIconComponent } from '../../../../tools/identity-provider-icon/identity-provider-icon.component';
+import { FederatedIdentityProvider } from '../../../../../../generated-api';
+import { ConfigSectionEditComponent } from '../../../config/config-section-edit/config-section-edit.component';
 
 @Component({
     selector: 'app-domain-edit-auth',
@@ -18,15 +20,16 @@ import { IdentityProviderIconComponent } from '../../../../tools/identity-provid
         FormField,
         ValidationErrorsDirective,
         IdentityProviderIconComponent,
+        ConfigSectionEditComponent,
     ],
 })
 export class DomainEditAuthComponent {
 
     /** Auth settings field tree. */
-    readonly fieldTree = input.required<FieldTree<DomainEditAuthModel>>();
+    readonly fieldTree = input.required<FieldTree<DomainEditModel>>();
 
     /** Domain configuration to edit. */
-    readonly config = input<DynamicConfig>();
+    readonly config = input.required<DynamicConfig>();
 
     /** Federated IdPs configured on the current instance. */
     readonly federatedIdps = inject(ConfigService).staticConfig.federatedIdps;
@@ -34,16 +37,20 @@ export class DomainEditAuthComponent {
     // Icons
     readonly faExclamationTriangle = faExclamationTriangle;
 
-    idpChange(event: Event, id: string) {
-        const idps = this.fieldTree().fedIdps();
+    /**
+     * Find and return a form field tree (actually, its boolean 'enabled' value) for the given federated identity
+     * provider by its ID.
+     * @param idp Identity provider to get a field tree for.
+     */
+    idpTreeFor(idp: FederatedIdentityProvider): FieldTree<boolean> {
+        return this.fieldTree().auth.federatedIdps[idp.id];
+    }
 
-        // Checked: add IdP
-        if ((event.target as HTMLInputElement).checked) {
-            idps.value.update(ss => new Set(ss.add(id)));
-
-        // Unchecked: remove IdP
-        } else {
-            idps.value.update(ss => ss.delete(id) ? new Set(ss) : ss);
-        }
+    /**
+     * Get a HTML-safe ID for an identity provider.
+     * @param idp Identity provider to get ID for.
+     */
+    htmlIdFor(idp: FederatedIdentityProvider): string {
+        return 'auth-' + idp.id.replaceAll(':', '-');
     }
 }

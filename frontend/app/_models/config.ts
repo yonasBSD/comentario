@@ -1,5 +1,5 @@
 import { DynamicConfigItem } from '../../generated-api';
-import { TypedConfigItem } from './typed-config-item';
+import { ConfigItemValue, TypedConfigItem } from './typed-config-item';
 
 /** Instance domain defaults key prefix. */
 export const ConfigKeyDomainDefaultsPrefix = 'domain.defaults.';
@@ -84,6 +84,11 @@ export class DynamicConfig {
         return Object.values(this.byKey);
     }
 
+    /** All config section keys as a list. */
+    get sections(): string[] {
+        return Object.keys(this.bySection);
+    }
+
     /**
      * Return a clone of this config.
      */
@@ -112,6 +117,48 @@ export class DynamicConfig {
      */
     get(key: DomainConfigItemKey | InstanceConfigItemKey): TypedConfigItem {
         return this.byKey?.[key];
+    }
+
+
+    /**
+     * Convert this config into a data model, suitable for an underlying model of a signal form: an object with item
+     * maps (key => value records) arranged in sections.
+     */
+    toModel(): Record<string, Record<string, ConfigItemValue>> {
+        return Object.entries(this.bySection)
+            .reduce(
+                (model, [section, items]) => {
+                    model[section] = this.itemsToModel(items);
+                    return model;
+                },
+                {} as ReturnType<typeof this.toModel>);
+    }
+
+    /**
+     * Update values of the items in this config from the provided data model.
+     * @param model Data model with new item values.
+     */
+    updateFromModel(model: Record<string, Record<string, ConfigItemValue>>) {
+        // Iterate items section-by-section
+        Object.entries(this.bySection).forEach(([section, items]) => {
+            // Update values of items that are present in the model
+            if (section in model) {
+                const values = model[section];
+                Object.values(items).forEach(item => item.key in values && (item.val = values[item.key]));
+            }
+        });
+    }
+
+    /**
+     * Convert the given array of config items into a data model.
+     */
+    private itemsToModel(items: TypedConfigItem[]): Record<string, ConfigItemValue> {
+        return items.reduce(
+            (rec, item) => {
+                rec[item.key] = item.val;
+                return rec;
+            },
+            {} as ReturnType<typeof this.itemsToModel>);
     }
 
     /**

@@ -1,4 +1,4 @@
-@let tree = fieldTree();
+@let tree = fieldTree().auth;
 
 <!-- Info -->
 <app-info-block>
@@ -7,14 +7,12 @@
 </app-info-block>
 
 <!-- Auth config -->
-<!--!!!@if (configFormGroup(); as g) {-->
-<!--!!!    <div class="mb-3 row">-->
-<!--!!!        <div class="col-sm-3 colon fw-bold" i18n>Options</div>-->
-<!--!!!        <div class="col-sm-9">-->
-<!--!!!            <app-config-section-edit [formGroup]="g" [config]="config()" section="auth"/>-->
-<!--!!!        </div>-->
-<!--!!!    </div>-->
-<!--!!!}-->
+<div class="mb-3 row">
+    <div class="col-sm-3 colon fw-bold" i18n>Options</div>
+    <div class="col-sm-9">
+        <app-config-section-edit [fieldTree]="fieldTree().config['auth']" [config]="config()" section="auth"/>
+    </div>
+</div>
 
 <!-- Auth methods -->
 <div class="mb-3 row">
@@ -33,11 +31,10 @@
         <!-- Federated IdPs -->
         <div>
             @for (idp of federatedIdps; track idp.id) {
+                @let htmlId = htmlIdFor(idp);
                 <div class="form-check form-switch">
-                    <input #cb [checked]="tree.fedIdps().value().has(idp.id)" [id]="'auth-' + idp.id.replace(':', '-')"
-                           (change)="idpChange($event, idp.id)"
-                           type="checkbox" class="form-check-input">
-                    <label class="form-check-label" [for]=cb.id>
+                    <input [formField]="idpTreeFor(idp)" [id]="htmlId" type="checkbox" class="form-check-input">
+                    <label class="form-check-label" [for]=htmlId>
                         <app-idp-icon [idpId]="idp.id"/>
                         <span class="ms-1">{{ idp.name }}</span>
                     </label>

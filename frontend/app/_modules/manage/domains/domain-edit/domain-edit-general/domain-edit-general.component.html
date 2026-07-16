@@ -12,7 +12,7 @@
     <div class="col-sm-9">
         <div class="input-group">
             <!-- HTTP(S) -->
-            @let isHttps = tree.isHttps();
+            @let isHttps = tree.general.isHttps();
             <div ngbDropdown class="d-inline-block">
                 <button ngbDropdownToggle type="button" class="btn btn-outline-secondary"
                         id="scheme">{{ isHttps.value() ? 'https' : 'http' }}://</button>
@@ -22,7 +22,7 @@
                 </div>
             </div>
             <!-- Host -->
-            <input [formField]="tree.host" type="text" class="form-control" id="host" placeholder="example.com"
+            <input [formField]="tree.general.host" type="text" class="form-control" id="host" placeholder="example.com"
                    appValidationErrors>
         </div>
         @if (isNew()) {
@@ -41,7 +41,7 @@
         <i class="fw-normal" i18n>(optional)</i>
     </label>
     <div class="col-sm-9">
-        <input [formField]="tree.name" type="text" class="form-control" id="name" placeholder="My blog"
+        <input [formField]="tree.general.name" type="text" class="form-control" id="name" placeholder="My blog"
                i18n-placeholder appValidationErrors>
     </div>
 </div>
@@ -52,24 +52,24 @@
     <div class="col-sm-9">
         @for (s of sorts; track s) {
             <div class="form-check">
-                <input [formField]="tree.defaultSort" [id]="'sort-'+s" [value]="s" class="form-check-input" type="radio">
+                <input [formField]="tree.general.defaultSort" [id]="'sort-'+s" [value]="s" class="form-check-input" type="radio">
                 <label class="form-check-label" [for]="'sort-'+s" i18n>{{ s | commentSort }}</label>
             </div>
         }
     </div>
 </div>
 
-<!--!!!&lt;!&ndash; Dynamic configuration items &ndash;&gt;-->
-<!--!!!@for (group of cfg.controls | keyvalue; track group.key) {-->
-<!--!!!    &lt;!&ndash; Skip the 'auth' section as it's edited on the Authentication tab &ndash;&gt;-->
-<!--!!!    @if (group.key !== 'auth') {-->
-<!--!!!        <div class="mb-3 row">-->
-<!--!!!            &lt;!&ndash; Section name &ndash;&gt;-->
-<!--!!!            <div class="col-sm-3 colon fw-bold">{{ group.key | dynConfigSectionName }}</div>-->
-<!--!!!            &lt;!&ndash; Section items &ndash;&gt;-->
-<!--!!!            <div class="col-sm-9">-->
-<!--!!!                <app-config-section-edit [formGroup]="$any(group.value)" [config]="config()" [section]="group.key"/>-->
-<!--!!!            </div>-->
-<!--!!!        </div>-->
-<!--!!!    }-->
-<!--!!!}-->
+<!-- Dynamic configuration items -->
+@for (sectionKey of config().sections; track sectionKey) {
+    <!-- Skip the 'auth' section as it's edited on the Authentication tab -->
+    @if (sectionKey !== 'auth') {
+        <div class="mb-3 row">
+            <!-- Section name -->
+            <div class="col-sm-3 colon fw-bold">{{ sectionKey | dynConfigSectionName }}</div>
+            <!-- Section items -->
+            <div class="col-sm-9">
+                <app-config-section-edit [fieldTree]="tree.config[sectionKey]" [config]="config()" [section]="sectionKey"/>
+            </div>
+        </div>
+    }
+}
