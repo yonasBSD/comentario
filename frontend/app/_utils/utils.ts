@@ -1,20 +1,6 @@
-import { AbstractControl } from '@angular/forms';
 import { Signal } from '@angular/core';
 
 export class Utils {
-
-    /**
-     * Enable or disable controls based on the boolean value.
-     * @param enable Whether to enable controls.
-     * @param ctl Controls to enable/disable.
-     */
-    static enableControls(enable: boolean, ...ctl: AbstractControl[]): void {
-        if (enable) {
-            ctl.forEach(c => c.enable());
-        } else {
-            ctl.forEach(c => c.disable());
-        }
-    }
 
     /**
      * Escape all special characters in an attribute value.
