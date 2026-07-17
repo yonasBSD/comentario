@@ -7,7 +7,7 @@
                 <p class="fw-bold">{{ sectionKey | dynConfigSectionName }}</p>
 
                 <!-- Section items -->
-                <app-config-section-edit [fieldTree]="configEditForm[sectionKey]" [config]="config()" [section]="sectionKey"
+                <app-config-section-edit [fieldTree]="configEditForm" [config]="config()" [section]="sectionKey"
                                          docsBasePath="configuration/backend/dynamic"/>
             </div>
         }

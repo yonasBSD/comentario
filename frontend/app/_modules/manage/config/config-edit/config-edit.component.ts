@@ -39,9 +39,7 @@ export class ConfigEditComponent {
     /** Edit form. */
     readonly configEditForm = form(
         this.configEditModel,
-        () => {
-            // !!!
-        },
+        this.config().buildSchema(),
         {submission: {action: f => this.submit(f)}});
 
     readonly saving = processingStatus();

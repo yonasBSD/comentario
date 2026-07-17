@@ -1,4 +1,5 @@
 @let tree = fieldTree();
+@let genTree = tree.general;
 
 <!-- Info -->
 <app-info-block>
@@ -12,7 +13,7 @@
     <div class="col-sm-9">
         <div class="input-group">
             <!-- HTTP(S) -->
-            @let isHttps = tree.general.isHttps();
+            @let isHttps = genTree.isHttps();
             <div ngbDropdown class="d-inline-block">
                 <button ngbDropdownToggle type="button" class="btn btn-outline-secondary"
                         id="scheme">{{ isHttps.value() ? 'https' : 'http' }}://</button>
@@ -22,7 +23,7 @@
                 </div>
             </div>
             <!-- Host -->
-            <input [formField]="tree.general.host" type="text" class="form-control" id="host" placeholder="example.com"
+            <input [formField]="genTree.host" type="text" class="form-control" id="host" placeholder="example.com"
                    appValidationErrors>
         </div>
         @if (isNew()) {
@@ -41,7 +42,7 @@
         <i class="fw-normal" i18n>(optional)</i>
     </label>
     <div class="col-sm-9">
-        <input [formField]="tree.general.name" type="text" class="form-control" id="name" placeholder="My blog"
+        <input [formField]="genTree.name" type="text" class="form-control" id="name" placeholder="My blog"
                i18n-placeholder appValidationErrors>
     </div>
 </div>
@@ -52,7 +53,7 @@
     <div class="col-sm-9">
         @for (s of sorts; track s) {
             <div class="form-check">
-                <input [formField]="tree.general.defaultSort" [id]="'sort-'+s" [value]="s" class="form-check-input" type="radio">
+                <input [formField]="genTree.defaultSort" [id]="'sort-'+s" [value]="s" class="form-check-input" type="radio">
                 <label class="form-check-label" [for]="'sort-'+s" i18n>{{ s | commentSort }}</label>
             </div>
         }
@@ -68,7 +69,7 @@
             <div class="col-sm-3 colon fw-bold">{{ sectionKey | dynConfigSectionName }}</div>
             <!-- Section items -->
             <div class="col-sm-9">
-                <app-config-section-edit [fieldTree]="tree.config[sectionKey]" [config]="config()" [section]="sectionKey"/>
+                <app-config-section-edit [fieldTree]="tree.config" [config]="config()" [section]="sectionKey"/>
             </div>
         </div>
     }

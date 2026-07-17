@@ -467,43 +467,42 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyTextInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, minLength: number, maxLength: number, required: boolean, errMessageRequired?: string, errMessageShort?: string, errMessageLong?: string) => {
+    (element: JQueryWithSelector, minLength: number, maxLength: number, required: boolean, errMessageRequired?: string) => {
         // If the input is required, verify it gets invalid on no entry
+        const el = cy.wrap(element).clear();
         if (required) {
-            cy.wrap(element).clear().isInvalid(errMessageRequired ?? 'Please enter a value.');
+            el.isInvalid(errMessageRequired ?? 'Please enter a value.');
+        } else {
+            el.isValid();
         }
 
         // Check minimum length, if provided
         if (minLength > 0) {
-            cy.wrap(element)
-                .setValue('x'.repeat(minLength-1)).isInvalid(errMessageShort ?? `Value must not be shorter than ${minLength} characters.`)
+            el.setValue('x'.repeat(minLength-1)).isInvalid(`Value must not be shorter than ${minLength} characters.`)
                 .type('x').isValid();
         }
 
         // Check maximum length
-        cy.wrap(element)
-            .setValue('b'.repeat(maxLength+1)).isInvalid(errMessageLong ?? `Value must not be longer than ${maxLength} characters.`)
+        el.setValue('b'.repeat(maxLength+1)).isInvalid(`Value must not be longer than ${maxLength} characters.`)
             .type('{backspace}').isValid();
     });
 
 Cypress.Commands.add(
     'verifyNumericInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, min: number, max: number, required: boolean, errMessageRequired?: string, errMessageRange?: string) => {
-        // Message defaults
-        errMessageRequired ??= 'Please enter a value.';
-        errMessageRange    ??= `Please enter a value in the range ${min.toLocaleString()}…${max.toLocaleString()}.`;
-
+    (element: JQueryWithSelector, min: number, max: number, required: boolean) => {
         // If the input is required, verify it gets invalid on no entry
+        const el = cy.wrap(element).clear();
         if (required) {
-            cy.wrap(element).clear().isInvalid(errMessageRequired);
+            el.isInvalid('Please enter a value.');
+        } else {
+            el.isValid();
         }
 
         // Check ranges
-        cy.wrap(element)
-            .setValue(String(min-1)).isInvalid(errMessageRange)
+        el.setValue(String(min-1)).isInvalid(`Value must not be less than ${min}.`)
             .setValue(String(min)).isValid()
-            .setValue(String(max+1)).isInvalid(errMessageRange)
+            .setValue(String(max+1)).isInvalid(`Value must not be greater than ${max}.`)
             .setValue(String(max)).isValid();
     });
 
@@ -530,14 +529,32 @@ Cypress.Commands.add(
 Cypress.Commands.add(
     'verifyUrlInputValidation',
     {prevSubject: 'element'},
-    (element: JQueryWithSelector, required: boolean, secureOnly: boolean, errMessage = 'Please enter a valid URL.') => cy.wrap(element)
-        .clear().then(e => required ? cy.wrap(e).isInvalid(errMessage) : cy.wrap(e).isValid())
-        .setValue('a').isInvalid(errMessage)
-        .setValue('http://a').then(e => secureOnly ? cy.wrap(e).isInvalid(errMessage) : cy.wrap(e).isValid())
-        .setValue('http://' + 'a'.repeat(2077)).isInvalid(errMessage)
-        .setValue('https://a').isValid()
-        .setValue('https://' + 'a'.repeat(2077)).isInvalid(errMessage)
-        .setValue('https://' + 'a'.repeat(2076)).isValid());
+    (element: JQueryWithSelector, required: boolean, secureOnly: boolean) => {
+        // If the input is required, verify it gets invalid on no entry
+        const el = cy.wrap(element).clear();
+        if (required) {
+            el.isInvalid('Please enter a value.');
+        } else {
+            el.isValid();
+        }
+
+        // Verify values
+        const badUrlMessage = secureOnly ? 'Please enter a valid, secure URL.' : 'Please enter a valid URL.';
+        el.setValue('a').isInvalid(badUrlMessage);
+
+        // Try an insecure URL
+        el.setValue('http://a');
+        if (secureOnly) {
+            el.isInvalid(badUrlMessage);
+        } else {
+            el.isValid();
+        }
+
+        el.setValue('http://' + 'a'.repeat(2077)).isInvalid(badUrlMessage)
+            .setValue('https://a').isValid()
+            .setValue('https://' + 'a'.repeat(2077)).isInvalid(badUrlMessage)
+            .setValue('https://' + 'a'.repeat(2076)).isValid();
+    });
 
 Cypress.Commands.add(
     'verifyPasswordInputValidation',

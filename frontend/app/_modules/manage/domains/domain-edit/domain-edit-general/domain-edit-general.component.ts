@@ -30,7 +30,7 @@ import { ConfigSectionEditComponent } from '../../../config/config-section-edit/
 })
 export class DomainEditGeneralComponent {
 
-    /** General settings field tree. */
+    /** Domain settings field tree. */
     readonly fieldTree = input.required<FieldTree<DomainEditModel>>();
 
     /** Domain configuration to edit. */

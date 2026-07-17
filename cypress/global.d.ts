@@ -374,10 +374,8 @@ declare namespace Cypress {
          * @param maxLength Maximum allowed input length.
          * @param required Whether the input is required.
          * @param errMessageRequired Error message to expect on missing value.
-         * @param errMessageShort Error message to expect on a too-short value.
-         * @param errMessageLong Error message to expect on a too-long value.
          */
-        verifyTextInputValidation(minLength: number, maxLength: number, required: boolean, errMessageRequired?: string, errMessageShort?: string, errMessageLong?: string): Chainable<JQueryWithSelector>;
+        verifyTextInputValidation(minLength: number, maxLength: number, required: boolean, errMessageRequired?: string): Chainable<JQueryWithSelector>;
 
         /**
          * Run common numeric input validations against the passed element.
@@ -385,10 +383,8 @@ declare namespace Cypress {
          * @param min Minimum allowed input value.
          * @param max Maximum allowed input value.
          * @param required Whether the input is required.
-         * @param errMessageRequired Error message to expect on missing value.
-         * @param errMessageRange Error message to expect on a value outside valid range.
          */
-        verifyNumericInputValidation(min: number, max: number, required: boolean, errMessageRequired?: string, errMessageRange?: string): Chainable<JQueryWithSelector>;
+        verifyNumericInputValidation(min: number, max: number, required: boolean): Chainable<JQueryWithSelector>;
 
         /**
          * Run common email input validations against the passed element (new version).

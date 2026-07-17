@@ -6,7 +6,7 @@ import { DomainExtension } from '../../../../../../generated-api';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
-import { ConfiguredDomainExtension } from '../domain-edit-model';
+import { ConfiguredDomainExtension, DomainEditModel } from '../domain-edit-model';
 import { ValidationErrorsDirective } from '../../../../tools/validation-errors/validation-errors.directive';
 
 @Component({
@@ -23,8 +23,8 @@ import { ValidationErrorsDirective } from '../../../../tools/validation-errors/v
 })
 export class DomainEditExtensionsComponent {
 
-    /** Extensions settings field tree. */
-    readonly fieldTree = input.required<FieldTree<Record<string, ConfiguredDomainExtension>>>();
+    /** Domain settings field tree. */
+    readonly fieldTree = input.required<FieldTree<DomainEditModel>>();
 
     /** Domain extensions enabled on the current instance. */
     readonly extensions = input<DomainExtension[]>();
@@ -37,7 +37,7 @@ export class DomainEditExtensionsComponent {
      * @param ext Extension to get a field tree for.
      */
     extTreeFor(ext: DomainExtension): FieldTree<ConfiguredDomainExtension> {
-        return this.fieldTree()[ext.id];
+        return this.fieldTree().extensions[ext.id];
     }
 
     /**

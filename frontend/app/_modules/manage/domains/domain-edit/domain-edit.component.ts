@@ -1,5 +1,5 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { applyEach, FieldTree, form, FormRoot, hidden, max, maxLength, min, minLength, required } from '@angular/forms/signals';
+import { applyEach, FieldTree, form, FormRoot, hidden, max, maxLength, min, minLength, readonly, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
@@ -59,9 +59,10 @@ export class DomainEditComponent {
 
     /** Domain configuration. */
     readonly domainConfig = linkedSignal(() =>
-        // Make a clone of the domain config, or otherwise use vanilla domain defaults
         this.isClean ?
-            this.cfgSvc.dynamicConfig().clone() :
+            // Starting from scratch: use vanilla domain defaults
+            this.cfgSvc.dynamicConfig().toDomainDefaults() :
+            // Or otherwise make a clone of the domain config
             this.domainSelectorSvc.domainMeta().config?.clone() ?? new DynamicConfig());
 
     /** Domain edit model. */
@@ -146,6 +147,7 @@ export class DomainEditComponent {
             minLength(path.general.host, 1);
             maxLength(path.general.host, 259);
             Schemas.host(path.general.host);
+            readonly(path.general.host, {when: () => !this.isNew});
             // -- Name
             maxLength(path.general.name, 255);
             // -- Default sort
@@ -176,6 +178,9 @@ export class DomainEditComponent {
                 maxLength(ext.config, 4096);
                 hidden(ext.config, {when: ({valueOf}) => !valueOf(ext.enabled)});
             });
+
+            // Config
+            this.domainConfig().buildSchema()(path.config);
         },
         {submission: {action: f => this.submit(f)}});
 

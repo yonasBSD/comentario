@@ -59,7 +59,7 @@ export interface DomainEditModel {
     auth:       DomainEditAuthModel;
     moderation: DomainEditModerationModel;
     extensions: Record<string, ConfiguredDomainExtension>;
-    config:     Record<string, Record<string, ConfigItemValue>>;
+    config:     Record<string, ConfigItemValue>;
 }
 
 export const DEFAULT_DOMAIN_EDIT_GENERAL_MODEL: DomainEditGeneralModel = {

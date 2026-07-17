@@ -25,7 +25,7 @@ import { ConfigSectionEditComponent } from '../../../config/config-section-edit/
 })
 export class DomainEditAuthComponent {
 
-    /** Auth settings field tree. */
+    /** Domain settings field tree. */
     readonly fieldTree = input.required<FieldTree<DomainEditModel>>();
 
     /** Domain configuration to edit. */

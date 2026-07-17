@@ -48,7 +48,7 @@
             <li ngbNavItem>
                 <button ngbNavLink [class.is-invalid]="domainEditForm.moderation().invalid()" class="fw-bold" i18n>Moderation</button>
                 <ng-template ngbNavContent>
-                    <app-domain-edit-moderation [fieldTree]="domainEditForm.moderation"/>
+                    <app-domain-edit-moderation [fieldTree]="domainEditForm"/>
                 </ng-template>
             </li>
 
@@ -64,7 +64,7 @@
                         }
                     </button>
                     <ng-template ngbNavContent>
-                        <app-domain-edit-extensions [fieldTree]="domainEditForm.extensions" [extensions]="rsExtensions.value()"/>
+                        <app-domain-edit-extensions [fieldTree]="domainEditForm" [extensions]="rsExtensions.value()"/>
                     </ng-template>
                 </li>
             }
