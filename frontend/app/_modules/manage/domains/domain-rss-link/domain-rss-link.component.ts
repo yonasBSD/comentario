@@ -1,7 +1,5 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { UntilDestroy } from '@ngneat/until-destroy';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCopy } from '@fortawesome/free-solid-svg-icons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
@@ -16,16 +14,15 @@ import { PrincipalService } from '../../../../_services/principal.service';
 
 type UserFilterKind = 'all' | 'author' | 'replies';
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-rss-link',
     templateUrl: './domain-rss-link.component.html',
     imports: [
-        ReactiveFormsModule,
         CopyTextDirective,
         FaIconComponent,
         NgbTooltip,
         ExternalLinkDirective,
+        FormField,
     ],
 })
 export class DomainRssLinkComponent {
@@ -41,14 +38,9 @@ export class DomainRssLinkComponent {
     /** Currently authenticated principal. */
     readonly principal = inject(PrincipalService).principal;
 
-    readonly form = inject(FormBuilder).nonNullable.group({
-        userFilter: 'all' as UserFilterKind,
-    });
+    readonly domainRssLinkModel = signal({userFilter: 'all' as UserFilterKind});
 
-    /** User filter as a signal. */
-    readonly userFilter = toSignal(
-        this.form.controls.userFilter.valueChanges,
-        {initialValue: this.form.controls.userFilter.value});
+    readonly domainRssLinkForm = form(this.domainRssLinkModel);
 
     // Icons
     readonly faCopy = faCopy;
@@ -58,7 +50,7 @@ export class DomainRssLinkComponent {
         const meta = this.domainMeta();
 
         // Return an empty string if no selected domain or RSS isn't enabled
-        if (!meta.config?.get(DomainConfigItemKey.enableRss).val || !meta.domain?.id) {
+        if (!meta.domain?.id || !meta.config?.get(DomainConfigItemKey.enableRss).val) {
             return '';
         }
 
@@ -74,7 +66,7 @@ export class DomainRssLinkComponent {
         // User ID
         const userId = this.principal()?.id;
         if (userId) {
-            switch (this.userFilter()) {
+            switch (this.domainRssLinkModel().userFilter) {
                 case 'author':
                     up.set('author', userId);
                     break;

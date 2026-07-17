@@ -13,6 +13,6 @@ services:
         target: /var/lib/postgresql
 
   http:
-    image: registry.gitlab.com/comentario/comentario-ci-tools/test-site:v60
+    image: registry.gitlab.com/comentario/comentario-ci-tools/test-site:v62
     ports:
       - '8000:80'

@@ -14,6 +14,8 @@ import { PrincipalService } from '../../../../_services/principal.service';
 import { Schemas } from '../../../../_utils/schemas';
 import { ValidationErrorsDirective } from '../../../tools/validation-errors/validation-errors.directive';
 import { PasswordInputDirective } from '../../../tools/password-input/password-input.directive';
+import { resValue } from '../../../../_utils/resource';
+import { SubmitFormDirective } from '../../../tools/_directives/submit-form.directive';
 
 @Component({
     selector: 'app-user-edit',
@@ -26,6 +28,7 @@ import { PasswordInputDirective } from '../../../tools/password-input/password-i
         FormField,
         ValidationErrorsDirective,
         PasswordInputDirective,
+        SubmitFormDirective,
     ],
 })
 export class UserEditComponent {
@@ -45,20 +48,21 @@ export class UserEditComponent {
     });
 
     /** Whether the user is a federated one. */
-    readonly isFederated = computed<boolean>(() =>
-        this.rsUser.hasValue() &&
-        !!(this.rsUser.value()?.federatedIdP || this.rsUser.value()?.federatedSso));
+    readonly isFederated = computed<boolean>(() => {
+        const u = resValue(this.rsUser);
+        return !!(u?.federatedIdP || u?.federatedSso);
+    });
 
     /** Available interface languages. */
     readonly languages = inject(ConfigService).staticConfig.uiLanguages || [];
 
     /** Whether the currently authenticated user edits themselves. */
-    readonly selfUser = computed<boolean>(() => this.rsUser.hasValue() && this.rsUser.value()?.id === this.principalSvc.principal()?.id);
+    readonly selfUser = computed<boolean>(() => resValue(this.rsUser)?.id === this.principalSvc.principal()?.id);
 
     readonly saving  = processingStatus();
 
     readonly userEditModel = linkedSignal(() => {
-        const u = this.rsUser.hasValue() ? this.rsUser.value() : undefined;
+        const u = resValue(this.rsUser);
         return {
             name:       u?.name       ?? '',
             email:      u?.email      ?? '',
@@ -106,15 +110,12 @@ export class UserEditComponent {
         // Make sure the current user's language is also on the list, even if it's not directly supported (in which case
         // a reasonable fallback will be used)
         effect(() => {
-            if (this.rsUser.hasValue() && this.rsUser.value()) {
-                const langId = this.rsUser.value()!.langId;
-                if (!this.languages.find(l => l.id === langId)) {
-                    this.languages.splice(0, 0, {id: langId, nameNative: langId});
-                }
+            const langId = resValue(this.rsUser)?.langId;
+            if (langId && !this.languages.find(l => l.id === langId)) {
+                this.languages.splice(0, 0, {id: langId, nameNative: langId});
             }
         });
     }
-
 
     /**
      * Form submit action routine.

@@ -1,17 +1,17 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { Component, computed, inject, signal } from '@angular/core';
+import { disabled, form, FormField, max, min } from '@angular/forms/signals';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown, faCopy, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { Highlight } from 'ngx-highlightjs';
 import { Utils } from '../../../../../_utils/utils';
 import { ConfigService } from '../../../../../_services/config.service';
-import { XtraValidators } from '../../../../../_utils/xtra-validators';
 import { CopyTextDirective } from '../../../../tools/_directives/copy-text.directive';
 import { InfoBlockComponent } from '../../../../tools/info-block/info-block.component';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
-import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
+import { Schemas } from '../../../../../_utils/schemas';
+import { ValidationErrorsDirective } from '../../../../tools/validation-errors/validation-errors.directive';
 
 @UntilDestroy()
 @Component({
@@ -25,29 +25,85 @@ import { ValidatableDirective } from '../../../../tools/_directives/validatable.
         NgbTooltipModule,
         InfoBlockComponent,
         InfoIconComponent,
-        ReactiveFormsModule,
-        ValidatableDirective,
+        FormField,
+        ValidationErrorsDirective,
     ],
 })
-export class DomainInstallComponent implements OnInit {
+export class DomainInstallComponent {
 
     private readonly cfg = inject(ConfigService).staticConfig;
 
     /** Whether the snippet options section is collapsed. */
-    collapseSnippetOptions = true;
+    readonly collapseSnippetOptions = signal(true);
 
-    readonly form = inject(FormBuilder).nonNullable.group({
+    readonly domainInstallModel = signal({
         autoInit:              true,
         autoNonInteractiveSso: false,
         liveUpdate:            true,
         noFonts:               false,
         noCss:                 false,
         lang:                  '',
-        cssOverride:           ['', [XtraValidators.url(false)]],
-        maxLevel:              [10, [Validators.min(1), Validators.max(99)]],
-        pageId:                ['', Validators.maxLength(2076)], // 2083 - length of 'http://'
+        cssOverride:           '',
+        maxLevel:              10,
+        pageId:                '',
         theme:                 '',
     });
+
+    readonly domainInstallForm = form(this.domainInstallModel, path => {
+        Schemas.url(path.cssOverride, false);
+        min(path.maxLevel, 1);
+        max(path.maxLevel, 99);
+        // Disable CSS override URL if CSS is turned off entirely
+        disabled(path.cssOverride, {when: ({valueOf}) => valueOf(path.noCss)});
+        Schemas.pagePath(path.pageId, false);
+    });
+
+    /** HTML <comentario-comments> element attributes for the code snippet. */
+    readonly commentAttrs = computed<string>(() => {
+        // Don't bother if the form is invalid
+        if (this.domainInstallForm().invalid()) {
+            return '';
+        }
+
+        // Create an array of attribute definitions
+        const a: string[] = [];
+        const val = this.domainInstallModel();
+        if (!val.autoInit) {
+            a.push('auto-init="false"');
+        }
+        if (val.autoNonInteractiveSso) {
+            a.push('auto-non-interactive-sso="true"');
+        }
+        if (!val.liveUpdate) {
+            a.push('live-update="false"');
+        }
+        if (val.noFonts) {
+            a.push('no-fonts="true"');
+        }
+        if (val.lang) {
+            a.push(`lang="${val.lang}"`);
+        }
+        if (val.noCss) {
+            a.push('css-override="false"');
+        } else if (val.cssOverride) {
+            a.push(`css-override="${Utils.escapeAttrValue(val.cssOverride)}"`);
+        }
+        if (val.maxLevel != null && val.maxLevel != 10) {
+            a.push(`max-level="${val.maxLevel}"`);
+        }
+        if (val.pageId) {
+            a.push(`page-id="${Utils.escapeAttrValue(val.pageId)}"`);
+        }
+        if (val.theme) {
+            a.push(`theme="${val.theme}"`);
+        }
+        return a.length ? ' ' + a.join(' ') : '';
+    });
+
+    /** HTML installation code snippet. */
+    readonly snippet = computed<string>(() =>
+        `<script defer src="${Utils.joinUrl(this.cfg.baseUrl, 'comentario.js')}"></script>\n` +
+        `<comentario-comments${this.commentAttrs()}></comentario-comments>`);
 
     readonly languages = this.cfg.uiLanguages;
 
@@ -55,50 +111,4 @@ export class DomainInstallComponent implements OnInit {
     readonly faChevronDown         = faChevronDown;
     readonly faCopy                = faCopy;
     readonly faExclamationTriangle = faExclamationTriangle;
-
-    private readonly scriptUrl = Utils.joinUrl(this.cfg.baseUrl, 'comentario.js');
-
-    get snippet(): string {
-        let opts = '';
-        const val = this.form.value;
-
-        if (!val.autoInit) {
-            opts += ' auto-init="false"';
-        }
-        if (val.autoNonInteractiveSso) {
-            opts += ' auto-non-interactive-sso="true"';
-        }
-        if (!val.liveUpdate) {
-            opts += ' live-update="false"';
-        }
-        if (val.noFonts) {
-            opts += ' no-fonts="true"';
-        }
-        if (val.lang) {
-            opts += ` lang="${val.lang}"`;
-        }
-        if (val.noCss) {
-            opts += ' css-override="false"';
-        } else if (val.cssOverride) {
-            opts += ` css-override="${Utils.escapeAttrValue(val.cssOverride)}"`;
-        }
-        if (val.maxLevel != 10) {
-            opts += ` max-level="${val.maxLevel}"`;
-        }
-        if (val.pageId) {
-            opts += ` page-id="${Utils.escapeAttrValue(val.pageId)}"`;
-        }
-        if (val.theme) {
-            opts += ` theme="${val.theme}"`;
-        }
-        return `<script defer src="${this.scriptUrl}"></script>\n` +
-            `<comentario-comments${opts}></comentario-comments>`;
-    }
-
-    ngOnInit(): void {
-        // Disable CSS override URL if CSS is turned off entirely
-        this.form.controls.noCss.valueChanges
-            .pipe(untilDestroyed(this))
-            .subscribe(b => Utils.enableControls(!b, this.form.controls.cssOverride));
-    }
 }

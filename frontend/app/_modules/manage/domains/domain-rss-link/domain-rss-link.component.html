@@ -1,22 +1,22 @@
 @if (rssUrl(); as url) {
     <div class="px-1">
         <!-- Filter form -->
-        <form [formGroup]="form">
+        <form>
             <!-- User filter -->
             <div class="d-grid d-md-flex flex-wrap gap-2">
                 <!-- All -->
                 <div class="form-check form-check-inline">
-                    <input formControlName="userFilter" class="form-check-input" type="radio" id="rssUserFilterAll" value="all">
+                    <input [formField]="domainRssLinkForm.userFilter" class="form-check-input" type="radio" id="rssUserFilterAll" value="all">
                     <label class="form-check-label" for="rssUserFilterAll" i18n>All</label>
                 </div>
                 <!-- By you -->
                 <div class="form-check form-check-inline">
-                    <input formControlName="userFilter" class="form-check-input" type="radio" id="rssUserFilterAuthor" value="author">
+                    <input [formField]="domainRssLinkForm.userFilter" class="form-check-input" type="radio" id="rssUserFilterAuthor" value="author">
                     <label class="form-check-label" for="rssUserFilterAuthor" i18n>By you</label>
                 </div>
                 <!-- Replies to you -->
                 <div class="form-check form-check-inline">
-                    <input formControlName="userFilter" class="form-check-input" type="radio" id="rssUserFilterReplies" value="replies">
+                    <input [formField]="domainRssLinkForm.userFilter" class="form-check-input" type="radio" id="rssUserFilterReplies" value="replies">
                     <label class="form-check-label" for="rssUserFilterReplies" i18n>Replies to you</label>
                 </div>
             </div>

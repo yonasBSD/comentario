@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { EmailValidationError, MaxLengthValidationError, MinLengthValidationError, RequiredValidationError, ValidationError } from '@angular/forms/signals';
+import { EmailValidationError, MaxLengthValidationError, MaxValidationError, MinLengthValidationError, MinValidationError, RequiredValidationError, ValidationError } from '@angular/forms/signals';
 
 @Component({
     selector: 'app-validation-errors',
@@ -32,6 +32,12 @@ export class ValidationErrorsComponent {
         switch (true) {
             case e instanceof EmailValidationError:
                 return $localize`Please enter a valid email.`;
+
+            case e instanceof MaxValidationError:
+                return $localize`Value must not be greater than ${e.max}.`;
+
+            case e instanceof MinValidationError:
+                return $localize`Value must not be less than ${e.min}.`;
 
             case e instanceof MaxLengthValidationError:
                 return $localize`Value must not be longer than ${e.maxLength} characters.`;

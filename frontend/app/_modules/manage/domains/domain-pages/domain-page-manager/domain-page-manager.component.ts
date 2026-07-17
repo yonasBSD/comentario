@@ -17,7 +17,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { Utils } from '../../../../../_utils/utils';
-import { paged } from '../../../../../_utils/resource';
+import { paged, resValue } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainPageManagerFilter {
@@ -76,7 +76,7 @@ export class DomainPageManagerComponent {
     readonly domainPages = paged(this.rsDomainPagesPage.snapshot, this.pageNum, v => v.pages);
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed(() => this.rsDomainPagesPage.hasValue() && this.configSvc.canLoadMore(this.rsDomainPagesPage.value().pages));
+    readonly canLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsDomainPagesPage)?.pages));
 
     // Icons
     readonly faUpRightFromSquare = faUpRightFromSquare;

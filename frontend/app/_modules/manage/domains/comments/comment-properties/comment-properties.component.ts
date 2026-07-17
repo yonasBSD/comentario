@@ -22,6 +22,7 @@ import { CopyTextDirective } from '../../../../tools/_directives/copy-text.direc
 import { NoDataComponent } from '../../../../tools/no-data/no-data.component';
 import { DialogService } from '../../../_services/dialog.service';
 import { PrincipalService } from '../../../../../_services/principal.service';
+import { resValue } from '../../../../../_utils/resource';
 
 @Component({
     selector: 'app-comment-properties',
@@ -68,41 +69,29 @@ export class CommentPropertiesComponent {
     });
 
     /** The comment in question. */
-    readonly comment = computed(() => this.rsComment.hasValue() ? this.rsComment.value().comment : undefined);
+    readonly comment = computed(() => resValue(this.rsComment)?.comment);
 
     /** The comment author (if any). */
     readonly commenter = computed(() => {
-        if (!this.rsComment.hasValue()) {
-            return undefined;
-        }
-        const c = this.rsComment.value().commenter;
+        const cr = resValue(this.rsComment)?.commenter;
         // If the comment is by an unregistered user, imitate the anonymous user
-        if (!c && this.comment()?.userCreated === AnonymousUser.id) {
+        if (!cr && this.comment()?.userCreated === AnonymousUser.id) {
             return AnonymousUser;
         }
-        return c;
+        return cr;
     });
 
     /** Domain page the comment is on. */
-    readonly page = computed(() => this.rsComment.hasValue() ? this.rsComment.value().page : undefined);
+    readonly page = computed(() => resValue(this.rsComment)?.page);
 
     /** User who moderated the comment. */
-    readonly userModerated = computed(() =>
-        this.rsComment.hasValue() ?
-            this.fallbackToCurrent(this.rsComment.value().moderator, 'userModerated') :
-            undefined);
+    readonly userModerated = computed(() => this.fallbackToCurrent(resValue(this.rsComment)?.moderator, 'userModerated'));
 
     /** User who deleted the comment. */
-    readonly userDeleted = computed(() =>
-        this.rsComment.hasValue() ?
-            this.fallbackToCurrent(this.rsComment.value().deleter, 'userDeleted') :
-            undefined);
+    readonly userDeleted = computed(() => this.fallbackToCurrent(resValue(this.rsComment)?.deleter, 'userDeleted'));
 
     /** User who edited the comment. */
-    readonly userEdited = computed(() =>
-        this.rsComment.hasValue() ?
-            this.fallbackToCurrent(this.rsComment.value().editor, 'userEdited') :
-            undefined);
+    readonly userEdited = computed(() => this.fallbackToCurrent(resValue(this.rsComment)?.editor, 'userEdited'));
 
     /** Link route for the commenter domain user. */
     readonly commenterRoute = computed<string[] | undefined>(() => {

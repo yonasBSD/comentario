@@ -16,15 +16,15 @@ Comentario automated build pipeline creates and uploads Docker images to [GitLab
 There are two sort of Docker images: *releases* and *edge builds*. Each of them comes in the following two flavours:
 
 * Using **Alpine Linux 3** as base and containing a statically-linked Comentario binary;
-* Using **Ubuntu 24.04 LTS** as base, with a dynamically-linked Comentario binary.
+* Using **Ubuntu 26.04 LTS** as base, with a dynamically-linked Comentario binary.
 
 ## Release builds
 
 Every tagged commit (usually on the `master` branch) produces an image tagged with the corresponding version. For example, version `v3.8.0` can be run with:
 
 ```bash
-docker run registry.gitlab.com/comentario/comentario:v3.8.0         # Alpine-based
-docker run registry.gitlab.com/comentario/comentario:v3.8.0-ubuntu  # Ubuntu-based
+docker run registry.gitlab.com/comentario/comentario:v3.17.0         # Alpine-based
+docker run registry.gitlab.com/comentario/comentario:v3.17.0-ubuntu  # Ubuntu-based
 ```
 
 The latest release build is also tagged as `latest` (which is Docker's default tag), so running the below command will pull the latest released Comentario version:

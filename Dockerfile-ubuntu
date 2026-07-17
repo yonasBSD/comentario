@@ -2,7 +2,7 @@
 # Dockerfile to build Comentario Ubuntu-based image.
 # It assumes the frontend and the backend are built (using `yarn run build` and `goreleaser release`, accordingly).
 #=======================================================================================================================
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -12,7 +12,7 @@ RUN apt-get update && \
     apt-get install -y locales ca-certificates && \
     rm -rf /var/lib/apt/lists/* && \
     # Activate the en-US locale \
-    localedef -i en_US -c -f UTF-8 -A /usr/share/locale/locale.alias en_US.UTF-8
+    localedef -i en_US -c -f UTF-8 en_US.UTF-8
 ENV LANG=en_US.utf8
 
 # Copy the previously built frontend

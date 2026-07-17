@@ -25,6 +25,7 @@ import { AttributeTableComponent } from '../../attribute-table/attribute-table.c
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
 import { DomainRssLinkComponent } from '../domain-rss-link/domain-rss-link.component';
 import { CopyTextDirective } from '../../../tools/_directives/copy-text.directive';
+import { resValue } from '../../../../_utils/resource';
 
 @UntilDestroy()
 @Component({
@@ -83,10 +84,9 @@ export class DomainPropertiesComponent {
 
     /** Enabled domain extensions. */
     readonly extensions = computed<DomainExtension[] | undefined>(() => {
-        const rse = this.cfgSvc.rsExtensions;
         // Only keep those extensions available globally
         const domainExts = this.domainMeta().extensions;
-        return rse.hasValue() ?  rse.value()?.filter(ex => domainExts?.some(me => me.id === ex.id)) : undefined;
+        return resValue(this.cfgSvc.rsExtensions)?.filter(ex => domainExts?.some(me => me.id === ex.id));
     });
 
     readonly domainLoading = this.domainSelectorSvc.domainLoading;

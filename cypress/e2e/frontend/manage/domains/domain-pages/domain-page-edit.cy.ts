@@ -16,8 +16,8 @@ context('Domain Page Edit page', () => {
         cy.get('@pageEdit').find('#domain-page-path').should('have.text', path).and('be.visible');
 
         // Form controls
-        cy.get('@pageEdit').find('#path')    .as('path')    .should('have.value', path) .and(pathEditable  ? 'be.enabled' : 'be.disabled');
-        cy.get('@pageEdit').find('#title')   .as('title')   .should('have.value', title).and(titleEditable ? 'be.enabled' : 'be.disabled');
+        cy.get('@pageEdit').find('#path')    .as('path')    .should('have.value', path) .and(pathEditable  ? 'not.have.attr' : 'have.attr', 'readonly');
+        cy.get('@pageEdit').find('#title')   .as('title')   .should('have.value', title).and(titleEditable ? 'not.have.attr' : 'have.attr', 'readonly');
         cy.get('@pageEdit').find('#readOnly').as('readOnly').should(readOnly ? 'be.checked' : 'not.be.checked').and('be.enabled');
 
         // Buttons
@@ -71,25 +71,23 @@ context('Domain Page Edit page', () => {
         makeAliases(commentsPagePath, 'Comments', true, true, false);
 
         // Remove the path, then try to submit to get error feedback
-        cy.get('@path').isValid().clear();
-        cy.get('@btnSubmit').click();
+        cy.get('@path').isValid().clear().type('{enter}');
         cy.isAt(commentsEditPagePath);
 
         // Path
         cy.get('@path').isInvalid('Please enter a value.')
-            .type('x').isInvalid('Page path must begin with a /.')
+            .type('x').isInvalid('Page path must begin with a "/".')
             .setValue('/').isValid()
-            .setValue('/'.repeat(2076)).isInvalid('Value is too long.')
+            .setValue('/'.repeat(2076)).isInvalid('Value must not be longer than 2075 characters.')
             .type('{backspace}').isValid()
             .setValue('/path').isValid();
 
         // Title
         cy.get('@title').isValid()
             .clear().isValid()
-            .blur() // This should really not be necessary, but Angular change detection seems to slip on this one despite markAllAsTouched()
             .type('x').isValid()
             .setValue('a few words for the title'.repeat(4)).isValid()
-            .setValue('x'.repeat(101)).isInvalid('Value is too long.')
+            .setValue('x'.repeat(101)).isInvalid('Value must not be longer than 100 characters.')
             .type('{backspace}').isValid();
     });
 

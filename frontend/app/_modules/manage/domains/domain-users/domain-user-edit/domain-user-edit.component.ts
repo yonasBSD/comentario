@@ -1,8 +1,7 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { disabled, FieldTree, form, FormField, FormRoot, LogicFn, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { UntilDestroy } from '@ngneat/until-destroy';
 import { ApiGeneralService, DomainUserRole } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { processingStatus } from '../../../../../_utils/processing-status';
@@ -12,22 +11,24 @@ import { InfoBlockComponent } from '../../../../tools/info-block/info-block.comp
 import { SpinnerDirective } from '../../../../tools/_directives/spinner.directive';
 import { InfoIconComponent } from '../../../../tools/info-icon/info-icon.component';
 import { DomainUserRoleBadgeComponent } from '../../../badges/domain-user-role-badge/domain-user-role-badge.component';
-import { ValidatableDirective } from '../../../../tools/_directives/validatable.directive';
-import { Utils } from '../../../../../_utils/utils';
 import { PrincipalService } from '../../../../../_services/principal.service';
+import { resValue } from '../../../../../_utils/resource';
+import { SubmitFormDirective } from '../../../../tools/_directives/submit-form.directive';
+import { ValidationErrorsDirective } from '../../../../tools/validation-errors/validation-errors.directive';
 
-@UntilDestroy()
 @Component({
     selector: 'app-domain-user-edit',
     templateUrl: './domain-user-edit.component.html',
     imports: [
         InfoBlockComponent,
-        ReactiveFormsModule,
         SpinnerDirective,
         InfoIconComponent,
         DomainUserRoleBadgeComponent,
         RouterLink,
-        ValidatableDirective,
+        FormRoot,
+        SubmitFormDirective,
+        FormField,
+        ValidationErrorsDirective,
     ],
 })
 export class DomainUserEditComponent {
@@ -53,77 +54,56 @@ export class DomainUserEditComponent {
     });
 
     /** User's email. */
-    readonly email = computed(() => this.rsDomainUser.hasValue() ? this.rsDomainUser.value().user?.email : undefined);
+    readonly email = computed(() => resValue(this.rsDomainUser)?.user?.email);
 
-    readonly loading = processingStatus();
-    readonly saving  = processingStatus();
-    readonly form = inject(FormBuilder).nonNullable.group({
-        role:                [DomainUserRole.Commenter as DomainUserRole, [Validators.required]],
-        notifyReplies:       false,
-        notifyModerator:     [{value: false, disabled: true}],
-        notifyCommentStatus: false,
-        customName:          [{value: '', disabled: true}, [Validators.maxLength(63)]],
+    /** Whether the currently authenticated user edits themselves. */
+    readonly selfUser = computed<boolean>(() => resValue(this.rsDomainUser)?.domainUser?.userId === this.principal()?.id);
+
+    readonly domainUserEditModel = linkedSignal(() => {
+        const du = resValue(this.rsDomainUser)?.domainUser;
+        return {
+            role:                du?.role ?? DomainUserRole.Commenter,
+            notifyReplies:       !!du?.notifyReplies,
+            notifyModerator:     !!du?.notifyModerator,
+            notifyCommentStatus: !!du?.notifyCommentStatus,
+            customName:          du?.customName ?? '',
+        };
     });
 
-    constructor() {
-        // Load the domain user initially
-        const ref = effect(() => {
-            if (!this.rsDomainUser.hasValue()) {
-                return;
-            }
+    readonly domainUserEditForm = form(
+        this.domainUserEditModel,
+        path => {
+            // Role: only a superuser is allowed to change it for themselves
+            required(path.role);
+            disabled(path.role, {when: () => this.selfUser() && !this.principal()?.isSuperuser});
 
-            const du = this.rsDomainUser.value().domainUser!;
-            this.form.setValue({
-                role:                du.role,
-                notifyReplies:       du.notifyReplies,
-                notifyModerator:     du.notifyModerator,
-                notifyCommentStatus: du.notifyCommentStatus,
-                customName:          du.customName || '',
-            });
+            // Disable moderator controls unless the role is Moderator or Owner
+            const hasNoModRole: LogicFn<any, boolean> =
+                ({valueOf}) => valueOf(path.role) !== DomainUserRole.Owner && valueOf(path.role) !== DomainUserRole.Moderator;
+            disabled(path.notifyModerator, {when: hasNoModRole});
+            maxLength(path.customName, 63);
+            disabled(path.customName, {when: hasNoModRole});
+        },
+        {submission: {action: f => this.submit(f)}});
 
-            // Only superuser can change their own role
-            const principal = this.principal();
-            if (du.userId === principal?.id && !principal?.isSuperuser) {
-                this.form.controls.role.disable();
-            }
+    readonly saving  = processingStatus();
 
-            // Only run once
-            ref.destroy();
-        });
-
-        // Enable moderator controls for moderators/owners only
-        this.form.controls.role.valueChanges.subscribe(r =>
-            Utils.enableControls(
-                r === DomainUserRole.Owner || r === DomainUserRole.Moderator,
-                this.form.controls.notifyModerator,
-                this.form.controls.customName));
-    }
-
-    submit() {
-        // Mark all controls touched to display validation results
-        this.form.markAllAsTouched();
-
-        // Submit the form if it's valid
-        if (this.rsDomainUser.hasValue() && this.form.valid) {
-            const du = this.rsDomainUser.value().domainUser!;
-            const val = {role: du.role, ...this.form.value};
-            this.api.domainUserUpdate(
-                    du.userId,
-                    {
-                        domainId:            du.domainId,
-                        role:                val.role,
-                        notifyReplies:       val.notifyReplies,
-                        notifyModerator:     val.notifyModerator,
-                        notifyCommentStatus: val.notifyCommentStatus,
-                        customName:          val.customName,
-                    })
-                .pipe(this.saving.processing())
-                .subscribe(() => {
-                    // Add a success toast
-                    this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
-                    // Go back to the domain user properties
-                    this.router.navigate([Paths.manage.domains, du.domainId, 'users', du.userId]);
-                });
+    /**
+     * Form submit action routine.
+     */
+    async submit(form: FieldTree<ReturnType<typeof this.domainUserEditModel>>) {
+        const du = resValue(this.rsDomainUser)?.domainUser;
+        if (!du) {
+            return;
         }
+
+        // Submit the form
+        await this.saving.asPromise(this.api.domainUserUpdate(du.userId, {domainId: du.domainId, ...form().value()}));
+
+        // Add a success toast
+        this.toastSvc.success({messageId: 'data-saved', keepOnRouteChange: true});
+
+        // Go back to the domain user properties
+        await this.router.navigate([Paths.manage.domains, du.domainId, 'users', du.userId]);
     }
 }

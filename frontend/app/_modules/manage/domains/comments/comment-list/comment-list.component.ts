@@ -24,7 +24,7 @@ import { ListFooterComponent } from '../../../../tools/list-footer/list-footer.c
 import { LoaderDirective } from '../../../../tools/_directives/loader.directive';
 import { ViewFilterSortService } from '../../../../../_services/view-filter-sort.service';
 import { PrincipalService } from '../../../../../_services/principal.service';
-import { paged } from '../../../../../_utils/resource';
+import { paged, resValue } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface CommentListFilter {
@@ -162,7 +162,7 @@ export class CommentListComponent {
     });
 
     /** Whether there are more results to load. */
-    readonly canLoadMore = computed(() => this.rsCommentsPage.hasValue() && this.configSvc.canLoadMore(this.rsCommentsPage.value().comments));
+    readonly canLoadMore = computed(() => this.configSvc.canLoadMore(resValue(this.rsCommentsPage)?.comments));
 
     readonly Paths = Paths;
 

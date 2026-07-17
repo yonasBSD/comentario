@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbCollapseModule, NgbDropdownModule, NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { Highlight } from 'ngx-highlightjs';
@@ -124,7 +124,6 @@ import { SuperuserBadgeComponent } from './badges/superuser-badge/superuser-badg
         NgOptimizedImage,
         PieStatsChartComponent,
         ProfileComponent,
-        ReactiveFormsModule,
         RouterModule,
         SortPropertyComponent,
         SortSelectorComponent,

@@ -8,14 +8,16 @@
     <hr>
 
     <!-- Edit form -->
-    <form [formGroup]="form" (ngSubmit)="submit()" (keydown.control.enter)="submit()">
-        <div class="mb-3">
-            <!-- Export avatars -->
-            <div class="form-check form-switch">
-                <input formControlName="exportAvatars" type="checkbox" class="form-check-input" id="exportAvatars">
-                <label class="form-check-label" for="exportAvatars" i18n>Export avatars</label>
+    <form [formRoot]="domainExportForm" appSubmitForm id="domainExportForm">
+        <fieldset [disabled]="exporting()">
+            <div class="mb-3">
+                <!-- Export avatars -->
+                <div class="form-check form-switch">
+                    <input [formField]="domainExportForm.exportAvatars" type="checkbox" class="form-check-input" id="exportAvatars">
+                    <label class="form-check-label" for="exportAvatars" i18n>Export avatars</label>
+                </div>
             </div>
-        </div>
+        </fieldset>
 
         <!-- Buttons -->
         <div class="form-footer">

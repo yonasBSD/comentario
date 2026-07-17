@@ -1,5 +1,7 @@
 import { DynamicConfigItem, DynamicConfigItemDatatype } from '../../generated-api';
 
+export type ConfigItemValue = boolean | number | string;
+
 /**
  * A typed variant of the DynamicConfigItem.
  */
@@ -13,7 +15,7 @@ export class TypedConfigItem implements DynamicConfigItem {
     }
 
     /** Writable, untyped value. */
-    value!: string;
+    value = '';
 
     readonly key!: string;
     readonly datatype!: DynamicConfigItemDatatype;
@@ -33,21 +35,21 @@ export class TypedConfigItem implements DynamicConfigItem {
     /**
      * "Typed" default value of the item, with the correct datatype.
      */
-    get defaultVal(): boolean | number | string {
+    get defaultVal(): ConfigItemValue {
         return this.convertVal(this.defaultValue);
     }
 
     /**
      * "Typed" value of the item, with the correct datatype.
      */
-    get val(): boolean | number | string {
+    get val(): ConfigItemValue {
         return this.convertVal(this.value);
     }
 
     /**
      * "Typed" value of the item, with the correct datatype.
      */
-    set val(v: boolean | number | string) {
+    set val(v: ConfigItemValue) {
         switch (this.datatype) {
             case 'bool':
                 this.value = v ? 'true' : 'false';
@@ -64,7 +66,7 @@ export class TypedConfigItem implements DynamicConfigItem {
     /**
      * Convert the given string value into a "typed" one with the correct datatype.
      */
-    private convertVal(s: string | undefined): boolean | number | string {
+    private convertVal(s: string | undefined): ConfigItemValue {
         switch (this.datatype) {
             case 'bool':
                 return s === 'true';

@@ -9,6 +9,7 @@ import { DynamicConfig } from '../../../_models/config';
 import { Utils } from '../../../_utils/utils';
 import { PrincipalService } from '../../../_services/principal.service';
 import { HTTP_ERROR_HANDLING } from '../../../_services/http-error-handler.interceptor';
+import { resValue } from '../../../_utils/resource';
 
 interface DomainSelectorSettings {
     domainId?: string;
@@ -71,7 +72,7 @@ export class DomainSelectorService {
     });
 
     /** The current domain/user metadata as a signal. */
-    readonly domainMeta = computed<DomainMeta>(() => this.rsDomainMeta.hasValue() ? this.rsDomainMeta.value() : new DomainMeta());
+    readonly domainMeta = computed<DomainMeta>(() => resValue(this.rsDomainMeta, new DomainMeta()));
 
     /** The current domain as a signal. */
     readonly domain = computed<Domain | undefined>(() => this.domainMeta().domain);

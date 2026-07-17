@@ -111,14 +111,15 @@ context('Domain Edit page', () => {
 
         // -- Host. Only perform a basic validation here as it's extensively checked in a unit test
         if (checkHost) {
-            cy.get('@host').isInvalid('Please enter a valid domain host.')
+            cy.get('@host').isInvalid('Please enter a value.')
                 .type('a').isValid()
-                .setValue('x'.repeat(260)).isInvalid()
-                .setValue('foo.bar');
+                .type('$').isInvalid('Please enter a valid domain host.')
+                .setValue('x'.repeat(260)).isInvalid('Value must not be longer than 259 characters.')
+                .setValue('foo.bar').isValid();
         }
 
         // -- Name
-        cy.get('@name').verifyTextInputValidation(0, 255, false, undefined, undefined, 'Value is too long.')
+        cy.get('@name').verifyTextInputValidation(0, 255, false)
             .clear();
 
         // Authentication -> SSO
@@ -132,7 +133,8 @@ context('Domain Edit page', () => {
             cy.get('@domainEdit').find('#auth-sso').clickLabel();
         }
         cy.get('@domainEdit').find('#sso-non-interactive').should('be.visible');
-        cy.get('@domainEdit').find('#sso-url')
+        cy.get('@domainEdit').find('#sso-url').should('be.visible')
+            .focus().blur() // Wasn't marked as touched while hidden
             .verifyUrlInputValidation(true, false /* Insecure allowed in e2e test */);
         cy.get('@domainEdit').find('#auth-sso').clickLabel();
 
@@ -143,13 +145,15 @@ context('Domain Edit page', () => {
         // -- Number of comments input
         cy.get('@domainEdit').find('#mod-num-comments').should('not.exist');
         cy.get('@modNumCommentsOn').clickLabel();
-        cy.get('@domainEdit').find('#mod-num-comments').should('be.visible').should('have.value', '3')
+        cy.get('@domainEdit').find('#mod-num-comments').should('be.visible').and('have.value', '3')
+            .focus().blur() // Wasn't marked as touched while hidden
             .verifyNumericInputValidation(1, 999, true);
 
         // -- Age in days input
         cy.get('@domainEdit').find('#mod-user-age-days').should('not.exist');
         cy.get('@modUserAgeDaysOn').clickLabel();
-        cy.get('@domainEdit').find('#mod-user-age-days').should('be.visible').should('have.value', '7')
+        cy.get('@domainEdit').find('#mod-user-age-days').should('be.visible').and('have.value', '7')
+            .focus().blur() // Wasn't marked as touched while hidden
             .verifyNumericInputValidation(1, 999, true);
 
         // Check tab validation display. Initially all valid
@@ -625,7 +629,7 @@ context('Domain Edit page', () => {
 
                 // General
                 checkActiveTabs([true, false, false, false]);
-                cy.get('@host')  .should('be.visible').and('have.value', DOMAINS.localhost.host).and('be.disabled');
+                cy.get('@host')  .should('be.visible').and('have.value', DOMAINS.localhost.host).and('be.enabled').and('have.attr', 'readonly');
                 cy.get('@name')  .should('be.visible').and('have.value', DOMAINS.localhost.name).and('be.enabled');
                 cy.get('@sortTA').should('be.checked');
                 // -- Config

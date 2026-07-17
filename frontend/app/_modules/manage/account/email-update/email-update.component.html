@@ -3,7 +3,7 @@
 
 <!-- Update email form if not submitted yet -->
 @if (!submitted()) {
-    <form [formRoot]="emailUpdateForm" id="emailUpdateForm">
+    <form [formRoot]="emailUpdateForm" appSubmitForm id="emailUpdateForm">
         <fieldset [disabled]="submitting()">
             <!-- Email -->
             <div class="mb-3 row">
