@@ -2,6 +2,7 @@
 /build/
 /build-e2e/
 /dist/
+/tmp/
 
 # Generated code
 /internal/api/models/*.go

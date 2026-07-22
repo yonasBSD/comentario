@@ -65,7 +65,7 @@ After any change to `swagger.yml`, run both. Never hand-edit generated directori
 
 - `frontend/app/_modules/manage` is the admin UI ("Administration UI"); other modules: `auth`, `plugin` (hosts plugin-provided UI), `tools`. `_services`, `_utils`, `_models` at the app root are shared.
 - The generated API client (`frontend/generated-api`) provides all backend communication.
-- The codebase is being migrated from reactive forms to Angular signal forms (see recent `fe: refactor ... to signal forms` commits); reusable signal-form validation schemas live in `frontend/app/_utils/schemas.ts`.
+- The codebase is using exclusively Angular signal forms; reusable signal-form validation schemas live in `frontend/app/_utils/schemas.ts`.
 - The frontend is built with `@angular/localize` i18n (one build per language under `build/frontend/<lang>/`) and served statically by the Go backend — hence no dev server; use the watch build plus a running backend.
 
 ## Embed widget architecture
