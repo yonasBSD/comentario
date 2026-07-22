@@ -35,16 +35,19 @@ type ssoPayload struct {
 }
 
 func AuthOauthCallback(params api_general.AuthOauthCallbackParams) middleware.Responder {
-	return authOauthCallback(params.HTTPRequest, params.Provider)
+	return authOauthCallback(params.HTTPRequest, params.HTTPRequest.URL.Query(), params.Provider)
 }
 
 // AuthOauthCallbackPost handles callbacks from providers using the form_post response mode (e.g. Apple)
 func AuthOauthCallbackPost(params api_general.AuthOauthCallbackPostParams) middleware.Responder {
-	return authOauthCallback(params.HTTPRequest, params.Provider)
+	if err := params.HTTPRequest.ParseForm(); err != nil {
+		return oauthFailure(false, "failed to parse form data", err)
+	}
+	return authOauthCallback(params.HTTPRequest, params.HTTPRequest.PostForm, params.Provider)
 }
 
 // authOauthCallback handles a federated authentication callback, delivered as either a GET or a POST request
-func authOauthCallback(req *http.Request, providerID string) middleware.Responder {
+func authOauthCallback(req *http.Request, reqParams url.Values, providerID string) middleware.Responder {
 	// SSO authentication is a special case
 	var provider goth.Provider
 	var idpID string
@@ -100,14 +103,6 @@ func authOauthCallback(req *http.Request, providerID string) middleware.Responde
 		return oauthFailure(false, "host is missing in request", nil)
 	}
 
-	// Take the request parameters from the query string, or, for a form_post callback, from the form data
-	reqParams := req.URL.Query()
-	if req.Method == http.MethodPost {
-		if err := req.ParseForm(); err != nil {
-			return oauthFailure(false, "failed to parse form data", err)
-		}
-		reqParams = req.PostForm
-	}
 	var fedUser goth.User
 	var userWebsiteURL string
 	var userRole models.DomainUserRole
