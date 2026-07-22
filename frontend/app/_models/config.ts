@@ -152,7 +152,7 @@ export class DynamicConfig {
                 if (item.datatype === 'int') {
                     required(p);
                     min(p as SchemaPath<number | null>, item.min ?? 0);
-                    max(p as SchemaPath<number | null>, item.max ?? 2^32);
+                    max(p as SchemaPath<number | null>, item.max ?? 2**32);
                 }
             });
         };
