@@ -77,6 +77,7 @@
 - {id: fieldReplyNotifications,     translation: 'Notificaciones de respuestas'}
 - {id: fieldWebsiteOpt,             translation: 'Sitio web (opcional)'}
 - {id: fieldYourNameOptional,       translation: 'Tu nombre (opcional)'}
+- {id: fieldYourName,               translation: 'Tu nombre'}
 - {id: forgotPasswordLink,          translation: '¿Olvidaste tu contraseña?'}
 - {id: helloName,                   translation: '¡Hola {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}

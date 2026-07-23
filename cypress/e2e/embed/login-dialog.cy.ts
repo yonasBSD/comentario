@@ -252,5 +252,31 @@ context('Login dialog', () => {
             cy.get('@loginDialog').find('#comentario-unregistered-form button[type=submit]').click();
             cy.get('@loginDialog').should('not.exist');
         });
+
+        it('allows optional name by default', () => {
+            openLoginDlg();
+            cy.get('@loginDialog').find('#comentario-unregistered-form input[name=userName]')
+                .should('have.attr', 'placeholder', 'Your name (optional)')
+                .and('not.have.attr', 'required');
+        });
+
+        it('requires a name when configured', () => {
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.unregisteredRequireName]: true});
+            openLoginDlg();
+
+            // The name input is required and its placeholder no longer says "optional"
+            cy.get('@loginDialog').find('#comentario-unregistered-form input[name=userName]').as('nameInput')
+                .should('have.attr', 'placeholder', 'Your name')
+                .and('have.attr', 'required');
+
+            // Submitting without a name keeps the dialog open
+            cy.get('@loginDialog').find('#comentario-unregistered-form button[type=submit]').click();
+            cy.get('@loginDialog').should('be.visible');
+
+            // Entering a name allows submission
+            cy.get('@nameInput').type('Anonymous Coward');
+            cy.get('@loginDialog').find('#comentario-unregistered-form button[type=submit]').click();
+            cy.get('@loginDialog').should('not.exist');
+        });
     });
 });

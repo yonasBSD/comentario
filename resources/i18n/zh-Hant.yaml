@@ -77,6 +77,7 @@
 - {id: fieldReplyNotifications,     translation: '回覆通知'}
 - {id: fieldWebsiteOpt,             translation: '網站（可選）'}
 - {id: fieldYourNameOptional,       translation: '您的姓名（可選）'}
+- {id: fieldYourName,               translation: '您的姓名'}
 - {id: forgotPasswordLink,          translation: '忘記密碼？'}
 - {id: helloName,                   translation: '{{ index . 0 }}，你好！'}
 - {id: ignoreEmail,                 translation: '如果這不是您的操作，請忽略此郵件。'}

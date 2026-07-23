@@ -119,6 +119,9 @@ export class LoginDialog extends Dialog {
 
         // Unregistered commenting
         if (this.pageInfo.authAnonymous) {
+            // The name may be either optional or required, depending on the domain configuration
+            const nameRequired = this.pageInfo.authUnregisteredRequireName;
+
             // Put the input on another form to allow submission with Enter/Ctrl+Enter
             sections.push(
                 UIToolkit.form(() => this.dismissWith(LoginChoice.unregistered), () => this.dismiss())
@@ -129,7 +132,12 @@ export class LoginDialog extends Dialog {
                         // Commenter name
                         UIToolkit.div('input-group')
                             .append(
-                                this._userName = UIToolkit.input('userName', 'text', this.t('fieldYourNameOptional'), 'name', false)
+                                this._userName = UIToolkit.input(
+                                    'userName',
+                                    'text',
+                                    this.t(nameRequired ? 'fieldYourName' : 'fieldYourNameOptional'),
+                                    'name',
+                                    nameRequired)
                                     .attr({maxlength: '63'}),
                                 UIToolkit.submit(this.t('actionCommentUnreg'), true))));
         }

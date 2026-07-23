@@ -83,6 +83,7 @@
 - {id: fieldReplyNotifications,     translation: 'Powiadomienia o odpowiedziach'}
 - {id: fieldWebsiteOpt,             translation: 'Strona internetowa (opcjonalnie)'}
 - {id: fieldYourNameOptional,       translation: 'Twoje imię (opcjonalnie)'}
+- {id: fieldYourName,               translation: 'Twoje imię'}
 - {id: forgotPasswordLink,          translation: 'Nie pamiętasz hasła?'}
 - {id: helloName,                   translation: 'Witaj, {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Jeśli to nie Ty, zignoruj tę wiadomość.'}

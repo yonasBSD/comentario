@@ -6,6 +6,7 @@ tags:
     - dynamic configuration
 seeAlso:
     - /configuration/frontend/domain/authentication
+    - domain.defaults.login.unregistered.requirename
     - domain.defaults.signup.enablefederated
     - domain.defaults.signup.enablelocal
     - domain.defaults.signup.enablesso

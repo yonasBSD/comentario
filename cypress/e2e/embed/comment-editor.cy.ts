@@ -232,6 +232,32 @@ context('Comment Editor', () => {
                 cy.testSiteVerifyNumComments(3);
             });
 
+            it('requires a name when configured', () => {
+                // Require a name for unregistered commenters
+                cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.unregisteredRequireName]: true});
+
+                cy.testSiteVisit(TEST_PATHS.comments);
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+
+                // Enter a comment and submit to bring up the Login dialog
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorForm().should('be.visible');
+                EmbedPage.editorTextarea().should('be.focused').setValue('No name yet');
+                EmbedPage.editorBtnSubmit().click();
+
+                // The unregistered form requires a name: submitting without one keeps the dialog and adds no comment
+                EmbedPage.dialog().find('#comentario-unregistered-form').as('unregForm').should('be.visible');
+                cy.get('@unregForm').find('input[name=userName]').should('have.attr', 'required');
+                cy.get('@unregForm').find('button[type=submit]').click();
+                EmbedPage.dialog().should('be.visible');
+                cy.testSiteVerifyNumComments(1);
+
+                // Entering a name lets the comment through
+                cy.get('@unregForm').find('input[name=userName]').setValue('Bambarbia Kirgudu');
+                cy.get('@unregForm').find('button[type=submit]').click();
+                cy.testSiteVerifyNumComments(2);
+            });
+
             it('allows to preview comment text', () => {
                 // Visit the page as anonymous
                 cy.testSiteVisit(TEST_PATHS.comments);

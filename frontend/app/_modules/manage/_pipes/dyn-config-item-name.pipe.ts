@@ -28,6 +28,7 @@ export class DynConfigItemNamePipe implements PipeTransform {
         [InstanceConfigItemKey.domainDefaultsMarkdownLinksEnabled]:       $localize`Enable links in comments`,
         [InstanceConfigItemKey.domainDefaultsMarkdownTablesEnabled]:      $localize`Enable tables in comments`,
         [InstanceConfigItemKey.domainDefaultsShowLoginForUnauth]:         $localize`Show login dialog for unauthenticated users`,
+        [InstanceConfigItemKey.domainDefaultsUnregisteredRequireName]:           $localize`Require a name for unregistered commenters`,
         [InstanceConfigItemKey.domainDefaultsLocalSignupEnabled]:         $localize`Enable local commenter registration`,
         [InstanceConfigItemKey.domainDefaultsFederatedSignupEnabled]:     $localize`Enable commenter registration via external provider`,
         [InstanceConfigItemKey.domainDefaultsSsoSignupEnabled]:           $localize`Enable commenter registration via SSO`,

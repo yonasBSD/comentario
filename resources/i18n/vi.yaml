@@ -77,6 +77,7 @@
 - {id: fieldReplyNotifications,     translation: 'Thông báo trả lời'}
 - {id: fieldWebsiteOpt,             translation: 'Trang web (tùy chọn)'}
 - {id: fieldYourNameOptional,       translation: 'Tên của bạn (tùy chọn)'}
+- {id: fieldYourName,               translation: 'Tên của bạn'}
 - {id: forgotPasswordLink,          translation: 'Quên mật khẩu?'}
 - {id: helloName,                   translation: 'Xin chào {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Nếu bạn không thực hiện điều này, vui lòng bỏ qua email này.'}

@@ -99,6 +99,8 @@ export interface PageInfo {
     readonly isPageReadonly: boolean;
     /** Whether anonymous/unregistered comments are allowed */
     readonly authAnonymous: boolean;
+    /** Whether unregistered commenters are required to specify a name */
+    readonly authUnregisteredRequireName: boolean;
     /** Whether local authentication is allowed */
     readonly authLocal: boolean;
     /** Whether SSO authentication is allowed */

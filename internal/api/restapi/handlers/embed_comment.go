@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/go-openapi/runtime/middleware"
@@ -169,40 +170,41 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 
 	// Prepare page info
 	pageInfo := &models.PageInfo{
-		AuthAnonymous:              domain.AuthAnonymous,
-		AuthLocal:                  domain.AuthLocal,
-		AuthSso:                    domain.AuthSSO,
-		BaseDocsURL:                config.ServerConfig.BaseDocsURL,
-		CommentCustomNameModerator: dc.GetBool(data.DomainConfigKeyCommentCustomNameModerator),
-		CommentDeletionAuthor:      dc.GetBool(data.DomainConfigKeyCommentDeletionAuthor),
-		CommentDeletionModerator:   dc.GetBool(data.DomainConfigKeyCommentDeletionModerator),
-		CommentEditingAuthor:       dc.GetBool(data.DomainConfigKeyCommentEditingAuthor),
-		CommentEditingModerator:    dc.GetBool(data.DomainConfigKeyCommentEditingModerator),
-		DefaultLangID:              util.DefaultLanguage.String(),
-		DefaultSort:                models.CommentSort(domain.DefaultSort),
-		DomainID:                   strfmt.UUID(domain.ID.String()),
-		DomainName:                 domain.DisplayName(),
-		EnableCommentVoting:        dc.GetBool(data.DomainConfigKeyEnableCommentVoting),
-		EnableRss:                  dc.GetBool(data.DomainConfigKeyRSSEnabled),
-		FederatedSignupEnabled:     dc.GetBool(data.DomainConfigKeyFederatedSignupEnabled),
-		IsDomainReadonly:           domain.IsReadonly,
-		IsPageReadonly:             page.IsReadonly,
-		LiveUpdateEnabled:          svc.Services.WebSocketsService().Active(),
-		LocalSignupEnabled:         dc.GetBool(data.DomainConfigKeyLocalSignupEnabled),
-		MarkdownImagesEnabled:      dc.GetBool(data.DomainConfigKeyMarkdownImagesEnabled),
-		MarkdownLinksEnabled:       dc.GetBool(data.DomainConfigKeyMarkdownLinksEnabled),
-		MarkdownTablesEnabled:      dc.GetBool(data.DomainConfigKeyMarkdownTablesEnabled),
-		MaxCommentLength:           int64(dc.GetInt(data.DomainConfigKeyMaxCommentLength)),
-		NotifyNewComments:          dpu.NotifyNewComments,
-		PageID:                     strfmt.UUID(page.ID.String()),
-		PrivacyPolicyURL:           config.ServerConfig.PrivacyPolicyURL,
-		ShowDeletedComments:        dc.GetBool(data.DomainConfigKeyShowDeletedComments),
-		ShowLoginForUnauth:         dc.GetBool(data.DomainConfigKeyShowLoginForUnauth),
-		SsoNonInteractive:          domain.SSONonInteractive,
-		SsoSignupEnabled:           dc.GetBool(data.DomainConfigKeySsoSignupEnabled),
-		SsoURL:                     domain.SSOURL,
-		TermsOfServiceURL:          config.ServerConfig.TermsOfServiceURL,
-		Version:                    svc.Services.VersionService().CurrentVersion(),
+		AuthAnonymous:               domain.AuthAnonymous,
+		AuthLocal:                   domain.AuthLocal,
+		AuthSso:                     domain.AuthSSO,
+		AuthUnregisteredRequireName: dc.GetBool(data.DomainConfigKeyUnregisteredRequireName),
+		BaseDocsURL:                 config.ServerConfig.BaseDocsURL,
+		CommentCustomNameModerator:  dc.GetBool(data.DomainConfigKeyCommentCustomNameModerator),
+		CommentDeletionAuthor:       dc.GetBool(data.DomainConfigKeyCommentDeletionAuthor),
+		CommentDeletionModerator:    dc.GetBool(data.DomainConfigKeyCommentDeletionModerator),
+		CommentEditingAuthor:        dc.GetBool(data.DomainConfigKeyCommentEditingAuthor),
+		CommentEditingModerator:     dc.GetBool(data.DomainConfigKeyCommentEditingModerator),
+		DefaultLangID:               util.DefaultLanguage.String(),
+		DefaultSort:                 models.CommentSort(domain.DefaultSort),
+		DomainID:                    strfmt.UUID(domain.ID.String()),
+		DomainName:                  domain.DisplayName(),
+		EnableCommentVoting:         dc.GetBool(data.DomainConfigKeyEnableCommentVoting),
+		EnableRss:                   dc.GetBool(data.DomainConfigKeyRSSEnabled),
+		FederatedSignupEnabled:      dc.GetBool(data.DomainConfigKeyFederatedSignupEnabled),
+		IsDomainReadonly:            domain.IsReadonly,
+		IsPageReadonly:              page.IsReadonly,
+		LiveUpdateEnabled:           svc.Services.WebSocketsService().Active(),
+		LocalSignupEnabled:          dc.GetBool(data.DomainConfigKeyLocalSignupEnabled),
+		MarkdownImagesEnabled:       dc.GetBool(data.DomainConfigKeyMarkdownImagesEnabled),
+		MarkdownLinksEnabled:        dc.GetBool(data.DomainConfigKeyMarkdownLinksEnabled),
+		MarkdownTablesEnabled:       dc.GetBool(data.DomainConfigKeyMarkdownTablesEnabled),
+		MaxCommentLength:            int64(dc.GetInt(data.DomainConfigKeyMaxCommentLength)),
+		NotifyNewComments:           dpu.NotifyNewComments,
+		PageID:                      strfmt.UUID(page.ID.String()),
+		PrivacyPolicyURL:            config.ServerConfig.PrivacyPolicyURL,
+		ShowDeletedComments:         dc.GetBool(data.DomainConfigKeyShowDeletedComments),
+		ShowLoginForUnauth:          dc.GetBool(data.DomainConfigKeyShowLoginForUnauth),
+		SsoNonInteractive:           domain.SSONonInteractive,
+		SsoSignupEnabled:            dc.GetBool(data.DomainConfigKeySsoSignupEnabled),
+		SsoURL:                      domain.SSOURL,
+		TermsOfServiceURL:           config.ServerConfig.TermsOfServiceURL,
+		Version:                     svc.Services.VersionService().CurrentVersion(),
 	}
 
 	// Fetch the domain's identity providers
@@ -347,11 +349,17 @@ func EmbedCommentNew(params api_embed.EmbedCommentNewParams) middleware.Responde
 	}
 
 	// Determine the author's name. Unregistered users may send whatever name they like
+	dcs := svc.Services.DomainConfigService(nil)
 	if params.Body.Unregistered {
-		comment.AuthorName = params.Body.AuthorName
+		comment.AuthorName = strings.TrimSpace(params.Body.AuthorName)
+
+		// If the domain requires a name for unregistered commenters, verify one has been provided
+		if comment.AuthorName == "" && dcs.GetBool(&domain.ID, data.DomainConfigKeyUnregisteredRequireName) {
+			return exmodels.ErrorMissingPropertyValue.WithDetails("authorName")
+		}
 
 		// Moderators+ can have a custom name if it's allowed in domain config
-	} else if domainUser.CustomName != "" && (user.IsSuperuser || domainUser.CanModerate()) && svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyCommentCustomNameModerator) {
+	} else if domainUser.CustomName != "" && (user.IsSuperuser || domainUser.CanModerate()) && dcs.GetBool(&domain.ID, data.DomainConfigKeyCommentCustomNameModerator) {
 		comment.AuthorName = domainUser.CustomName
 	}
 

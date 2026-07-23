@@ -83,6 +83,7 @@
 - {id: fieldReplyNotifications,     translation: 'Reactie-notificaties'}
 - {id: fieldWebsiteOpt,             translation: 'Website (optioneel)'}
 - {id: fieldYourNameOptional,       translation: 'Je naam (optioneel)'}
+- {id: fieldYourName,               translation: 'Je naam'}
 - {id: forgotPasswordLink,          translation: 'Wachtwoord vergeten?'}
 - {id: helloName,                   translation: 'Hallo {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Als je dit niet hebt gedaan, negeer dan deze e-mail.'}

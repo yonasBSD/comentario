@@ -43,10 +43,11 @@ context('Domain Edit page', () => {
 
     const makeAuthAliases = (sso: boolean) => {
         // Options
-        cy.get('@domainEdit').find('#login_showForUnauth')   .as('cfgLoginShowForUnauth');
-        cy.get('@domainEdit').find('#signup_enableFederated').as('cfgSignupEnableFederated');
-        cy.get('@domainEdit').find('#signup_enableLocal')    .as('cfgSignupEnableLocal');
-        cy.get('@domainEdit').find('#signup_enableSso')      .as('cfgSignupEnableSso');
+        cy.get('@domainEdit').find('#login_showForUnauth')           .as('cfgLoginShowForUnauth');
+        cy.get('@domainEdit').find('#login_unregistered_requireName').as('cfgUnregRequireName');
+        cy.get('@domainEdit').find('#signup_enableFederated')        .as('cfgSignupEnableFederated');
+        cy.get('@domainEdit').find('#signup_enableLocal')            .as('cfgSignupEnableLocal');
+        cy.get('@domainEdit').find('#signup_enableSso')              .as('cfgSignupEnableSso');
         // Methods
         cy.get('@domainEdit').find('#auth-anonymous').as('authAnonymous');
         cy.get('@domainEdit').find('#auth-local')    .as('authLocal');
@@ -305,6 +306,7 @@ context('Domain Edit page', () => {
                 makeAuthAliases(false);
                 // -- Options
                 cy.get('@cfgLoginShowForUnauth')   .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgUnregRequireName')     .should('be.visible').and('be.enabled').and('not.be.checked');
                 cy.get('@cfgSignupEnableFederated').should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgSignupEnableLocal')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgSignupEnableSso')      .should('be.visible').and('be.enabled').and('be.checked');
@@ -390,6 +392,7 @@ context('Domain Edit page', () => {
                         ['Default comment sort',                                    'Newest first'],
                         ['Authentication'],
                             ['Show login dialog for unauthenticated users',         '✔'],
+                            ['Require a name for unregistered commenters',          ''],
                             ['Enable commenter registration via external provider', '✔'],
                             ['Enable local commenter registration',                 '✔'],
                             ['Enable commenter registration via SSO',               '✔'],
@@ -473,6 +476,7 @@ context('Domain Edit page', () => {
                 makeAuthAliases(false);
                 // -- Options
                 cy.get('@cfgLoginShowForUnauth')   .clickLabel();
+                cy.get('@cfgUnregRequireName')     .clickLabel();
                 cy.get('@cfgSignupEnableFederated').clickLabel();
                 cy.get('@cfgSignupEnableLocal')    .clickLabel();
                 cy.get('@cfgSignupEnableSso')      .clickLabel();
@@ -535,6 +539,7 @@ context('Domain Edit page', () => {
                         ['Default comment sort',                                    'Most upvoted first'],
                         ['Authentication'],
                             ['Show login dialog for unauthenticated users',         ''],
+                            ['Require a name for unregistered commenters',          '✔'],
                             ['Enable commenter registration via external provider', ''],
                             ['Enable local commenter registration',                 ''],
                             ['Enable commenter registration via SSO',               ''],
@@ -653,6 +658,7 @@ context('Domain Edit page', () => {
                 makeAuthAliases(true);
                 // -- Options
                 cy.get('@cfgLoginShowForUnauth')   .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgUnregRequireName')     .should('be.visible').and('be.enabled').and('not.be.checked');
                 cy.get('@cfgSignupEnableFederated').should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgSignupEnableLocal')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgSignupEnableSso')      .should('be.visible').and('be.enabled').and('be.checked');
@@ -734,6 +740,7 @@ context('Domain Edit page', () => {
                 makeAuthAliases(false);
                 // -- Options
                 cy.get('@cfgLoginShowForUnauth')   .clickLabel();
+                cy.get('@cfgUnregRequireName')     .clickLabel();
                 cy.get('@cfgSignupEnableFederated').clickLabel();
                 cy.get('@cfgSignupEnableLocal')    .clickLabel();
                 cy.get('@cfgSignupEnableSso')      .clickLabel();
@@ -790,6 +797,7 @@ context('Domain Edit page', () => {
                     ['Default comment sort',                                    'Least upvoted first'],
                     ['Authentication'],
                         ['Show login dialog for unauthenticated users',         ''],
+                        ['Require a name for unregistered commenters',          '✔'],
                         ['Enable commenter registration via external provider', ''],
                         ['Enable local commenter registration',                 ''],
                         ['Enable commenter registration via SSO',               ''],
@@ -861,6 +869,7 @@ context('Domain Edit page', () => {
                 makeAuthAliases(false);
                 // -- Options
                 cy.get('@cfgLoginShowForUnauth')   .should('not.be.checked');
+                cy.get('@cfgUnregRequireName')     .should('be.checked');
                 cy.get('@cfgSignupEnableFederated').should('not.be.checked');
                 cy.get('@cfgSignupEnableLocal')    .should('not.be.checked');
                 cy.get('@cfgSignupEnableSso')      .should('not.be.checked');

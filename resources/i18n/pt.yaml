@@ -81,7 +81,8 @@
 - {id: fieldRealName,               translation: 'Nome real'}
 - {id: fieldReplyNotifications,     translation: 'Notificações de respostas'}
 - {id: fieldWebsiteOpt,             translation: 'Website (opcional)'}
-- {id: fieldYourNameOptional,       translation: 'O teu nome Your name (opcional)'}
+- {id: fieldYourNameOptional,       translation: 'O teu nome (opcional)'}
+- {id: fieldYourName,               translation: 'O teu nome'}
 - {id: forgotPasswordLink,          translation: 'Esqueceste-te da palavra-chave?'}
 - {id: helloName,                   translation: 'Olá {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Se não fez isto, então ignore este e-mail.'}

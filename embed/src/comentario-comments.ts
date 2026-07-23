@@ -277,8 +277,12 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         if (this.principal) {
             this.localConfig.setUnregisteredCommenting(false);
 
-        // User is unauthenticated. If the login dialog is to be skipped, activate unregistered commenting by default
-        } else if (this.pageInfo?.authAnonymous && !this.pageInfo.showLoginForUnauth) {
+        // User is unauthenticated. If the login dialog is to be skipped, activate unregistered commenting by default.
+        // When a name is required for unregistered commenters, only skip the dialog if a name has already been stored,
+        // otherwise the dialog has to be shown to collect it
+        } else if (this.pageInfo?.authAnonymous && !this.pageInfo.showLoginForUnauth &&
+            (!this.pageInfo.authUnregisteredRequireName || this.localConfig.unregisteredName)
+        ) {
             this.localConfig.setUnregisteredCommenting(true, this.localConfig.unregisteredName);
         }
 

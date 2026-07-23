@@ -144,6 +144,7 @@ context('Config Manager', () => {
                     ['New users must confirm their email',                  '✔'],
                     ['Enable registration of new users',                    '✔'],
                     ['Show login dialog for unauthenticated users',         '✔'],
+                    ['Require a name for unregistered commenters',          ''],
                     ['Enable commenter registration via external provider', '✔'],
                     ['Enable local commenter registration',                 '✔'],
                     ['Enable commenter registration via SSO',               '✔'],
@@ -179,30 +180,31 @@ context('Config Manager', () => {
             // Edit again and toggle config items
             cy.contains('app-dynamic-config a', 'Edit').click();
             cy.get('app-config-edit').as('configEdit');
-            cy.get('@configEdit').find('#auth_emailUpdate_enabled')                     .should('not.be.checked').clickLabel().should('be.checked');
-            cy.get('@configEdit').find('#auth_login_local_maxAttempts')                 .should('have.value', '5').setValue('42');
-            cy.get('@configEdit').find('#auth_signup_confirm_commenter')                .should('not.be.checked').clickLabel().should('be.checked');
-            cy.get('@configEdit').find('#auth_signup_confirm_user')                     .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#auth_signup_enabled')                          .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_customName_moderator').should('not.be.checked').clickLabel().should('be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_deletion_author')     .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_deletion_moderator')  .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_editing_author')      .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_editing_moderator')   .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_enableVoting')        .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_rss_enabled')         .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_showDeleted')         .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_comments_text_maxLength')      .should('have.value', '1024').setValue('876');
-            cy.get('@configEdit').find('#domain_defaults_markdown_images_enabled')      .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_markdown_links_enabled')       .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_markdown_tables_enabled')      .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_login_showForUnauth')          .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_signup_enableLocal')           .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_signup_enableFederated')       .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#domain_defaults_signup_enableSso')             .should('be.checked')    .clickLabel().should('not.be.checked');
-            cy.get('@configEdit').find('#integrations_useGravatar')                     .should('not.be.checked').clickLabel().should('be.checked');
-            cy.get('@configEdit').find('#domain_defaults_embed_origins_allowed')        .should('have.value', '$,null').setValue('null,*');
-            cy.get('@configEdit').find('#operation_newOwner_enabled')                   .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#auth_emailUpdate_enabled')                      .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#auth_login_local_maxAttempts')                  .should('have.value', '5').setValue('42');
+            cy.get('@configEdit').find('#auth_signup_confirm_commenter')                 .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#auth_signup_confirm_user')                      .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#auth_signup_enabled')                           .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_customName_moderator') .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_deletion_author')      .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_deletion_moderator')   .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_editing_author')       .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_editing_moderator')    .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_enableVoting')         .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_rss_enabled')          .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_showDeleted')          .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_comments_text_maxLength')       .should('have.value', '1024').setValue('876');
+            cy.get('@configEdit').find('#domain_defaults_markdown_images_enabled')       .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_markdown_links_enabled')        .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_markdown_tables_enabled')       .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_login_showForUnauth')           .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_login_unregistered_requireName').should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#domain_defaults_signup_enableLocal')            .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_signup_enableFederated')        .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_signup_enableSso')              .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#integrations_useGravatar')                      .should('not.be.checked').clickLabel().should('be.checked');
+            cy.get('@configEdit').find('#domain_defaults_embed_origins_allowed')         .should('have.value', '$,null').setValue('null,*');
+            cy.get('@configEdit').find('#operation_newOwner_enabled')                    .should('not.be.checked').clickLabel().should('be.checked');
 
             // Check reset buttons
             cy.get('@configEdit').find('#domain_defaults_comments_showDeleted-revert').click().should('not.exist');
@@ -224,6 +226,7 @@ context('Config Manager', () => {
                     ['New users must confirm their email',                  ''],
                     ['Enable registration of new users',                    ''],
                     ['Show login dialog for unauthenticated users',         ''],
+                    ['Require a name for unregistered commenters',          '✔'],
                     ['Enable commenter registration via external provider', ''],
                     ['Enable local commenter registration',                 '✔'],
                     ['Enable commenter registration via SSO',               ''],
@@ -260,6 +263,7 @@ context('Config Manager', () => {
                     ['New users must confirm their email',                  '✔'],
                     ['Enable registration of new users',                    '✔'],
                     ['Show login dialog for unauthenticated users',         '✔'],
+                    ['Require a name for unregistered commenters',          ''],
                     ['Enable commenter registration via external provider', '✔'],
                     ['Enable local commenter registration',                 '✔'],
                     ['Enable commenter registration via SSO',               '✔'],
@@ -304,6 +308,7 @@ context('Config Manager', () => {
                 [InstanceConfigKey.domainDefaultsMarkdownLinksEnabled]:       false,
                 [InstanceConfigKey.domainDefaultsMarkdownTablesEnabled]:      false,
                 [InstanceConfigKey.domainDefaultsShowLoginForUnauth]:         false,
+                [InstanceConfigKey.domainDefaultsUnregisteredRequireName]:    true,
                 [InstanceConfigKey.domainDefaultsLocalSignupEnabled]:         false,
                 [InstanceConfigKey.domainDefaultsFederatedSignupEnabled]:     false,
                 [InstanceConfigKey.domainDefaultsSsoSignupEnabled]:           false,
@@ -322,6 +327,7 @@ context('Config Manager', () => {
                     ['New users must confirm their email',                  ''],
                     ['Enable registration of new users',                    ''],
                     ['Show login dialog for unauthenticated users',         ''],
+                    ['Require a name for unregistered commenters',          '✔'],
                     ['Enable commenter registration via external provider', ''],
                     ['Enable local commenter registration',                 ''],
                     ['Enable commenter registration via SSO',               ''],

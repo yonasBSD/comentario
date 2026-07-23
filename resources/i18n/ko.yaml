@@ -81,6 +81,7 @@
 - {id: fieldReplyNotifications,     translation: '답글 알림'}
 - {id: fieldWebsiteOpt,             translation: '웹사이트 (선택 사항)'}
 - {id: fieldYourNameOptional,       translation: '이름 (선택 사항)'}
+- {id: fieldYourName,               translation: '이름'}
 - {id: forgotPasswordLink,          translation: '비밀번호를 잊으셨나요?'}
 - {id: helloName,                   translation: '안녕하세요, {{ index . 0 }}님!'}
 - {id: ignoreEmail,                 translation: '본인이 요청한 것이 아니라면 이 이메일을 무시해 주세요.'}

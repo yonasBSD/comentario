@@ -784,6 +784,7 @@ definitions:
       - isDomainReadonly
       - isPageReadonly
       - authAnonymous
+      - authUnregisteredRequireName
       - authLocal
       - authSso
       - ssoUrl
@@ -859,6 +860,11 @@ definitions:
       authAnonymous:
         type: boolean
         description: Whether commenting by unregistered users is allowed
+        x-isnullable: false
+        x-omitempty: false
+      authUnregisteredRequireName:
+        type: boolean
+        description: Whether unregistered commenters are required to specify a name
         x-isnullable: false
         x-omitempty: false
       authLocal:

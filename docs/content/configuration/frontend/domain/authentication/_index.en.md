@@ -39,7 +39,7 @@ The `Authentication` tab of the `Edit domain` page allows to configure commenter
 
 These options include:
 
-* Commenting without registration
+* Commenting without registration (optionally [requiring a name](/configuration/backend/dynamic/domain.defaults.login.unregistered.requirename))
 * Local (password-based)
 * Social login via external identity providers:
     * [Apple](/configuration/idps/apple)

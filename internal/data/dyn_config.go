@@ -190,6 +190,7 @@ const (
 	DomainConfigKeyMarkdownLinksEnabled       DynConfigItemKey = "markdown.links.enabled"
 	DomainConfigKeyMarkdownTablesEnabled      DynConfigItemKey = "markdown.tables.enabled"
 	DomainConfigKeyShowLoginForUnauth         DynConfigItemKey = "login.showForUnauth"
+	DomainConfigKeyUnregisteredRequireName    DynConfigItemKey = "login.unregistered.requireName"
 	DomainConfigKeyLocalSignupEnabled         DynConfigItemKey = "signup.enableLocal"
 	DomainConfigKeyFederatedSignupEnabled     DynConfigItemKey = "signup.enableFederated"
 	DomainConfigKeySsoSignupEnabled           DynConfigItemKey = "signup.enableSso"
@@ -221,6 +222,7 @@ var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownLinksEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownTablesEnabled:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowLoginForUnauth:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyUnregisteredRequireName:    {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyLocalSignupEnabled:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyFederatedSignupEnabled:     {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeySsoSignupEnabled:           {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},

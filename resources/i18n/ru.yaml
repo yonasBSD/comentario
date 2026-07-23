@@ -83,6 +83,7 @@
 - {id: fieldReplyNotifications,     translation: 'Уведомления об ответах'}
 - {id: fieldWebsiteOpt,             translation: 'Веб-сайт (необязательно)'}
 - {id: fieldYourNameOptional,       translation: 'Ваше имя (необязательно)'}
+- {id: fieldYourName,               translation: 'Ваше имя'}
 - {id: forgotPasswordLink,          translation: 'Забыли пароль?'}
 - {id: helloName,                   translation: 'Привет, {{ index . 0 }}!'}
 - {id: ignoreEmail,                 translation: 'Если вы этого не делали, пожалуйста, игнорируйте это письмо.'}
