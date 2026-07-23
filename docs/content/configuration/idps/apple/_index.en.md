@@ -24,13 +24,19 @@ Sign in with Apple requires a paid [Apple Developer Program](https://developer.a
 
 1. Log in to the [Apple Developer portal](https://developer.apple.com/account/) and navigate to **Certificates, Identifiers & Profiles**.
 2. Under **Identifiers**, create an **App ID** (type *App*) for your website (for example, `com.example.myblog`), and enable the **Sign in with Apple** capability for it.
+   {{< imgfig "register-app.png" "" "border shadow" >}}
 3. Create another identifier of the type **Services ID** (for example, `com.example.myblog.comentario`). This value will be your *client ID* (the `key` in the secrets config below).
+   {{< imgfig "register-services-id.png" "" "border shadow" >}}
 4. Enable **Sign in with Apple** for the Services ID and click **Configure**:
     * Select the App ID created above as the **Primary App ID**.
     * Under **Website URLs**, register your Comentario domain and the return URL: `https://<your-comentario-domain>/api/oauth/apple/callback`
-5. Under **Keys**, create a new key with **Sign in with Apple** enabled, and select the above App ID as its primary App ID. Download the private key file (`AuthKey_XXXXXXXXXX.p8`) — it can only be downloaded once — and note the **Key ID**.
-6. Also note your **Team ID**, displayed in the top right corner of the Developer portal (also available under **Membership details**).
-7. Update the [secrets configuration](/configuration/backend/secrets) with the above data. The `key` is the Services ID, and the `secret` is the *contents* of the downloaded `.p8` key file:
+      {{< imgfig "web-auth-config.png" "" "border shadow" >}}
+5. Under **Keys**, create a new key with **Sign in with Apple** enabled.
+   {{< imgfig "register-key.png" "" "border shadow" >}}
+6. Select the above App ID as its primary App ID. Download the private key file (`AuthKey_XXXXXXXXXX.p8`) — it can only be downloaded once — and note the **Key ID**.
+   {{< imgfig "primary-app-id.png" "" "border shadow" >}}
+7. Also note your **Team ID**, displayed in the top right corner of the Developer portal (also available under **Membership details**).
+8. Update the [secrets configuration](/configuration/backend/secrets) with the above data. The `key` is the Services ID, and the `secret` is the *contents* of the downloaded `.p8` key file:
 ```yaml
 ...
 idp:
@@ -45,8 +51,9 @@ idp:
       -----END PRIVATE KEY-----
 ...
 ```
-8. Restart Comentario. You should now see Apple under **Configured federated identity providers** on the Static configuration page of the Administration UI.
-9. Still in the Admin UI, navigate to the desired domain properties and tick off **Apple** on the [Authentication tab](/configuration/frontend/domain/authentication), then click **Save**.
+9. Restart Comentario. You should now see Apple under **Configured federated identity providers** on the Static configuration page of the Administration UI.
+10. Still in the Admin UI, navigate to the desired domain properties and tick off **Apple** on the [Authentication tab](/configuration/frontend/domain/authentication), then click **Save**.
+   {{< imgfig "domain-auth.png" "" "border shadow" >}}
 
 That's it! Your users should now be able to login using the **Apple** button in the Login dialog.
 
