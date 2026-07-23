@@ -39,10 +39,10 @@ describe('LoaderDirective', () => {
     };
 
     // Activates the loader and waits for the show delay to elapse
-    const activateLoader = () => {
+    const activateLoader = async () => {
         fixture.componentRef.setInput('loading', true);
         fixture.detectChanges();
-        vi.advanceTimersByTime(500);
+        await vi.advanceTimersByTimeAsync(500);
         fixture.detectChanges();
     };
 
@@ -66,7 +66,7 @@ describe('LoaderDirective', () => {
         expectContent();
     });
 
-    it('shows the loader after a delay', () => {
+    it('shows the loader after a delay', async () => {
         vi.useFakeTimers();
 
         // Activate the loader: the content is still shown during the delay
@@ -75,49 +75,51 @@ describe('LoaderDirective', () => {
         expectContent();
 
         // The loader replaces the content after the delay
-        vi.advanceTimersByTime(500);
+        await vi.advanceTimersByTimeAsync(500);
         fixture.detectChanges();
         expectLoader('list');
     });
 
-    it('restores the content immediately when deactivated', () => {
+    it('restores the content immediately when deactivated', async () => {
         vi.useFakeTimers();
-        activateLoader();
+        await activateLoader();
         expectLoader('list');
 
         // Deactivate the loader: the content is back without any delay
         fixture.componentRef.setInput('loading', false);
         fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(0);
+        fixture.detectChanges();
         expectContent();
     });
 
-    it('doesn\'t show the loader when deactivated within the delay', () => {
+    it('doesn\'t show the loader when deactivated within the delay', async () => {
         vi.useFakeTimers();
 
         // Activate the loader, then deactivate it before the delay has elapsed
         fixture.componentRef.setInput('loading', true);
         fixture.detectChanges();
-        vi.advanceTimersByTime(400);
+        await vi.advanceTimersByTimeAsync(400);
         fixture.componentRef.setInput('loading', false);
         fixture.detectChanges();
 
         // The loader never shows up
-        vi.advanceTimersByTime(1000);
+        await vi.advanceTimersByTimeAsync(1000);
         fixture.detectChanges();
         expectContent();
     });
 
-    it('shows loader of kind "cards"', () => {
+    it('shows loader of kind "cards"', async () => {
         vi.useFakeTimers();
         fixture.componentRef.setInput('kind', 'cards');
-        activateLoader();
+        await activateLoader();
         expectLoader('cards');
     });
 
-    it('shows loader of kind "pie"', () => {
+    it('shows loader of kind "pie"', async () => {
         vi.useFakeTimers();
         fixture.componentRef.setInput('kind', 'pie');
-        activateLoader();
+        await activateLoader();
         expectLoader('pie');
     });
 });

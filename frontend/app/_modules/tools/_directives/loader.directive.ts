@@ -1,7 +1,4 @@
-import { ComponentRef, Directive, effect, EmbeddedViewRef, input, TemplateRef, ViewContainerRef, inject } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { of, switchMap, timer } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { ComponentRef, debounced, Directive, effect, EmbeddedViewRef, inject, input, TemplateRef, ViewContainerRef } from '@angular/core';
 import { LoaderListComponent } from '../loaders/loader-list/loader-list.component';
 import { LoaderCardsComponent } from '../loaders/loader-cards/loader-cards.component';
 import { LoaderPieComponent } from '../loaders/loader-pie/loader-pie.component';
@@ -23,9 +20,7 @@ export class LoaderDirective {
     readonly loaderKind = input<LoaderKind>('list');
 
     /** Whether to show the loader: delayed when loader is activated, immediate when it's to be hidden. */
-    readonly show = toSignal(
-        toObservable(this.appLoader).pipe(switchMap(b => b ? timer(500) : of(1)), map(n => n === 0)),
-        {initialValue: false});
+    private readonly show = debounced(this.appLoader, b => b ? new Promise<void>(resolve => setTimeout(resolve, 500)) : Promise.resolve());
 
     private loaderComp?: ComponentRef<LoaderListComponent>;
     private templView?: EmbeddedViewRef<any>;
@@ -33,7 +28,7 @@ export class LoaderDirective {
     constructor() {
         effect(() => {
             // Loader is shown
-            if (this.show()) {
+            if (this.show.value()) {
                 // Remove the inserted template, if any
                 this.templView?.destroy();
                 this.templView = undefined;
@@ -58,9 +53,7 @@ export class LoaderDirective {
                 this.loaderComp = undefined;
 
                 // Instantiate a template view
-                if (!this.templView) {
-                    this.templView = this.vc.createEmbeddedView(this.templ);
-                }
+                this.templView ||= this.vc.createEmbeddedView(this.templ);
             }
         });
     }

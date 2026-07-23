@@ -1,17 +1,14 @@
-import { Directive, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { of, switchMap, timer } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { debounced, Directive, input } from '@angular/core';
 
 export type SpinnerSize = 'sm' | 'lg';
 
 @Directive({
     selector: '[appSpinner]',
     host: {
-        '[class.is-spinning-lg]':   'spinnerSize() === "lg" && show()',
-        '[class.is-spinning-sm]':   'spinnerSize() === "sm" && show()',
+        '[class.is-spinning-lg]':   'spinnerSize() === "lg" && show.value()',
+        '[class.is-spinning-sm]':   'spinnerSize() === "sm" && show.value()',
         '[attr.data-spinner-text]': 'spinnerText()',
-        '[attr.disabled]':          'show() || disable() ? "true" : undefined',
+        '[attr.disabled]':          'show.value() || disable() ? "true" : undefined',
     },
 })
 export class SpinnerDirective {
@@ -29,7 +26,5 @@ export class SpinnerDirective {
     readonly spinnerText = input<string>();
 
     /** Whether to show the spinner on the host element. The spinner is shown after a short delay, and removed immediately. */
-    readonly show = toSignal(
-        toObservable(this.appSpinner).pipe(switchMap(b => b ? timer(200) : of(1)), map(n => n === 0)),
-        {initialValue: false});
+    readonly show = debounced(this.appSpinner, b => b ? new Promise<void>(resolve => setTimeout(resolve, 200)) : Promise.resolve());
 }

@@ -28,6 +28,7 @@ node_modules/
 
 # IDE
 /.idea/
+/.claude/
 
 # CI pipeline
 /.go/
