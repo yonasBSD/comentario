@@ -46,11 +46,17 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     /** Container for hosting the Add comment editor. */
     private addCommentHost?: Wrap<HTMLDivElement>;
 
+    /** "Add a comment" placeholder button that triggers the new-comment editor. */
+    private addCommentPlaceholder?: Wrap<HTMLButtonElement>;
+
     /** Currently active comment editor instance. */
     private editor?: CommentEditor;
 
-    /** Comments panel inside the mainArea. */
-    private commentsArea?: Wrap<HTMLDivElement>;
+    /** Transient list item hosting a reply editor, if any (removed together with the editor). */
+    private replyEditorHost?: Wrap<HTMLLIElement>;
+
+    /** Comments panel (list) inside the mainArea. */
+    private commentsArea?: Wrap<HTMLUListElement>;
 
     /** Map of commenters by their ID. */
     private readonly commenters: CommenterMap = {};
@@ -393,6 +399,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         this.root.prepend(
             this.messagePanel = UIToolkit.div('message-box')
                 .classes(err && 'error')
+                // Errors get an alert role so assistive technologies announce them automatically
+                .attr(err ? {role: 'alert'} : undefined)
                 // Message body
                 .append(
                     UIToolkit.div('message-box-body')
@@ -455,14 +463,18 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 UIToolkit.div('page-moderation-notice').inner(this.i18n.t('domainAuthUnconfigured')));
 
         } else {
-            // Otherwise, add a comment editor host, which will get an editor for creating a new comment
+            // Otherwise, add a comment editor host, which will get an editor for creating a new comment. The
+            // placeholder is a real button so it's reachable and operable via the keyboard and exposed with a button
+            // role to assistive technologies
             this.mainArea!.append(
                 this.addCommentHost = UIToolkit.div('add-comment-host')
-                    .attr({tabindex: '0'})
-                    // Activate the editor on focus, but only if it isn't active yet
-                    .on('focus', t => !t.hasClass('editor-inserted') && this.addComment(undefined))
-                    // Placeholder
-                    .append(UIToolkit.div('add-comment-placeholder').inner(this.i18n.t('addCommentPlaceholder'))));
+                    .append(
+                        this.addCommentPlaceholder = Wrap.new('button')
+                            .attr({type: 'button'})
+                            .classes('add-comment-placeholder')
+                            .inner(this.i18n.t('addCommentPlaceholder'))
+                            // Activate the editor on click, but only if it isn't active yet
+                            .click(() => !this.addCommentHost!.hasClass('editor-inserted') && this.addComment())));
         }
 
         this.mainArea!.append(
@@ -474,8 +486,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 this.localConfig.commentSort,
                 !!this.pageInfo?.enableRss,
                 !!this.pageInfo?.enableCommentVoting),
-            // Create a panel for comments
-            this.commentsArea = UIToolkit.div('comments').appendTo(this.mainArea!));
+            // Create a host list for comments
+            this.commentsArea = UIToolkit.ul('comments').appendTo(this.mainArea!));
     }
 
     /**
@@ -486,14 +498,34 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // Kill any existing editor
         this.cancelCommentEdits(false);
 
+        // Determine the host for the editor. For a reply, insert a transient list item at the top of the parent's child
+        // list (keeping the list markup valid); for a top-level comment, use the add-comment host
+        let host: Wrap<HTMLLIElement | HTMLDivElement>;
+        if (parentCard) {
+            host = this.replyEditorHost = Wrap.new('li').classes('reply-host');
+            parentCard.children!.prepend(host);
+        } else {
+            host = this.addCommentHost!;
+        }
+
+        // On cancel, remove the editor and return the focus to the control that triggered it
+        const handleCancel = async () => {
+            this.cancelCommentEdits(false);
+            if (parentCard) {
+                parentCard.focusReplyButton();
+            } else {
+                this.addCommentPlaceholder?.focus();
+            }
+        };
+
         // Create a new editor
         this.editor = new CommentEditor(
             this.i18n.t,
-            parentCard?.children || this.addCommentHost!,
+            host,
             false,
             '',
             this.pageInfo!,
-            async () => this.cancelCommentEdits(false),
+            handleCancel,
             editor => this.submitNewComment(parentCard, editor.markdown),
             s => this.apiService.commentPreview(this.pageInfo!.domainId, s));
     }
@@ -592,6 +624,11 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             this.editor?.value('');
         }
         this.editor?.remove();
+        this.editor = undefined;
+
+        // Remove any transient reply-editor host list item
+        this.replyEditorHost?.remove();
+        this.replyEditorHost = undefined;
     }
 
     /**
@@ -979,7 +1016,11 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             case user!.hasAvatar:
                 return Wrap.new('img')
                     .classes('avatar-img')
-                    .attr({src: this.apiService.getAvatarUrl(user!.id, this.avatarSize), loading: 'lazy', alt: ''});
+                    .attr({
+                        src:     this.apiService.getAvatarUrl(user!.id, this.avatarSize),
+                        loading: 'lazy',
+                        alt:     this.i18n.t('avatarAlt'),
+                    });
 
             // The user has no avatar: render a circle containing their initial
             default:

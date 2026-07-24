@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: 'Відписатися'}
 - {id: actionUpvote,                translation: 'Подобається'}
 - {id: addCommentPlaceholder,       translation: 'Напишіть коментар...'}
+- {id: avatarAlt,                   translation: 'Аватар'}
 - {id: btnBold,                     translation: 'Жирний'}
 - {id: btnBulletList,               translation: 'Маркований список'}
 - {id: btnCode,                     translation: 'Код'}
@@ -72,6 +73,7 @@
 - {id: error,                       translation: 'Помилка'}
 - {id: errorUnknown,                translation: 'Невідома помилка'}
 - {id: errorUnknownHost,            translation: 'Цей домен не зареєстровано в Comentario'}
+- {id: fieldComment,                translation: 'Коментар'}
 - {id: fieldComNewNotifications,    translation: 'Сповіщення про нові коментарі'}
 - {id: fieldComStatusNotifications, translation: 'Сповіщення про зміну статусу коментарів'}
 - {id: fieldCustomNameOptional,     translation: 'Ім’я для відображення (необов’язково)'}

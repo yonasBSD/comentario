@@ -33,6 +33,7 @@
 - {id: actionUnsubscribe,           translation: 'Unsubscribe'}
 - {id: actionUpvote,                translation: 'Upvote'}
 - {id: addCommentPlaceholder,       translation: 'Add a comment'}
+- {id: avatarAlt,                   translation: 'Avatar'}
 - {id: btnBold,                     translation: 'Bold'}
 - {id: btnBulletList,               translation: 'Bullet list'}
 - {id: btnCode,                     translation: 'Code'}
@@ -75,6 +76,7 @@
 - {id: error,                       translation: 'Error'}
 - {id: errorUnknown,                translation: 'Unknown error'}
 - {id: errorUnknownHost,            translation: 'This domain is not registered in Comentario'}
+- {id: fieldComment,                translation: 'Comment'}
 - {id: fieldComNewNotifications,    translation: 'Notifications about new comments'}
 - {id: fieldComStatusNotifications, translation: 'Comment status notifications'}
 - {id: fieldCustomNameOptional,     translation: 'Custom name (optional)'}

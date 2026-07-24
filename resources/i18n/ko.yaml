@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: '구독 취소'}
 - {id: actionUpvote,                translation: '추천'}
 - {id: addCommentPlaceholder,       translation: '댓글을 입력하세요'}
+- {id: avatarAlt,                   translation: '아바타'}
 - {id: btnBold,                     translation: '굵게'}
 - {id: btnBulletList,               translation: '글머리 기호 목록'}
 - {id: btnCode,                     translation: '코드'}
@@ -72,6 +73,7 @@
 - {id: error,                       translation: '오류'}
 - {id: errorUnknown,                translation: '알 수 없는 오류'}
 - {id: errorUnknownHost,            translation: '이 도메인은 Comentario에 등록되지 않았습니다.'}
+- {id: fieldComment,                translation: '댓글'}
 - {id: fieldComStatusNotifications, translation: '댓글 상태 알림'}
 - {id: fieldModNotifications,       translation: '관리자 알림'}
 - {id: fieldOnlyThisPage,           translation: '이 페이지만'}

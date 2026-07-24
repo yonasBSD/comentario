@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: 'Hủy đăng ký'}
 - {id: actionUpvote,                translation: 'Đồng ý'}
 - {id: addCommentPlaceholder,       translation: 'Thêm bình luận'}
+- {id: avatarAlt,                   translation: 'Ảnh đại diện'}
 - {id: btnBold,                     translation: 'In đậm'}
 - {id: btnBulletList,               translation: 'Danh sách đánh dấu'}
 - {id: btnCode,                     translation: 'Mã'}
@@ -70,6 +71,7 @@
 - {id: error,                       translation: 'Lỗi'}
 - {id: errorUnknown,                translation: 'Lỗi không xác định'}
 - {id: errorUnknownHost,            translation: 'Tên miền này không được đăng ký trong Comentario'}
+- {id: fieldComment,                translation: 'Bình luận'}
 - {id: fieldComStatusNotifications, translation: 'Thông báo trạng thái bình luận'}
 - {id: fieldModNotifications,       translation: 'Thông báo người kiểm duyệt'}
 - {id: fieldPassword,               translation: 'Mật khẩu'}

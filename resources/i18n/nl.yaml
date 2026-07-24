@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: 'Afmelden'}
 - {id: actionUpvote,                translation: 'Goed comment'}
 - {id: addCommentPlaceholder,       translation: 'Voeg een comment toe'}
+- {id: avatarAlt,                   translation: 'Avatar'}
 - {id: btnBold,                     translation: 'Vetgedrukt'}
 - {id: btnBulletList,               translation: 'Bulletlist'}
 - {id: btnCode,                     translation: 'Code'}
@@ -72,6 +73,7 @@
 - {id: error,                       translation: 'Fout'}
 - {id: errorUnknown,                translation: 'Onbekende fout'}
 - {id: errorUnknownHost,            translation: 'Dit domein is niet geregistreerd in Comentario'}
+- {id: fieldComment,                translation: 'Comment'}
 - {id: fieldComNewNotifications,    translation: 'Notificaties over nieuwe comments'}
 - {id: fieldComStatusNotifications, translation: 'Commentstatus-notificaties'}
 - {id: fieldCustomNameOptional,     translation: 'Aangepaste naam (optioneel)'}

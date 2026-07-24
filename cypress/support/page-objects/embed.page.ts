@@ -19,12 +19,13 @@ export class EmbedPage {
     static readonly profileBarBtnLogout   = () => this.profileBar().find('button[title="Logout"]');
 
     /** Main area */
-    static readonly mainArea            = () => this.root().find('.comentario-main-area');
-    static readonly moderationNotice    = () => this.mainArea().find('.comentario-page-moderation-notice');
-    static readonly addCommentHost      = () => this.mainArea().find('.comentario-add-comment-host');
-    static readonly threadToolbar       = () => this.mainArea().find('.comentario-thread-toolbar');
-    static readonly threadToolbarBtnRss = () => this.threadToolbar().contains('button', 'RSS');
-    static readonly comments            = () => this.mainArea().find('.comentario-comments');
+    static readonly mainArea              = () => this.root().find('.comentario-main-area');
+    static readonly moderationNotice      = () => this.mainArea().find('.comentario-page-moderation-notice');
+    static readonly addCommentHost        = () => this.mainArea().find('.comentario-add-comment-host');
+    static readonly addCommentPlaceholder = () => this.addCommentHost().find('.comentario-add-comment-placeholder');
+    static readonly threadToolbar         = () => this.mainArea().find('.comentario-thread-toolbar');
+    static readonly threadToolbarBtnRss   = () => this.threadToolbar().contains('button', 'RSS');
+    static readonly comments              = () => this.mainArea().find('.comentario-comments');
 
     /** Comment editor. */
     static readonly editorForm       = () => this.mainArea().find('form.comentario-comment-editor');
@@ -58,11 +59,11 @@ export class EmbedPage {
      * @param authorName Optional name of the (unregistered) author in case clickUnregistered is true.
      */
     static addComment(parentId: string | undefined, markdown: string, clickUnregistered: boolean, authorName?: string) {
-        // Focus the add host or click the reply button
+        // Click the reply button or the add-comment placeholder
         if (parentId) {
             this.commentToolbarButton(parentId, 'Reply').click();
         } else {
-            this.addCommentHost().focus();
+            this.addCommentPlaceholder().click();
         }
 
         // Verify the editor is shown

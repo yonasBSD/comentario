@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: '取消訂閱'}
 - {id: actionUpvote,                translation: '贊'}
 - {id: addCommentPlaceholder,       translation: '添加評論'}
+- {id: avatarAlt,                   translation: '頭像'}
 - {id: btnBold,                     translation: '粗體'}
 - {id: btnBulletList,               translation: '無序列表'}
 - {id: btnCode,                     translation: '代碼'}
@@ -70,6 +71,7 @@
 - {id: error,                       translation: '錯誤'}
 - {id: errorUnknown,                translation: '未知錯誤'}
 - {id: errorUnknownHost,            translation: '此域名未在Comentario中註冊'}
+- {id: fieldComment,                translation: '評論'}
 - {id: fieldComStatusNotifications, translation: '評論狀態通知'}
 - {id: fieldModNotifications,       translation: '審核員通知'}
 - {id: fieldPassword,               translation: '密碼'}

@@ -47,14 +47,26 @@ blockquote {
         cursor: text;
 
         .comentario-add-comment-placeholder {
-            display: block;
-            color: var(--cmntr-input-ph-color);
+            display: flex;
         }
     }
 
-    // Placeholder saying "Add a comment", only visible without the editor inserted
+    // Placeholder button saying "Add a comment", only visible without the editor inserted. Styled as a borderless block
+    // filling the host so the whole box is clickable, while remaining a real, keyboard-operable button
     .comentario-add-comment-placeholder {
         display: none;
+        flex: 1 1 auto;
+        align-self: stretch;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: text;
+        font: inherit;
+        text-align: center;
+        color: var(--cmntr-input-ph-color);
     }
 }
 

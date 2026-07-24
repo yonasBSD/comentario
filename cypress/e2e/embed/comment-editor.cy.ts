@@ -68,8 +68,9 @@ context('Comment Editor', () => {
             // Verify comments
             cy.commentTree().should('have.length', 1);
 
-            // Focus the host, the editor should be inserted
-            EmbedPage.addCommentHost().focus().should('have.class', 'comentario-editor-inserted');
+            // Click the placeholder, the editor should be inserted
+            EmbedPage.addCommentPlaceholder().click();
+            EmbedPage.addCommentHost().should('have.class', 'comentario-editor-inserted');
             EmbedPage.editorForm().should('be.visible');
             EmbedPage.editorTextarea().should('be.focused').and('have.value', '')
                 // Type some text, then press Esc, and the editor's gone
@@ -82,7 +83,7 @@ context('Comment Editor', () => {
             cy.testSiteVerifyNumComments(1);
 
             // Open the editor by clicking it: the value is kept as a draft
-            EmbedPage.addCommentHost().click();
+            EmbedPage.addCommentPlaceholder().click();
             EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hi there');
 
             // Test validation: try to submit an empty comment
@@ -106,7 +107,7 @@ context('Comment Editor', () => {
             cy.testSiteVerifyNumComments(1);
 
             // Reopen the editor
-            EmbedPage.addCommentHost().click();
+            EmbedPage.addCommentPlaceholder().click();
             EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hey').type('-hey');
 
             // Wait to let a (debounced) text change event to come through
@@ -115,7 +116,7 @@ context('Comment Editor', () => {
             // Reload the page, reenter the editor: the draft text is still there
             cy.reload();
             cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
-            EmbedPage.addCommentHost().click();
+            EmbedPage.addCommentPlaceholder().click();
             EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Hey-hey');
 
             // Click on a Reply button: the draft text is in the reply editor
@@ -125,7 +126,7 @@ context('Comment Editor', () => {
                 .type('{esc}');
 
             // Reenter the root editor: it has taken the draft over
-            EmbedPage.addCommentHost().click();
+            EmbedPage.addCommentPlaceholder().click();
             EmbedPage.editorTextarea().should('have.value', 'How \'bout that?');
         });
 
@@ -144,7 +145,7 @@ context('Comment Editor', () => {
                     req => req.continue(res => void res.setDelay(2000))).as('apiComments');
 
                 // Add a comment
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused').setValue('Let\'s wait').type('{ctrl+enter}');
 
@@ -165,7 +166,7 @@ context('Comment Editor', () => {
                 cy.intercept({method: 'PUT', url: '/api/embed/comments'}, {forceNetworkError: true}).as('apiComments');
 
                 // Add a comment
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused')
                     .setValue('About to crash').type('{ctrl+enter}');
@@ -188,13 +189,13 @@ context('Comment Editor', () => {
 
                 // Reload and see the draft is still there
                 cy.reload();
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('have.value', 'About to crash');
             });
 
             it('cleans the saved draft after a successful submission', () => {
                 // Type a comment and let the debounced text-change event store it as a draft
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').setValue('Draft to submit');
 
                 // Wait to let the (debounced) text change event through, then verify the draft got persisted to storage
@@ -220,20 +221,20 @@ context('Comment Editor', () => {
                     .invoke('getItem', 'comentario_editor').should('not.contain', 'Draft to submit');
 
                 // Reopening the editor shows an empty textarea (no leftover draft)
-                EmbedPage.addCommentHost().click();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
                 EmbedPage.editorBtnCancel().click();
 
                 // Reload the page and reopen the editor: still no draft
                 cy.reload();
                 cy.testSiteVerifyLayout({numComments: 2});
-                EmbedPage.addCommentHost().click();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
             });
 
             it('cleans the shared page draft after submitting a reply', () => {
                 // Type a draft in the root editor and let it get stored
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').setValue('Shared page draft');
 
                 // Wait to let the (debounced) text change event through, then verify the draft got persisted to storage
@@ -259,7 +260,7 @@ context('Comment Editor', () => {
                     });
 
                 // Reopening the root editor shows an empty textarea (no leftover draft)
-                EmbedPage.addCommentHost().click();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
             });
         });
@@ -311,7 +312,7 @@ context('Comment Editor', () => {
                 cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
                 // Enter a comment and submit to bring up the Login dialog
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused').setValue('No name yet');
                 EmbedPage.editorBtnSubmit().click();
@@ -334,7 +335,7 @@ context('Comment Editor', () => {
                 cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
                 // Type a comment and let it get stored as a draft
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused').setValue('Anon draft');
                 cy.wait(600);
@@ -352,7 +353,7 @@ context('Comment Editor', () => {
                     .invoke('getItem', 'comentario_editor').should('not.contain', 'Anon draft');
 
                 // Reopening the editor shows an empty textarea (no leftover draft)
-                EmbedPage.addCommentHost().click();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
             });
 
@@ -368,7 +369,7 @@ context('Comment Editor', () => {
                     '```bash\n' +
                     'echo "I\'m a code block"\n' +
                     '```';
-                EmbedPage.addCommentHost().focus();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused').setValue(text);
 
@@ -464,7 +465,7 @@ context('Comment Editor', () => {
 
             const postComment = (text: string, extraChars: string, wantLength: number, numBefore: number, numAfter: number) => {
                 cy.testSiteVerifyLayout({numComments: numBefore});
-                EmbedPage.addCommentHost().click();
+                EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorTextarea().setValue(text).type(extraChars)
                     .invoke('val').should('have.length', wantLength);
                 EmbedPage.editorTextarea().type('{ctrl+enter}');
@@ -629,7 +630,7 @@ context('Comment Editor', () => {
             cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
 
             // Open the editor
-            EmbedPage.addCommentHost().focus();
+            EmbedPage.addCommentPlaceholder().click();
             EmbedPage.editorForm().should('be.visible');
         };
 

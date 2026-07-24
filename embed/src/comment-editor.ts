@@ -61,7 +61,11 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
                 this.toolbar,
                 // Textarea
                 this.textarea = UIToolkit.textarea(null, true, true)
-                    .attr({name: 'comentario-comment-editor', maxlength: String(pageInfo.maxCommentLength)})
+                    .attr({
+                        name:         'comentario-comment-editor',
+                        maxlength:    String(pageInfo.maxCommentLength),
+                        'aria-label': this.t('fieldComment'),
+                    })
                     .value(initialText)
                     .on('input', () => this.textChanged()),
                 // Preview

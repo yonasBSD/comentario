@@ -42,19 +42,12 @@ export class RssDialog extends Dialog {
                     // Only this page
                     UIToolkit.div('checkbox-container')
                         .append(
-                            this.cbThisPage = Wrap.new('input')
-                                .id('cb-only-this-page')
-                                .attr({type: 'checkbox'})
-                                .checked(true)
-                                .on('change', () => this.updateLink()),
+                            this.cbThisPage = UIToolkit.checkbox('cb-only-this-page', true, () => this.updateLink()),
                             Wrap.new('label').attr({for: this.cbThisPage.getAttr('id')}).inner(this.t('fieldOnlyThisPage'))),
                     // Only replies to your comments - when there's a principal
                     this.principal && UIToolkit.div('checkbox-container')
                         .append(
-                            this.cbReplies = Wrap.new('input')
-                                .id('cb-only-replies')
-                                .attr({type: 'checkbox'})
-                                .on('change', () => this.updateLink()),
+                            this.cbReplies = UIToolkit.checkbox('cb-only-replies', false, () => this.updateLink()),
                             Wrap.new('label').attr({for: this.cbReplies.getAttr('id')}).inner(this.t('fieldOnlyReplies'))),
                 // RSS feed link
                 Wrap.new('hr'),

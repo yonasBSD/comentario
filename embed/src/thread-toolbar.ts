@@ -5,7 +5,7 @@ import { CommentSort, TranslateFunc } from './models';
 export class ThreadToolbar extends Wrap<HTMLDivElement> {
 
     private readonly countBar:      Wrap<HTMLDivElement>;
-    private readonly sortBar:       Wrap<HTMLDivElement>;
+    private readonly sortBar:       Wrap<HTMLUListElement>;
     private readonly btnByScore?:   Wrap<HTMLButtonElement>;
     private readonly btnByTimeAsc:  Wrap<HTMLButtonElement>;
     private readonly btnByTimeDesc: Wrap<HTMLButtonElement>;
@@ -25,15 +25,15 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
                 .append(allowRss && UIToolkit.button('RSS', btn => this.onRssClick(btn), 'btn-sm', 'btn-link')),
             // Comment count
             this.countBar = UIToolkit.div('comment-count'),
-            // Sort buttons
-            this.sortBar = UIToolkit.div('sort-buttons')
+            // Sort buttons: a list, with the active one marked via aria-current
+            this.sortBar = UIToolkit.ul('sort-buttons')
                 .append(
                     allowByScore &&
-                        (this.btnByScore =
+                        Wrap.new('li').append(this.btnByScore =
                             UIToolkit.button(this.t('sortVotes'), () => this.setSort(this.curSort === 'sd' ? 'sa' : 'sd'), 'btn-sm', 'btn-link')
                                 .append(UIToolkit.icon('caretDown').classes('ms-1'))),
-                    this.btnByTimeAsc  = UIToolkit.button(this.t('sortOldest'), () => this.setSort('ta'), 'btn-sm', 'btn-link'),
-                    this.btnByTimeDesc = UIToolkit.button(this.t('sortNewest'), () => this.setSort('td'), 'btn-sm', 'btn-link')));
+                    Wrap.new('li').append(this.btnByTimeAsc  = UIToolkit.button(this.t('sortOldest'), () => this.setSort('ta'), 'btn-sm', 'btn-link')),
+                    Wrap.new('li').append(this.btnByTimeDesc = UIToolkit.button(this.t('sortNewest'), () => this.setSort('td'), 'btn-sm', 'btn-link'))));
 
         // Apply the initial sorting selection
         this.setSort(curSort);
@@ -55,14 +55,22 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
         // Save the set sort
         this.curSort = cs;
 
-        // Update button appearance
-        this.btnByScore  ?.setClasses(cs?.[0] === 's', 'btn-active').setClasses(cs === 'sa', 'sort-asc');
-        this.btnByTimeAsc .setClasses(cs === 'ta', 'btn-active');
-        this.btnByTimeDesc.setClasses(cs === 'td', 'btn-active');
+        // Update button appearance, marking the active sort button with aria-current
+        this.setActive(this.btnByScore,   cs?.[0] === 's');
+        this.btnByScore?.setClasses(cs === 'sa', 'sort-asc');
+        this.setActive(this.btnByTimeAsc,  cs === 'ta');
+        this.setActive(this.btnByTimeDesc, cs === 'td');
 
         // If the sort has changed, call the change callback
         if (chg && cs) {
             this.onSortChange(cs);
         }
+    }
+
+    /**
+     * Mark the given sort button as active or inactive, both visually (a class) and semantically (aria-current).
+     */
+    private setActive(btn: Wrap<HTMLButtonElement> | undefined, active: boolean) {
+        btn?.setClasses(active, 'btn-active').attr({'aria-current': active ? 'true' : null});
     }
 }

@@ -40,6 +40,14 @@
         line-height: 24px;
         font-weight: bold;
 
+        // Title heading: strip the default browser heading styling to match the surrounding header
+        .comentario-dialog-title {
+            margin: 0;
+            font-size: inherit;
+            font-weight: inherit;
+            line-height: inherit;
+        }
+
         .comentario-dialog-btn-close {
             --cmntr-btn-color: var(--cmntr-muted-color);
 

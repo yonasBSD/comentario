@@ -1,4 +1,4 @@
-import { Wrap } from './element-wrap';
+import { StringOrFalsy, Wrap } from './element-wrap';
 
 export type IconName = keyof typeof SVG_ICONS;
 
@@ -70,7 +70,7 @@ export class UIToolkit {
      * Create and return a new div element.
      * @param classes Classes to add to the div.
      */
-    static div(...classes: (false | null | undefined | string)[]): Wrap<HTMLDivElement> {
+    static div(...classes: StringOrFalsy[]): Wrap<HTMLDivElement> {
         return Wrap.new('div').classes(...classes);
     }
 
@@ -79,7 +79,7 @@ export class UIToolkit {
      * @param text Optional inner text.
      * @param classes Classes to add to the span.
      */
-    static span(text?: string, ...classes: (false | null | undefined | string)[]): Wrap<HTMLSpanElement> {
+    static span(text?: string, ...classes: StringOrFalsy[]): Wrap<HTMLSpanElement> {
         return Wrap.new('span').inner(text ?? '').classes(...classes);
     }
 
@@ -88,7 +88,7 @@ export class UIToolkit {
      * @param text Badge text
      * @param classes Classes to add to the div.
      */
-    static badge(text: string, ...classes: (false | null | undefined | string)[]): Wrap<HTMLDivElement> {
+    static badge(text: string, ...classes: StringOrFalsy[]): Wrap<HTMLDivElement> {
         return UIToolkit.div('badge').classes(...classes).inner(text);
     }
 
@@ -148,6 +148,16 @@ export class UIToolkit {
     }
 
     /**
+     * Create and return a new checkbox input element.
+     * @param id ID of the element to assign.
+     * @param checked Whether the checkbox is initially checked.
+     * @param onChange Optional change handler.
+     */
+    static checkbox(id: string, checked = false, onChange?: (target: Wrap<HTMLInputElement>, ev: Event) => void): Wrap<HTMLInputElement> {
+        return Wrap.new('input').id(id).attr({type: 'checkbox'}).checked(checked).on('change', onChange);
+    }
+
+    /**
      * Create and return a new textarea element.
      */
     static textarea(placeholder:  null | undefined | string, required: boolean, autoExpand: boolean): Wrap<HTMLTextAreaElement> {
@@ -168,7 +178,7 @@ export class UIToolkit {
      * @param onClick Button's click handler.
      * @param classes Additional button classes to add.
      */
-    static button(label: string, onClick?: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: (false | null | undefined | string)[]): Wrap<HTMLButtonElement> {
+    static button(label: string, onClick?: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: StringOrFalsy[]): Wrap<HTMLButtonElement> {
         return Wrap.new('button').classes('btn', ...classes).html(label).attr({type: 'button'}).click(onClick);
     }
 
@@ -179,7 +189,7 @@ export class UIToolkit {
      * @param onClick Button's click handler.
      * @param classes Additional button classes to add.
      */
-    static iconButton(icon: IconName, title: string, onClick?: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: (false | null | undefined | string)[]): Wrap<HTMLButtonElement> {
+    static iconButton(icon: IconName, title: string, onClick?: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: StringOrFalsy[]): Wrap<HTMLButtonElement> {
         return this.button('', onClick, ...classes).append(this.icon(icon)).attr({title});
     }
 
@@ -190,8 +200,8 @@ export class UIToolkit {
      * @param onClick Button's click handler.
      * @param classes Additional button classes to add.
      */
-    static toolButton(icon: IconName, title: string, onClick: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: (false | null | undefined | string)[]): Wrap<HTMLButtonElement> {
-        return this.iconButton(icon, title, onClick, 'btn-tool', ...classes).attr({tabindex: '-1'});
+    static toolButton(icon: IconName, title: string, onClick: (btn: Wrap<HTMLButtonElement>, e: MouseEvent) => void,  ...classes: StringOrFalsy[]): Wrap<HTMLButtonElement> {
+        return this.iconButton(icon, title, onClick, 'btn-tool', ...classes);
     }
 
     /**
@@ -211,5 +221,13 @@ export class UIToolkit {
      */
     static icon(icon: IconName): Wrap<SVGElement> {
         return Wrap.newSvg().attr({fill: 'currentColor', viewBox: '0 0 16 16'}).classes('icon').html(SVG_ICONS[icon]);
+    }
+
+    /**
+     * Create and return a new ul element.
+     * @param classes Classes to add to the ul.
+     */
+    static ul(...classes: StringOrFalsy[]): Wrap<HTMLUListElement> {
+        return Wrap.new('ul').classes(...classes);
     }
 }

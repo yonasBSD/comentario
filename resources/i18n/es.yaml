@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: 'Cancelar suscripción'}
 - {id: actionUpvote,                translation: 'Voto positivo'}
 - {id: addCommentPlaceholder,       translation: 'Agrega un comentario'}
+- {id: avatarAlt,                   translation: 'Avatar'}
 - {id: btnBold,                     translation: 'Negrita'}
 - {id: btnBulletList,               translation: 'Lista de viñetas'}
 - {id: btnCode,                     translation: 'Código'}
@@ -70,6 +71,7 @@
 - {id: error,                       translation: 'Error'}
 - {id: errorUnknown,                translation: 'Error desconocido'}
 - {id: errorUnknownHost,            translation: 'Este dominio no está registrado en Comentario'}
+- {id: fieldComment,                translation: 'Comentario'}
 - {id: fieldComStatusNotifications, translation: 'Notificaciones de estado de comentarios'}
 - {id: fieldModNotifications,       translation: 'Notificaciones para moderadores'}
 - {id: fieldPassword,               translation: 'Contraseña'}

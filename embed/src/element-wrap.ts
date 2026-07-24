@@ -1,3 +1,5 @@
+export type StringOrFalsy = false | null | undefined | string;
+
 /**
  * Wrapper around an HTML element that facilitates adjusting and managing it.
  */
@@ -91,7 +93,8 @@ export class Wrap<T extends HTMLElement | SVGElement> {
 
     /**
      * Set the ID of the underlying element;
-     * @param s New value to set.     */
+     * @param s New value to set.
+     */
     id(s: string): Wrap<T> {
         if (this.el) {
             this.el.id = Wrap.idPrefix + s;
@@ -182,7 +185,7 @@ export class Wrap<T extends HTMLElement | SVGElement> {
      * Add the specified classes to the underlying element.
      * @param classes Class(es) to add. Falsy values are ignored.
      */
-    classes(...classes: (false | null | undefined | string)[]): Wrap<T> {
+    classes(...classes: StringOrFalsy[]): Wrap<T> {
         return this.setClasses(true, ...classes);
     }
 
@@ -190,7 +193,7 @@ export class Wrap<T extends HTMLElement | SVGElement> {
      * Remove the provided class or classes from the underlying element.
      * @param classes Class(es) to remove. Falsy values are ignored.
      */
-    noClasses(...classes: (false | null | undefined | string)[]): Wrap<T> {
+    noClasses(...classes: StringOrFalsy[]): Wrap<T> {
         return this.setClasses(false, ...classes);
     }
 
@@ -199,7 +202,7 @@ export class Wrap<T extends HTMLElement | SVGElement> {
      * @param add Whether to add (true) or remove (false) the specified classes.
      * @param classes Class(es) to add/remove. Falsy values are ignored.
      */
-    setClasses(add: boolean, ...classes: any[]): Wrap<T> {
+    setClasses(add: boolean, ...classes: StringOrFalsy[]): Wrap<T> {
         if (this.el) {
             classes
                 ?.filter(c => !!c)

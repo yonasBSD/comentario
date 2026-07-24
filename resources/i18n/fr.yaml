@@ -30,6 +30,7 @@
 - {id: actionUnsubscribe,           translation: 'Se désinscrire'}
 - {id: actionUpvote,                translation: 'Vote positif'}
 - {id: addCommentPlaceholder,       translation: 'Ajouter un commentaire'}
+- {id: avatarAlt,                   translation: 'Avatar'}
 - {id: btnBold,                     translation: 'Gras'}
 - {id: btnBulletList,               translation: 'Liste à puce'}
 - {id: btnCode,                     translation: 'Code'}
@@ -70,6 +71,7 @@
 - {id: error,                       translation: 'Erreur'}
 - {id: errorUnknown,                translation: 'Erreur inconnue'}
 - {id: errorUnknownHost,            translation: 'Ce domaine n''est pas enregistré dans Comentario'}
+- {id: fieldComment,                translation: 'Commentaire'}
 - {id: fieldComStatusNotifications, translation: 'Notifications de statut des commentaires'}
 - {id: fieldModNotifications,       translation: 'Notification des modérateurs'}
 - {id: fieldPassword,               translation: 'Mot de passe'}

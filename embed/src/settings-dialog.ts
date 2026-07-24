@@ -51,10 +51,7 @@ export class SettingsDialog extends Dialog {
                     // New comment notifications checkbox
                     UIToolkit.div('checkbox-container')
                         .append(
-                            this._cbNotifyNewCommentsOnPage = Wrap.new('input')
-                                .id('cb-notify-new-comments-on-page')
-                                .attr({type: 'checkbox'})
-                                .checked(this.pageInfo.notifyNewComments),
+                            this._cbNotifyNewCommentsOnPage = UIToolkit.checkbox('cb-notify-new-comments-on-page', this.pageInfo.notifyNewComments),
                             Wrap.new('label').attr({for: this._cbNotifyNewCommentsOnPage.getAttr('id')}).inner(this.t('fieldComNewNotifications')))),
                 // Domain settings
                 UIToolkit.div('py-2', 'fw-bold').inner(this.t('labelWebsite')),
@@ -62,26 +59,17 @@ export class SettingsDialog extends Dialog {
                     // Moderator notifications checkbox (only if the current commenter is a moderator)
                     this.isModerator && UIToolkit.div('checkbox-container')
                         .append(
-                            this._cbNotifyModerator = Wrap.new('input')
-                                .id('cb-notify-moderator')
-                                .attr({type: 'checkbox'})
-                                .checked(this.principal.notifyModerator),
+                            this._cbNotifyModerator = UIToolkit.checkbox('cb-notify-moderator', this.principal.notifyModerator),
                             Wrap.new('label').attr({for: this._cbNotifyModerator.getAttr('id')}).inner(this.t('fieldModNotifications'))),
                     // Reply notifications checkbox
                     UIToolkit.div('checkbox-container')
                         .append(
-                            this._cbNotifyReplies = Wrap.new('input')
-                                .id('cb-notify-replies')
-                                .attr({type: 'checkbox'})
-                                .checked(this.principal.notifyReplies),
+                            this._cbNotifyReplies = UIToolkit.checkbox('cb-notify-replies', this.principal.notifyReplies),
                             Wrap.new('label').attr({for: this._cbNotifyReplies.getAttr('id')}).inner(this.t('fieldReplyNotifications'))),
                     // Comment status notifications checkbox
                     UIToolkit.div('checkbox-container')
                         .append(
-                            this._cbNotifyCommentStatus = Wrap.new('input')
-                                .id('cb-notify-comment-status')
-                                .attr({type: 'checkbox'})
-                                .checked(this.principal.notifyCommentStatus),
+                            this._cbNotifyCommentStatus = UIToolkit.checkbox('cb-notify-comment-status', this.principal.notifyCommentStatus),
                             Wrap.new('label').attr({for: this._cbNotifyCommentStatus.getAttr('id')}).inner(this.t('fieldComStatusNotifications')))),
                 // Custom name (only for moderators and if enabled)
                 this.isModerator && this.pageInfo.commentCustomNameModerator && UIToolkit.div('input-group').append(

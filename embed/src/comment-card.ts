@@ -203,13 +203,13 @@ export interface CommentRenderingContext {
 /**
  * Comment card represents an individual comment in the UI.
  */
-export class CommentCard extends Wrap<HTMLDivElement> {
+export class CommentCard extends Wrap<HTMLLIElement> {
 
     /** Card content container. Also used to host a edit-comment editor. */
     expandBody?: Wrap<HTMLDivElement>;
 
-    /** Child cards container. Also used to host a reply editor. */
-    children?: Wrap<HTMLDivElement>;
+    /** Child cards container (a list). Also used to host a reply editor (wrapped in a list item). */
+    children?: Wrap<HTMLUListElement>;
 
     private eNameWrap?: Wrap<HTMLDivElement>;
     private eScore?: Wrap<HTMLDivElement>;
@@ -240,7 +240,7 @@ export class CommentCard extends Wrap<HTMLDivElement> {
         ctx: CommentRenderingContext,
         readonly level: number,
     ) {
-        super(UIToolkit.div().element);
+        super(Wrap.new('li').element);
         this._comment.card = this;
         this.t = ctx.t;
 
@@ -293,6 +293,14 @@ export class CommentCard extends Wrap<HTMLDivElement> {
     }
 
     /**
+     * Move the focus to the card's Reply button, if there's one (used to restore the focus after a reply editor is
+     * cancelled).
+     */
+    focusReplyButton() {
+        this.btnReply?.focus();
+    }
+
+    /**
      * Play a short animation on the card background to indicate it's been updated.
      */
     blink() {
@@ -338,7 +346,7 @@ export class CommentCard extends Wrap<HTMLDivElement> {
         }
 
         // Render children
-        this.children = UIToolkit.div('card-children', this.level >= ctx.maxLevel && 'card-children-unnest')
+        this.children = UIToolkit.ul('card-children', this.level >= ctx.maxLevel && 'card-children-unnest')
             // When children are collapsed, hide the element after the fade-out animation finished
             .animated(ch => ch.hasClass('fade-out') && ch.classes('hidden'))
             .append(...CommentCard.renderChildComments(ctx, this.level + 1, id));
@@ -371,7 +379,12 @@ export class CommentCard extends Wrap<HTMLDivElement> {
         const hasChildren = this.children.hasChildren;
         this.eToggler = UIToolkit.div(hasChildren ? 'card-expand-toggler' : 'card-expand-spacer', `border-${bgColor}`);
         if (hasChildren) {
-            this.eToggler.attr({role: 'button'}).click(() => this.collapse(!this.collapsed));
+            this.eToggler
+                // Make the toggler keyboard-focusable and operable
+                .attr({role: 'button', tabindex: '0'})
+                .click((_, e) => this.toggle(e))
+                // Toggle on Enter or Space
+                .keydown((_, e) => (e.code === 'Enter' || e.code === 'Space') && this.toggle(e));
             this.updateExpandToggler();
         }
 
@@ -469,6 +482,15 @@ export class CommentCard extends Wrap<HTMLDivElement> {
     }
 
     /**
+     * Toggle the collapsed/expanded state.
+     * @param e Optional event to cancel.
+     */
+    private toggle(e?: Event) {
+        e?.preventDefault();
+        this.collapse(!this.collapsed);
+    }
+
+    /**
      * Make up the comment card for a deleted comment.
      */
     private updateAsDeleted() {
@@ -497,7 +519,10 @@ export class CommentCard extends Wrap<HTMLDivElement> {
         if (this.children?.ok) {
             this.eToggler
                 ?.setClasses(this.collapsed, 'collapsed')
-                .attr({title: this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren')});
+                .attr({
+                    title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
+                    'aria-expanded': this.collapsed ? 'false' : 'true',
+                });
         }
     }
 

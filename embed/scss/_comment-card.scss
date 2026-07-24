@@ -1,6 +1,14 @@
 @use "colours";
 @use "mixins";
 
+// The comment tree and its nested sub-lists are marked up as unordered lists; strip the default list styling
+.comentario-comments,
+.comentario-card-children {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .comentario-card {
     display: flex;
     margin-top: 16px;
