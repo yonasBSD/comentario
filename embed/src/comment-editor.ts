@@ -98,6 +98,15 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
     }
 
     /**
+     * Set the editor's text. Overridden to target the textarea rather than the (form) root element.
+     * @param s New editor text to set.
+     */
+    override value(s: string): CommentEditor {
+        this.textarea.value(s);
+        return this;
+    }
+
+    /**
      * Update the parent on editor removal.
      */
     override remove(): CommentEditor {

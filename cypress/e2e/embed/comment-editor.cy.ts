@@ -191,6 +191,77 @@ context('Comment Editor', () => {
                 EmbedPage.addCommentHost().focus();
                 EmbedPage.editorTextarea().should('have.value', 'About to crash');
             });
+
+            it('cleans the saved draft after a successful submission', () => {
+                // Type a comment and let the debounced text-change event store it as a draft
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorTextarea().should('be.focused').setValue('Draft to submit');
+
+                // Wait to let the (debounced) text change event through, then verify the draft got persisted to storage
+                cy.wait(600);
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should('contain', 'Draft to submit');
+
+                // Submit the comment: it's added and the editor's gone
+                EmbedPage.editorBtnSubmit().should('have.text', 'Add Comment').click();
+                EmbedPage.editorForm().should('not.exist');
+                cy.testSiteVerifyNumComments(2);
+                cy.commentTree('html', 'author').should('yamlMatch',
+                    // language=yaml
+                    `
+                    - author: Anonymous
+                      html: <p>This is a <b>root</b>, sticky comment</p>
+                    - author: Commenter One
+                      html: <p>Draft to submit</p>
+                    `);
+
+                // The draft has been cleaned from the local storage
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should('not.contain', 'Draft to submit');
+
+                // Reopening the editor shows an empty textarea (no leftover draft)
+                EmbedPage.addCommentHost().click();
+                EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
+                EmbedPage.editorBtnCancel().click();
+
+                // Reload the page and reopen the editor: still no draft
+                cy.reload();
+                cy.testSiteVerifyLayout({numComments: 2});
+                EmbedPage.addCommentHost().click();
+                EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
+            });
+
+            it('cleans the shared page draft after submitting a reply', () => {
+                // Type a draft in the root editor and let it get stored
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorTextarea().should('be.focused').setValue('Shared page draft');
+
+                // Wait to let the (debounced) text change event through, then verify the draft got persisted to storage
+                cy.wait(600);
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should('contain', 'Shared page draft');
+
+                // Open a reply editor: it picks up the same page-level draft
+                EmbedPage.commentToolbarButton('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Reply').click();
+                EmbedPage.editorTextarea().should('be.focused').and('have.value', 'Shared page draft')
+                    .setValue('An actual reply');
+
+                // Submit the reply: it's added and the editor's gone
+                EmbedPage.editorBtnSubmit().should('have.text', 'Add Comment').click();
+                EmbedPage.editorForm().should('not.exist');
+                cy.testSiteVerifyNumComments(2);
+
+                // The page-level draft is cleaned: the storage keeps neither the reply nor the original draft text
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should(s => {
+                        expect(s).not.to.contain('An actual reply');
+                        expect(s).not.to.contain('Shared page draft');
+                    });
+
+                // Reopening the root editor shows an empty textarea (no leftover draft)
+                EmbedPage.addCommentHost().click();
+                EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
+            });
         });
 
         context('without registration', () => {
@@ -256,6 +327,33 @@ context('Comment Editor', () => {
                 cy.get('@unregForm').find('input[name=userName]').setValue('Bambarbia Kirgudu');
                 cy.get('@unregForm').find('button[type=submit]').click();
                 cy.testSiteVerifyNumComments(2);
+            });
+
+            it('cleans the saved draft after an unregistered submission', () => {
+                cy.testSiteVisit(TEST_PATHS.comments);
+                cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+
+                // Type a comment and let it get stored as a draft
+                EmbedPage.addCommentHost().focus();
+                EmbedPage.editorForm().should('be.visible');
+                EmbedPage.editorTextarea().should('be.focused').setValue('Anon draft');
+                cy.wait(600);
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should('contain', 'Anon draft');
+
+                // Submit the comment, confirming as unregistered in the Login dialog
+                EmbedPage.editorBtnSubmit().should('have.text', 'Add Comment').click();
+                EmbedPage.dialog().find('#comentario-unregistered-form').should('be.visible')
+                    .find('button[type=submit]').click();
+                cy.testSiteVerifyNumComments(2);
+
+                // The draft is cleaned from the local storage
+                cy.window().its('localStorage')
+                    .invoke('getItem', 'comentario_editor').should('not.contain', 'Anon draft');
+
+                // Reopening the editor shows an empty textarea (no leftover draft)
+                EmbedPage.addCommentHost().click();
+                EmbedPage.editorTextarea().should('be.focused').and('have.value', '');
             });
 
             it('allows to preview comment text', () => {
