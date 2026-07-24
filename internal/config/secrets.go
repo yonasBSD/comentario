@@ -72,10 +72,11 @@ type APIKey struct {
 
 // OIDCProvider stores OIDC provider configuration
 type OIDCProvider struct {
-	KeySecretURL `yaml:",inline"`
-	ID           string   `yaml:"id"`     // Unique provider ID, e.g. "keycloak"
-	Name         string   `yaml:"name"`   // Provider display name, e.g. "Keycloak"
-	Scopes       []string `yaml:"scopes"` // Additional scopes to request
+	KeySecretURL   `yaml:",inline"`
+	ID             string   `yaml:"id"`             // Unique provider ID, e.g. "keycloak"
+	Name           string   `yaml:"name"`           // Provider display name, e.g. "Keycloak"
+	Scopes         []string `yaml:"scopes"`         // Additional scopes to request
+	SuperuserClaim string   `yaml:"superuserClaim"` // Name of the OIDC claim for superusers
 }
 
 // QualifiedID returns the provider's ID prepended with the common OIDC prefix

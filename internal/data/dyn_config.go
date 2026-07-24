@@ -171,6 +171,7 @@ const (
 	ConfigKeyAuthSignupConfirmCommenter DynConfigItemKey = "auth.signup.confirm.commenter"
 	ConfigKeyAuthSignupConfirmUser      DynConfigItemKey = "auth.signup.confirm.user"
 	ConfigKeyAuthSignupEnabled          DynConfigItemKey = "auth.signup.enabled"
+	ConfigKeyAuthSsoSignupEnabled       DynConfigItemKey = "auth.signup.sso.enabled"
 	ConfigKeyIntegrationsUseGravatar    DynConfigItemKey = "integrations.useGravatar"
 	ConfigKeyOperationNewOwnerEnabled   DynConfigItemKey = "operation.newOwner.enabled"
 )
@@ -207,6 +208,7 @@ var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyAuthSignupConfirmCommenter:                                       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyAuthSignupConfirmUser:                                            {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyAuthSignupEnabled:                                                {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+	ConfigKeyAuthSsoSignupEnabled:                                             {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyIntegrationsUseGravatar:                                          {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionIntegrations},
 	ConfigKeyOperationNewOwnerEnabled:                                         {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMisc},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyCommentDeletionAuthor:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionComments},

@@ -263,7 +263,7 @@ func authOauthCallback(req *http.Request, reqParams url.Values, providerID strin
 			var cfgItem *data.DynConfigItem
 			if domain == nil {
 				// Frontend signup
-				cfgItem, err = svc.Services.DynConfigService().Get(data.ConfigKeyAuthSignupEnabled)
+				cfgItem, err = svc.Services.DynConfigService().Get(data.ConfigKeyAuthSsoSignupEnabled)
 
 			} else if sso {
 				// SSO embed signup
@@ -291,9 +291,29 @@ func authOauthCallback(req *http.Request, reqParams url.Values, providerID strin
 				return errors.New(errMessage)
 			}
 
+			// Check if the superuser claim is set
+			superuser := false
+			if fidp, ok := config.FederatedIdProviders[models.FederatedIdpID(idpID)]; ok {
+				if fidp.SuperuserClaim != "" {
+					if raw, ok := fedUser.RawData[fidp.SuperuserClaim]; ok {
+						switch v := raw.(type) {
+						case bool:
+							if v {
+								superuser = true
+							}
+						case string:
+							if v == "true" || v == "1" {
+								superuser = true
+							}
+						}
+					}
+				}
+			}
+
 			// Insert a new user
 			user = data.NewUser(fedUser.Email, fedUserName).
 				WithConfirmed(true). // Confirm the user right away as we trust the IdP
+				WithSuperuser(superuser).
 				WithLangFromReq(req).
 				WithSignup(req, authSession.Host, !config.ServerConfig.Logging.FullIPs).
 				WithFederated(fedUser.UserID, idpID).

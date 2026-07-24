@@ -5,6 +5,7 @@ values
     ('auth.signup.confirm.commenter',                  'false',  '0001-01-01 00:00:00.000000'),
     ('auth.signup.confirm.user',                       'true',   '0001-01-01 00:00:00.000000'),
     ('auth.signup.enabled',                            'true',   '0001-01-01 00:00:00.000000'),
+    ('auth.signup.sso.enabled',                        'false',  '0001-01-01 00:00:00.000000'),
     ('domain.defaults.comments.deletion.author',       'true',   '0001-01-01 00:00:00.000000'),
     ('domain.defaults.comments.deletion.moderator',    'true',   '0001-01-01 00:00:00.000000'),
     ('domain.defaults.comments.editing.author',        'true',   '0001-01-01 00:00:00.000000'),

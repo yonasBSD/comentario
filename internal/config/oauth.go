@@ -220,9 +220,10 @@ func oidcConfigure() error {
 		// Add it to the configured providers map
 		mid := models.FederatedIdpID(qid)
 		FederatedIdProviders[mid] = &data.FederatedIdentityProvider{
-			ID:       mid,
-			Name:     p.Name,
-			GothName: qid,
+			ID:             mid,
+			Name:           p.Name,
+			GothName:       qid,
+			SuperuserClaim: p.SuperuserClaim,
 		}
 		cnt++
 	}
