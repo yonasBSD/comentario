@@ -25,7 +25,11 @@ export class EmbedPage {
     static readonly addCommentPlaceholder = () => this.addCommentHost().find('.comentario-add-comment-placeholder');
     static readonly threadToolbar         = () => this.mainArea().find('.comentario-thread-toolbar');
     static readonly threadToolbarBtnRss   = () => this.threadToolbar().contains('button', 'RSS');
+    static readonly sortButtons           = () => this.threadToolbar().find('.comentario-sort-buttons');
     static readonly comments              = () => this.mainArea().find('.comentario-comments');
+
+    /** Card's collapse/expand toggler for the comment with the given ID. */
+    static readonly cardToggler = (id: string) => this.root().find(`#comentario-${id}`).closest('.comentario-card').find('> .comentario-card-expand-toggler');
 
     /** Comment editor. */
     static readonly editorForm       = () => this.mainArea().find('form.comentario-comment-editor');
@@ -108,6 +112,12 @@ export abstract class EmbedDialogPage {
 
     /** Header. */
     static readonly header = () => this.root().find('.comentario-dialog-header');
+
+    /** Title heading. */
+    static readonly title = () => this.header().find('.comentario-dialog-title');
+
+    /** Close ("X") button. */
+    static readonly btnClose = () => this.header().find('.comentario-dialog-btn-close');
 
     /** Body. */
     static readonly body = () => this.root().find('.comentario-dialog-body');
