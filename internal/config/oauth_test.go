@@ -126,7 +126,9 @@ func TestAppleOauthRefresh(t *testing.T) {
 		setupAppleTest(t)
 
 		// Must neither panic nor try to register anything: the zero expiry would otherwise read as "stale"
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err != nil {
+			t.Errorf("appleOauthRefresh() = %v, want nil", err)
+		}
 		if p := appleProvider(t); p != nil {
 			t.Error("appleOauthRefresh() registered a provider, want none")
 		}
@@ -143,7 +145,9 @@ func TestAppleOauthRefresh(t *testing.T) {
 		}
 		wantProvider, wantExpires := appleProvider(t), appleSecretState.expires
 
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err != nil {
+			t.Errorf("appleOauthRefresh() = %v, want nil", err)
+		}
 		if got := appleProvider(t); got != wantProvider {
 			t.Error("appleOauthRefresh() replaced the provider, want it left alone")
 		}
@@ -164,7 +168,9 @@ func TestAppleOauthRefresh(t *testing.T) {
 		appleSecretState.expires = time.Now().Add(util.AppleSecretRefreshMargin - time.Second)
 		oldExpires := appleSecretState.expires
 
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err != nil {
+			t.Errorf("appleOauthRefresh() = %v, want nil", err)
+		}
 		if got := appleProvider(t); got == oldProvider {
 			t.Error("appleOauthRefresh() kept the old provider, want it reregistered")
 		}
@@ -182,7 +188,9 @@ func TestAppleOauthRefresh(t *testing.T) {
 		oldProvider := appleProvider(t)
 		appleSecretState.expires = time.Now().Add(-time.Hour)
 
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err != nil {
+			t.Errorf("appleOauthRefresh() = %v, want nil", err)
+		}
 		if got := appleProvider(t); got == oldProvider {
 			t.Error("appleOauthRefresh() kept the old provider, want it reregistered")
 		}
@@ -202,7 +210,9 @@ func TestAppleOauthRefresh(t *testing.T) {
 		// Break the key and force a refresh
 		SecretsConfig.IdP.Apple.Secret = "-----BEGIN PRIVATE KEY-----\nbm90IGEga2V5\n-----END PRIVATE KEY-----\n"
 		appleSecretState.expires = time.Now().Add(-time.Hour)
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err == nil {
+			t.Error("appleOauthRefresh() = nil, want an error reporting the regeneration failure")
+		}
 
 		// The provider must stay registered: taking Apple auth down mid-flight would be worse than letting the token
 		// exchange fail
@@ -226,6 +236,24 @@ func TestGetFederatedIdP_AppleSecretRefresh(t *testing.T) {
 	}
 	if !appleSecretIsFresh() {
 		t.Errorf("expires = %v, want GetFederatedIdP() to have refreshed the secret", appleSecretState.expires)
+	}
+}
+
+func TestGetFederatedIdP_AppleSecretRefreshFailure(t *testing.T) {
+	setupAppleTest(t)
+	useApple(t)
+	if err := appleOauthConfigure(); err != nil {
+		t.Fatalf("appleOauthConfigure() = %v, want nil", err)
+	}
+
+	// Break the key and force a refresh on the next lookup
+	SecretsConfig.IdP.Apple.Secret = "-----BEGIN PRIVATE KEY-----\nbm90IGEga2V5\n-----END PRIVATE KEY-----\n"
+	appleSecretState.expires = time.Now().Add(-time.Hour)
+
+	// A failing refresh must be surfaced as "not configured" rather than handing out a provider with a stale secret
+	known, configured, provider, fidp := GetFederatedIdP("apple")
+	if !known || configured || provider != nil {
+		t.Errorf("GetFederatedIdP(apple) = (%v, %v, %v, %v), want a known but unconfigured provider", known, configured, provider, fidp)
 	}
 }
 
@@ -255,12 +283,8 @@ func TestAppleOauthRefresh_Concurrent(t *testing.T) {
 	appleSecretState.expires = time.Now().Add(-time.Hour)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 50; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			GetFederatedIdP("apple")
-		}()
+	for range 50 {
+		wg.Go(func() { GetFederatedIdP("apple") })
 	}
 	wg.Wait()
 

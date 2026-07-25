@@ -41,7 +41,9 @@ func GetFederatedIdP(id models.FederatedIdpID) (known, configured bool, provider
 	// The Apple client secret is a JWT with a limited validity, so make sure it's still current before handing the
 	// provider out
 	if id == "apple" {
-		appleOauthRefresh()
+		if err := appleOauthRefresh(); err != nil {
+			return known, false, nil, nil
+		}
 	}
 
 	// IdP found, now verify it's configured
@@ -130,9 +132,9 @@ func appleOauthRegister() error {
 
 // appleOauthRefresh regenerates the Apple client secret, reregistering the provider, if the current secret is about to
 // expire. It's a no-op when Apple auth isn't configured
-func appleOauthRefresh() {
+func appleOauthRefresh() error {
 	if !SecretsConfig.IdP.Apple.Usable() {
-		return
+		return nil
 	}
 
 	// Check the expiry under a read lock first, since the secret is still fresh on all but a handful of calls
@@ -140,7 +142,7 @@ func appleOauthRefresh() {
 	fresh := appleSecretIsFresh()
 	appleSecretState.mu.RUnlock()
 	if fresh {
-		return
+		return nil
 	}
 
 	appleSecretState.mu.Lock()
@@ -148,16 +150,17 @@ func appleOauthRefresh() {
 
 	// Recheck now we hold the write lock, since another goroutine may have regenerated the secret in the meantime
 	if appleSecretIsFresh() {
-		return
+		return nil
 	}
 
-	// Hang on to the existing registration on failure: the current secret may well still be valid, and if it isn't,
-	// the token exchange will fail with a meaningful error anyway. There's no sane way to abort the server here
+	// Deem the provider dysfunctional on failure
 	if err := appleOauthRegister(); err != nil {
 		logger.Errorf("Failed to refresh the Apple client secret: %v", err)
-	} else {
-		logger.Debugf("Regenerated the Apple client secret for client %s", SecretsConfig.IdP.Apple.Key)
+		return err
 	}
+
+	logger.Debugf("Regenerated the Apple client secret for client %s", SecretsConfig.IdP.Apple.Key)
+	return nil
 }
 
 // appleSecretIsFresh returns whether the current Apple client secret is valid for long enough to be used. The caller
