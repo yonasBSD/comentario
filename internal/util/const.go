@@ -44,7 +44,8 @@ const (
 // Durations
 
 const (
-	AppleSecretDuration      = 180 * OneDay     // How long a generated Apple client secret stays valid (Apple's maximum is six months)
+	AppleSecretDuration      = OneDay           // How long a generated Apple client secret stays valid (Apple allows up to six months)
+	AppleSecretRefreshMargin = time.Hour        // How long before its expiry the Apple client secret gets regenerated
 	UserSessionDuration      = 28 * OneDay      // How long a user session stays valid
 	AuthSessionDuration      = 15 * time.Minute // How long auth session stays valid
 	LangCookieDuration       = 365 * OneDay     // How long the language cookie stays valid

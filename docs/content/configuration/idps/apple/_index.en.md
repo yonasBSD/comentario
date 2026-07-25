@@ -56,7 +56,3 @@ idp:
    {{< imgfig "domain-auth.png" "" "border shadow" >}}
 
 That's it! Your users should now be able to login using the **Apple** button in the Login dialog.
-
-{{< callout "warning" >}}
-Comentario generates the Apple client secret (a signed JWT) from the private key on server startup. Since Apple limits its validity to six months, make sure your Comentario instance gets restarted at least that often (which is normally the case when you keep it up to date).
-{{< /callout >}}

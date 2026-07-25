@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/markbates/goth"
@@ -37,6 +38,12 @@ func GetFederatedIdP(id models.FederatedIdpID) (known, configured bool, provider
 		return
 	}
 
+	// The Apple client secret is a JWT with a limited validity, so make sure it's still current before handing the
+	// provider out
+	if id == "apple" {
+		appleOauthRefresh()
+	}
+
 	// IdP found, now verify it's configured
 	provider, err := goth.GetProvider(fidp.GothName)
 	configured = err == nil
@@ -61,6 +68,12 @@ func oauthCallbackURL(id string) string {
 	return ServerConfig.URLForAPI(fmt.Sprintf("oauth/%s/callback", id), nil)
 }
 
+// appleSecretState guards the expiry time of the client secret the Apple provider is currently registered with
+var appleSecretState struct {
+	mu      sync.RWMutex
+	expires time.Time // When the current client secret expires; zero if the provider isn't registered (yet)
+}
+
 // appleOauthConfigure configures federated authentication via Apple
 func appleOauthConfigure() error {
 	c := &SecretsConfig.IdP.Apple
@@ -69,22 +82,39 @@ func appleOauthConfigure() error {
 		return nil
 	}
 
-	// Apple expects a signed JWT as the client secret, which has to be generated from the private key. Issue it for
-	// the maximum validity period Apple allows (six months): it only gets generated on server startup
+	// Register the provider right away, so that a malformed private key is reported as a startup failure and not only
+	// when the first user tries to log in
+	appleSecretState.mu.Lock()
+	defer appleSecretState.mu.Unlock()
+	if err := appleOauthRegister(); err != nil {
+		return err
+	}
+
+	logger.Infof("Registering Apple OAuth2 provider for client %s", c.Key)
+	return nil
+}
+
+// appleOauthRegister generates a new Apple client secret and (re)registers the Apple provider with it. The caller must
+// hold appleSecretState.mu for writing
+func appleOauthRegister() error {
+	// Apple expects a signed JWT as the client secret, which has to be generated from the private key. It's only ever
+	// presented to Apple during the token exchange and never registered with them, so issuing a short-lived one costs
+	// nothing but limits the damage should it leak
+	c := &SecretsConfig.IdP.Apple
 	now := time.Now()
+	exp := now.Add(util.AppleSecretDuration)
 	secret, err := apple.MakeSecret(apple.SecretParams{
 		PKCS8PrivateKey: c.Secret,
 		TeamId:          c.TeamID,
 		KeyId:           c.KeyID,
 		ClientId:        c.Key,
 		Iat:             int(now.Unix()),
-		Exp:             int(now.Add(util.AppleSecretDuration).Unix()),
+		Exp:             int(exp.Unix()),
 	})
 	if err != nil {
 		return fmt.Errorf("failed to generate Apple client secret: %w", err)
 	}
 
-	logger.Infof("Registering Apple OAuth2 provider for client %s", c.Key)
 	goth.UseProviders(
 		apple.New(
 			c.Key,
@@ -94,7 +124,46 @@ func appleOauthConfigure() error {
 			apple.ScopeName,
 			apple.ScopeEmail),
 	)
+	appleSecretState.expires = exp
 	return nil
+}
+
+// appleOauthRefresh regenerates the Apple client secret, reregistering the provider, if the current secret is about to
+// expire. It's a no-op when Apple auth isn't configured
+func appleOauthRefresh() {
+	if !SecretsConfig.IdP.Apple.Usable() {
+		return
+	}
+
+	// Check the expiry under a read lock first, since the secret is still fresh on all but a handful of calls
+	appleSecretState.mu.RLock()
+	fresh := appleSecretIsFresh()
+	appleSecretState.mu.RUnlock()
+	if fresh {
+		return
+	}
+
+	appleSecretState.mu.Lock()
+	defer appleSecretState.mu.Unlock()
+
+	// Recheck now we hold the write lock, since another goroutine may have regenerated the secret in the meantime
+	if appleSecretIsFresh() {
+		return
+	}
+
+	// Hang on to the existing registration on failure: the current secret may well still be valid, and if it isn't,
+	// the token exchange will fail with a meaningful error anyway. There's no sane way to abort the server here
+	if err := appleOauthRegister(); err != nil {
+		logger.Errorf("Failed to refresh the Apple client secret: %v", err)
+	} else {
+		logger.Debugf("Regenerated the Apple client secret for client %s", SecretsConfig.IdP.Apple.Key)
+	}
+}
+
+// appleSecretIsFresh returns whether the current Apple client secret is valid for long enough to be used. The caller
+// must hold appleSecretState.mu (for either reading or writing)
+func appleSecretIsFresh() bool {
+	return time.Now().Before(appleSecretState.expires.Add(-util.AppleSecretRefreshMargin))
 }
 
 // facebookOauthConfigure configures federated authentication via Facebook
