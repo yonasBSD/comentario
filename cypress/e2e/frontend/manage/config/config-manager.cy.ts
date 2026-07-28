@@ -143,6 +143,7 @@ context('Config Manager', () => {
                     ['New commenters must confirm their email',             ''],
                     ['New users must confirm their email',                  '✔'],
                     ['Enable registration of new users',                    '✔'],
+                    ['Enable registration of new users via SSO',            ''],
                     ['Show login dialog for unauthenticated users',         '✔'],
                     ['Require a name for unregistered commenters',          ''],
                     ['Enable commenter registration via external provider', '✔'],
@@ -185,6 +186,7 @@ context('Config Manager', () => {
             cy.get('@configEdit').find('#auth_signup_confirm_commenter')                 .should('not.be.checked').clickLabel().should('be.checked');
             cy.get('@configEdit').find('#auth_signup_confirm_user')                      .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#auth_signup_enabled')                           .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#auth_signup_sso_enabled')                       .should('not.be.checked').clickLabel().should('be.checked');
             cy.get('@configEdit').find('#domain_defaults_comments_customName_moderator') .should('not.be.checked').clickLabel().should('be.checked');
             cy.get('@configEdit').find('#domain_defaults_comments_deletion_author')      .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_comments_deletion_moderator')   .should('be.checked')    .clickLabel().should('not.be.checked');
@@ -225,6 +227,7 @@ context('Config Manager', () => {
                     ['New commenters must confirm their email',             '✔'],
                     ['New users must confirm their email',                  ''],
                     ['Enable registration of new users',                    ''],
+                    ['Enable registration of new users via SSO',            '✔'],
                     ['Show login dialog for unauthenticated users',         ''],
                     ['Require a name for unregistered commenters',          '✔'],
                     ['Enable commenter registration via external provider', ''],
@@ -262,6 +265,7 @@ context('Config Manager', () => {
                     ['New commenters must confirm their email',             '✔'],
                     ['New users must confirm their email',                  '✔'],
                     ['Enable registration of new users',                    '✔'],
+                    ['Enable registration of new users via SSO',            ''],
                     ['Show login dialog for unauthenticated users',         '✔'],
                     ['Require a name for unregistered commenters',          ''],
                     ['Enable commenter registration via external provider', '✔'],
@@ -295,6 +299,7 @@ context('Config Manager', () => {
                 [InstanceConfigKey.authSignupConfirmCommenter]:               false,
                 [InstanceConfigKey.authSignupConfirmUser]:                    false,
                 [InstanceConfigKey.authSignupEnabled]:                        false,
+                [InstanceConfigKey.authSsoSignupEnabled]:                     false,
                 [InstanceConfigKey.domainDefaultsCommentDeletionAuthor]:      false,
                 [InstanceConfigKey.domainDefaultsCommentDeletionModerator]:   true,
                 [InstanceConfigKey.domainDefaultsCommentEditingAuthor]:       true,
@@ -326,6 +331,7 @@ context('Config Manager', () => {
                     ['New commenters must confirm their email',             ''],
                     ['New users must confirm their email',                  ''],
                     ['Enable registration of new users',                    ''],
+                    ['Enable registration of new users via SSO',            ''],
                     ['Show login dialog for unauthenticated users',         ''],
                     ['Require a name for unregistered commenters',          '✔'],
                     ['Enable commenter registration via external provider', ''],

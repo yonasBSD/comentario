@@ -7,6 +7,7 @@ tags:
     - administration
     - Administration UI
 seeAlso:
+    - auth.signup.sso.enabled
     - domain.defaults.signup.enablefederated
     - domain.defaults.signup.enablelocal
     - domain.defaults.signup.enablesso

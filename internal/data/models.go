@@ -75,9 +75,10 @@ func (sd SortDirection) ToOrderedExpression(ident string) exp.OrderedExpression 
 
 // FederatedIdentityProvider describes a federated identity provider
 type FederatedIdentityProvider struct {
-	ID       models.FederatedIdpID // Provider ID
-	Name     string                // Provider name
-	GothName string                // Name of the corresponding goth provider
+	ID             models.FederatedIdpID // Provider ID
+	Name           string                // Provider name
+	GothName       string                // Name of the corresponding goth provider
+	SuperuserClaim string                // Name of the OIDC claim for superusers
 }
 
 // ToDTO converts this model into an API model
