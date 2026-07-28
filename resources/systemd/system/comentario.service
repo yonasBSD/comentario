@@ -3,9 +3,56 @@ Description=Comentario
 After=network.target
 
 [Service]
-Type=simple
+Type=exec
 EnvironmentFile=/etc/comentario/comentario.conf
 ExecStart=/usr/bin/comentario -v
+Restart=always
+
+# Security customization, restricting what Comentario is allowed
+# to do.  See `systemd-analyze security comentario` for more
+# details.  These are enough to drop the "exposure level" from
+# 9.6 to 3.9, for whatever that's worth.
+#
+# Note: PrivateUsers=yes is intentionally NOT set here. It puts the
+# process into its own user namespace, and Linux then refuses to bind
+# privileged ports (<1024) from inside that namespace even with full
+# capabilities and CAP_NET_BIND_SERVICE, because the capability check
+# is against the host's (owning) user namespace, not the private one.
+# Since the default configuration listens on port 80, enabling it
+# breaks Comentario out of the box with "bind: permission denied".
+CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)
+CapabilityBoundingSet=~CAP_AUDIT_*
+CapabilityBoundingSet=~CAP_BLOCK_SUSPEND
+CapabilityBoundingSet=~CAP_KILL
+CapabilityBoundingSet=~CAP_NET_ADMIN
+CapabilityBoundingSet=~CAP_SYS_BOOT
+CapabilityBoundingSet=~CAP_SYS_PACCT
+CapabilityBoundingSet=~CAP_SYS_TIME
+DevicePolicy=closed
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+PrivateDevices=true
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=read-only
+ProtectHostname=yes
+ProtectKernelLogs=true
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=full
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallFilter=~@clock
+SystemCallFilter=~@cpu-emulation
+SystemCallFilter=~@module
+SystemCallFilter=~@mount
+SystemCallFilter=~@obsolete
+SystemCallFilter=~@raw-io
+SystemCallFilter=~@reboot
+SystemCallFilter=~@swap
 
 [Install]
 WantedBy=multi-user.target
