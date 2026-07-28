@@ -193,12 +193,12 @@ func (svc *userService) DeleteUserByID(u *data.User, delComments, purgeComments 
 		// If comments need to be purged
 		if purgeComments {
 			// Purge all comments created by the user
-			if cntDel, err = Services.CommentService(svc.tx).DeleteByUser(&u.ID); err != nil {
+			if cntDel, err = Services.CommentService(svc.tx).DeleteByUser(&u.ID, nil); err != nil {
 				return 0, err
 			}
 
 			// Mark all comments created by the user as deleted
-		} else if cntDel, err = Services.CommentService(svc.tx).MarkDeletedByUser(&u.ID, &u.ID); err != nil {
+		} else if cntDel, err = Services.CommentService(svc.tx).MarkDeletedByUser(&u.ID, &u.ID, nil); err != nil {
 			return 0, err
 		}
 	}

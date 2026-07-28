@@ -3715,6 +3715,41 @@ paths:
         204:
           description: Domain user properties have been updated
 
+    delete:
+      operationId: DomainUserDelete
+      summary: Delete the specified domain user, unlinking the user from the domain
+      tags:
+        - ApiGeneral
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - domainId
+            properties:
+              domainId:
+                type: string
+                format: uuid
+                description: Domain ID
+              deleteComments:
+                type: boolean
+                description: Whether to delete all comments created by the user in that domain
+              purgeComments:
+                type: boolean
+                description: Whether to permanently delete all comments, including replies. Ignored if deleteComments is false
+      responses:
+        200:
+          description: Domain user has been deleted
+          schema:
+            type: object
+            properties:
+              countDeletedComments:
+                type: integer
+                description: Number of deleted comments (if opted in for deletion)
+                x-omitempty: false
+
   #---------------------------------------------------------------------------------------------------------------------
   # Users
   #---------------------------------------------------------------------------------------------------------------------

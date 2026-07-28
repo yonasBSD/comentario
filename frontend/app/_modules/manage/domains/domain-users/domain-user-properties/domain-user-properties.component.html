@@ -13,6 +13,13 @@
                     <fa-icon [icon]="faEdit" class="me-1"/>
                     <ng-container i18n>Edit</ng-container>
                 </a>
+                <!-- Delete -->
+                <button [appSpinner]="deleting()" [appConfirm]="deleteConfirm" [disable]="deleteDisabled()"
+                        confirmAction="Delete domain user" (confirmed)="delete()" type="button"
+                        class="btn btn-outline-danger w-100 mb-2" i18n-confirmAction>
+                    <fa-icon [icon]="faTrashAlt" class="me-1"/>
+                    <ng-container i18n>Delete</ng-container>
+                </button>
             </div>
 
             <!-- Detail table -->
@@ -76,3 +83,20 @@
         <app-no-data/>
     }
 </div>
+
+<!-- Template for the delete domain user confirmation dialog -->
+<ng-template #deleteConfirm>
+    <p i18n>Are you sure you want to remove this user from the domain?</p>
+    <form>
+        <div class="form-check">
+            <input [formField]="wipeCommentsForm.deleteComments" type="checkbox" class="form-check-input" id="delete-del-comments">
+            <label class="form-check-label" for="delete-del-comments" i18n>Also delete all user's comments in this domain</label>
+        </div>
+        <div class="form-check ms-4">
+            <input [formField]="wipeCommentsForm.purgeComments" type="checkbox" class="form-check-input" id="delete-purge-comments">
+            <label class="form-check-label" for="delete-purge-comments" i18n>Permanently delete all comments, including replies</label>
+        </div>
+    </form>
+    <hr>
+    <p class="fw-bold" i18n>Please note: this action cannot be undone.</p>
+</ng-template>

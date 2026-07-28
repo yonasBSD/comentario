@@ -70,10 +70,10 @@ func UserBan(params api_general.UserBanParams, user *data.User) middleware.Respo
 		if ban && params.Body.DeleteComments {
 			var err error
 			if params.Body.PurgeComments {
-				if cntDel, err = svc.Services.CommentService(tx).DeleteByUser(&u.ID); err != nil {
+				if cntDel, err = svc.Services.CommentService(tx).DeleteByUser(&u.ID, nil); err != nil {
 					return err
 				}
-			} else if cntDel, err = svc.Services.CommentService(tx).MarkDeletedByUser(&user.ID, &u.ID); err != nil {
+			} else if cntDel, err = svc.Services.CommentService(tx).MarkDeletedByUser(&user.ID, &u.ID, nil); err != nil {
 				return err
 			}
 		}

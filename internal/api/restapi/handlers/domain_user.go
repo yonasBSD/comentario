@@ -12,6 +12,53 @@ import (
 	"gitlab.com/comentario/comentario/internal/svc"
 )
 
+func DomainUserDelete(params api_general.DomainUserDeleteParams, user *data.User) middleware.Responder {
+	// Find the domain user
+	domainID, errm := parseUUID(*params.Body.DomainID)
+	if errm != nil {
+		return errm
+	}
+	u, du, errm := domainUserGet(*params.Body.DomainID, params.UUID, user)
+	if errm != nil {
+		return errm
+	}
+
+	// Verify the user being deleted isn't a system account (which shouldn't ever have a domain user, but at least a
+	// sanity check)
+	if errm := Verifier.UserIsNotSystem(u); errm != nil {
+		return errm
+	}
+
+	// Only a superuser is allowed to remove themselves from a domain
+	if !user.IsSuperuser && du.UserID == user.ID {
+		return exmodels.ErrorSelfOperation
+	}
+
+	// Unlink the user from the domain, optionally deleting their comments in it
+	var cntDel int64
+	if err := svc.Services.WithTx(func(tx *persistence.DatabaseTx) error {
+		// Delete or purge the user's comments in the domain, if requested
+		if params.Body.DeleteComments {
+			var err error
+			if params.Body.PurgeComments {
+				if cntDel, err = svc.Services.CommentService(tx).DeleteByUser(&du.UserID, domainID); err != nil {
+					return err
+				}
+			} else if cntDel, err = svc.Services.CommentService(tx).MarkDeletedByUser(&user.ID, &du.UserID, domainID); err != nil {
+				return err
+			}
+		}
+
+		// Remove the domain user record
+		return svc.Services.DomainService(tx).UserRemove(&du.UserID, domainID)
+	}); err != nil {
+		return newError(err)
+	}
+
+	// Succeeded
+	return api_general.NewDomainUserDeleteOK().WithPayload(&api_general.DomainUserDeleteOKBody{CountDeletedComments: cntDel})
+}
+
 func DomainUserGet(params api_general.DomainUserGetParams, user *data.User) middleware.Responder {
 	// Find the domain user and the user
 	if u, du, errm := domainUserGet(params.Domain, params.UUID, user); errm != nil {

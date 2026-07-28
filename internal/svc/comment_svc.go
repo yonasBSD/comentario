@@ -33,8 +33,9 @@ type CommentService interface {
 		inclApproved, inclPending, inclRejected, inclDeleted bool) (int64, error)
 	// Create creates, persists, and returns a new comment
 	Create(comment *data.Comment) error
-	// DeleteByUser permanently deletes all comments by the specified user, returning the affected comment count
-	DeleteByUser(userID *uuid.UUID) (int64, error)
+	// DeleteByUser permanently deletes all comments by the specified user, returning the affected comment count. If
+	// domainID isn't nil, only comments in that domain are deleted
+	DeleteByUser(userID, domainID *uuid.UUID) (int64, error)
 	// Edited persists the text/author changes of the given comment in the database
 	Edited(comment *data.Comment) error
 	// FindByID finds and returns a comment with the given ID
@@ -67,8 +68,9 @@ type CommentService interface {
 		pageIndex int) ([]*models.Comment, map[uuid.UUID]*models.Commenter, error)
 	// MarkDeleted marks a comment with the given ID deleted by the given user
 	MarkDeleted(commentID, userID *uuid.UUID) error
-	// MarkDeletedByUser deletes all comments by the specified user, returning the affected comment count
-	MarkDeletedByUser(curUserID, userID *uuid.UUID) (int64, error)
+	// MarkDeletedByUser marks all comments by the specified user as deleted, returning the affected comment count. If
+	// domainID isn't nil, only processes comments in that domain
+	MarkDeletedByUser(curUserID, userID, domainID *uuid.UUID) (int64, error)
 	// Moderated persists the moderation status changes of the given comment in the database
 	Moderated(comment *data.Comment) error
 	// MoveToPage moves all comments from the source to the target page
@@ -154,11 +156,12 @@ func (svc *commentService) Create(c *data.Comment) error {
 	return nil
 }
 
-func (svc *commentService) DeleteByUser(userID *uuid.UUID) (int64, error) {
-	logger.Debugf("commentService.DeleteByUser(%s)", userID)
+func (svc *commentService) DeleteByUser(userID, domainID *uuid.UUID) (int64, error) {
+	logger.Debugf("commentService.DeleteByUser(%s, %s)", userID, domainID)
 
 	// Purge all comments created by the user. This will also remove all child comments thanks to the foreign key
-	if res, err := svc.dbx().Delete("cm_comments").Where(goqu.Ex{"user_created": userID}).Executor().Exec(); err != nil {
+	q := svc.dbx().Delete("cm_comments").Where(svc.byUserDomainFilter(userID, domainID)...)
+	if res, err := q.Executor().Exec(); err != nil {
 		return 0, translateDBErrors("commentService.DeleteByUser/Delete", err)
 	} else if cnt, err := res.RowsAffected(); err != nil {
 		return 0, translateDBErrors("commentService.DeleteByUser/RowsAffected", err)
@@ -498,8 +501,8 @@ func (svc *commentService) MarkDeleted(commentID, userID *uuid.UUID) error {
 	return nil
 }
 
-func (svc *commentService) MarkDeletedByUser(curUserID, userID *uuid.UUID) (int64, error) {
-	logger.Debugf("commentService.MarkDeletedByUser(%s, %s)", curUserID, userID)
+func (svc *commentService) MarkDeletedByUser(curUserID, userID, domainID *uuid.UUID) (int64, error) {
+	logger.Debugf("commentService.MarkDeletedByUser(%s, %s, %s)", curUserID, userID, domainID)
 
 	// Update records from the database
 	r := goqu.Record{
@@ -510,7 +513,8 @@ func (svc *commentService) MarkDeletedByUser(curUserID, userID *uuid.UUID) (int6
 		"ts_deleted":     time.Now().UTC(),
 		"user_deleted":   curUserID,
 	}
-	if res, err := svc.dbx().Update("cm_comments").Set(r).Where(goqu.Ex{"user_created": userID}).Executor().Exec(); err != nil {
+	q := svc.dbx().Update("cm_comments").Set(r).Where(svc.byUserDomainFilter(userID, domainID)...)
+	if res, err := q.Executor().Exec(); err != nil {
 		return 0, translateDBErrors("commentService.MarkDeletedByUser/Exec", err)
 	} else if cnt, err := res.RowsAffected(); err != nil {
 		return 0, translateDBErrors("commentService.MarkDeletedByUser/RowsAffected", err)
@@ -671,4 +675,16 @@ func (svc *commentService) Vote(commentID, userID *uuid.UUID, direction int8) (i
 
 	// Succeeded
 	return r.Score, nil
+}
+
+// byUserDomainFilter returns a filter for comments created by the given user and, if domainID isn't nil, residing in
+// the given domain
+func (svc *commentService) byUserDomainFilter(userID, domainID *uuid.UUID) []exp.Expression {
+	filter := []exp.Expression{goqu.Ex{"user_created": userID}}
+	if domainID != nil {
+		filter = append(
+			filter,
+			goqu.I("page_id").In(svc.dbx().From("cm_domain_pages").Select("id").Where(goqu.Ex{"domain_id": domainID})))
+	}
+	return filter
 }
