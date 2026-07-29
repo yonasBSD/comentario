@@ -1,3 +1,6 @@
+/** Known comment sort button labels. */
+export type SortButtonLabel = 'Votes' | 'Oldest' | 'Newest';
+
 /**
  * Page object for the embedded Comentario comments.
  */
@@ -26,6 +29,9 @@ export class EmbedPage {
     static readonly threadToolbar         = () => this.mainArea().find('.comentario-thread-toolbar');
     static readonly threadToolbarBtnRss   = () => this.threadToolbar().contains('button', 'RSS');
     static readonly sortButtons           = () => this.threadToolbar().find('.comentario-sort-buttons');
+    static readonly sortBtnVotes          = () => this.sortButtons().contains('button', 'Votes');
+    static readonly sortBtnOldest         = () => this.sortButtons().contains('button', 'Oldest');
+    static readonly sortBtnNewest         = () => this.sortButtons().contains('button', 'Newest');
     static readonly comments              = () => this.mainArea().find('.comentario-comments');
 
     /** Card's collapse/expand toggler for the comment with the given ID. */
@@ -115,6 +121,20 @@ export class EmbedPage {
     /** Assert there's no dialog. */
     static noDialog() {
         this.dialog().should('not.exist');
+    }
+
+    /**
+     * Verify the given sort button is the active one, and no other is.
+     * @param label Label of the button that must be active.
+     * @param ascending Whether the button is expected to be marked as "ascending" (only applies to the Votes button).
+     */
+    static checkActiveSortBtn(label: SortButtonLabel, ascending?: boolean) {
+        // Exactly one button is marked as current, and it's the expected one
+        this.sortButtons().find('button[aria-current="true"]').should('have.length', 1)
+            .and('have.text', label)
+            .and('have.class', 'comentario-btn-active')
+            // The "ascending" marker only ever applies to the Votes button
+            .and(ascending ? 'have.class' : 'not.have.class', 'comentario-sort-asc');
     }
 }
 
