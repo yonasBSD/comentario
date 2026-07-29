@@ -1,5 +1,5 @@
 import { DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
-import { EmbedPage } from '../../support/page-objects/embed.page';
+import { EmbedConfirmDialogPage, EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Comment card', () => {
 
@@ -657,6 +657,181 @@ context('Comment card', () => {
                 // Upvote the comment again, the vote cancels itself out
                 EmbedPage.commentVote('0b5e258b-ecc6-4a9c-9f31-f775d88a258b', false);
                 cy.commentTree('score').should('yamlMatch', '- score: 0');
+            });
+        });
+    });
+
+    context('moderation', () => {
+
+        /** ID of the seeded root (and sticky) comment on the Comments page. */
+        const rootId = '0b5e258b-ecc6-4a9c-9f31-f775d88a258b';
+
+        const domainId = DOMAINS.localhost.id;
+        const pagePath = TEST_PATHS.comments;
+
+        beforeEach(cy.backendReset);
+
+        context('of pending comment', () => {
+
+            const treePending =
+                // language=yaml
+                `
+                - html: <p>This is a <b>root</b>, sticky comment</p>
+                  pending: false
+                  buttons: [Upvote, Downvote, Reply, Unsticky, Edit, Delete]
+                  children:
+                  - html: <p>Pending reply</p>
+                    pending: true
+                    buttons: [Upvote, Downvote, Reply, Approve, Reject, Edit, Delete]
+                `;
+            const treeModerated = (pending: boolean) =>
+                // language=yaml
+                `
+                - html: <p>This is a <b>root</b>, sticky comment</p>
+                  pending: false
+                  buttons: [Upvote, Downvote, Reply, Unsticky, Edit, Delete]
+                  children:
+                  - html: <p>Pending reply</p>
+                    pending: ${pending}
+                    buttons: [Upvote, Downvote, Reply, Edit, Delete]
+                `;
+
+            beforeEach(() => {
+                // Add an anonymous, and hence pending, reply to the root comment
+                cy.commentAddViaApi(domainId, pagePath, rootId, 'Pending reply')
+                    .its('body.comment').then((c: any) => {
+                        expect(c.isPending).true;
+                        cy.wrap(c.id).as('replyId');
+                    });
+
+                // Login as a moderator: the reply is pending, showing a notice and the Approve/Reject buttons
+                cy.testSiteLoginViaApi(USERS.king, pagePath);
+                cy.commentTree('html', 'pending', 'buttons').should('yamlMatch', treePending);
+                cy.get<string>('@replyId').then(id =>
+                    EmbedPage.commentModerationNotice(id)
+                        .should('have.text', 'This comment is awaiting moderator approval.'));
+            });
+
+            it('allows to approve comment', () => {
+                // Click Approve: the pending status, the notice, and the moderation buttons are all gone
+                cy.get<string>('@replyId').then(id => {
+                    EmbedPage.commentToolbarButton(id, 'Approve').click();
+                    cy.commentTree('html', 'pending', 'buttons').should('yamlMatch', treeModerated(false));
+                    EmbedPage.commentModerationNotice(id).should('not.exist');
+
+                    // The change persists upon reload
+                    cy.testSiteVisit(pagePath);
+                    cy.commentTree('html', 'pending', 'buttons').should('yamlMatch', treeModerated(false));
+                    EmbedPage.commentModerationNotice(id).should('not.exist');
+                });
+            });
+
+            it('allows to reject comment', () => {
+                // Click Reject: the comment gets rejected, keeping a moderation notice
+                cy.get<string>('@replyId').then(id => {
+                    EmbedPage.commentToolbarButton(id, 'Reject').click();
+                    cy.commentTree('html', 'pending', 'buttons').should('yamlMatch', treeModerated(false));
+                    EmbedPage.commentCard(id).should('have.class', 'comentario-rejected');
+                    EmbedPage.commentModerationNotice(id)
+                        .should('have.text', 'This comment was rejected by a moderator because it\'s spam or inappropriate.');
+
+                    // Upon reload the rejected comment is gone altogether: it's not returned by the API anymore
+                    cy.testSiteVisit(pagePath);
+                    cy.commentTree('html', 'pending', 'buttons').should('yamlMatch',
+                        // language=yaml
+                        `
+                        - html: <p>This is a <b>root</b>, sticky comment</p>
+                          pending: false
+                          buttons: [Upvote, Downvote, Reply, Unsticky, Edit, Delete]
+                        `);
+                    EmbedPage.commentCard(id).should('not.exist');
+                });
+            });
+        });
+
+        context('sticky toggle', () => {
+
+            it('allows moderator to toggle comment stickiness', () => {
+                // Login as a moderator: the root comment is initially sticky
+                cy.testSiteLoginViaApi(USERS.king, pagePath);
+                cy.commentTree('sticky').should('yamlMatch', '- sticky: true');
+
+                // Unsticky the comment via the toolbar button
+                EmbedPage.commentToolbarButton(rootId, 'Unsticky').click();
+                cy.commentTree('sticky').should('yamlMatch', '- sticky: false');
+
+                // The change persists upon reload
+                cy.testSiteVisit(pagePath);
+                cy.commentTree('sticky').should('yamlMatch', '- sticky: false');
+
+                // Sticky the comment again, which also persists
+                EmbedPage.commentToolbarButton(rootId, 'Sticky').click();
+                cy.commentTree('sticky').should('yamlMatch', '- sticky: true');
+                cy.testSiteVisit(pagePath);
+                cy.commentTree('sticky').should('yamlMatch', '- sticky: true');
+            });
+        });
+
+        context('deletion', () => {
+
+            it('allows moderator to delete comment', () => {
+                cy.testSiteLoginViaApi(USERS.king, pagePath);
+
+                // Click Delete, but cancel the confirmation: nothing happens
+                EmbedPage.commentToolbarButton(rootId, 'Delete').click();
+                EmbedConfirmDialogPage.isVisible('Are you sure you want to delete this comment?');
+                EmbedConfirmDialogPage.btnCancel().click();
+                EmbedPage.noDialog();
+                cy.commentTree('html').should('yamlMatch', '- html: <p>This is a <b>root</b>, sticky comment</p>');
+
+                // Click Delete again, now confirming: the comment is deleted
+                EmbedPage.commentToolbarButton(rootId, 'Delete').click();
+                EmbedConfirmDialogPage.btnOk().click();
+                EmbedPage.noDialog();
+                const treeDeleted =
+                    // language=yaml
+                    `
+                    - author: Anonymous
+                      subtitle: 3 hours ago, deleted by moderator just now
+                      html: (deleted)
+                      score: null
+                      sticky: false
+                    `;
+                cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky').should('yamlMatch', treeDeleted);
+
+                // The deletion persists upon reload
+                cy.testSiteVisit(pagePath);
+                cy.commentTree('html', 'author', 'subtitle', 'score', 'sticky').should('yamlMatch', treeDeleted);
+            });
+
+            it('allows author to delete own comment', () => {
+                // Add a comment as Commenter Two and reload the page to see it
+                cy.testSiteLoginViaApi(USERS.commenterTwo);
+                cy.commentAddViaApi(domainId, pagePath, null, 'Deleteme').its('body.comment.id').as('ownId');
+                cy.testSiteVisit(pagePath);
+
+                // Delete the comment, confirming the operation
+                cy.get<string>('@ownId').then(id => {
+                    EmbedPage.commentToolbarButton(id, 'Delete').click();
+                    EmbedConfirmDialogPage.isVisible('Are you sure you want to delete this comment?');
+                    EmbedConfirmDialogPage.btnOk().click();
+                    EmbedPage.noDialog();
+                });
+                const treeDeleted =
+                    // language=yaml
+                    `
+                    - author: Anonymous
+                      subtitle: 3 hours ago
+                      html: <p>This is a <b>root</b>, sticky comment</p>
+                    - author: Commenter Two
+                      subtitle: just now, deleted by author just now
+                      html: (deleted)
+                    `;
+                cy.commentTree('html', 'author', 'subtitle').should('yamlMatch', treeDeleted);
+
+                // The deletion persists upon reload
+                cy.testSiteVisit(pagePath);
+                cy.commentTree('html', 'author', 'subtitle').should('yamlMatch', treeDeleted);
             });
         });
     });

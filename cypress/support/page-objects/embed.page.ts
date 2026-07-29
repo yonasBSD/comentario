@@ -56,6 +56,22 @@ export class EmbedPage {
     }
 
     /**
+     * Find and return the card element of the comment with the given ID.
+     * @param id Comment ID.
+     */
+    static commentCard(id: string) {
+        return this.root().find(`#comentario-${id}`);
+    }
+
+    /**
+     * Find and return the moderation notice of the comment with the given ID.
+     * @param id Comment ID.
+     */
+    static commentModerationNotice(id: string) {
+        return this.commentCard(id).find('.comentario-moderation-notice');
+    }
+
+    /**
      * Add a root comment or reply on the current page.
      * @param parentId Parent comment ID. If undefined, a root comment is created.
      * @param markdown Markdown text of the comment.
@@ -121,6 +137,26 @@ export abstract class EmbedDialogPage {
 
     /** Body. */
     static readonly body = () => this.root().find('.comentario-dialog-body');
+}
+
+/**
+ * Page object for the confirmation dialog.
+ */
+export class EmbedConfirmDialogPage extends EmbedDialogPage {
+
+    /** Strings. */
+    static readonly HEADING = 'Confirm';
+
+    /** Buttons. */
+    static readonly btnCancel = () => this.body().contains('button', 'Cancel');
+    static readonly btnOk     = () => this.body().contains('button', 'OK');
+
+    /** Assert the dialog is visible and displays the given text. */
+    static isVisible(text: string) {
+        this.root().should('be.visible');
+        this.header().should('have.text', this.HEADING).and('be.visible');
+        this.body().should('contain.text', text);
+    }
 }
 
 /**
