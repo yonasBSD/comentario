@@ -1,4 +1,4 @@
-import { COOKIES, DOMAIN_PAGES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { COOKIES, DOMAIN_PAGES, DOMAINS, PATHS, TEST_PATHS, USERS } from '../../support/cy-utils';
 
 context('Email notifications', () => {
 
@@ -288,6 +288,157 @@ context('Email notifications', () => {
                 {to: USERS.commenterTwo.email,   subject: subjNewComment, inBody: [reasonReply,            'Very new!']},
                 {to: USERS.commenterThree.email, subject: subjNewComment, inBody: [reasonNewCommentOnPage, 'Very new!']},
             );
+        });
+    });
+
+    context('unsubscribe link', () => {
+
+        /** Extract the sole unsubscribe link of the given kind from the email, decoding HTML entities. */
+        const unsubscribeLink = (m: Cypress.SentMail, kind: string): string => {
+            const matches = m.body.match(/http:\/\/localhost:8080\/api\/mail\/unsubscribe\?[^"]+/g);
+            expect(matches, 'unsubscribe links in the email').length(1);
+            const link = matches[0].replaceAll('&amp;', '&');
+            expect(link).contains(`kind=${kind}`);
+            return link;
+        };
+
+        /** Follow the given unsubscribe link, verifying the redirect to the homepage and the success toast. */
+        const followUnsubscribeLink = (link: string) => {
+            cy.visit(link);
+            cy.isAt(PATHS.home, {ignoreQuery: true});
+            cy.toastCheckAndClose('unsubscribed-ok');
+        };
+
+        it('unsubscribes from moderator notifications', () => {
+            // Add an anonymous root comment, notifying every moderator
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'Phase one');
+            cy.backendHasEmails(
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']})
+                // Unsubscribe King via the link in their email
+                .then(mails => followUnsubscribeLink(
+                    unsubscribeLink(mails.find(m => m.headers['To'] === USERS.king.email), 'moderator')));
+
+            // Add another anonymous comment: every moderator but King gets notified
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'Phase two');
+            cy.backendHasEmails(
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.king.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase one']},
+                {to: USERS.ace.email,   subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase two']},
+                {to: USERS.jack.email,  subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase two']},
+                {to: USERS.queen.email, subject: subjNewComment, inBody: [reasonModeratorsPending, 'Phase two']});
+        });
+
+        it('unsubscribes from reply notifications', () => {
+            // Get moderator emails out of the way
+            cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'});
+
+            // Reply to Commenter Two's comment as Commenter One
+            cy.testSiteLoginViaApi(USERS.commenterOne);
+            cy.commentAddViaApi(domainId, pagePath, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Reply uno');
+
+            // Expect one email and unsubscribe via its link
+            cy.backendHasEmails({to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonReply, 'Reply uno']})
+                .then(mails => followUnsubscribeLink(unsubscribeLink(mails[0], 'reply')));
+
+            // Reply again: no new email arrives
+            cy.commentAddViaApi(domainId, pagePath, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Reply dos');
+            cy.backendHasEmails({to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonReply, 'Reply uno']});
+        });
+
+        it('unsubscribes from comment status notifications', () => {
+            // Get moderator emails out of the way and make all new comments pending
+            cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none', modAuthenticated: true});
+
+            // Write a comment as Commenter One and approve it as Ace
+            cy.testSiteLoginViaApi(USERS.commenterOne);
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'Status uno').its('body.comment').as('comment1');
+            cy.testSiteLoginViaApi(USERS.ace);
+            cy.get('@comment1').then((c: any) => cy.commentModerateViaApi(c.id, true));
+
+            // Expect one email and unsubscribe via its link
+            cy.backendHasEmails({to: USERS.commenterOne.email, subject: subjCommentStatus, inBody: [reasonCommentStatus, 'Status uno']})
+                .then(mails => followUnsubscribeLink(unsubscribeLink(mails[0], 'commentStatus')));
+
+            // Repeat the exercise: no new email arrives
+            cy.testSiteLoginViaApi(USERS.commenterOne);
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'Status dos').its('body.comment').as('comment2');
+            cy.testSiteLoginViaApi(USERS.ace);
+            cy.get('@comment2').then((c: any) => cy.commentModerateViaApi(c.id, true));
+            cy.backendHasEmails({to: USERS.commenterOne.email, subject: subjCommentStatus, inBody: [reasonCommentStatus, 'Status uno']});
+        });
+
+        it('unsubscribes from new comments on page', () => {
+            // Get moderator emails out of the way
+            cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'});
+
+            // Subscribe Commenter Two to new comments on the page
+            cy.testSiteLoginViaApi(USERS.commenterTwo);
+            cy.commenterUpdateSettingsViaApi({
+                pageId,
+                notifyReplies:           false,
+                notifyModerator:         false,
+                notifyCommentStatus:     false,
+                notifyNewCommentsOnPage: true,
+            });
+
+            // Add a root comment as Commenter One
+            cy.testSiteLoginViaApi(USERS.commenterOne);
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'On-page uno');
+
+            // Expect one email, whose unsubscribe link must reference the page. Unsubscribe via the link
+            cy.backendHasEmails({to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonNewCommentOnPage, 'On-page uno']})
+                .then(mails => {
+                    const link = unsubscribeLink(mails[0], 'newPageComment');
+                    expect(link).contains(`page=${pageId}`);
+                    followUnsubscribeLink(link);
+                });
+
+            // Add another comment: no new email arrives
+            cy.commentAddViaApi(domainId, pagePath, undefined, 'On-page dos');
+            cy.backendHasEmails({to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonNewCommentOnPage, 'On-page uno']});
+        });
+
+        context('is refused', () => {
+
+            beforeEach(() => {
+                // Get moderator emails out of the way
+                cy.backendPatchDomain(domainId, {modNotifyPolicy: 'none'});
+
+                // Trigger a reply notification for Commenter Two and extract the unsubscribe link
+                cy.testSiteLoginViaApi(USERS.commenterOne);
+                cy.commentAddViaApi(domainId, pagePath, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'A reply');
+                cy.backendGetSentEmails().should('have.length', 1).its(0)
+                    .then((m: Cypress.SentMail) => unsubscribeLink(m, 'reply')).as('link');
+            });
+
+            it('with a wrong secret', () => {
+                cy.get<string>('@link')
+                    .then(link => cy.request({
+                        url:              link.replace(/secret=[^&]+/, 'secret=00000000-0000-0000-0000-000000000000'),
+                        failOnStatusCode: false,
+                    }))
+                    .then(r => {
+                        expect(r.status).eq(401);
+                        expect(r.body.id).eq('bad-token');
+                    });
+
+                // The user stays subscribed: another reply triggers another email
+                cy.commentAddViaApi(domainId, pagePath, '64fb0078-92c8-419d-98ec-7f22c270ef3a', 'Another reply');
+                cy.backendHasEmails(
+                    {to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonReply, 'A reply']},
+                    {to: USERS.commenterTwo.email, subject: subjNewComment, inBody: [reasonReply, 'Another reply']});
+            });
+
+            it('with an unknown kind', () => {
+                cy.get<string>('@link')
+                    .then(link => cy.request({url: link.replace(/kind=\w+/, 'kind=blah'), failOnStatusCode: false}))
+                    .its('status').should('eq', 422);
+            });
         });
     });
 });

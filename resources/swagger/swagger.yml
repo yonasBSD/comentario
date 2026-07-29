@@ -1859,6 +1859,7 @@ paths:
           enum:
             - reply
             - moderator
+            - newPageComment
             - commentStatus
       responses:
         307:
