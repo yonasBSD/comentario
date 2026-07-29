@@ -6,6 +6,7 @@ tags:
     - comments
     - embedding
     - HTML
+    - JavaScript
 seeAlso:
     - /configuration/backend/dynamic/domain.defaults.embed.origins.allowed
     - ../comments-tag
@@ -41,3 +42,19 @@ For example, for the `file:` URL above you'll have to add `null` as an allowed o
 The [domain page](/kb/domain-page) to serve comments for is by default determined by the **path** component of the current URL. Needless to say, the page must belong to the domain described above.
 
 The page path can also be overridden: see the [page-id attribute](page-id) for more details.
+
+## Changing the value on-the-fly
+
+This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): changing it on an already-embedded tag reloads the page data and the comments for the new domain, without recreating the element or reloading the browser page:
+
+```js
+document.querySelector('comentario-comments').setAttribute('domain-id', '3777806a-b030-465e-a01c-84404e1c0126');
+```
+
+Removing the attribute switches back to looking the domain up by the host component of the current URL.
+
+{{< callout >}}
+Reloading the comments discards any comment that is currently being written or edited, so avoid changing the value while the user may be typing.
+
+Keep in mind that the [allowed origins](/configuration/backend/dynamic/domain.defaults.embed.origins.allowed) requirement applies to the newly selected domain as well.
+{{< /callout >}}

@@ -29,3 +29,13 @@ If you disabled automatic initialisation by adding `auto-init="false"`, you need
 ```
 
 Calling `main()` initialises Comentario. Repeated calls will re-initialise the web component, erasing and filling the comments from scratch.
+
+## Changing the value on-the-fly
+
+This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly), but — unlike the other attributes — it only has an effect as long as Comentario hasn't been initialised yet. Setting it to any value other than `false` (or removing it altogether) then starts the widget up, which is an alternative to calling `main()`:
+
+```js
+document.querySelector('comentario-comments').setAttribute('auto-init', 'true');
+```
+
+Once Comentario is running, the attribute is no longer consulted: setting it to `false` will *not* tear the comments down.

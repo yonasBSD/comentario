@@ -1,5 +1,5 @@
 import { ComentarioBase, WebComponent } from './comentario-base';
-import { ANONYMOUS_ID, Comment, Commenter, CommenterMap, CommentSort, ErrorMessage, LoginChoice, LoginData, Message, OkMessage, PageInfo, Principal, SignupData, SsoLoginResponse, StringBooleanMap, User, UserSettings, UUID } from './models';
+import { ANONYMOUS_ID, Comment, Commenter, CommenterMap, CommentSort, ErrorMessage, LoginChoice, LoginData, Message, OkMessage, PageInfo, Principal, SignupData, SsoLoginResponse, User, UserSettings, UUID } from './models';
 import { ApiCommentListResponse } from './api';
 import { Wrap } from './element-wrap';
 import { UIToolkit } from './ui-toolkit';
@@ -13,11 +13,51 @@ import { WebSocketClient, WebSocketMessage } from './ws-client';
 import { I18nService } from './i18n';
 import { PopupBlockedDialog } from './popup-blocked-dialog';
 import { RssDialog } from './rss-dialog';
+import { CssLoader } from './css-loader';
 
 /**
- * Web component implementing the <comentario-comments> element.
+ * Kind of update required to reflect an attribute change, in the ascending order of impact: a change requiring a
+ * "heavier" update also covers everything the "lighter" ones do.
+ */
+enum UpdateLevel {
+    /** No update is required at all. */
+    none = 0,
+    /** The widget is to be started up, but only if it hasn't been running yet. */
+    init,
+    /** Only the styling of the root element needs an update. */
+    styles,
+    /** The comment tree needs to be rerendered. */
+    render,
+    /** Page data and comments need to be refetched from the backend. */
+    data,
+    /** The entire widget needs to be reinitialised from scratch. */
+    restart,
+}
+
+/** Update level required for each of the observed attributes. */
+const ATTR_UPDATE_LEVELS: Record<string, UpdateLevel> = {
+    'auto-init':                UpdateLevel.init,
+    'auto-non-interactive-sso': UpdateLevel.none, // Only relevant during the initialisation
+    'css-override':             UpdateLevel.restart,
+    'domain-id':                UpdateLevel.data,
+    'lang':                     UpdateLevel.restart,
+    'live-update':              UpdateLevel.data,
+    'max-level':                UpdateLevel.render,
+    'no-fonts':                 UpdateLevel.styles,
+    'page-id':                  UpdateLevel.data,
+};
+
+/** Delay, in milliseconds, between the last attribute change and the resulting update. */
+const ATTR_UPDATE_DELAY_MS = 250;
+
+/**
+ * Web component implementing the <comentario-comments> element. All of its attributes are observed (except `theme`,
+ * which is purely CSS-based), so changing any of them updates the widget on-the-fly, after a short debounce delay.
  */
 export class ComentarioComments extends ComentarioBase implements WebComponent {
+
+    // noinspection JSUnusedGlobalSymbols - part of the WebComponent implementation
+    static observedAttributes = Object.keys(ATTR_UPDATE_LEVELS);
 
     /** I18n service for obtaining localised messages. */
     private readonly i18n = new I18nService(this.apiService);
@@ -61,8 +101,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     /** Map of commenters by their ID. */
     private readonly commenters: CommenterMap = {};
 
-    /** Map of loaded CSS stylesheet URLs. */
-    private readonly loadedCss: StringBooleanMap = {};
+    /** Loader managing the stylesheets applied by this widget. */
+    private readonly cssLoader = new CssLoader(this.ownerDocument);
 
     /** Map of comments grouped by their parent ID. */
     private readonly parentMap = new CommentParentMap();
@@ -82,38 +122,74 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      */
     private ignoreApiErrors = false;
 
+    /** Timer for adding a content placeholder. */
+    private contentPlaceholderTimer?: ReturnType<typeof setTimeout>;
+
+    /** Client subscribing to live comment updates, if any. */
+    private wsClient?: WebSocketClient;
+
+    /** Whether the element is currently connected to the DOM. */
+    private connected = false;
+
+    /** Whether the widget has been started up (i.e. main() has been entered at least once). */
+    private started = false;
+
+    /** Sequence number of the currently running (re)initialisation or data update. */
+    private runId = 0;
+
+    /** Highest update level requested by attribute changes since the last update. */
+    private pendingUpdate = UpdateLevel.none;
+
+    /** Delay timer for applying attribute changes. */
+    private updateTimer?: ReturnType<typeof setTimeout>;
+
     /** ID of the domain for loading comments. If not provided, the current page's host is used. */
-    private readonly domainId = this.getAttribute('domain-id') || undefined;
+    private get domainId(): string | undefined {
+        return this.getAttribute('domain-id') || undefined;
+    }
 
     /** Path of the page for loading comments. Defaults to the actual path on the host. */
-    private readonly pagePath = this.getAttribute('page-id') || this.location.pathname;
+    private get pagePath(): string {
+        return this.getAttribute('page-id') || this.location.pathname;
+    }
 
     /**
      * Optional CSS stylesheet URL that gets loaded after the default one. Setting to 'false' disables loading any CSS
      * altogether.
      */
-    private readonly cssOverride = this.getAttribute('css-override');
+    private get cssOverride(): string | null {
+        return this.getAttribute('css-override');
+    }
 
     /** Whether fonts should be applied to the entire Comentario container. */
-    private readonly noFonts = this.getAttribute('no-fonts') === 'true';
+    private get noFonts(): boolean {
+        return this.getAttribute('no-fonts') === 'true';
+    }
 
     /** Whether to automatically initialise the Comentario engine on the current page. */
-    private readonly autoInit = this.getAttribute('auto-init') !== 'false';
+    private get autoInit(): boolean {
+        return this.getAttribute('auto-init') !== 'false';
+    }
 
     /** Whether to automatically trigger non-interactive SSO upon initialisation. */
-    private readonly autoNonIntSso = this.getAttribute('auto-non-interactive-sso') === 'true';
+    private get autoNonIntSso(): boolean {
+        return this.getAttribute('auto-non-interactive-sso') === 'true';
+    }
 
     /** Maximum visual nesting level for comments. */
-    private readonly maxLevel = Number(this.getAttribute('max-level')) || 10;
+    private get maxLevel(): number {
+        return Number(this.getAttribute('max-level')) || 10;
+    }
 
     /** Whether live comment update is enabled. */
-    private readonly liveUpdate = this.getAttribute('live-update') !== 'false';
+    private get liveUpdate(): boolean {
+        return this.getAttribute('live-update') !== 'false';
+    }
 
-    /** Timer for adding a content placeholder. */
-    private contentPlaceholderTimer?: ReturnType<typeof setTimeout>;
-
+    /** @implements WebComponent */
     connectedCallback() {
         // Create a root DIV
+        this.connected = true;
         this.root = UIToolkit.div('root').appendTo(new Wrap(this));
 
         // If automatic initialisation is activated (default), run Comentario
@@ -122,9 +198,29 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         }
     }
 
+    /** @implements WebComponent */
     disconnectedCallback() {
         // Clean up
+        this.killUpdateTimer();
+        this.stopContentPlaceholderTimer();
+        this.stopLiveUpdate();
+        this.cssLoader.releaseAll();
         this.root.inner('');
+
+        // Invalidate any running initialisation/update, so that it doesn't touch the detached DOM anymore
+        this.runId++;
+        this.pendingUpdate = UpdateLevel.none;
+        this.connected = false;
+        this.started = false;
+    }
+
+    /** @implements WebComponent */
+    attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
+        // Ignore no-op changes, as well as any change occurring before the element is connected: those initial values
+        // are picked up by connectedCallback anyway
+        if (oldValue !== newValue && this.connected) {
+            this.scheduleUpdate(ATTR_UPDATE_LEVELS[name] ?? UpdateLevel.none);
+        }
     }
 
     /**
@@ -132,6 +228,13 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      * @return Promise that resolves as soon as Comentario setup is complete
      */
     async main(): Promise<void> {
+        // Register a new run, invalidating any initialisation/update currently in progress
+        const isCurrent = this.newRun();
+        this.started = true;
+
+        // Terminate any live update subscription of the previous run
+        this.stopLiveUpdate();
+
         // Set up an API error-reset handler
         this.apiService.onBeforeRequest = () => !this.ignoreApiErrors && this.setMessage();
 
@@ -140,24 +243,28 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
 
         // Init i18n as the very first action because it may be needed for displaying (translated) error messages
         await this.initI18n();
+        if (!isCurrent()) {
+            return;
+        }
 
         // Load local configuration
         this.localConfig.load();
 
-        // If CSS isn't disabled altogether
-        if (this.cssOverride !== 'false') {
-            try {
-                // Begin by loading the stylesheet
-                await this.cssLoad(`${this.cdn}/comentario.css`);
+        // Figure out the stylesheets to apply: the standard one, followed by the override, if any. Setting the override
+        // to 'false' disables loading any CSS altogether
+        const css = this.cssOverride === 'false' ?
+            [] :
+            [`${this.cdn}/comentario.css`, ...this.cssOverride ? [this.cssOverride] : []];
 
-                // Load stylesheet override, if any
-                if (this.cssOverride) {
-                    await this.cssLoad(this.cssOverride);
-                }
-            } catch (e) {
-                // Do not block Comentario load on CSS load failure, but log the error to the console
-                console.error(e);
-            }
+        // Apply the stylesheets. This also drops any stylesheet loaded by a previous run, such as a superseded override
+        try {
+            await this.cssLoader.apply(css);
+        } catch (e) {
+            // Do not block Comentario load on CSS load failure, but log the error to the console
+            console.error(e);
+        }
+        if (!isCurrent()) {
+            return;
         }
 
         // Set up the root content
@@ -196,14 +303,15 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         } finally {
             this.stopContentPlaceholderTimer();
         }
+        if (!isCurrent()) {
+            return;
+        }
 
         // Scroll to the requested comment, if any
         this.scrollToCommentHash();
 
         // Initiate live updates, if enabled
-        if (this.pageInfo?.liveUpdateEnabled && this.liveUpdate) {
-            new WebSocketClient(this.origin, this.pageInfo.domainId, this.pagePath, msg => this.handleLiveUpdate(msg));
-        }
+        this.startLiveUpdate();
 
         // Initialisation is finished at this point
         console.info(`Initialised Comentario ${this.pageInfo?.version || '(?)'}`);
@@ -215,29 +323,146 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     }
 
     /**
+     * Register the start of a new asynchronous run (an initialisation or a data update), invalidating any run that is
+     * still in progress. Return a function telling whether the newly started run is still the current one: as soon as
+     * it returns false, the run must be abandoned because it has been superseded by a newer one (or the element got
+     * disconnected).
+     */
+    private newRun(): () => boolean {
+        const id = ++this.runId;
+        return () => id === this.runId;
+    }
+
+    /**
+     * Schedule a postponed update of the widget with the given level. Multiple changes occurring in a rapid succession
+     * are coalesced into a single update of the highest requested level.
+     * @param level Update level required.
+     */
+    private scheduleUpdate(level: UpdateLevel) {
+        // Nothing to do if no update is required
+        if (level === UpdateLevel.none) {
+            return;
+        }
+
+        // Accumulate the "heaviest" requested update level
+        this.pendingUpdate = Math.max(this.pendingUpdate, level);
+
+        // (Re)start the delay timer, debouncing consecutive changes
+        this.killUpdateTimer();
+        this.updateTimer = setTimeout(() => this.applyUpdate(), ATTR_UPDATE_DELAY_MS);
+    }
+
+    /**
+     * Apply the pending attribute update to the widget.
+     */
+    private async applyUpdate(): Promise<void> {
+        this.updateTimer = undefined;
+        const level = this.pendingUpdate;
+        this.pendingUpdate = UpdateLevel.none;
+
+        try {
+            // If the widget isn't running yet, the only sensible action is starting it up, and only when automatic
+            // initialisation has (just) become enabled
+            if (!this.started) {
+                if (this.autoInit) {
+                    await this.main();
+                }
+                return;
+            }
+
+            switch (level) {
+                // Reinitialise the whole widget from scratch
+                case UpdateLevel.restart:
+                    await this.main();
+                    break;
+
+                // Refetch the page data and the comments
+                case UpdateLevel.data:
+                    await this.updateData();
+                    break;
+
+                // Rerender the existing comments
+                case UpdateLevel.render:
+                    if (this.commentsArea) {
+                        this.renderComments();
+                    }
+                    break;
+
+                // Only update the root element styling
+                case UpdateLevel.styles:
+                    this.root.setClasses(!this.noFonts, 'root-font');
+                    break;
+            }
+        } catch (e) {
+            // Any API error has already been reported to the user by the error handler; log the rest to the console
+            console.error(e);
+        }
+    }
+
+    /**
+     * Refetch the page data and the comments from the backend, and rerender the widget accordingly.
+     */
+    private async updateData(): Promise<void> {
+        // Register a new run, invalidating any update currently in progress
+        const isCurrent = this.newRun();
+
+        // Live updates are bound to a specific domain/page, so they have to be terminated for the duration of the
+        // reload and reinstated afterwards
+        this.stopLiveUpdate();
+
+        // Add a temporary content placeholder after a short delay
+        this.contentPlaceholderTimer = setTimeout(() => this.addContentPlaceholder(), 500);
+        try {
+            await this.reload();
+        } finally {
+            this.stopContentPlaceholderTimer();
+        }
+
+        // Reinstate live updates for the new domain/page
+        if (isCurrent()) {
+            this.startLiveUpdate();
+        }
+    }
+
+    /**
+     * Subscribe to live comment updates for the current domain/page, if live update is enabled both on the backend and
+     * with the live-update attribute.
+     */
+    private startLiveUpdate() {
+        this.stopLiveUpdate();
+        if (this.pageInfo?.liveUpdateEnabled && this.liveUpdate) {
+            this.wsClient = new WebSocketClient(
+                this.origin,
+                this.pageInfo.domainId,
+                this.pagePath,
+                msg => this.handleLiveUpdate(msg));
+        }
+    }
+
+    /**
+     * Terminate any live comment update subscription.
+     */
+    private stopLiveUpdate() {
+        this.wsClient?.close();
+        this.wsClient = undefined;
+    }
+
+    /**
+     * Kill the attribute update delay timer, if any.
+     */
+    private killUpdateTimer() {
+        if (this.updateTimer !== undefined) {
+            clearTimeout(this.updateTimer);
+            this.updateTimer = undefined;
+        }
+    }
+
+    /**
      * Return a rejected promise with the given message.
      * @param message Message to reject the promise with.
      */
     private reject(message: string): Promise<never> {
         return Promise.reject(`Comentario: ${message}`);
-    }
-
-    /**
-     * Load the stylesheet with the provided URL into the DOM
-     * @param url Stylesheet URL.
-     */
-    cssLoad(url: string): Promise<void> {
-        // Don't bother if the stylesheet has been loaded already
-        return this.loadedCss[url] || this.ownerDocument.querySelector(`link[href="${url}"]`) ?
-            Promise.resolve() :
-            new Promise((resolve, reject) => {
-                this.loadedCss[url] = true;
-                Wrap.new('link')
-                    .attr({href: url, rel: 'stylesheet', type: 'text/css'})
-                    .on('load', () => resolve())
-                    .on('error', (_, e) => reject(e))
-                    .appendTo(new Wrap(this.ownerDocument.head));
-            });
     }
 
     /**
@@ -276,8 +501,14 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
      * Reload the app UI.
      */
     private async reload() {
+        // Remember the run we belong to: it may get superseded by a widget restart while the data is being fetched
+        const runId = this.runId;
+
         // Fetch page data and comments
         await this.loadPageData();
+        if (runId !== this.runId) {
+            return;
+        }
 
         // If the user is logged in, remove any stored unregistered commenting status
         if (this.principal) {
@@ -447,6 +678,9 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private setupMainArea() {
         // Stop any upcoming placeholder timer
         this.stopContentPlaceholderTimer();
+
+        // Drop any active editor: its host is about to be removed and its page info may well be outdated
+        this.cancelCommentEdits(false);
 
         // Clean up everything from the main area
         this.mainArea!.html('');
@@ -839,7 +1073,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // Rebuild the parent map
         this.parentMap.refill(r.comments);
 
-        // Convert commenter list into a map
+        // Convert commenter list into a map, dropping any commenter left over from a previously loaded domain/page
+        Object.keys(this.commenters).forEach(id => delete this.commenters[id]);
         r.commenters?.forEach(c => this.commenters[c.id] = c);
     }
 

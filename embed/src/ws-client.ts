@@ -17,6 +17,9 @@ export class WebSocketClient {
     private ws?: WebSocket;
     private connectDelay = 1000;
 
+    /** Whether the client has been closed for good, meaning no (re)connection may be attempted anymore. */
+    private closed = false;
+
     private readonly baseUrl: string;
 
     constructor(
@@ -34,7 +37,25 @@ export class WebSocketClient {
         this.connect();
     }
 
+    /**
+     * Close the websocket connection, if any, and stop any further reconnection attempts. The client cannot be reused
+     * afterwards.
+     */
+    close() {
+        this.closed = true;
+
+        // Detach the socket before closing it, so that the close handler becomes a no-op
+        const ws = this.ws;
+        this.ws = undefined;
+        ws?.close();
+    }
+
     private connect() {
+        // Don't bother if the client has been closed in the meantime
+        if (this.closed) {
+            return;
+        }
+
         // Initiate a websocket connection
         this.ws = new WebSocket(Utils.joinUrl(this.baseUrl, 'ws/comments'));
 
@@ -66,11 +87,21 @@ export class WebSocketClient {
         console.debug('WebSocketClient: websocket is closed', e);
         this.ws = undefined;
 
+        // Don't reconnect if the client has been closed for good
+        if (this.closed) {
+            return;
+        }
+
         // Schedule reopening the socket
         setTimeout(() => this.connect(), this.connectDelay);
     }
 
     private handleIncoming(data: any) {
+        // Ignore any message arriving after the client has been closed
+        if (this.closed) {
+            return;
+        }
+
         // Try to parse the incoming message as JSON-encoded WebSocketMessage
         try {
             this.onIncomingMessage(JSON.parse(data));

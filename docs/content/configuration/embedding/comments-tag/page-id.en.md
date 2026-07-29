@@ -6,6 +6,7 @@ tags:
     - comments
     - embedding
     - HTML
+    - JavaScript
 seeAlso:
     - ../comments-tag
     - domain-id
@@ -35,4 +36,20 @@ This is most useful (or even required) in situations when you can't simply rely 
 
 * You have a multilingual website that has several versions of the same page, and you want all of them to share the same comments, for instance `htpps://example.com/en/product/123` and `htpps://example.com/fr/product/123`.
 * Your website applies query parameters that are completely irrelevant for rendering comments, such as `htpps://example.com/product/123?session-id=0e6e74d4-13f9-49e1-9049-91e40c185c17`.
-* The page URL doesn't change at the right moment or at all, for example, in a single-page application (SPA). Comentario will "snapshot" the URL on [initialisation](auto-init), and ignore any subsequent changes to it.
+* The page URL doesn't change at the right moment or at all, for example, in a single-page application (SPA). Comentario doesn't watch the browser URL: it reads it on [initialisation](auto-init) and ignores any subsequent changes to it.
+
+## Changing the value on-the-fly
+
+This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): changing it on an already-embedded tag reloads the page data and the comments for the new path, without recreating the element or reloading the browser page.
+
+In an SPA you can therefore keep a single `<comentario-comments>` element around and point it at the current route on every navigation:
+
+```js
+document.querySelector('comentario-comments').setAttribute('page-id', '/product/123');
+```
+
+Removing the attribute switches back to the path of the current browser URL.
+
+{{< callout >}}
+Reloading the comments discards any comment that is currently being written or edited, so avoid changing the value while the user may be typing.
+{{< /callout >}}

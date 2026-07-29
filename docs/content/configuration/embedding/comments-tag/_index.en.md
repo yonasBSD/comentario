@@ -46,6 +46,30 @@ Comentario recognises the following tag attributes:
 {.table .table-striped}
 </div>
 
+### Changing attributes on-the-fly
+
+The above attributes are *reactive*: changing one on an already-embedded tag (for example with `setAttribute()`) updates the widget without a page reload. This makes it possible to switch the comment thread, the language, or the appearance dynamically — which is particularly useful in single-page applications.
+
+Attribute changes are applied after a short delay, so a series of rapid changes results in a single update. How "deep" that update is depends on the attribute changed:
+
+<div class="table-responsive">
+
+| Attribute                                              | Effect of a change                                                                    |
+|--------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`lang`](lang), [`css-override`](css-override)         | The whole widget is reinitialised                                                     |
+| [`domain-id`](domain-id), [`page-id`](page-id)         | The page data and the comments are reloaded from the server                           |
+| [`live-update`](live-update)                           | The comments are reloaded and the [Live update](/kb/live-update) subscription renewed |
+| [`max-level`](max-level)                               | The already-loaded comments are rerendered; nothing is fetched from the server        |
+| [`no-fonts`](no-fonts), [`theme`](theme)               | Only the styling is affected; nothing is rerendered                                   |
+| [`auto-init`](auto-init)                               | Comentario is started up, but only if it hasn't been initialised yet                  |
+| [`auto-non-interactive-sso`](auto-non-interactive-sso) | None: this attribute is only consulted while Comentario initialises                   |
+{.table .table-striped}
+</div>
+
+{{< callout >}}
+Reinitialising the widget or reloading the comments discards any comment that is currently being written or edited, so avoid changing such attributes while the user may be typing.
+{{< /callout >}}
+
 Below is an example of a customised `<comentario-comments>` tag:
 
 ```html

@@ -5,8 +5,6 @@ export type UUID = string;
 
 export type TranslateFunc = (id: string) => string;
 
-export type StringBooleanMap = Record<string, boolean>;
-
 export type AsyncProc = () => Promise<void>;
 export type AsyncProcWithArg<T> = (arg: T) => Promise<void>;
 
