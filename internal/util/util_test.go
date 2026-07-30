@@ -714,32 +714,45 @@ func TestMarkdownToHTML(t *testing.T) {
 		links    bool
 		images   bool
 		tables   bool
+		spoilers bool
 		want     string
 	}{
-		{"Empty                  ", "", false, false, false, ""},
-		{"Bare text              ", "Foo", false, false, false, "<p>Foo</p>"},
-		{"Line breaks            ", "Foo\nBar", false, false, false, "<p>Foo<br>\nBar</p>"},
-		{"Paragraphs             ", "Foo\n\nBar", false, false, false, "<p>Foo</p>\n<p>Bar</p>"},
-		{"Blockquote             ", "> This is\n> a blockquote", false, false, false, "<blockquote>\n<p>This is<br>\na blockquote</p>\n</blockquote>"},
-		{"Bullet list            ", "* abc\n* def\n* ghi", false, false, false, "<ul>\n<li>abc</li>\n<li>def</li>\n<li>ghi</li>\n</ul>"},
-		{"Script                 ", "XSS: <script src='http://example.com/script.js'></script> Foo", false, false, false, "<p>XSS:  Foo</p>"},
-		{"Regular link, links off", "Regular [Link](http://example.com)", false, false, false, "<p>Regular Link</p>"},
-		{"Regular link, links on ", "Regular [Link](http://example.com)", true, false, false, "<p>Regular <a href=\"http://example.com\" rel=\"nofollow noopener\" target=\"_blank\">Link</a></p>"},
-		{"XSS link               ", "XSS [Link](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pgo=)", false, false, false, "<p>XSS Link</p>"},
-		{"Image, images off      ", "![Image](http://example.com/image.jpg)", false, false, false, "<p></p>"},
-		{"Image, images on       ", "![Image](http://example.com/image.jpg)", false, true, false, "<p><img src=\"http://example.com/image.jpg\" alt=\"Image\"></p>"},
-		{"Formatting             ", "**bold** *italics* ~~deleted~~", false, false, false, "<p><strong>bold</strong> <em>italics</em> <del>deleted</del></p>"},
-		{"URL, links off         ", "http://example.com/autolink", false, false, false, "<p>http://example.com/autolink</p>"},
-		{"URL, links on          ", "http://example.com/autolink", true, false, false, "<p><a href=\"http://example.com/autolink\" rel=\"nofollow noopener\" target=\"_blank\">http://example.com/autolink</a></p>"},
-		{"HTML                   ", "<b>not bold</b>", false, false, false, "<p>not bold</p>"},
-		{"Table, tables off      ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, false, "<p>| H1 | H2 |<br>\n|----|----|<br>\n| ab | cd |<br>\n| ef | gh |</p>"},
-		{"Table, tables on       ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, true, "<table>\n<thead>\n<tr>\n<th>H1</th>\n<th>H2</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ab</td>\n<td>cd</td>\n</tr>\n<tr>\n<td>ef</td>\n<td>gh</td>\n</tr>\n</tbody>\n</table>"},
+		{"Empty                  ", "", false, false, false, false, ""},
+		{"Bare text              ", "Foo", false, false, false, false, "<p>Foo</p>"},
+		{"Line breaks            ", "Foo\nBar", false, false, false, false, "<p>Foo<br>\nBar</p>"},
+		{"Paragraphs             ", "Foo\n\nBar", false, false, false, false, "<p>Foo</p>\n<p>Bar</p>"},
+		{"Blockquote             ", "> This is\n> a blockquote", false, false, false, false, "<blockquote>\n<p>This is<br>\na blockquote</p>\n</blockquote>"},
+		{"Bullet list            ", "* abc\n* def\n* ghi", false, false, false, false, "<ul>\n<li>abc</li>\n<li>def</li>\n<li>ghi</li>\n</ul>"},
+		{"Script                 ", "XSS: <script src='http://example.com/script.js'></script> Foo", false, false, false, false, "<p>XSS:  Foo</p>"},
+		{"Regular link, links off", "Regular [Link](http://example.com)", false, false, false, false, "<p>Regular Link</p>"},
+		{"Regular link, links on ", "Regular [Link](http://example.com)", true, false, false, false, "<p>Regular <a href=\"http://example.com\" rel=\"nofollow noopener\" target=\"_blank\">Link</a></p>"},
+		{"XSS link               ", "XSS [Link](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pgo=)", false, false, false, false, "<p>XSS Link</p>"},
+		{"Image, images off      ", "![Image](http://example.com/image.jpg)", false, false, false, false, "<p></p>"},
+		{"Image, images on       ", "![Image](http://example.com/image.jpg)", false, true, false, false, "<p><img src=\"http://example.com/image.jpg\" alt=\"Image\"></p>"},
+		{"Formatting             ", "**bold** *italics* ~~deleted~~", false, false, false, false, "<p><strong>bold</strong> <em>italics</em> <del>deleted</del></p>"},
+		{"URL, links off         ", "http://example.com/autolink", false, false, false, false, "<p>http://example.com/autolink</p>"},
+		{"URL, links on          ", "http://example.com/autolink", true, false, false, false, "<p><a href=\"http://example.com/autolink\" rel=\"nofollow noopener\" target=\"_blank\">http://example.com/autolink</a></p>"},
+		{"HTML                   ", "<b>not bold</b>", false, false, false, false, "<p>not bold</p>"},
+		{"Table, tables off      ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, false, false, "<p>| H1 | H2 |<br>\n|----|----|<br>\n| ab | cd |<br>\n| ef | gh |</p>"},
+		{"Table, tables on       ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, true, false, "<table>\n<thead>\n<tr>\n<th>H1</th>\n<th>H2</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ab</td>\n<td>cd</td>\n</tr>\n<tr>\n<td>ef</td>\n<td>gh</td>\n</tr>\n</tbody>\n</table>"},
+		{"Spoiler, spoilers off  ", ">! This is a spoiler\n>! This is a spoiler line 2", false, false, false, false, "<blockquote>\n<p>! This is a spoiler<br>\n! This is a spoiler line 2</p>\n</blockquote>"},
+		{"Spoiler, spoilers on   ", ">! This is a spoiler\n>! This is a spoiler line 2", false, false, false, true, "<div class=\"spoiler\">\n<p>This is a spoiler<br>\nThis is a spoiler line 2</p>\n</div>"},
+		{"Spoiler, no space      ", ">!Spoiler", false, false, false, true, "<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
+		{"Spoiler, indented      ", "   >! Spoiler", false, false, false, true, "<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
+		{"Spoiler, over-indented ", "    >! Spoiler", false, false, false, true, "<pre><code>&gt;! Spoiler\n</code></pre>"},
+		{"Spoiler, empty         ", ">!", false, false, false, true, "<div class=\"spoiler\">\n</div>"},
+		{"Spoiler, formatting    ", ">! **bold** and *italics*", false, false, false, true, "<div class=\"spoiler\">\n<p><strong>bold</strong> and <em>italics</em></p>\n</div>"},
+		{"Spoiler, multi-block   ", ">! Para 1\n>!\n>! Para 2", false, false, false, true, "<div class=\"spoiler\">\n<p>Para 1</p>\n<p>Para 2</p>\n</div>"},
+		{"Spoiler after para     ", "Foo\n>! Spoiler", false, false, false, true, "<p>Foo</p>\n<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
+		{"Spoiler in blockquote  ", "> Quote\n>\n> >! Spoiler", false, false, false, true, "<blockquote>\n<p>Quote</p>\n<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>\n</blockquote>"},
+		{"Blockquote, spoilers on", "> This is\n> a blockquote", false, false, false, true, "<blockquote>\n<p>This is<br>\na blockquote</p>\n</blockquote>"},
+		{"Spoiler raw HTML       ", "<div class=\"spoiler\">Not a spoiler</div>", false, false, false, true, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Trim leading/trailing whitespace explicitly before comparing (because it doesn't matter in the resulting
 			// HTML)
-			if got := strings.TrimSpace(MarkdownToHTML(tt.markdown, tt.links, tt.images, tt.tables)); got != tt.want {
+			if got := strings.TrimSpace(MarkdownToHTML(tt.markdown, tt.links, tt.images, tt.tables, tt.spoilers)); got != tt.want {
 				t.Errorf("MarkdownToHTML() = %v, want %v", got, tt.want)
 			}
 		})

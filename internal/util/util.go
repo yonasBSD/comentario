@@ -371,7 +371,7 @@ func LogError(f func() error, details string) {
 }
 
 // MarkdownToHTML renders the provided markdown string as HTML
-func MarkdownToHTML(markdown string, links, images, tables bool) string {
+func MarkdownToHTML(markdown string, links, images, tables, spoilers bool) string {
 	// Create a new markdown parser/renderer
 	md := goldmark.New(
 		goldmark.WithExtensions(
@@ -416,6 +416,12 @@ func MarkdownToHTML(markdown string, links, images, tables bool) string {
 	if tables {
 		p.AllowTables()
 		extension.Table.Extend(md)
+	}
+
+	// Spoilers
+	if spoilers {
+		p.AllowAttrs("class").Matching(reSpoilerClass).OnElements("div")
+		Spoiler.Extend(md)
 	}
 
 	var buf bytes.Buffer
