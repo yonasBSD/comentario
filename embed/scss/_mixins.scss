@@ -57,4 +57,28 @@
         max-height: 80vh; // 80% of the viewport max
         overflow: auto;
     }
+
+    // Spoiler block, whose content is only revealed after the user clicks the toggle button
+    .comentario-spoiler {
+        // Hide everything but the toggle button as long as the spoiler isn't revealed
+        &:not(.comentario-spoiler-shown) > :not(.comentario-spoiler-toggle) {
+            display: none;
+        }
+
+        .comentario-spoiler-toggle {
+            margin: 6px 0;
+            padding: 0;
+
+            // The caret points right while the spoiler is hidden, and down once it's revealed
+            .comentario-spoiler-icon {
+                margin-right: 4px;
+                transform: rotate(-90deg);
+                transition: transform 0.2s;
+            }
+        }
+
+        &.comentario-spoiler-shown .comentario-spoiler-icon {
+            transform: none;
+        }
+    }
 }

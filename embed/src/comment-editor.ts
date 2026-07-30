@@ -137,6 +137,9 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
         }
         this.preview.html(html);
 
+        // Make any spoiler in the preview collapsible
+        UIToolkit.setupSpoilers(this.t, this.preview);
+
         // Update control states
         this.updateControls();
 

@@ -659,5 +659,8 @@ export class CommentCard extends Wrap<HTMLLIElement> {
      */
     private updateText(html?: string) {
         this.eBody!.html(html || '');
+
+        // Make any spoiler in the text collapsible
+        UIToolkit.setupSpoilers(this.t, this.eBody!);
     }
 }

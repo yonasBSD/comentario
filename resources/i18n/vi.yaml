@@ -82,6 +82,7 @@
 - {id: fieldYourName,               translation: 'Tên của bạn'}
 - {id: forgotPasswordLink,          translation: 'Quên mật khẩu?'}
 - {id: helloName,                   translation: 'Xin chào {{ index . 0 }}!'}
+- {id: hiddenText,                  translation: 'Văn bản ẩn'}
 - {id: ignoreEmail,                 translation: 'Nếu bạn không thực hiện điều này, vui lòng bỏ qua email này.'}
 - {id: loginViaLocalAuth,           translation: 'Đăng nhập bằng email và mật khẩu của bạn'}
 - {id: loginWith,                   translation: 'Đăng nhập bằng'}

@@ -138,6 +138,22 @@ Result:
 {{< /alert >}}
 
 
+## Spoilers
+
+Prefix lines with `>!` to hide them behind a **Hidden text** button, which the reader has to click in order to reveal the text:
+
+```md
+>! Snape kills Dumbledore
+>! on page 596.
+```
+
+Result:
+
+{{< alert "secondary" >}}
+**Hidden text**
+{{< /alert >}}
+
+
 ## Tables
 
 ```md

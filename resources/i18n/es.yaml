@@ -82,6 +82,7 @@
 - {id: fieldYourName,               translation: 'Tu nombre'}
 - {id: forgotPasswordLink,          translation: '¿Olvidaste tu contraseña?'}
 - {id: helloName,                   translation: '¡Hola {{ index . 0 }}!'}
+- {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
 - {id: loginViaLocalAuth,           translation: 'Inicia sesión con tu correo y contraseña'}
 - {id: loginWith,                   translation: 'Inicia sesión con'}

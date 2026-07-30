@@ -1,4 +1,5 @@
 import { StringOrFalsy, Wrap } from './element-wrap';
+import { TranslateFunc } from './models';
 
 export type IconName = keyof typeof SVG_ICONS;
 
@@ -229,5 +230,32 @@ export class UIToolkit {
      */
     static ul(...classes: StringOrFalsy[]): Wrap<HTMLUListElement> {
         return Wrap.new('ul').classes(...classes);
+    }
+
+    /**
+     * Turn every spoiler block rendered inside the given element (a 'div.spoiler', produced by the backend Markdown
+     * renderer) into a collapsible one, whose content is hidden behind a toggle button.
+     * @param t Localisation function.
+     * @param parent Element to process the spoilers in.
+     */
+    static setupSpoilers(t: TranslateFunc, parent: Wrap<HTMLElement>): void {
+        if (!parent.ok) {
+            return;
+        }
+        parent.element.querySelectorAll<HTMLDivElement>('div.spoiler').forEach(e => {
+            // Adding the (prefixed) spoiler class marks the block as processed and also hides its content
+            const spoiler = new Wrap(e).classes('spoiler');
+
+            // Insert a button that reveals/hides the spoiler's content
+            const btn = this.button(
+                t('hiddenText'),
+                () => {
+                    const shown = !spoiler.hasClass('spoiler-shown');
+                    spoiler.setClasses(shown, 'spoiler-shown');
+                    btn.attr({'aria-expanded': String(shown)});
+                },
+                'btn-link', 'btn-sm', 'spoiler-toggle');
+            spoiler.prepend(btn.attr({'aria-expanded': 'false'}).prepend(this.icon('caretDown').classes('spoiler-icon')));
+        });
     }
 }

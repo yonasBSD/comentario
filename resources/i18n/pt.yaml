@@ -87,6 +87,7 @@
 - {id: fieldYourName,               translation: 'O teu nome'}
 - {id: forgotPasswordLink,          translation: 'Esqueceste-te da palavra-chave?'}
 - {id: helloName,                   translation: 'Olá {{ index . 0 }}!'}
+- {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Se não fez isto, então ignore este e-mail.'}
 - {id: labelThisPage,               translation: 'Esta página'}
 - {id: labelUseRssLink,             translation: 'Use este link para o teu leitor de RSS'}

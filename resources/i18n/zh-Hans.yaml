@@ -82,6 +82,7 @@
 - {id: fieldYourName,               translation: '您的姓名'}
 - {id: forgotPasswordLink,          translation: '忘记密码？'}
 - {id: helloName,                   translation: '{{ index . 0 }}，你好！'}
+- {id: hiddenText,                  translation: '隐藏文本'}
 - {id: ignoreEmail,                 translation: '如果这不是您的操作，请忽略此邮件。'}
 - {id: loginViaLocalAuth,           translation: '使用邮箱和密码登录'}
 - {id: loginWith,                   translation: '使用以下方式登录'}
