@@ -370,6 +370,12 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 return;
             }
 
+            // Update the root element styling. A restart doesn't need it as main() applies the styling anyway, whereas
+            // every other level has to cover the styles level, too
+            if (level < UpdateLevel.restart) {
+                this.root.setClasses(!this.noFonts, 'root-font');
+            }
+
             switch (level) {
                 // Reinitialise the whole widget from scratch
                 case UpdateLevel.restart:
@@ -386,11 +392,6 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                     if (this.commentsArea) {
                         this.renderComments();
                     }
-                    break;
-
-                // Only update the root element styling
-                case UpdateLevel.styles:
-                    this.root.setClasses(!this.noFonts, 'root-font');
                     break;
             }
         } catch (e) {
