@@ -26,4 +26,4 @@ This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): ch
 document.querySelector('comentario-comments').setAttribute('no-fonts', 'true');
 ```
 
-This is a styling-only change: nothing is fetched from the server, no comment is rerendered, and any comment being written or edited is left untouched.
+This is a styling-only change: nothing is fetched from the server, no comment is re-rendered, and any comment being written or edited is left untouched.

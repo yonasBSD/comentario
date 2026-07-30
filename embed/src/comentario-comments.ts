@@ -26,7 +26,7 @@ enum UpdateLevel {
     init,
     /** Only the styling of the root element needs an update. */
     styles,
-    /** The comment tree needs to be rerendered. */
+    /** The comment tree needs to be re-rendered. */
     render,
     /** Page data and comments need to be refetched from the backend. */
     data,
@@ -381,7 +381,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                     await this.updateData();
                     break;
 
-                // Rerender the existing comments
+                // Re-render the existing comments
                 case UpdateLevel.render:
                     if (this.commentsArea) {
                         this.renderComments();
@@ -400,7 +400,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     }
 
     /**
-     * Refetch the page data and the comments from the backend, and rerender the widget accordingly.
+     * Refetch the page data and the comments from the backend, and re-render the widget accordingly.
      */
     private async updateData(): Promise<void> {
         // Register a new run, invalidating any update currently in progress
@@ -1148,7 +1148,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // Update the comment
         this.parentMap.replaceComment(c.id, c.parentId, {isSticky});
 
-        // Rerender comments to reflect the changed stickiness
+        // Re-render comments to reflect the changed stickiness
         this.renderComments();
 
         // If sticky status is set, scroll to the comment

@@ -20,7 +20,7 @@ The `live-update` attribute of the [comments tag](../comments-tag) controls whet
 * If set to `true` or omitted, the Live update is enabled.
 
 {{< callout >}}
-This attribute has no effect when live update is disabled [globally on the server](/configuration/backend/static) by passing the `--no-live-update` option.
+This attribute has no effect when live update is disabled [globally on the server](/configuration/backend/static) by passing the `--lu.disable` option.
 {{< /callout >}}
 
 ## Changing the value on-the-fly

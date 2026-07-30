@@ -33,6 +33,6 @@ This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): ch
 document.querySelector('comentario-comments').setAttribute('theme', 'dark');
 ```
 
-Unlike the other attributes, `theme` is handled entirely by the Comentario stylesheet, which keys its colour palette off the attribute value. There's no JavaScript involved at all, so the switch is instantaneous and doesn't go through the usual short delay — and, of course, nothing is fetched or rerendered. Removing the attribute goes back to following the OS/browser colour theme.
+Unlike the other attributes, `theme` is handled entirely by the Comentario stylesheet, which keys its colour palette off the attribute value. The switch is instantaneous and doesn't go through the usual short delay, and nothing is fetched or re-rendered. Removing the attribute goes back to following the OS/browser colour theme.
 
 This makes the attribute the right way to keep embedded comments in sync with a light/dark mode toggle on your website.

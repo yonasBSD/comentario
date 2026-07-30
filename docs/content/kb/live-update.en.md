@@ -32,7 +32,7 @@ Page- and domain-wide changes (such as domain operations) are not (yet) supporte
 
 The Live update mechanism is controlled by two settings:
 
-* Globally via a [static config](/configuration/backend/static) item. It's on, unless `--no-live-update` is passed on the command line.
+* Globally via a [static config](/configuration/backend/static) item. It's on, unless `--lu.disable` is passed on the command line.
 * On every page via the `live-update` attribute of the [comments tag](/configuration/embedding/comments-tag). Again, it's on by default.
 
 Additionally, Comentario administrator can limit the number of simultaneous WebSocket connections to prevent server memory exhaustion by specifying the `--ws-max-clients` [command-line option](/configuration/backend/static). Its default value is `10000`.

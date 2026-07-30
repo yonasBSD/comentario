@@ -29,8 +29,8 @@ This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): ch
 document.querySelector('comentario-comments').setAttribute('max-level', '3');
 ```
 
-Only the already-loaded [comment tree](/kb/comment-tree) is rerendered, so nothing is fetched from the server and the user stays logged in. This makes the attribute a convenient way to adapt the nesting to the available width, for example on a viewport resize.
+Only the already-loaded [comment tree](/kb/comment-tree) is re-rendered, so nothing is fetched from the server and the user stays logged in. This makes the attribute a convenient way to adapt the nesting to the available width, for example on a viewport resize.
 
 {{< callout >}}
-Rerendering the tree does close a reply or edit editor opened inside it, discarding its text — just like changing the comment sort order does. The editor for a new top-level comment isn't affected.
+Re-rendering the tree does close a reply or edit editor opened inside it, discarding its text, just like changing the comment sort order does. The editor for a new top-level comment isn't affected.
 {{< /callout >}}

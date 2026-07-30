@@ -42,7 +42,7 @@ export class CssLoader {
      * mentioned anymore is released. Return a promise resolving as soon as all of them are available.
      * @param urls URLs of the stylesheets to apply, in the order they are to be inserted in.
      */
-    apply(urls: string[]): Promise<void> {
+    async apply(urls: string[]): Promise<void> {
         // Deduplicate the URLs, preserving their order
         const wanted = [...new Set(urls)];
 
@@ -55,7 +55,7 @@ export class CssLoader {
         this.urls = wanted;
 
         // Resolve as soon as every stylesheet is available
-        return Promise.all(promises).then(() => undefined);
+        await Promise.all(promises);
     }
 
     /**

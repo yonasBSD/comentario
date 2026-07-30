@@ -27,8 +27,8 @@ This attribute is only relevant when your website has [non-interactive SSO](/con
 
 Unlike the other [tag attributes](../comments-tag#changing-attributes-on-the-fly), this one isn't reactive: it's only consulted while Comentario initialises, so changing it on an already-running widget has no effect of its own.
 
-To trigger the flow at a later point, call the `nonInteractiveSsoLogin()` method of the web component instead, as described [here](/configuration/frontend/domain/authentication/sso/non-interactive#triggering-non-interactive-sso-flow).
+To trigger the flow at a later point, call the `nonInteractiveSsoLogin()` method of the web component instead, as described on the [](/configuration/frontend/domain/authentication/sso/non-interactive#triggering-non-interactive-sso-flow) page.
 
 {{< callout >}}
-The value *is* picked up again whenever the widget reinitialises — which happens when [`lang`](lang) or [`css-override`](css-override) is changed, or when `main()` is called. If it's set to `true` at that moment and the user isn't signed in, the SSO flow will be initiated once more.
+The value *is* picked up again whenever the widget reinitialises, which happens when [`lang`](lang) or [`css-override`](css-override) is changed, or when `main()` is called. If it's set to `true` at that moment and the user isn't signed in, the SSO flow will be initiated once more.
 {{< /callout >}}
