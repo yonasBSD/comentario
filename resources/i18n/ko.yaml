@@ -35,6 +35,7 @@
 - {id: btnBulletList,               translation: '글머리 기호 목록'}
 - {id: btnCode,                     translation: '코드'}
 - {id: btnEditorHelp,               translation: '에디터 도움말'}
+- {id: btnHiddenText,               translation: '숨겨진 텍스트'}
 - {id: btnImage,                    translation: '이미지'}
 - {id: btnItalic,                   translation: '기울임꼴'}
 - {id: btnLink,                     translation: '링크'}

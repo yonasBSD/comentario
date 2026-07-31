@@ -35,6 +35,7 @@
 - {id: btnBulletList,               translation: 'Lista de viñetas'}
 - {id: btnCode,                     translation: 'Código'}
 - {id: btnEditorHelp,               translation: 'Ayuda del editor'}
+- {id: btnHiddenText,               translation: 'Texto oculto'}
 - {id: btnImage,                    translation: 'Imagen'}
 - {id: btnItalic,                   translation: 'Cursiva'}
 - {id: btnLink,                     translation: 'Enlace'}

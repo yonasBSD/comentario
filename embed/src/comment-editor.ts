@@ -220,6 +220,11 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
                 keyMeta,
                 keyCode: 'KeyE',
                 placeholder,
+            }),
+            new BlockEditorCommand({
+                icon:    'spoiler',
+                titleId: 'btnHiddenText',
+                pattern: '>! ',
             }));
         if (this.pageInfo.markdownImagesEnabled) {
             r.push(

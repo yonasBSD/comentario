@@ -35,6 +35,7 @@
 - {id: btnBulletList,               translation: 'Маркированный список'}
 - {id: btnCode,                     translation: 'Код'}
 - {id: btnEditorHelp,               translation: 'Справка по редактору'}
+- {id: btnHiddenText,               translation: 'Скрытый текст'}
 - {id: btnImage,                    translation: 'Изображение'}
 - {id: btnItalic,                   translation: 'Курсив'}
 - {id: btnLink,                     translation: 'Ссылка'}

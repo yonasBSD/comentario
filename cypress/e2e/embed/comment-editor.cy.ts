@@ -547,6 +547,19 @@ context('Comment Editor', () => {
 
         const tblBody = '\n|---------|---------|\n| Text    | Text    |\n';
 
+        /**
+         * Return a regex matching the markup of a rendered spoiler block wrapping the given body content. It has to be
+         * a regex because the toggle button and both element IDs are generated on the client side, the IDs randomly.
+         */
+        const spoilerHtml = (body: string) => new RegExp(
+            '^<div class="comentario-spoiler" id="(comentario-spoiler-\\w*)">' +
+                '<button class="[\\w -]+comentario-spoiler-toggle" type="button" aria-expanded="false" ' +
+                    'aria-controls="\\1-body">' +
+                    '<svg[^>]*>.*</svg>Hidden text' +
+                '</button>' +
+                '<div class="comentario-spoiler-body" id="\\1-body">' + body + '</div>' +
+            '</div>$');
+
         const buttonTests = {
             'Bold' : [
                 {in: '',         sel: [0],    want: '**text**',                              wantSel: [2, 6],  wantHtml: '<p><strong>text</strong></p>'},
@@ -588,6 +601,17 @@ context('Comment Editor', () => {
                 {in: 'var',      sel: [0],    want: '`text`var',                             wantSel: [1, 5],  wantHtml: '<p><code>text</code>var</p>'},
                 {in: 'var',      sel: [2, 2], want: 'va`text`r',                             wantSel: [3, 7],  wantHtml: '<p>va<code>text</code>r</p>'},
                 {in: 'var',      sel: [0, 3], want: '`var`',                                 wantSel: [5, 5],  wantHtml: '<p><code>var</code></p>'},
+            ],
+            'Hidden text' : [
+                {in: '',         sel: [0],    want: '>! ',                                  wantSel: [3, 3],  wantHtml: spoilerHtml('')},
+                {in: 'zip',      sel: [0],    want: '>! zip',                               wantSel: [3, 3],  wantHtml: spoilerHtml('<p>zip</p>')},
+                {in: 'zip',      sel: [2, 2], want: '>! zip',                               wantSel: [5, 5],  wantHtml: spoilerHtml('<p>zip</p>')},
+                {in: 'zip',      sel: [3, 3], want: '>! zip',                               wantSel: [6, 6],  wantHtml: spoilerHtml('<p>zip</p>')},
+                {in: 'zip',      sel: [1, 2], want: '>! zip',                               wantSel: [4, 4],  wantHtml: spoilerHtml('<p>zip</p>')},
+                {in: 'zip',      sel: [0, 3], want: '>! zip',                               wantSel: [3, 3],  wantHtml: spoilerHtml('<p>zip</p>')},
+                {in: 'zip\nrar', sel: [0, 3], want: '>! zip\nrar',                          wantSel: [3, 3],  wantHtml: spoilerHtml('<p>zip<br>rar</p>')},
+                {in: 'zip\nrar', sel: [0, 7], want: '>! zip\n>! rar',                       wantSel: [3, 3],  wantHtml: spoilerHtml('<p>zip<br>rar</p>')},
+                {in: 'zip\nrar', sel: [1, 5], want: '>! zip\n>! rar',                       wantSel: [4, 4],  wantHtml: spoilerHtml('<p>zip<br>rar</p>')},
             ],
             'Image' : [
                 {in: '',         sel: [0],    want: '![](https://example.com/image.png)',    wantSel: [4, 33], wantHtml: '<p><img src="https://example.com/image.png" alt=""></p>'},
@@ -639,7 +663,7 @@ context('Comment Editor', () => {
         it('shows buttons based on domain config', () => {
             const btns = [
                 'Bold (Ctrl+B)', 'Italic (Ctrl+I)', 'Strikethrough (Ctrl+Shift+X)', 'Link (Ctrl+K)',
-                'Quote (Ctrl+Shift+.)', 'Code (Ctrl+E)', 'Image', 'Table', 'Bullet list (Ctrl+Shift+8)',
+                'Quote (Ctrl+Shift+.)', 'Code (Ctrl+E)', 'Hidden text', 'Image', 'Table', 'Bullet list (Ctrl+Shift+8)',
                 'Numbered list (Ctrl+Shift+7)', 'Editor help'];
 
             /** Disable the given config value, visit the site and check the toolbar buttons. */
@@ -697,7 +721,9 @@ context('Comment Editor', () => {
                         EmbedPage.editorPreview().invoke('html')
                             // Clean up all linebreaks as they are irrelevant in the produced HTML
                             .invoke('replaceAll', '\n', '')
-                            .should('eq', test.wantHtml);
+                            .should(html => test.wantHtml instanceof RegExp ?
+                                expect(html).to.match(test.wantHtml) :
+                                expect(html).to.eq(test.wantHtml));
                     }))));
 
         it('has Editor help button', () => {

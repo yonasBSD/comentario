@@ -35,6 +35,7 @@
 - {id: btnBulletList,               translation: 'Danh sách đánh dấu'}
 - {id: btnCode,                     translation: 'Mã'}
 - {id: btnEditorHelp,               translation: 'Trợ giúp biên tập'}
+- {id: btnHiddenText,               translation: 'Văn bản ẩn'}
 - {id: btnImage,                    translation: 'Hình ảnh'}
 - {id: btnItalic,                   translation: 'In nghiêng'}
 - {id: btnLink,                     translation: 'Liên kết'}

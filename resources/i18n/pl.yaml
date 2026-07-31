@@ -35,6 +35,7 @@
 - {id: btnBulletList,               translation: 'Lista punktowana'}
 - {id: btnCode,                     translation: 'Kod'}
 - {id: btnEditorHelp,               translation: 'Pomoc edytora'}
+- {id: btnHiddenText,               translation: 'Ukryty tekst'}
 - {id: btnImage,                    translation: 'Obraz'}
 - {id: btnItalic,                   translation: 'Kursywa'}
 - {id: btnLink,                     translation: 'Link'}

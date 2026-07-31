@@ -38,6 +38,7 @@
 - {id: btnBulletList,               translation: 'Bullet list'}
 - {id: btnCode,                     translation: 'Code'}
 - {id: btnEditorHelp,               translation: 'Editor help'}
+- {id: btnHiddenText,               translation: 'Hidden text'}
 - {id: btnImage,                    translation: 'Image'}
 - {id: btnItalic,                   translation: 'Italic'}
 - {id: btnLink,                     translation: 'Link'}

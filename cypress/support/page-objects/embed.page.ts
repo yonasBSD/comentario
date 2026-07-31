@@ -78,6 +78,19 @@ export class EmbedPage {
     }
 
     /**
+     * Find and return all spoiler blocks in the text of the comment with the given ID, outermost first.
+     * @param id Comment ID.
+     */
+    static commentSpoilers(id: string) {
+        return this.commentCard(id).find('> .comentario-card-body .comentario-spoiler');
+    }
+
+    /** Find and return all spoiler blocks in the comment editor preview, outermost first. */
+    static editorPreviewSpoilers() {
+        return this.editorPreview().find('.comentario-spoiler');
+    }
+
+    /**
      * Add a root comment or reply on the current page.
      * @param parentId Parent comment ID. If undefined, a root comment is created.
      * @param markdown Markdown text of the comment.
