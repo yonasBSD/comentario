@@ -70,7 +70,7 @@ export class Wrap<T extends HTMLElement | SVGElement> {
      * Whether the underlying (input) element is checked.
      */
     get isChecked(): boolean {
-        return (this.el as unknown as HTMLInputElement)?.checked;
+        return !!(this.el as any)?.checked;
     }
 
     /**
