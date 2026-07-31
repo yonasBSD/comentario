@@ -38,6 +38,7 @@
         --cmntr-dlg-border:           #{colours.$gray-5};
         --cmntr-pending-border:       #{colours.$yellow-6};
         --cmntr-table-border:         #{colours.$gray-3};
+        --cmntr-spoiler-bg:           #{colours.$blue-0};
 
     // Dark theme properties
     } @else {
@@ -76,5 +77,6 @@
         --cmntr-dlg-border:           #{colours.$gray-4};
         --cmntr-pending-border:       #{colours.$yellow-3};
         --cmntr-table-border:         #{colours.$gray-6};
+        --cmntr-spoiler-bg:           #{colours.$blue-a};
     }
 }

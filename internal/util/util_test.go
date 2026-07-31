@@ -707,6 +707,15 @@ func TestIsValidURL(t *testing.T) {
 	}
 }
 
+// spoilerHTML returns the HTML a rendered spoiler block wrapping the given content is expected to produce
+func spoilerHTML(content string) string {
+	s := "<div class=\"comentario-spoiler\">\n<div class=\"comentario-spoiler-body\">\n"
+	if content != "" {
+		s += content + "\n"
+	}
+	return s + "</div>\n</div>"
+}
+
 func TestMarkdownToHTML(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -736,17 +745,18 @@ func TestMarkdownToHTML(t *testing.T) {
 		{"Table, tables off      ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, false, false, "<p>| H1 | H2 |<br>\n|----|----|<br>\n| ab | cd |<br>\n| ef | gh |</p>"},
 		{"Table, tables on       ", "| H1 | H2 |\n|----|----|\n| ab | cd |\n| ef | gh |", false, false, true, false, "<table>\n<thead>\n<tr>\n<th>H1</th>\n<th>H2</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ab</td>\n<td>cd</td>\n</tr>\n<tr>\n<td>ef</td>\n<td>gh</td>\n</tr>\n</tbody>\n</table>"},
 		{"Spoiler, spoilers off  ", ">! This is a spoiler\n>! This is a spoiler line 2", false, false, false, false, "<blockquote>\n<p>! This is a spoiler<br>\n! This is a spoiler line 2</p>\n</blockquote>"},
-		{"Spoiler, spoilers on   ", ">! This is a spoiler\n>! This is a spoiler line 2", false, false, false, true, "<div class=\"spoiler\">\n<p>This is a spoiler<br>\nThis is a spoiler line 2</p>\n</div>"},
-		{"Spoiler, no space      ", ">!Spoiler", false, false, false, true, "<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
-		{"Spoiler, indented      ", "   >! Spoiler", false, false, false, true, "<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
+		{"Spoiler, spoilers on   ", ">! This is a spoiler\n>! This is a spoiler line 2", false, false, false, true, spoilerHTML("<p>This is a spoiler<br>\nThis is a spoiler line 2</p>")},
+		{"Spoiler, no space      ", ">!Spoiler", false, false, false, true, spoilerHTML("<p>Spoiler</p>")},
+		{"Spoiler, indented      ", "   >! Spoiler", false, false, false, true, spoilerHTML("<p>Spoiler</p>")},
 		{"Spoiler, over-indented ", "    >! Spoiler", false, false, false, true, "<pre><code>&gt;! Spoiler\n</code></pre>"},
-		{"Spoiler, empty         ", ">!", false, false, false, true, "<div class=\"spoiler\">\n</div>"},
-		{"Spoiler, formatting    ", ">! **bold** and *italics*", false, false, false, true, "<div class=\"spoiler\">\n<p><strong>bold</strong> and <em>italics</em></p>\n</div>"},
-		{"Spoiler, multi-block   ", ">! Para 1\n>!\n>! Para 2", false, false, false, true, "<div class=\"spoiler\">\n<p>Para 1</p>\n<p>Para 2</p>\n</div>"},
-		{"Spoiler after para     ", "Foo\n>! Spoiler", false, false, false, true, "<p>Foo</p>\n<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>"},
-		{"Spoiler in blockquote  ", "> Quote\n>\n> >! Spoiler", false, false, false, true, "<blockquote>\n<p>Quote</p>\n<div class=\"spoiler\">\n<p>Spoiler</p>\n</div>\n</blockquote>"},
+		{"Spoiler, empty         ", ">!", false, false, false, true, spoilerHTML("")},
+		{"Spoiler, formatting    ", ">! **bold** and *italics*", false, false, false, true, spoilerHTML("<p><strong>bold</strong> and <em>italics</em></p>")},
+		{"Spoiler, multi-block   ", ">! Para 1\n>!\n>! Para 2", false, false, false, true, spoilerHTML("<p>Para 1</p>\n<p>Para 2</p>")},
+		{"Spoiler, nested        ", ">! Outer\n>!\n>! >! Inner", false, false, false, true, spoilerHTML("<p>Outer</p>\n" + spoilerHTML("<p>Inner</p>"))},
+		{"Spoiler after para     ", "Foo\n>! Spoiler", false, false, false, true, "<p>Foo</p>\n" + spoilerHTML("<p>Spoiler</p>")},
+		{"Spoiler in blockquote  ", "> Quote\n>\n> >! Spoiler", false, false, false, true, "<blockquote>\n<p>Quote</p>\n" + spoilerHTML("<p>Spoiler</p>") + "\n</blockquote>"},
 		{"Blockquote, spoilers on", "> This is\n> a blockquote", false, false, false, true, "<blockquote>\n<p>This is<br>\na blockquote</p>\n</blockquote>"},
-		{"Spoiler raw HTML       ", "<div class=\"spoiler\">Not a spoiler</div>", false, false, false, true, ""},
+		{"Spoiler raw HTML       ", "<div class=\"" + SpoilerClass + "\"><div class=\"" + SpoilerBodyClass + "\">Not a spoiler</div></div>", false, false, false, true, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

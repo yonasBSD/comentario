@@ -67,7 +67,7 @@ export class Dialog {
             // Create a login box
             this.dialogBox = UIToolkit.div('dialog', 'fade-in')
                 // Mark up as a modal dialog labelled by its title
-                .attr({role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': Wrap.idPrefix + titleId})
+                .attr({role: 'dialog', 'aria-modal': true, 'aria-labelledby': Wrap.idPrefix + titleId})
                 // Don't propagate the click to prevent cancelling the dialog, which happens when the click reaches the
                 // parent container
                 .click((_, e) => e.stopPropagation())

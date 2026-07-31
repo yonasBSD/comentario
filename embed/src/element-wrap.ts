@@ -78,13 +78,13 @@ export class Wrap<T extends HTMLElement | SVGElement> {
      * @param values Object that provides attribute names and their values. null and undefined values cause attribute
      * removal from the node.
      */
-    attr(values: Record<string, string | null | undefined> | false | null | undefined): Wrap<T> {
+    attr(values: Record<string, string | boolean | null | undefined> | false | null | undefined): Wrap<T> {
         if (this.el && values) {
             Object.entries(values).forEach(([k, v]) => {
                 if (v === undefined || v === null) {
                     this.el!.removeAttribute(k);
                 } else {
-                    this.el!.setAttribute(k, v);
+                    this.el!.setAttribute(k, String(v));
                 }
             });
         }

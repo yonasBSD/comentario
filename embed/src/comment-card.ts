@@ -521,7 +521,7 @@ export class CommentCard extends Wrap<HTMLLIElement> {
                 ?.setClasses(this.collapsed, 'collapsed')
                 .attr({
                     title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
-                    'aria-expanded': this.collapsed ? 'false' : 'true',
+                    'aria-expanded': !this.collapsed,
                 });
         }
     }

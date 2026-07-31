@@ -71,6 +71,6 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
      * Mark the given sort button as active or inactive, both visually (a class) and semantically (aria-current).
      */
     private setActive(btn: Wrap<HTMLButtonElement> | undefined, active: boolean) {
-        btn?.setClasses(active, 'btn-active').attr({'aria-current': active ? 'true' : null});
+        btn?.setClasses(active, 'btn-active').attr({'aria-current': active || null});
     }
 }

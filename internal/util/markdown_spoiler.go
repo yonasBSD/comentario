@@ -1,8 +1,6 @@
 package util
 
 import (
-	"regexp"
-
 	"github.com/yuin/goldmark"
 	gmast "github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/parser"
@@ -12,7 +10,10 @@ import (
 )
 
 // SpoilerClass is the CSS class assigned to the container element of a rendered spoiler block
-const SpoilerClass = "spoiler"
+const SpoilerClass = "comentario-spoiler"
+
+// SpoilerBodyClass is the CSS class assigned to the content element of a rendered spoiler block
+const SpoilerBodyClass = "comentario-spoiler-body"
 
 // spoilerParserPriority is the priority of the spoiler block parser. It must be higher (= a lower number) than the one
 // of the standard blockquote parser (800), which would otherwise swallow the '>' of the '>!' marker
@@ -20,9 +21,6 @@ const spoilerParserPriority = 799
 
 // spoilerRendererPriority is the priority of the spoiler node renderer
 const spoilerRendererPriority = 500
-
-// reSpoilerClass matches the class attribute value of a rendered spoiler container element
-var reSpoilerClass = regexp.MustCompile(`^` + SpoilerClass + `$`)
 
 // ----------------------------------------------------------------------------------------------------------------------
 
@@ -134,9 +132,13 @@ func (r *spoilerHTMLRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegiste
 
 func (r *spoilerHTMLRenderer) renderSpoiler(w gmutil.BufWriter, _ []byte, _ gmast.Node, entering bool) (gmast.WalkStatus, error) {
 	if entering {
-		_, _ = w.WriteString(`<div class="` + SpoilerClass + "\">\n")
+		_, _ = w.WriteString(
+			// Outer spoiler container
+			`<div class="` + SpoilerClass + "\">\n" +
+				// Spoiler body
+				`<div class="` + SpoilerBodyClass + "\">\n")
 	} else {
-		_, _ = w.WriteString("</div>\n")
+		_, _ = w.WriteString("</div>\n</div>\n")
 	}
 	return gmast.WalkContinue, nil
 }

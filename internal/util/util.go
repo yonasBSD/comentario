@@ -370,6 +370,9 @@ func LogError(f func() error, details string) {
 	}
 }
 
+var reSpoilerClass = regexp.MustCompile(`^` + SpoilerClass + `$`)
+var reSpoilerBodyClass = regexp.MustCompile(`^` + SpoilerBodyClass + `$`)
+
 // MarkdownToHTML renders the provided markdown string as HTML
 func MarkdownToHTML(markdown string, links, images, tables, spoilers bool) string {
 	// Create a new markdown parser/renderer
@@ -420,7 +423,9 @@ func MarkdownToHTML(markdown string, links, images, tables, spoilers bool) strin
 
 	// Spoilers
 	if spoilers {
-		p.AllowAttrs("class").Matching(reSpoilerClass).OnElements("div")
+		p.
+			AllowAttrs("class").Matching(reSpoilerClass).OnElements("div").
+			AllowAttrs("class").Matching(reSpoilerBodyClass).OnElements("div")
 		Spoiler.Extend(md)
 	}
 

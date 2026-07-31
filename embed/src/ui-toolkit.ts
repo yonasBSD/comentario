@@ -242,20 +242,43 @@ export class UIToolkit {
         if (!parent.ok) {
             return;
         }
-        parent.element.querySelectorAll<HTMLDivElement>('div.spoiler').forEach(e => {
-            // Adding the (prefixed) spoiler class marks the block as processed and also hides its content
-            const spoiler = new Wrap(e).classes('spoiler');
 
-            // Insert a button that reveals/hides the spoiler's content
-            const btn = this.button(
-                t('hiddenText'),
-                () => {
-                    const shown = !spoiler.hasClass('spoiler-shown');
-                    spoiler.setClasses(shown, 'spoiler-shown');
-                    btn.attr({'aria-expanded': String(shown)});
-                },
-                'btn-link', 'btn-sm', 'spoiler-toggle');
-            spoiler.prepend(btn.attr({'aria-expanded': 'false'}).prepend(this.icon('caretDown').classes('spoiler-icon')));
-        });
+        // Iterate all unprocessed spoilers
+        parent.element
+            .querySelectorAll<HTMLDivElement>('div.comentario-spoiler:not([id])')
+            .forEach(e => {
+                // Generate a random ID
+                const id = 'spoiler-' + (Math.random() + 1).toString(36).substring(7);
+
+                // Mark the spoiler as set up
+                const spoiler = new Wrap(e).id(id);
+
+                // Find the spoiler body
+                const body = new Wrap(e.querySelector('div.comentario-spoiler-body') as HTMLElement);
+                if (body.ok) {
+                    // Add an ID to the spoiler body and animate hiding it
+                    body
+                        .id(`${id}-body`)
+                        .animated(b => b.hasClass('fade-out') && b.noClasses('expanded'));
+
+                    // Insert a button that reveals/hides the spoiler's content
+                    spoiler.prepend(
+                        this.button(
+                            t('hiddenText'),
+                            btn => {
+                                // Animate body expand/collapse
+                                const expand = !body.hasClass('expanded');
+                                body
+                                    .noClasses('fade-in', 'fade-out')
+                                    .classes(!expand && 'fade-out', expand && 'fade-in', expand && 'expanded');
+                                btn.attr({'aria-expanded': expand});
+                            },
+                            'btn-outline', 'btn-sm', 'spoiler-toggle')
+                            // Set up its ARIA attributes
+                            .attr({'aria-expanded': false, 'aria-controls': body.getAttr('id')})
+                            // Insert a caret icon
+                            .prepend(this.icon('caretDown').classes('spoiler-icon')));
+                }
+            });
     }
 }
