@@ -7,6 +7,7 @@ tags:
     - administration
 seeAlso:
     - domain.defaults.markdown.links.enabled
+    - domain.defaults.markdown.spoilers.enabled
     - domain.defaults.markdown.tables.enabled
 ---
 

@@ -188,6 +188,7 @@ const (
 	DomainConfigKeyMaxCommentLength           DynConfigItemKey = "comments.text.maxLength"
 	DomainConfigKeyMarkdownImagesEnabled      DynConfigItemKey = "markdown.images.enabled"
 	DomainConfigKeyMarkdownLinksEnabled       DynConfigItemKey = "markdown.links.enabled"
+	DomainConfigKeyMarkdownSpoilersEnabled    DynConfigItemKey = "markdown.spoilers.enabled"
 	DomainConfigKeyMarkdownTablesEnabled      DynConfigItemKey = "markdown.tables.enabled"
 	DomainConfigKeyShowLoginForUnauth         DynConfigItemKey = "login.showForUnauth"
 	DomainConfigKeyUnregisteredRequireName    DynConfigItemKey = "login.unregistered.requireName"
@@ -220,6 +221,7 @@ var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMaxCommentLength:           {DefaultValue: "4096", Datatype: ConfigDatatypeInt, Section: DynConfigItemSectionComments, Min: 140, Max: 1048576},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownImagesEnabled:      {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownLinksEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
+	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownSpoilersEnabled:    {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyMarkdownTablesEnabled:      {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionMarkdown},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyShowLoginForUnauth:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyUnregisteredRequireName:    {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},

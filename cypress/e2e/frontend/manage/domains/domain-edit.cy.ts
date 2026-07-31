@@ -34,9 +34,10 @@ context('Domain Edit page', () => {
         cy.get('@domainEdit').find('#comments_showDeleted')         .as('cfgCommentsShowDeleted');
         cy.get('@domainEdit').find('#comments_text_maxLength')      .as('cfgCommentsTextMaxLength');
         // Config - Markdown
-        cy.get('@domainEdit').find('#markdown_images_enabled').as('cfgMarkdownImagesEnabled');
-        cy.get('@domainEdit').find('#markdown_links_enabled') .as('cfgMarkdownLinksEnabled');
-        cy.get('@domainEdit').find('#markdown_tables_enabled').as('cfgMarkdownTablesEnabled');
+        cy.get('@domainEdit').find('#markdown_images_enabled')  .as('cfgMarkdownImagesEnabled');
+        cy.get('@domainEdit').find('#markdown_links_enabled')   .as('cfgMarkdownLinksEnabled');
+        cy.get('@domainEdit').find('#markdown_spoilers_enabled').as('cfgMarkdownSpoilersEnabled');
+        cy.get('@domainEdit').find('#markdown_tables_enabled')  .as('cfgMarkdownTablesEnabled');
         // Config - Misc
         cy.get('@domainEdit').find('#embed_origins_allowed').as('cfgEmbedOriginsAllowed');
     };
@@ -297,6 +298,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgCommentsTextMaxLength')      .should('be.visible').and('be.enabled').and('have.value', '1024');
                 cy.get('@cfgMarkdownImagesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownSpoilersEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgEmbedOriginsAllowed')        .should('be.visible').and('be.enabled').and('have.value', '$,null');
 
@@ -409,6 +411,7 @@ context('Domain Edit page', () => {
                         ['Markdown'],
                             ['Enable images in comments',                           '✔'],
                             ['Enable links in comments',                            '✔'],
+                            ['Enable spoilers in comments',                         '✔'],
                             ['Enable tables in comments',                           '✔'],
                         ['Miscellaneous'],
                             ['Allowed origins for embedded Comentario',             '$,null'],
@@ -465,6 +468,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgCommentsTextMaxLength')      .setValue('8987');
                 cy.get('@cfgMarkdownImagesEnabled')      .clickLabel();
                 cy.get('@cfgMarkdownLinksEnabled')       .clickLabel();
+                cy.get('@cfgMarkdownSpoilersEnabled')    .clickLabel();
                 cy.get('@cfgMarkdownTablesEnabled')      .clickLabel();
                 cy.get('@cfgEmbedOriginsAllowed')        .setValue('foo,bar');
                 // -- Check reset button
@@ -556,6 +560,7 @@ context('Domain Edit page', () => {
                         ['Markdown'],
                             ['Enable images in comments',                           ''],
                             ['Enable links in comments',                            ''],
+                            ['Enable spoilers in comments',                         ''],
                             ['Enable tables in comments',                           ''],
                         ['Miscellaneous'],
                             ['Allowed origins for embedded Comentario',             'foo,bar'],
@@ -649,6 +654,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgCommentsTextMaxLength')      .should('be.visible').and('be.enabled').and('have.value', '4096');
                 cy.get('@cfgMarkdownImagesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')       .should('be.visible').and('be.enabled').and('be.checked');
+                cy.get('@cfgMarkdownSpoilersEnabled')    .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')      .should('be.visible').and('be.enabled').and('be.checked');
                 cy.get('@cfgEmbedOriginsAllowed')        .should('be.visible').and('be.enabled').and('have.value', '$');
 
@@ -729,6 +735,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgCommentsTextMaxLength')      .setValue('123456');
                 cy.get('@cfgMarkdownImagesEnabled')      .clickLabel();
                 cy.get('@cfgMarkdownLinksEnabled')       .clickLabel();
+                cy.get('@cfgMarkdownSpoilersEnabled')    .clickLabel();
                 cy.get('@cfgMarkdownTablesEnabled')      .clickLabel();
                 cy.get('@cfgEmbedOriginsAllowed')        .setValue('bar,$');
                 // -- Check reset button
@@ -814,6 +821,7 @@ context('Domain Edit page', () => {
                     ['Markdown'],
                         ['Enable images in comments',                           ''],
                         ['Enable links in comments',                            ''],
+                        ['Enable spoilers in comments',                         ''],
                         ['Enable tables in comments',                           ''],
                     ['Miscellaneous'],
                         ['Allowed origins for embedded Comentario',             'bar,$'],
@@ -861,6 +869,7 @@ context('Domain Edit page', () => {
                 cy.get('@cfgCommentsTextMaxLength')      .should('have.value', '123456');
                 cy.get('@cfgMarkdownImagesEnabled')      .should('not.be.checked');
                 cy.get('@cfgMarkdownLinksEnabled')       .should('not.be.checked');
+                cy.get('@cfgMarkdownSpoilersEnabled')    .should('not.be.checked');
                 cy.get('@cfgMarkdownTablesEnabled')      .should('not.be.checked');
                 cy.get('@cfgEmbedOriginsAllowed')        .should('have.value', 'bar,$');
 

@@ -10,6 +10,7 @@ seeAlso:
     - domain.defaults.comments.editing.moderator
     - domain.defaults.markdown.images.enabled
     - domain.defaults.markdown.links.enabled
+    - domain.defaults.markdown.spoilers.enabled
     - domain.defaults.markdown.tables.enabled
 ---
 

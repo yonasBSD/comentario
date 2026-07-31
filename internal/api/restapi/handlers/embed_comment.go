@@ -193,6 +193,7 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 		LocalSignupEnabled:          dc.GetBool(data.DomainConfigKeyLocalSignupEnabled),
 		MarkdownImagesEnabled:       dc.GetBool(data.DomainConfigKeyMarkdownImagesEnabled),
 		MarkdownLinksEnabled:        dc.GetBool(data.DomainConfigKeyMarkdownLinksEnabled),
+		MarkdownSpoilersEnabled:     dc.GetBool(data.DomainConfigKeyMarkdownSpoilersEnabled),
 		MarkdownTablesEnabled:       dc.GetBool(data.DomainConfigKeyMarkdownTablesEnabled),
 		MaxCommentLength:            int64(dc.GetInt(data.DomainConfigKeyMaxCommentLength)),
 		NotifyNewComments:           dpu.NotifyNewComments,

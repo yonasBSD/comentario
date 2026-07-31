@@ -8,6 +8,7 @@ tags:
 seeAlso:
     - domain.defaults.markdown.images.enabled
     - domain.defaults.markdown.links.enabled
+    - domain.defaults.markdown.spoilers.enabled
 ---
 
 This [dynamic configuration](/configuration/backend/dynamic) parameter configures whether tables can be inserted in comments.

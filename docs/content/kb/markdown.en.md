@@ -147,10 +147,10 @@ Prefix lines with `>!` to hide them behind a **Hidden text** button, which the r
 >! on page 596.
 ```
 
-Result:
+Result (approximation, not a real spoiler):
 
 {{< alert "secondary" >}}
-**Hidden text**
+**‣ Hidden text**
 {{< /alert >}}
 
 

@@ -580,7 +580,7 @@ func (svc *commentService) SetMarkdown(comment *data.Comment, markdown string, d
 		dc.GetBool(data.DomainConfigKeyMarkdownLinksEnabled),
 		dc.GetBool(data.DomainConfigKeyMarkdownImagesEnabled),
 		dc.GetBool(data.DomainConfigKeyMarkdownTablesEnabled),
-		true)
+		dc.GetBool(data.DomainConfigKeyMarkdownSpoilersEnabled))
 
 	// Update the audit fields, if required
 	if editedUserID != nil {

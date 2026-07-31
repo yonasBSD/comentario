@@ -688,6 +688,9 @@ context('Comment Editor', () => {
             // Disable images and the Image button is gone
             checkSetting(DomainConfigKey.markdownImagesEnabled, 'Image');
 
+            // Disable spoilers and the Hidden text button is gone
+            checkSetting(DomainConfigKey.markdownSpoilersEnabled, 'Hidden text');
+
             // Disable tables and the Table button is gone
             checkSetting(DomainConfigKey.markdownTablesEnabled, 'Table');
         });

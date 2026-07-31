@@ -1,4 +1,4 @@
-import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 import { EmbedPage } from '../../support/page-objects/embed.page';
 
 context('Spoiler', () => {
@@ -85,6 +85,19 @@ context('Spoiler', () => {
                 cy.get('@toggle').should('have.attr', 'type', 'button')
                     // It begins with a caret icon
                     .find('> svg.comentario-spoiler-icon').should('exist');
+            });
+        });
+
+        it('renders no spoiler when spoilers are disabled for the domain', () => {
+            cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.markdownSpoilersEnabled]: false});
+            cy.reload();
+            cy.testSiteVerifyLayout({numComments: 1});
+
+            addComment('>! Secret stuff').then((id: string) => {
+                // The markup falls back to a regular blockquote, the '!' becoming a part of its text
+                EmbedPage.commentSpoilers(id).should('not.exist');
+                EmbedPage.commentCard(id).find('> .comentario-card-body > blockquote')
+                    .should('be.visible').and('contain.text', '! Secret stuff');
             });
         });
 

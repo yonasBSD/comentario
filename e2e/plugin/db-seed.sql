@@ -17,6 +17,7 @@ values
     ('domain.defaults.embed.origins.allowed',          '$,null', '0001-01-01 00:00:00.000000'),
     ('domain.defaults.markdown.images.enabled',        'true',   '0001-01-01 00:00:00.000000'),
     ('domain.defaults.markdown.links.enabled',         'true',   '0001-01-01 00:00:00.000000'),
+    ('domain.defaults.markdown.spoilers.enabled',      'true',   '0001-01-01 00:00:00.000000'),
     ('domain.defaults.markdown.tables.enabled',        'true',   '0001-01-01 00:00:00.000000'),
     ('domain.defaults.login.unregistered.requireName', 'false',  '0001-01-01 00:00:00.000000'),
     ('domain.defaults.signup.login.showForUnauth',     'true',   '0001-01-01 00:00:00.000000'),
@@ -166,10 +167,11 @@ values
     ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'login.unregistered.requireName', 'false', '2024-04-01 10:11:46.816212', '00000000-0000-0000-0000-000000000001'),
     ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.images.enabled',        'true',  '2024-04-01 10:11:46.816213', '00000000-0000-0000-0000-000000000001'),
     ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.links.enabled',         'true',  '2024-04-01 10:11:46.816214', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.tables.enabled',        'true',  '2024-04-01 10:11:46.816215', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableFederated',         'true',  '2024-04-01 10:11:46.816216', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableLocal',             'true',  '2024-04-01 10:11:46.816217', '00000000-0000-0000-0000-000000000001'),
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableSso',               'true',  '2024-04-01 10:11:46.816218', '00000000-0000-0000-0000-000000000001');
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.spoilers.enabled',      'true',  '2024-04-01 10:11:46.816215', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'markdown.tables.enabled',        'true',  '2024-04-01 10:11:46.816216', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableFederated',         'true',  '2024-04-01 10:11:46.816217', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableLocal',             'true',  '2024-04-01 10:11:46.816218', '00000000-0000-0000-0000-000000000001'),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'signup.enableSso',               'true',  '2024-04-01 10:11:46.816219', '00000000-0000-0000-0000-000000000001');
 
 insert into cm_domains_idps (domain_id, fed_idp_id)
 values

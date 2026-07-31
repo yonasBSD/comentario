@@ -805,6 +805,7 @@ definitions:
       - ssoSignupEnabled
       - markdownImagesEnabled
       - markdownLinksEnabled
+      - markdownSpoilersEnabled
       - markdownTablesEnabled
       - notifyNewComments
     properties:
@@ -967,6 +968,11 @@ definitions:
       markdownLinksEnabled:
         type: boolean
         description: Whether links are enabled in Markdown
+        x-isnullable: false
+        x-omitempty: false
+      markdownSpoilersEnabled:
+        type: boolean
+        description: Whether spoilers are enabled in Markdown
         x-isnullable: false
         x-omitempty: false
       markdownTablesEnabled:

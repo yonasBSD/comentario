@@ -163,6 +163,7 @@ context('Config Manager', () => {
                 ['Markdown'],
                     ['Enable images in comments',                           '✔'],
                     ['Enable links in comments',                            '✔'],
+                    ['Enable spoilers in comments',                         '✔'],
                     ['Enable tables in comments',                           '✔'],
                 ['Miscellaneous'],
                     ['Allowed origins for embedded Comentario',             '$,null'],
@@ -196,6 +197,7 @@ context('Config Manager', () => {
             cy.get('@configEdit').find('#domain_defaults_comments_text_maxLength')       .should('have.value', '1024').setValue('876');
             cy.get('@configEdit').find('#domain_defaults_markdown_images_enabled')       .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_markdown_links_enabled')        .should('be.checked')    .clickLabel().should('not.be.checked');
+            cy.get('@configEdit').find('#domain_defaults_markdown_spoilers_enabled')     .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_markdown_tables_enabled')       .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_login_showForUnauth')           .should('be.checked')    .clickLabel().should('not.be.checked');
             cy.get('@configEdit').find('#domain_defaults_login_unregistered_requireName').should('not.be.checked').clickLabel().should('be.checked');
@@ -245,6 +247,7 @@ context('Config Manager', () => {
                 ['Markdown'],
                     ['Enable images in comments',                           ''],
                     ['Enable links in comments',                            ''],
+                    ['Enable spoilers in comments',                         ''],
                     ['Enable tables in comments',                           ''],
                 ['Miscellaneous'],
                     ['Allowed origins for embedded Comentario',             'null,*'],
@@ -282,6 +285,7 @@ context('Config Manager', () => {
                 ['Markdown'],
                     ['Enable images in comments',                           ''],
                     ['Enable links in comments',                            '✔'],
+                    ['Enable spoilers in comments',                         '✔'],
                     ['Enable tables in comments',                           '✔'],
                 ['Miscellaneous'],
                     ['Allowed origins for embedded Comentario',             '$'],
@@ -306,6 +310,7 @@ context('Config Manager', () => {
                 [InstanceConfigKey.domainDefaultsMaxCommentLength]:           516,
                 [InstanceConfigKey.domainDefaultsMarkdownImagesEnabled]:      true,
                 [InstanceConfigKey.domainDefaultsMarkdownLinksEnabled]:       false,
+                [InstanceConfigKey.domainDefaultsMarkdownSpoilersEnabled]:    false,
                 [InstanceConfigKey.domainDefaultsMarkdownTablesEnabled]:      false,
                 [InstanceConfigKey.domainDefaultsShowLoginForUnauth]:         false,
                 [InstanceConfigKey.domainDefaultsUnregisteredRequireName]:    true,
@@ -346,6 +351,7 @@ context('Config Manager', () => {
                 ['Markdown'],
                     ['Enable images in comments',                           '✔'],
                     ['Enable links in comments',                            ''],
+                    ['Enable spoilers in comments',                         ''],
                     ['Enable tables in comments',                           ''],
                 ['Miscellaneous'],
                     ['Allowed origins for embedded Comentario',             'whatever.org'],

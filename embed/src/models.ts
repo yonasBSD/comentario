@@ -141,6 +141,8 @@ export interface PageInfo {
     readonly markdownImagesEnabled: boolean;
     /** Whether links are enabled in Markdown */
     readonly markdownLinksEnabled: boolean;
+    /** Whether spoilers are enabled in Markdown */
+    readonly markdownSpoilersEnabled: boolean;
     /** Whether tables are enabled in Markdown */
     readonly markdownTablesEnabled: boolean;
     /** Whether the current user is to be notified about new comments on the page */
