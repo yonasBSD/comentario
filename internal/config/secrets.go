@@ -354,33 +354,33 @@ type ExtensionsConfig struct {
 
 // SecretsConfiguration accumulates the entire configuration provided in a secrets file
 type SecretsConfiguration struct {
-	Postgres   PostgresConfig       `yaml:"postgres"   env:"POSTGRES"`    // PostgreSQL config
-	SQLite3    SQLite3Config        `yaml:"sqlite3"    env:"SQLITE3"`     // SQLite3 config
-	SMTPServer SMTPServerConfig     `yaml:"smtpServer" env:"SMTP"`        // SMTP server config
-	IdP        FederatedIdPConfig   `yaml:"idp"`                          // Federated identity provider config
-	Extensions ExtensionsConfig     `yaml:"extensions"`                   // Extensions config
-	XSRFSecret string               `yaml:"xsrfSecret" env:"XSRF_SECRET"` // Optional random string to generate XSRF key from
-	Plugins    map[string]yaml.Node `yaml:"plugins"`                      // Optional plugin config, a map indexed by plugin ID. Gets read as raw YAML nodes
+	Postgres         PostgresConfig       `yaml:"postgres"   env:"POSTGRES"`                 // PostgreSQL config
+	SQLite3          SQLite3Config        `yaml:"sqlite3"    env:"SQLITE3"`                  // SQLite3 config
+	SMTPServer       SMTPServerConfig     `yaml:"smtpServer" env:"SMTP"`                     // SMTP server config
+	IdP              FederatedIdPConfig   `yaml:"idp"`                                       // Federated identity provider config
+	Extensions       ExtensionsConfig     `yaml:"extensions"`                                // Extensions config
+	ServerSigningKey string               `yaml:"serverSigningKey" env:"SERVER_SIGNING_KEY"` // Optional random string to generate the server signing key from
+	Plugins          map[string]yaml.Node `yaml:"plugins"`                                   // Optional plugin config, a map indexed by plugin ID. Gets read as raw YAML nodes
 
-	xsrfKey []byte // The generated XSRF key for the server
+	signingKey []byte // The generated signing key for the server
 }
 
-// XSRFKey returns the XSRF key for the server
-func (sc *SecretsConfiguration) XSRFKey() []byte {
-	return sc.xsrfKey
+// SigningKey returns the signing key for the server, used to sign user-facing links and alike
+func (sc *SecretsConfiguration) SigningKey() []byte {
+	return sc.signingKey
 }
 
 // Validate the configuration
 func (sc *SecretsConfiguration) Validate() error {
-	// Hash the XSRF secret if it's provided and use that as the key
+	// Hash the server signing secret if it's provided and use that as the key
 	var err error
-	if sc.XSRFSecret != "" {
-		x := sha256.Sum256([]byte(sc.XSRFSecret))
-		sc.xsrfKey = x[:]
+	if sc.ServerSigningKey != "" {
+		x := sha256.Sum256([]byte(sc.ServerSigningKey))
+		sc.signingKey = x[:]
 
-		// Generate a random XSRF key otherwise
-	} else if sc.xsrfKey, err = util.RandomBytes(32); err != nil {
-		return fmt.Errorf("failed to generate XSRF secret: %w", err)
+		// Generate a random signing key otherwise
+	} else if sc.signingKey, err = util.RandomBytes(32); err != nil {
+		return fmt.Errorf("failed to generate the server signing key: %w", err)
 	}
 
 	// Validate nested configs: we start with the mailer and identity providers

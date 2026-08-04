@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gorilla/csrf"
 	"gitlab.com/comentario/comentario/internal/config"
 	"gitlab.com/comentario/comentario/internal/svc"
 	"gitlab.com/comentario/comentario/internal/util"
@@ -115,23 +114,6 @@ func setupServerConfig(t *testing.T, baseURL, cdnURL, staticPath string) {
 	}
 	if err := config.ServerConfig.Validate(); err != nil {
 		t.Fatalf("failed to validate the server config: %v", err)
-	}
-}
-
-// setupSecretsConfig replaces the global secrets configuration with one having a deterministic XSRF key, restoring the
-// original config once the test is finished
-func setupSecretsConfig(t *testing.T) {
-	t.Helper()
-	orig := config.SecretsConfig
-	t.Cleanup(func() { config.SecretsConfig = orig })
-
-	config.SecretsConfig = &config.SecretsConfiguration{
-		XSRFSecret: "unit-test-xsrf-secret",
-		// A DB dialect must be picked for the config to validate
-		SQLite3: config.SQLite3Config{File: filepath.Join(t.TempDir(), "test.db")},
-	}
-	if err := config.SecretsConfig.Validate(); err != nil {
-		t.Fatalf("failed to validate the secrets config: %v", err)
 	}
 }
 
@@ -286,7 +268,7 @@ func Test_corsHandler(t *testing.T) {
 		{"preflight PUT         ", http.MethodOptions, origin, http.MethodPut, "", false, http.StatusOK, origin, "true", http.MethodPut, ""},
 		{"preflight DELETE      ", http.MethodOptions, origin, http.MethodDelete, "", false, http.StatusOK, origin, "true", http.MethodDelete, ""},
 		{"preflight PATCH       ", http.MethodOptions, origin, http.MethodPatch, "", false, http.StatusMethodNotAllowed, "", "", "", ""},
-		{"preflight, headers    ", http.MethodOptions, origin, http.MethodPost, "Content-Type, " + util.HeaderXSRFToken, false, http.StatusOK, origin, "true", "", "Content-Type," + util.HeaderXSRFToken},
+		{"preflight, headers    ", http.MethodOptions, origin, http.MethodPost, "Content-Type, X-Requested-With", false, http.StatusOK, origin, "true", "", "Content-Type,X-Requested-With"},
 		{"preflight, session hdr", http.MethodOptions, origin, http.MethodPost, util.HeaderUserSession, false, http.StatusOK, origin, "true", "", util.HeaderUserSession},
 		{"preflight, bad header ", http.MethodOptions, origin, http.MethodPost, "X-Unexpected", false, http.StatusForbidden, "", "", "", ""},
 	}
@@ -866,26 +848,37 @@ func Test_writeError(t *testing.T) {
 //----------------------------------------------------------------------------------------------------------------------
 
 func Test_xsrfErrorHandler(t *testing.T) {
-	rec := httptest.NewRecorder()
-	xsrfErrorHandler(rec, httptest.NewRequest(http.MethodPost, "http://example.com/api/user", nil))
+	tests := []struct {
+		name        string
+		reason      error
+		wantDetails string
+	}{
+		{name: "no reason"},
+		{name: "with reason", reason: errors.New("cross-origin request detected"), wantDetails: "cross-origin request detected"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			xsrfErrorHandler(rec, tt.reason)
 
-	if rec.Code != http.StatusForbidden {
-		t.Errorf("xsrfErrorHandler() got status = %v, want %v", rec.Code, http.StatusForbidden)
-	}
-	if want, got := "application/json", rec.Header().Get("Content-Type"); got != want {
-		t.Errorf("xsrfErrorHandler() got Content-Type = %q, want %q", got, want)
-	}
+			if rec.Code != http.StatusForbidden {
+				t.Errorf("xsrfErrorHandler() got status = %v, want %v", rec.Code, http.StatusForbidden)
+			}
+			if want, got := "application/json", rec.Header().Get("Content-Type"); got != want {
+				t.Errorf("xsrfErrorHandler() got Content-Type = %q, want %q", got, want)
+			}
 
-	// There's no CSRF failure reason in the request, so the error must come without details
-	id, message, details := decodeError(t, rec)
-	if want := "xsrf-token-invalid"; id != want {
-		t.Errorf("xsrfErrorHandler() got error ID = %q, want %q", id, want)
-	}
-	if message == "" {
-		t.Error("xsrfErrorHandler() got an empty error message")
-	}
-	if details != "" {
-		t.Errorf("xsrfErrorHandler() got error details = %q, want none", details)
+			id, message, details := decodeError(t, rec)
+			if want := "xsrf-check-failed"; id != want {
+				t.Errorf("xsrfErrorHandler() got error ID = %q, want %q", id, want)
+			}
+			if message == "" {
+				t.Error("xsrfErrorHandler() got an empty error message")
+			}
+			if details != tt.wantDetails {
+				t.Errorf("xsrfErrorHandler() got error details = %q, want %q", details, tt.wantDetails)
+			}
+		})
 	}
 }
 
@@ -893,86 +886,60 @@ func Test_xsrfErrorHandler(t *testing.T) {
 // xsrfProtectHandler
 //----------------------------------------------------------------------------------------------------------------------
 
-// fetchXSRFToken runs a GET request through the XSRF protection handler and returns the XSRF token issued and the
-// accompanying session cookie
-func fetchXSRFToken(t *testing.T) (string, *http.Cookie) {
-	t.Helper()
-	var token string
-	rec := httptest.NewRecorder()
-	xsrfProtectHandler(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		token = csrf.Token(r)
-	})).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://example.com/api/user", nil))
-
-	c := cookieByName(rec, util.CookieNameXSRFSession)
-	if c == nil {
-		t.Fatalf("no %q cookie in the response", util.CookieNameXSRFSession)
-	}
-	if token == "" {
-		t.Fatal("no XSRF token issued")
-	}
-	return token, c
-}
-
 func Test_xsrfProtectHandler(t *testing.T) {
 	setupServerConfig(t, "http://example.com/", "", "")
-	setupSecretsConfig(t)
-	token, sessCookie := fetchXSRFToken(t)
 
 	tests := []struct {
-		name        string
-		method      string
-		url         string
-		origin      string
-		token       string // Value for the XSRF token header; not sent if empty
-		withCookie  bool   // Whether to send the XSRF session cookie
-		wantNext    bool
-		wantStatus  int
-		wantDetails string // Expected error details; not checked if empty
+		name     string
+		method   string
+		url      string
+		secFetch string // Value for the Sec-Fetch-Site header; not sent if empty
+		origin   string // Value for the Origin header; not sent if empty
+		wantNext bool
 	}{
 		{
-			name: "safe static resource", method: http.MethodGet, url: "http://example.com/comentario.js",
-			wantNext: true, wantStatus: http.StatusOK,
+			name: "XSRF-safe embed API call", method: http.MethodPost, url: "http://example.com/api/embed/comments",
+			secFetch: "cross-site", origin: "http://evil.example.org", wantNext: true,
 		},
 		{
-			name: "safe embed API call", method: http.MethodPost, url: "http://example.com/api/embed/comments",
-			wantNext: true, wantStatus: http.StatusOK,
+			name: "XSRF-safe Apple callback", method: http.MethodPost, url: "http://example.com/api/oauth/apple/callback",
+			secFetch: "cross-site", origin: "https://appleid.apple.com", wantNext: true,
 		},
 		{
-			name: "safe Apple callback", method: http.MethodPost, url: "http://example.com/api/oauth/apple/callback",
-			wantNext: true, wantStatus: http.StatusOK,
+			name: "unsafe path, GET, cross-site", method: http.MethodGet, url: "http://example.com/api/user",
+			secFetch: "cross-site", origin: "http://evil.example.org", wantNext: true,
 		},
 		{
-			name: "unsafe path, GET", method: http.MethodGet, url: "http://example.com/api/user",
-			wantNext: true, wantStatus: http.StatusOK,
+			name: "unsafe path, OPTIONS, cross-site", method: http.MethodOptions, url: "http://example.com/api/user",
+			secFetch: "cross-site", origin: "http://evil.example.org", wantNext: true,
 		},
 		{
-			name: "unsafe path, POST, valid token", method: http.MethodPost, url: "http://example.com/api/user",
-			origin: "http://example.com", token: token, withCookie: true, wantNext: true, wantStatus: http.StatusOK,
+			name: "unsafe path, POST, same-origin", method: http.MethodPost, url: "http://example.com/api/user",
+			secFetch: "same-origin", origin: "http://example.com", wantNext: true,
 		},
 		{
-			name: "unsafe path, POST, no token", method: http.MethodPost, url: "http://example.com/api/user",
-			origin: "http://example.com", withCookie: true,
-			wantStatus: http.StatusForbidden, wantDetails: csrf.ErrNoToken.Error(),
+			name: "unsafe path, POST, no Sec-Fetch-Site nor Origin", method: http.MethodPost, url: "http://example.com/api/user",
+			wantNext: true,
 		},
 		{
-			name: "unsafe path, POST, bad token", method: http.MethodPost, url: "http://example.com/api/user",
-			origin: "http://example.com", token: "not-a-valid-token", withCookie: true,
-			wantStatus: http.StatusForbidden, wantDetails: csrf.ErrBadToken.Error(),
+			name: "unsafe path, POST, Origin matching Host", method: http.MethodPost, url: "http://example.com/api/user",
+			origin: "http://example.com", wantNext: true,
 		},
 		{
-			name: "unsafe path, POST, foreign origin", method: http.MethodPost, url: "http://example.com/api/user",
-			origin: "http://evil.example.org", token: token, withCookie: true,
-			wantStatus: http.StatusForbidden, wantDetails: csrf.ErrBadOrigin.Error(),
+			name: "unsafe path, POST, cross-site", method: http.MethodPost, url: "http://example.com/api/user",
+			secFetch: "cross-site", origin: "http://evil.example.org",
 		},
 		{
-			name: "unsafe path, POST, no origin nor referer", method: http.MethodPost, url: "http://example.com/api/user",
-			token: token, withCookie: true,
-			wantStatus: http.StatusForbidden, wantDetails: csrf.ErrNoReferer.Error(),
+			name: "unsafe path, POST, same-site", method: http.MethodPost, url: "http://example.com/api/user",
+			secFetch: "same-site", origin: "http://sub.example.com",
 		},
 		{
-			name: "static resource, POST", method: http.MethodPost, url: "http://example.com/comentario.js",
-			origin: "http://example.com", withCookie: true,
-			wantStatus: http.StatusForbidden, wantDetails: csrf.ErrNoToken.Error(),
+			name: "unsafe path, POST, foreign Origin, no Sec-Fetch-Site", method: http.MethodPost, url: "http://example.com/api/user",
+			origin: "http://evil.example.org",
+		},
+		{
+			name: "static resource, POST, cross-site", method: http.MethodPost, url: "http://example.com/comentario.js",
+			secFetch: "cross-site", origin: "http://evil.example.org",
 		},
 	}
 	for _, tt := range tests {
@@ -980,175 +947,66 @@ func Test_xsrfProtectHandler(t *testing.T) {
 			next := &recordingHandler{}
 			rec := httptest.NewRecorder()
 			r := httptest.NewRequest(tt.method, tt.url, nil)
+			if tt.secFetch != "" {
+				r.Header.Set("Sec-Fetch-Site", tt.secFetch)
+			}
 			if tt.origin != "" {
 				r.Header.Set("Origin", tt.origin)
-			}
-			if tt.token != "" {
-				r.Header.Set(util.HeaderXSRFToken, tt.token)
-			}
-			if tt.withCookie {
-				r.AddCookie(sessCookie)
 			}
 			xsrfProtectHandler(next).ServeHTTP(rec, r)
 
 			if next.called != tt.wantNext {
 				t.Errorf("xsrfProtectHandler() got next called = %v, want %v", next.called, tt.wantNext)
 			}
-			if rec.Code != tt.wantStatus {
-				t.Errorf("xsrfProtectHandler() got status = %v, want %v (body: %s)", rec.Code, tt.wantStatus, rec.Body)
+
+			// On a pass-through nothing must be written to the response
+			if tt.wantNext {
+				if rec.Code != http.StatusOK {
+					t.Errorf("xsrfProtectHandler() got status = %v, want %v (body: %s)", rec.Code, http.StatusOK, rec.Body)
+				}
+				return
 			}
 
 			// On a failure, an XSRF error payload with the failure reason must be returned
-			if tt.wantStatus == http.StatusForbidden {
-				id, _, details := decodeError(t, rec)
-				if want := "xsrf-token-invalid"; id != want {
-					t.Errorf("xsrfProtectHandler() got error ID = %q, want %q", id, want)
-				}
-				if tt.wantDetails != "" && details != tt.wantDetails {
-					t.Errorf("xsrfProtectHandler() got error details = %q, want %q", details, tt.wantDetails)
-				}
+			if rec.Code != http.StatusForbidden {
+				t.Errorf("xsrfProtectHandler() got status = %v, want %v (body: %s)", rec.Code, http.StatusForbidden, rec.Body)
+			}
+			id, _, details := decodeError(t, rec)
+			if want := "xsrf-check-failed"; id != want {
+				t.Errorf("xsrfProtectHandler() got error ID = %q, want %q", id, want)
+			}
+			if details == "" {
+				t.Error("xsrfProtectHandler() got no error details")
 			}
 		})
 	}
 }
 
-func Test_xsrfProtectHandler_sessionCookie(t *testing.T) {
+func Test_xsrfProtectHandler_trustedOrigin(t *testing.T) {
+	// The base URL host differs from the host the request is served on, so the former is only allowed thanks to it
+	// being registered as a trusted origin
 	setupServerConfig(t, "http://example.com/", "", "")
-	setupSecretsConfig(t)
-
-	next := &recordingHandler{}
-	rec := httptest.NewRecorder()
-	xsrfProtectHandler(next).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://example.com/api/user", nil))
-
-	c := cookieByName(rec, util.CookieNameXSRFSession)
-	if c == nil {
-		t.Fatalf("xsrfProtectHandler() didn't set the %q cookie", util.CookieNameXSRFSession)
-	}
-	if c.Path != "/" {
-		t.Errorf("xsrfProtectHandler() got %q cookie Path = %q, want \"/\"", util.CookieNameXSRFSession, c.Path)
-	}
-	if !c.HttpOnly {
-		t.Errorf("xsrfProtectHandler() got %q cookie HttpOnly = false, want true", util.CookieNameXSRFSession)
-	}
-	// The base URL is a plain HTTP one, so the cookie mustn't be marked secure
-	if c.Secure {
-		t.Errorf("xsrfProtectHandler() got %q cookie Secure = true, want false", util.CookieNameXSRFSession)
-	}
-}
-
-//----------------------------------------------------------------------------------------------------------------------
-// xsrfCookieHandler
-//----------------------------------------------------------------------------------------------------------------------
-
-func Test_xsrfCookieHandler(t *testing.T) {
-	setupServerConfig(t, "http://example.com/", "", "")
-	setupSecretsConfig(t)
-	token, sessCookie := fetchXSRFToken(t)
 
 	tests := []struct {
-		name       string
-		method     string
-		url        string
-		origin     string
-		token      string
-		withCookie bool // Whether to send the XSRF session cookie
-		wantCookie bool // Whether the XSRF token cookie is expected in the response
+		name     string
+		origin   string
+		wantNext bool
 	}{
-		{
-			name: "XSRF-safe static resource", method: http.MethodGet, url: "http://example.com/comentario.js",
-		},
-		{
-			name: "XSRF-safe embed API call", method: http.MethodPost, url: "http://example.com/api/embed/comments",
-		},
-		{
-			name: "no session cookie", method: http.MethodGet, url: "http://example.com/api/config",
-			wantCookie: true,
-		},
-		{
-			name: "session cookie, auth status", method: http.MethodGet, url: "http://example.com/api/user",
-			withCookie: true, wantCookie: true,
-		},
-		{
-			name: "session cookie, other path", method: http.MethodGet, url: "http://example.com/api/config",
-			withCookie: true,
-		},
-		{
-			name: "session cookie, auth status, POST", method: http.MethodPost, url: "http://example.com/api/user",
-			origin: "http://example.com", token: token, withCookie: true, wantCookie: true,
-		},
-		{
-			name: "session cookie, other path, POST", method: http.MethodPost, url: "http://example.com/api/config",
-			origin: "http://example.com", token: token, withCookie: true,
-		},
+		{name: "base URL origin", origin: "http://example.com", wantNext: true},
+		{name: "foreign origin", origin: "http://evil.example.org"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			next := &recordingHandler{}
 			rec := httptest.NewRecorder()
-			r := httptest.NewRequest(tt.method, tt.url, nil)
-			if tt.origin != "" {
-				r.Header.Set("Origin", tt.origin)
-			}
-			if tt.token != "" {
-				r.Header.Set(util.HeaderXSRFToken, tt.token)
-			}
-			if tt.withCookie {
-				r.AddCookie(sessCookie)
-			}
+			r := httptest.NewRequest(http.MethodPost, "http://internal.example.com/api/user", nil)
+			r.Header.Set("Sec-Fetch-Site", "cross-site")
+			r.Header.Set("Origin", tt.origin)
+			xsrfProtectHandler(next).ServeHTTP(rec, r)
 
-			// Chain the handlers the same way the server does: the cookie handler needs the XSRF context provided by
-			// the protection handler
-			xsrfProtectHandler(xsrfCookieHandler(next)).ServeHTTP(rec, r)
-
-			if !next.called {
-				t.Fatalf("xsrfCookieHandler() didn't call the next handler (status %v, body: %s)", rec.Code, rec.Body)
-			}
-
-			c := cookieByName(rec, util.CookieNameXSRFToken)
-			if !tt.wantCookie {
-				if c != nil {
-					t.Errorf("xsrfCookieHandler() got an unexpected %q cookie = %q", util.CookieNameXSRFToken, c.Value)
-				}
-				return
-			}
-			if c == nil {
-				t.Fatalf("xsrfCookieHandler() didn't set the %q cookie", util.CookieNameXSRFToken)
-			}
-			if c.Value == "" {
-				t.Errorf("xsrfCookieHandler() got an empty %q cookie value", util.CookieNameXSRFToken)
-			}
-			if c.Path != "/" {
-				t.Errorf("xsrfCookieHandler() got %q cookie Path = %q, want \"/\"", util.CookieNameXSRFToken, c.Path)
-			}
-			if want := int(util.UserSessionDuration.Seconds()); c.MaxAge != want {
-				t.Errorf("xsrfCookieHandler() got %q cookie MaxAge = %v, want %v", util.CookieNameXSRFToken, c.MaxAge, want)
-			}
-			// The cookie is read by the frontend script, so it mustn't be HTTP-only; the base URL is a plain HTTP one,
-			// so it mustn't be secure either
-			if c.HttpOnly {
-				t.Errorf("xsrfCookieHandler() got %q cookie HttpOnly = true, want false", util.CookieNameXSRFToken)
-			}
-			if c.Secure {
-				t.Errorf("xsrfCookieHandler() got %q cookie Secure = true, want false", util.CookieNameXSRFToken)
+			if next.called != tt.wantNext {
+				t.Errorf("xsrfProtectHandler() got next called = %v, want %v", next.called, tt.wantNext)
 			}
 		})
-	}
-}
-
-func Test_xsrfCookieHandler_secureCookie(t *testing.T) {
-	// With an HTTPS base URL the XSRF token cookie must be marked secure
-	setupServerConfig(t, "https://example.com/", "", "")
-	setupSecretsConfig(t)
-
-	next := &recordingHandler{}
-	rec := httptest.NewRecorder()
-	xsrfProtectHandler(xsrfCookieHandler(next)).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "https://example.com/api/user", nil))
-
-	c := cookieByName(rec, util.CookieNameXSRFToken)
-	if c == nil {
-		t.Fatalf("xsrfCookieHandler() didn't set the %q cookie", util.CookieNameXSRFToken)
-	}
-	if !c.Secure {
-		t.Errorf("xsrfCookieHandler() got %q cookie Secure = false, want true", util.CookieNameXSRFToken)
 	}
 }

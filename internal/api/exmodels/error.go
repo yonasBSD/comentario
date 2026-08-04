@@ -119,7 +119,7 @@ var (
 	ErrorUserLocked            = &Error{ID: "user-locked", Message: "User is locked", Status: http.StatusForbidden}
 	ErrorUserReadonly          = &Error{ID: "user-readonly", Message: "This user is read-only on this domain", Status: http.StatusForbidden}
 	ErrorWrongCurPassword      = &Error{ID: "wrong-cur-password", Message: "Wrong current password"}
-	ErrorXSRFTokenInvalid      = &Error{ID: "xsrf-token-invalid", Message: "XSRF token is missing or invalid", Status: http.StatusForbidden}
+	ErrorXSRFCheckFailed       = &Error{ID: "xsrf-check-failed", Message: "Cross-origin request rejected", Status: http.StatusForbidden}
 )
 
 // ErrorFrom creates a new Error from the provided error, recognising instances of intf.DisplayableError and converting

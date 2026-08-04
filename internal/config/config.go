@@ -302,17 +302,11 @@ func (sc *ServerConfiguration) setupLogging() {
 
 //----------------------------------------------------------------------------------------------------------------------
 
-// IsXSRFSafe returns whether the given request is "XSRF-safe"
+// IsXSRFSafe returns whether the given request is exempt from the XSRF (cross-origin) check. Safe HTTP methods are not
+// considered here: they're always allowed by the cross-origin protection itself
 func IsXSRFSafe(r *http.Request) bool {
 	// Only handle requests mapping to a path under the base
 	if ok, p := ServerConfig.PathOfBaseURL(r.URL.Path); ok {
-		// Safe if it's a GET/HEAD/OPTIONS <static resource>
-		if r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions {
-			if _, static := util.UIStaticPaths[p]; static {
-				return true
-			}
-		}
-
 		// Safe if it's a known "safe path"
 		return util.XSRFSafePaths.Has(p)
 	}

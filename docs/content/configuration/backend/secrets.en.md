@@ -130,7 +130,7 @@ Below is a summary of the values in the secrets file, with their environment equ
 | `extensions.apiLayerSpamChecker.disable`                | boolean | Whether to globally disable APILayer SpamChecker API                                        |                                |                                    |
 | `extensions.apiLayerSpamChecker.key`                    | string  | APILayer SpamChecker API key                                                                |                                |                                    |
 | **Other**                                               |         |                                                                                             |                                |                                    |
-| `xsrfSecret`                                            | string  | Random string to generate XSRF key from (30 or more chars recommended)                      |          Random value          | `COMENTARIO_XSRF_SECRET`           |
+| `serverSigningKey`                                      | string  | Random string to generate the server signing key from (30 or more chars recommended)        |          Random value          | `COMENTARIO_SERVER_SIGNING_KEY`    |
 {.table .table-striped}
 </div>
 
@@ -215,11 +215,17 @@ Comentario supports external comment-checking services called [extensions](/conf
 * If no extension (Akismet, Perspective, etc.) API key is provided, this extension will *still be available for users*, but they will need to [configure](/configuration/frontend/domain/extensions) the key at the domain level in order to activate it.
 * To disable an extension altogether, set its `disable` flag to `true`.
 
-## XSRF secret
+## Server signing key
 
-You can provide a value in `xsrfSecret`, which will be SHA256-hashed and used as an XSRF key for the frontend API calls. If you omit this value, a random key will be generated.
+You can provide a value in `serverSigningKey`, which will be SHA256-hashed and used as a server key for signing user-facing links, such as the email change confirmation link. If you omit this value, a random key will be generated.
 
-A preconfigured, non-random secret value should be used in setups with multiple Comentario instances serving the same website; it would guarantee an XSRF token issued by one instance is accepted by another. Even in this situation it's sensible to rotate the secret once in a while, making sure all Comentario instances are restarted afterwards.
+A preconfigured, non-random secret value should be used in setups with multiple Comentario instances serving the same website; it would guarantee a link issued by one instance is accepted by another. Even in this situation it's sensible to rotate the secret once in a while, making sure all Comentario instances are restarted afterwards.
+
+{{< callout "warning" "NOTE" >}}
+This value was called `xsrfSecret` in earlier Comentario versions. The old name is no longer recognised: if your secrets file still uses it, the value is silently ignored and a random key is generated on every restart.
+
+The key isn't used for the XSRF protection anymore: cross-site request forgery is prevented by rejecting non-safe cross-origin requests based on the `Sec-Fetch-Site` and `Origin` request headers, which requires no token.
+{{< /callout >}}
 
 ## Example
 

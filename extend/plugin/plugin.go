@@ -93,7 +93,7 @@ type Config struct {
 	UIResources   []UIResource   // UI resources to be loaded for the plugin
 	UIPlugs       []UIPlug       // UI plugs
 	Messages      []MessageEntry // Plugin messages
-	XSRFSafePaths []string       // API endpoint path prefixes to exclude from XSRF protection (for methods other than GET/HEAD/OPTIONS), relative to plugin API root (may contain leading "/")
+	XSRFSafePaths []string       // API endpoint path prefixes to exclude from the XSRF (cross-origin) check, relative to plugin API root (may contain leading "/"). Only relevant for endpoints that must accept cross-origin calls with methods other than GET/HEAD/OPTIONS
 }
 
 // ComentarioPlugin describes a plugin that handles API and static HTTP calls

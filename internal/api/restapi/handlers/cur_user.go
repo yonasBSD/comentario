@@ -165,6 +165,6 @@ func CurUserUpdate(params api_general.CurUserUpdateParams, user *data.User) midd
 
 // signUserEmailUpdate signs the given user's email update using HMAC with SHA256
 func signUserEmailUpdate(u *data.User, newEmail string) []byte {
-	// Sign the new email with the client secret combined with the server's XSRF key
-	return util.HMACSign([]byte(newEmail), append(u.SecretToken[:], config.SecretsConfig.XSRFKey()...))
+	// Sign the new email with the client secret combined with the server's signing key
+	return util.HMACSign([]byte(newEmail), append(u.SecretToken[:], config.SecretsConfig.SigningKey()...))
 }

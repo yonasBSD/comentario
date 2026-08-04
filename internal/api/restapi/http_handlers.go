@@ -13,7 +13,6 @@ import (
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/runtime"
-	"github.com/gorilla/csrf"
 	"github.com/gorilla/handlers"
 	"github.com/justinas/alice"
 	"gitlab.com/comentario/comentario/internal/api/exmodels"
@@ -59,7 +58,7 @@ func corsHandler(next http.Handler) http.Handler {
 		handlers.AllowCredentials(),
 		handlers.AllowedHeaders([]string{
 			"Accept-Encoding", "Authorization", "Content-Type", "Content-Length", "X-Requested-With",
-			util.HeaderUserSession, util.HeaderXSRFToken}),
+			util.HeaderUserSession}),
 		handlers.AllowedMethods([]string{"GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"}),
 	)(next)
 }
@@ -315,72 +314,37 @@ func writeError(w http.ResponseWriter, code int) {
 	http.Error(w, http.StatusText(code), code)
 }
 
-// xsrfErrorHandler handles XSRF related errors
-func xsrfErrorHandler(w http.ResponseWriter, r *http.Request) {
+// xsrfErrorHandler writes out an XSRF related error, optionally detailing the given failure reason
+func xsrfErrorHandler(w http.ResponseWriter, reason error) {
 	// Respond with 403, with an XSRF error as a payload
 	w.Header().Set("Content-type", "application/json")
 
-	// Provide CSRF error details, if any
-	errm := exmodels.ErrorXSRFTokenInvalid
-	if err := csrf.FailureReason(r); err != nil {
-		errm = errm.WithDetails(err.Error())
+	// Provide the failure reason, if any
+	errm := exmodels.ErrorXSRFCheckFailed
+	if reason != nil {
+		errm = errm.WithDetails(reason.Error())
 	}
 	errm.WriteResponse(w, runtime.JSONProducer())
 }
 
-// xsrfProtectHandler returns a middleware that protects the application against XSRF attacks
+// xsrfProtectHandler returns a middleware that protects the application against XSRF attacks by rejecting non-safe
+// cross-origin requests
 func xsrfProtectHandler(next http.Handler) http.Handler {
-	// Instantiate a CSRF handler (chained to the "next")
-	handler := csrf.Protect(
-		config.SecretsConfig.XSRFKey(),
-		csrf.ErrorHandler(http.HandlerFunc(xsrfErrorHandler)),
-		// Only trust calls originating from the frontend
-		csrf.TrustedOrigins([]string{config.ServerConfig.ParsedBaseURL().Host}),
-		// Since the presence of this cookie also controls the appearance of the "XSRF-TOKEN" cookie, they must share
-		// the same path
-		csrf.Path("/"),
-		csrf.Secure(config.ServerConfig.UseHTTPS()),
-		csrf.HttpOnly(true),
-		csrf.CookieName(util.CookieNameXSRFSession),
-		csrf.RequestHeader(util.HeaderXSRFToken))(next)
+	// Instantiate a cross-origin protection, which relies on the Sec-Fetch-Site and Origin request headers
+	cop := http.NewCrossOriginProtection()
 
-	// Make a new handler that either calls XSRF of passes control on directly to "next"
+	// Only trust calls originating from the frontend
+	bu := config.ServerConfig.ParsedBaseURL()
+	if err := cop.AddTrustedOrigin(fmt.Sprintf("%s://%s", bu.Scheme, bu.Host)); err != nil {
+		logger.Warningf("Failed to register a trusted origin: %v", err)
+	}
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Bypass the XSRF handler if it's an "XSRF-safe" request
-		if config.IsXSRFSafe(r) {
-			next.ServeHTTP(w, r)
-			return
-		}
-
-		// Protect any "unsafe" path
-		handler.ServeHTTP(w, r)
-	})
-}
-
-// xsrfCookieHandler returns a middleware that adds an XSRF cookie to the response
-func xsrfCookieHandler(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Don't bother if it's an "XSRF-safe" request
+		// Check any request that isn't "XSRF-safe"
 		if !config.IsXSRFSafe(r) {
-			// XSRF cookie is necessary if Gorilla's session cookie is not present...
-			_, err := r.Cookie(util.CookieNameXSRFSession)
-			needCookie := err != nil
-			if !needCookie {
-				// ... or the auth status is requested
-				ok, p := config.ServerConfig.PathOfBaseURL(r.URL.Path)
-				needCookie = ok && p == util.APIPath+"user"
-			}
-
-			// Set an XSRF cookie with the generated token
-			if needCookie {
-				http.SetCookie(w, &http.Cookie{
-					Name:     util.CookieNameXSRFToken,
-					Value:    csrf.Token(r),
-					Path:     "/",
-					MaxAge:   int(util.UserSessionDuration.Seconds()),
-					Secure:   config.ServerConfig.UseHTTPS(),
-					HttpOnly: false,
-				})
+			if err := cop.Check(r); err != nil {
+				xsrfErrorHandler(w, err)
+				return
 			}
 		}
 

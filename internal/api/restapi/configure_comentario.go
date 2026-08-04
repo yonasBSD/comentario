@@ -200,7 +200,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 	if config.ServerConfig.Dev.DisableXSRF {
 		logger.Warning("XSRF protection is disabled")
 	} else {
-		chain = chain.Append(xsrfProtectHandler, xsrfCookieHandler)
+		chain = chain.Append(xsrfProtectHandler)
 
 		// Extend the XSRF-safe path registry with items provided by plugins: iterate each plugin's config
 		for _, cfg := range svc.Services.PluginManager().PluginConfigs() {
@@ -210,8 +210,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 		}
 	}
 
-	// Add the security headers, the static handler (after the XSRF one, since with the UI also a corresponding cookie
-	// must be delivered), and the API handler
+	// Add the security headers, the static handler, and the API handler
 	chain = chain.Append(
 		securityHeadersHandler,
 		svc.Services.PluginManager().ServeHandler, // Comes before "regular" statics/API handlers because it can serve both

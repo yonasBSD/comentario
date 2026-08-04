@@ -88,7 +88,7 @@
     @case ('user-locked')             { <ng-container i18n>This account is locked for security reasons. Please contact support.</ng-container> }
     @case ('user-readonly')           { <ng-container i18n>You are read-only and hence not allowed to add comments on this domain.</ng-container> }
     @case ('wrong-cur-password')      { <ng-container i18n>Your current password is wrong.</ng-container> }
-    @case ('xsrf-token-invalid')      { <ng-container i18n>Invalid or missing XSRF token. Please reload the page and try again.</ng-container> }
+    @case ('xsrf-check-failed')       { <ng-container i18n>This request was rejected because it appears to come from another site. Please reload the page and try again.</ng-container> }
 
     @default {
         <!-- If no ID provided, but message text is -->
