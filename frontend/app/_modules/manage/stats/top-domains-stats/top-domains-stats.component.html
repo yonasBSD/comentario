@@ -1,0 +1,21 @@
+<div class="card shadow-none border-0">
+    <div class="card-body">
+        <div class="card-title fw-bold" i18n>{{ title() }}</div>
+        <div class="list-group">
+            <div>
+                @for (di of items(); track di.id) {
+                    <a [routerLink]="[Paths.manage.domains, di.id]" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between overflow-hidden">
+                            <div>
+                                <!-- Domain host -->
+                                <span class="fw-bold domain-host">{{ di.host }}</span>
+                            </div>
+                            <!-- Count -->
+                            <div class="small text-dimmed domain-metric">{{ di.count | number }}&nbsp;{{ metricName() }}</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

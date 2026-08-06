@@ -2,7 +2,7 @@ import { DOMAINS, PATHS, TEST_PATHS, USERS } from '../../../support/cy-utils';
 
 context('Dashboard', () => {
 
-    const makeAliases = (hasStats: boolean, hasDaily?: boolean, hasPageViews?: boolean, hasTopPages?: boolean) => {
+    const makeAliases = (hasStats: boolean, hasDaily?: boolean, hasPageViews?: boolean, hasTopPages?: boolean, hasTopDomains?: boolean) => {
         cy.get('app-dashboard').as('dashboard');
 
         // Check heading
@@ -23,10 +23,13 @@ context('Dashboard', () => {
             // Top pages section
             cy.get('@dashboard').find('#stats-top-pages').as('topPages');
             cy.get('@topPages').find('h2').should('have.text', 'Top performing pages').and('be.visible');
+            cy.get('@dashboard').find('#stats-top-domains').as('topDomains');
+            cy.get('@topDomains').find('h2').should('have.text', 'Top performing domains').and('be.visible');
         } else {
-            cy.get('@dashboard').find('#stats-daily')     .should('not.exist');
-            cy.get('@dashboard').find('#stats-page-views').should('not.exist');
-            cy.get('@dashboard').find('#stats-top-pages') .should('not.exist');
+            cy.get('@dashboard').find('#stats-daily')      .should('not.exist');
+            cy.get('@dashboard').find('#stats-page-views') .should('not.exist');
+            cy.get('@dashboard').find('#stats-top-pages')  .should('not.exist');
+            cy.get('@dashboard').find('#stats-top-domains').should('not.exist');
         }
 
         // If there are daily stats charts
@@ -50,6 +53,15 @@ context('Dashboard', () => {
         } else {
             cy.get('@dashboard').find('#stats-top-pages-views')   .should('not.exist');
             cy.get('@dashboard').find('#stats-top-pages-comments').should('not.exist');
+        }
+
+        // If there are top domains tables
+        if (hasTopDomains) {
+            cy.get('@topDomains').find('#stats-top-domains-views')   .as('domainsByViews');
+            cy.get('@topDomains').find('#stats-top-domains-comments').as('domainsByComments');
+        } else {
+            cy.get('@dashboard').find('#stats-top-domains-views')   .should('not.exist');
+            cy.get('@dashboard').find('#stats-top-domains-comments').should('not.exist');
         }
     };
 
@@ -165,6 +177,14 @@ context('Dashboard', () => {
                         {domain: DOMAINS.localhost.host, path: TEST_PATHS.darkMode,      metric: '2 comments'},
                     ],
                 },
+                topDomains: {
+                    byViews: [
+                        {domain: DOMAINS.localhost, metric: '217 views'},
+                    ],
+                    byComments: [
+                        {domain: DOMAINS.localhost, metric: '40 comments'},
+                    ],
+                },
             },
             {
                 name:         'user with multiple roles',
@@ -263,12 +283,21 @@ context('Dashboard', () => {
                         {domain: DOMAINS.localhost.host, path: TEST_PATHS.darkMode,      metric: '2 comments'},
                     ],
                 },
+                topDomains: {
+                    byViews: [
+                        {domain: DOMAINS.localhost, metric: '217 views'},
+                    ],
+                    byComments: [
+                        {domain: DOMAINS.localhost, metric: '40 comments'},
+                        {domain: DOMAINS.frozen,    metric: '1 comments'},
+                    ],
+                },
             },
         ]
             .forEach(test =>
                 it(`for ${test.name}`, () => {
                     cy.loginViaApi(test.user, PATHS.manage.dashboard);
-                    makeAliases(test.hasStats, !!test.dailyMetrics, !!test.pageViewMetrics, !!test.topPages);
+                    makeAliases(test.hasStats, !!test.dailyMetrics, !!test.pageViewMetrics, !!test.topPages, !!test.topDomains);
 
                     // Verify metric cards, if any
                     if (test.metrics) {
@@ -305,6 +334,16 @@ context('Dashboard', () => {
                         cy.get('@pagesByComments').texts('.domain-page-domain').should('arrayMatch', test.topPages.byComments.map(p => p.domain));
                         cy.get('@pagesByComments').texts('.domain-page-path')  .should('arrayMatch', test.topPages.byComments.map(p => p.path));
                         cy.get('@pagesByComments').texts('.domain-page-metric').should('arrayMatch', test.topPages.byComments.map(p => p.metric));
+                    }
+
+                    // Verify top domains tables
+                    if (test.topDomains) {
+                        // By views
+                        cy.get('@domainsByViews')   .texts('.domain-host')  .should('arrayMatch', test.topDomains.byViews.map(p => p.domain.host));
+                        cy.get('@domainsByViews')   .texts('.domain-metric').should('arrayMatch', test.topDomains.byViews.map(p => p.metric));
+                        // By comments
+                        cy.get('@domainsByComments').texts('.domain-host')  .should('arrayMatch', test.topDomains.byComments.map(p => p.domain.host));
+                        cy.get('@domainsByComments').texts('.domain-metric').should('arrayMatch', test.topDomains.byComments.map(p => p.metric));
                     }
                 }));
     });

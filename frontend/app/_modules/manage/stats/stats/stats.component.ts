@@ -1,7 +1,7 @@
 import { Component, effect, inject, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { concatMap, Observable, of, tap, toArray } from 'rxjs';
-import { ApiGeneralService, PageStatsItem, StatsDimensionItem } from '../../../../../generated-api';
+import { ApiGeneralService, DomainStatsItem, PageStatsItem, StatsDimensionItem } from '../../../../../generated-api';
 import { processingStatus, ProcessingStatus } from '../../../../_utils/processing-status';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { DailyStatsChartComponent } from '../daily-stats-chart/daily-stats-chart.component';
@@ -10,6 +10,7 @@ import { PieStatsChartComponent } from '../pie-stats-chart/pie-stats-chart.compo
 import { TopPagesStatsComponent } from '../top-pages-stats/top-pages-stats.component';
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ConfigService } from '../../../../_services/config.service';
+import { TopDomainsStatsComponent } from '../top-domains-stats/top-domains-stats.component';
 
 type DailyMetric = 'views' | 'comments';
 type PageViewDimension = 'country' | 'device' | 'browser' | 'os';
@@ -25,6 +26,7 @@ type PageViewDimension = 'country' | 'device' | 'browser' | 'os';
         PieStatsChartComponent,
         TopPagesStatsComponent,
         LoaderDirective,
+        TopDomainsStatsComponent,
     ],
 })
 export class StatsComponent {
@@ -56,6 +58,11 @@ export class StatsComponent {
     topPagesByComments?: PageStatsItem[];
     readonly loadingTopPages = processingStatus();
 
+    // Top domains data
+    topDomainsByViews?: DomainStatsItem[];
+    topDomainsByComments?: DomainStatsItem[];
+    readonly loadingTopDomains = processingStatus();
+
     constructor() {
         // Initially load the stats, and reload on a property change
         effect(() => this.reload());
@@ -69,21 +76,24 @@ export class StatsComponent {
         // Undefined domain means it isn't initialised yet
         const domainId = this.domainId();
         if (domainId === undefined) {
-            this.totalCounts        = undefined;
-            this.dailyStats         = undefined;
-            this.pageViewsStats     = undefined;
-            this.topPagesByViews    = undefined;
-            this.topPagesByComments = undefined;
+            this.totalCounts          = undefined;
+            this.dailyStats           = undefined;
+            this.pageViewsStats       = undefined;
+            this.topPagesByViews      = undefined;
+            this.topPagesByComments   = undefined;
+            this.topDomainsByViews    = undefined;
+            this.topDomainsByComments = undefined;
             return;
         }
 
         // First, load daily figures and calculate totals to determine if there's any other stats worth fetching
         // (translate empty string (= all domains) into undefined)
         this.loadDaily(domainId || undefined)
-            // Second, load page views and top pages in parallel
+            // Second, load page views, top pages, top domains in parallel
             .subscribe(() => {
                 this.loadPageViews(domainId);
                 this.loadTopPages(domainId);
+                this.loadTopDomains();
             });
     }
 
@@ -158,6 +168,27 @@ export class StatsComponent {
             .subscribe(r => {
                 this.topPagesByViews    = r.views;
                 this.topPagesByComments = r.comments;
+            });
+    }
+
+    /**
+     * (Re)load the top domains statistics.
+     * @private
+     */
+    private loadTopDomains() {
+        // Don't bother if a specific domain is selected, or no views and no comments
+        if (this.domainId() !== '' || (!this.totalCounts?.views && !this.totalCounts?.comments)) {
+            this.topDomainsByViews    = undefined;
+            this.topDomainsByComments = undefined;
+            return;
+        }
+
+        // Load the top domain stats
+        this.api.dashboardDomainStats(this.numberOfDays())
+            .pipe(this.loadingTopDomains.processing())
+            .subscribe(r => {
+                this.topDomainsByViews    = r.views;
+                this.topDomainsByComments = r.comments;
             });
     }
 }

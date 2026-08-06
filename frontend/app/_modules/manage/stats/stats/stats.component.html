@@ -101,3 +101,29 @@
         <app-no-data/>
     }
 </div>
+
+<!-- Top performing domains -->
+@if (domainId() === '') {
+    <div class="mt-3" id="stats-top-domains">
+        <!-- Subheading -->
+        <h2 i18n="heading">Top performing domains</h2>
+
+        <!-- Top domains tables, while loading of if there are any views or comments -->
+        @if (loadingTopDomains() || topDomainsByViews || topDomainsByComments) {
+            <div class="row row-cols-1 row-cols-lg-2 g-2">
+                <!-- Stats by views -->
+                <div *appLoader="loadingTopDomains()" class="col">
+                    <app-top-domains-stats [items]="topDomainsByViews" title="By views" metricName="views"
+                                           i18n-title i18n-metricName="metric|" id="stats-top-domains-views"/>
+                </div>
+                <!-- Stats by comments -->
+                <div *appLoader="loadingTopDomains()" class="col">
+                    <app-top-domains-stats [items]="topDomainsByComments" title="By comments" metricName="comments"
+                                           i18n-title i18n-metricName="metric|" id="stats-top-domains-comments"/>
+                </div>
+            </div>
+        } @else {
+            <app-no-data/>
+        }
+    </div>
+}
