@@ -29,6 +29,9 @@ type StatsService interface {
 	GetDailyViewCounts(isSuperuser bool, userID, domainID *uuid.UUID, numDays uint64) ([]uint64, error)
 	// GetDomainPageViewCount returns total number of page views for the given domain over the given period
 	GetDomainPageViewCount(domainID *uuid.UUID, from, to time.Time) (int64, error)
+	// GetTopDomains collects and returns top num performing domain items by the given property prop (either "views" or
+	// "comments")
+	GetTopDomains(isSuperuser bool, prop string, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error)
 	// GetTopPages collects and returns top num performing page items by the given property prop (either "views" or
 	// "comments")
 	GetTopPages(isSuperuser bool, prop string, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error)
@@ -195,6 +198,64 @@ func (svc *statsService) GetDomainPageViewCount(domainID *uuid.UUID, from, to ti
 	return
 }
 
+func (svc *statsService) GetTopDomains(isSuperuser bool, prop string, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error) {
+	logger.Debugf("statsService.GetTopDomains(%v, %q, %s, %d, %d)", isSuperuser, prop, userID, numDays, num)
+
+	// Return a nil slice unless stats gathering is enabled
+	if config.ServerConfig.Stats.DisablePageViews {
+		return nil, nil
+	}
+
+	// Calculate the start date
+	_, start := getStatsStartDate(numDays)
+
+	// Prepare a counting query, grouped by domain
+	q := svc.dbx().From(goqu.T("cm_domains").As("d")).
+		Select(
+			// Domain fields
+			"d.id", "d.host",
+			// Aggregate count
+			goqu.COUNT("*").As("cnt")).
+		// Join the domain's pages
+		Join(goqu.T("cm_domain_pages").As("p"), goqu.On(goqu.Ex{"p.domain_id": goqu.I("d.id")})).
+		GroupBy("d.id", "d.host").
+		// Sort by count, descending, then, additionally, by domain ID for stable ordering
+		Order(goqu.I("cnt").Desc(), goqu.I("d.id").Asc()).
+		Limit(uint(num))
+
+	// Set up a roll-up condition
+	switch prop {
+	case "views":
+		q = q.
+			// Join the page's views
+			Join(goqu.T("cm_domain_page_views").As("v"), goqu.On(goqu.Ex{"v.page_id": goqu.I("p.id")})).
+			// Select only last N days
+			Where(goqu.I("v.ts_created").Gte(start))
+	case "comments":
+		q = q.
+			// Join the page's comments
+			Join(goqu.T("cm_comments").As("c"), goqu.On(goqu.Ex{"c.page_id": goqu.I("p.id")})).
+			// Select only last N days, and exclude deleted
+			Where(goqu.I("c.ts_created").Gte(start), goqu.I("c.is_deleted").IsFalse())
+	default:
+		return nil, fmt.Errorf("statsService.GetTopDomains: invalid prop value %q", prop)
+	}
+
+	// If the user isn't a superuser, filter by owned domains
+	if !isSuperuser {
+		q = addStatsOwnedDomainFilter(q, userID)
+	}
+
+	// Query the data
+	var dbRecs []*exmodels.DomainStatsItem
+	if err := q.ScanStructs(&dbRecs); err != nil {
+		return nil, translateDBErrors("statsService.GetTopDomains/ScanStructs", err)
+	}
+
+	// Succeeded
+	return dbRecs, nil
+}
+
 func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error) {
 	logger.Debugf("statsService.GetTopPages(%v, %q, %s, %s, %d, %d)", isSuperuser, prop, userID, domainID, numDays, num)
 
@@ -204,7 +265,7 @@ func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, doma
 	}
 
 	// Calculate the start date
-	numDays, start := getStatsStartDate(numDays)
+	_, start := getStatsStartDate(numDays)
 
 	// Prepare a counting query, grouped by page
 	q := svc.dbx().From(goqu.T("cm_domain_pages").As("p")).

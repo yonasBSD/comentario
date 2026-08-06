@@ -47,6 +47,31 @@ func DashboardDailyStats(params api_general.DashboardDailyStatsParams, user *dat
 	return api_general.NewDashboardDailyStatsOK().WithPayload(counts)
 }
 
+func DashboardDomainStats(params api_general.DashboardDomainStatsParams, user *data.User) middleware.Responder {
+	// Extract the parameters
+	numDays := conv.Value(params.Days)
+
+	stSvc := svc.Services.StatsService(nil)
+
+	// Collect view stats
+	vc, err := stSvc.GetTopDomains(user.IsSuperuser, "views", &user.ID, numDays, 5)
+	if err != nil {
+		return newError(err)
+	}
+
+	// Collect comment stats
+	cc, err := stSvc.GetTopDomains(user.IsSuperuser, "comments", &user.ID, numDays, 5)
+	if err != nil {
+		return newError(err)
+	}
+
+	// Succeeded
+	return api_general.NewDashboardDomainStatsOK().WithPayload(&api_general.DashboardDomainStatsOKBody{
+		Comments: cc,
+		Views:    vc,
+	})
+}
+
 func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.User) middleware.Responder {
 	// Extract and parse the parameters
 	numDays := conv.Value(params.Days)

@@ -421,6 +421,34 @@ definitions:
         description: Total number of views. -1 means the value is not provided
         x-omitempty: false
 
+  domainStatsItem:
+    description: Item of domain statistics
+    type: object
+    readOnly: true
+    required:
+      - id
+      - host
+      - count
+    properties:
+      id:
+        type: string
+        format: uuid
+        description: Domain ID
+        x-isnullable: false
+      host:
+        $ref: "#/definitions/host"
+        description: Domain host
+        x-isnullable: false
+      count:
+        type: number
+        format: uint
+        x-omitempty: false
+        x-isnullable: false
+    x-go-type:
+      import:
+        package: "gitlab.com/comentario/comentario/internal/api/exmodels"
+      type: "DomainStatsItem"
+
   domainUser:
     description: Registered user on a domain
     type: object
@@ -2941,6 +2969,31 @@ paths:
           description: Daily statistical data
           schema:
             $ref: "#/definitions/statsDailyCounts"
+
+  /dashboard/stats/domains:
+    get:
+      operationId: DashboardDomainStats
+      summary: Get top performing domains by view/comment numbers for the current user
+      tags:
+        - ApiGeneral
+      parameters:
+        - $ref: "#/parameters/queryStatsDays"
+      responses:
+        200:
+          description: Top performing domains by view/comment numbers
+          schema:
+            type: object
+            properties:
+              views:
+                type: array
+                items:
+                  $ref: "#/definitions/domainStatsItem"
+                description: List of top domains by number of views, sorted in descending order
+              comments:
+                type: array
+                items:
+                  $ref: "#/definitions/domainStatsItem"
+                description: List of top domains by number of comments, sorted in descending order
 
   /dashboard/stats/pages:
     get:

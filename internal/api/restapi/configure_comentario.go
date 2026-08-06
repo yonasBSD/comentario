@@ -99,6 +99,7 @@ func configureAPI(api *operations.ComentarioAPI) http.Handler {
 	api.APIGeneralCurUserUpdateHandler = api_general.CurUserUpdateHandlerFunc(handlers.CurUserUpdate)
 	// Dashboard
 	api.APIGeneralDashboardDailyStatsHandler = api_general.DashboardDailyStatsHandlerFunc(handlers.DashboardDailyStats)
+	api.APIGeneralDashboardDomainStatsHandler = api_general.DashboardDomainStatsHandlerFunc(handlers.DashboardDomainStats)
 	api.APIGeneralDashboardPageStatsHandler = api_general.DashboardPageStatsHandlerFunc(handlers.DashboardPageStats)
 	api.APIGeneralDashboardPageViewStatsHandler = api_general.DashboardPageViewStatsHandlerFunc(handlers.DashboardPageViewStats)
 	api.APIGeneralDashboardTotalsHandler = api_general.DashboardTotalsHandlerFunc(handlers.DashboardTotals)

@@ -45,6 +45,16 @@ func (s StatsDimensionCounts) ContextValidate(context.Context, strfmt.Registry) 
 
 // ---------------------------------------------------------------------------------------------------------------------
 
+// DomainStatsItem contains a domain reference coupled with a count
+type DomainStatsItem struct {
+	validationStub
+	ID    uuid.UUID `json:"id"    db:"id"`   // Unique domain ID
+	Host  string    `json:"host"  db:"host"` // Domain host
+	Count int64     `json:"count" db:"cnt"`  // Count of related elements in the domain (views/comments)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
 // PageStatsItem contains a domain page reference coupled with a count
 type PageStatsItem struct {
 	validationStub
