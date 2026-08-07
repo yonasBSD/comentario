@@ -63,6 +63,7 @@
 - {id: confirmEmailUpdateRequest,   translation: 'Recientemente solicitaste actualizar tu correo en Comentario a esta dirección.'}
 - {id: confirmYourEmail,            translation: 'Confirma tu correo electrónico'}
 - {id: confirmYourEmailUpdate,      translation: 'Confirma la actualización de tu correo electrónico'}
+- {id: dlgTitleCommentRssFeed,      translation: 'Canal RSS de comentarios'}
 - {id: dlgTitleConfirm,             translation: 'Confirmar'}
 - {id: dlgTitleCreateAccount,       translation: 'Crear una cuenta'}
 - {id: dlgTitleLogIn,               translation: 'Iniciar sesión'}
@@ -75,6 +76,8 @@
 - {id: fieldComment,                translation: 'Comentario'}
 - {id: fieldComStatusNotifications, translation: 'Notificaciones de estado de comentarios'}
 - {id: fieldModNotifications,       translation: 'Notificaciones para moderadores'}
+- {id: fieldOnlyThisPage,           translation: 'Solo esta página'}
+- {id: fieldOnlyReplies,            translation: 'Solo respuestas a tus comentarios'}
 - {id: fieldPassword,               translation: 'Contraseña'}
 - {id: fieldRealName,               translation: 'Nombre real'}
 - {id: fieldReplyNotifications,     translation: 'Notificaciones de respuestas'}
@@ -85,6 +88,7 @@
 - {id: helloName,                   translation: '¡Hola {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
+- {id: labelUseRssLink,             translation: 'Usa este enlace en tu lector RSS'}
 - {id: loginViaLocalAuth,           translation: 'Inicia sesión con tu correo y contraseña'}
 - {id: loginWith,                   translation: 'Inicia sesión con'}
 - {id: newComment,                  translation: 'Nuevo comentario'}
