@@ -78,6 +78,7 @@
 - {id: errorUnknown,                translation: 'Unknown error'}
 - {id: errorUnknownHost,            translation: 'This domain is not registered in Comentario'}
 - {id: fieldComment,                translation: 'Comment'}
+- {id: fieldEmail,                  translation: 'Email'}
 - {id: fieldComNewNotifications,    translation: 'Notifications about new comments'}
 - {id: fieldComStatusNotifications, translation: 'Comment status notifications'}
 - {id: fieldCustomNameOptional,     translation: 'Custom name (optional)'}

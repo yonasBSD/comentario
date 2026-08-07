@@ -74,6 +74,7 @@
 - {id: errorUnknown,                translation: 'Error desconocido'}
 - {id: errorUnknownHost,            translation: 'Este dominio no está registrado en Comentario'}
 - {id: fieldComment,                translation: 'Comentario'}
+- {id: fieldEmail,                  translation: 'Correo electrónico'}
 - {id: fieldComStatusNotifications, translation: 'Notificaciones de estado de comentarios'}
 - {id: fieldModNotifications,       translation: 'Notificaciones para moderadores'}
 - {id: fieldOnlyThisPage,           translation: 'Solo esta página'}

@@ -150,6 +150,16 @@ export class UIToolkit {
     }
 
     /**
+     * Wrap an input in a form field with a permanently visible, associated label.
+     */
+    static labelledInput(id: string, label: string, input: Wrap<HTMLInputElement>, ...suffix: Wrap<any>[]): Wrap<HTMLDivElement> {
+        input.id(id);
+        return UIToolkit.div('form-field').append(
+            Wrap.new('label').classes('input-label').attr({for: input.getAttr('id')}).inner(label),
+            UIToolkit.div('input-group').append(input, ...suffix));
+    }
+
+    /**
      * Create and return a new checkbox input element.
      * @param id ID of the element to assign.
      * @param checked Whether the checkbox is initially checked.

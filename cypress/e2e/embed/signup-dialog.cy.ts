@@ -39,6 +39,22 @@ context('Signup dialog', () => {
         cy.get('@signupDialog').find('button[type=submit]') .as('submit')  .should('be.visible').and('be.enabled');
     });
 
+    it('has visible labels associated with its inputs and retains placeholders', () => {
+        const fields = [
+            {alias: '@email',    id: 'comentario-signup-email',    label: 'Email',              placeholder: 'email@example.com'},
+            {alias: '@name',     id: 'comentario-signup-name',     label: 'Real name',          placeholder: 'Real name'},
+            {alias: '@password', id: 'comentario-signup-password', label: 'Password',           placeholder: 'Password'},
+            {alias: '@website',  id: 'comentario-signup-website',  label: 'Website (optional)', placeholder: 'Website (optional)'},
+        ];
+
+        fields.forEach(({alias, id, label, placeholder}) => {
+            cy.get('@signupDialog').find(`label[for="${id}"]`)
+                .should('be.visible').and('have.text', label);
+            cy.get(alias).should('have.id', id)
+                .and('have.attr', 'placeholder', placeholder);
+        });
+    });
+
     context('can be closed', () => {
 
         it('with "X"', () => {

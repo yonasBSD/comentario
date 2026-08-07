@@ -139,6 +139,18 @@ context('Login dialog', () => {
                 cy.get('@loginForm').find('button[type=submit]') .as('submit')  .should('be.visible').and('be.enabled');
             });
 
+            it('has visible labels associated with its inputs and retains placeholders', () => {
+                cy.get('@loginForm').find('label[for="comentario-login-email"]')
+                    .should('be.visible').and('have.text', 'Email');
+                cy.get('@email').should('have.id', 'comentario-login-email')
+                    .and('have.attr', 'placeholder', 'email@example.com');
+
+                cy.get('@loginForm').find('label[for="comentario-login-password"]')
+                    .should('be.visible').and('have.text', 'Password');
+                cy.get('@password').should('have.id', 'comentario-login-password')
+                    .and('have.attr', 'placeholder', 'Password');
+            });
+
             it('validates input', () => {
                cy.get('@submit').click();
 
@@ -255,8 +267,11 @@ context('Login dialog', () => {
 
         it('allows optional name by default', () => {
             openLoginDlg();
+            cy.get('@loginDialog').find('label[for="comentario-unregistered-name"]')
+                .should('be.visible').and('have.text', 'Your name (optional)');
             cy.get('@loginDialog').find('#comentario-unregistered-form input[name=userName]')
-                .should('have.attr', 'placeholder', 'Your name (optional)')
+                .should('have.id', 'comentario-unregistered-name')
+                .and('have.attr', 'placeholder', 'Your name (optional)')
                 .and('not.have.attr', 'required');
         });
 
@@ -265,8 +280,11 @@ context('Login dialog', () => {
             openLoginDlg();
 
             // The name input is required and its placeholder no longer says "optional"
+            cy.get('@loginDialog').find('label[for="comentario-unregistered-name"]')
+                .should('be.visible').and('have.text', 'Your name');
             cy.get('@loginDialog').find('#comentario-unregistered-form input[name=userName]').as('nameInput')
-                .should('have.attr', 'placeholder', 'Your name')
+                .should('have.id', 'comentario-unregistered-name')
+                .and('have.attr', 'placeholder', 'Your name')
                 .and('have.attr', 'required');
 
             // Submitting without a name keeps the dialog open

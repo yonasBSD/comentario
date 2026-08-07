@@ -48,11 +48,11 @@ export class SignupDialog extends Dialog {
         // Add the inputs to a new form
         return UIToolkit.form(() => this.dismiss(true), () => this.dismiss())
             .append(
-                UIToolkit.div('input-group').append(this._email),
-                UIToolkit.div('input-group').append(this._name),
-                UIToolkit.div('input-group').append(this._pwd),
+                UIToolkit.labelledInput('signup-email', this.t('fieldEmail'), this._email),
+                UIToolkit.labelledInput('signup-name', this.t('fieldRealName'), this._name),
+                UIToolkit.labelledInput('signup-password', this.t('fieldPassword'), this._pwd),
                 UIToolkit.div('form-text').inner(this.t('pwdStrengthExplained')),
-                UIToolkit.div('input-group').append(this._website),
+                UIToolkit.labelledInput('signup-website', this.t('fieldWebsiteOpt'), this._website),
                 UIToolkit.div('dialog-centered')
                     .append(
                         UIToolkit.span(this.t('signUpAgreeTo') + ' '),
