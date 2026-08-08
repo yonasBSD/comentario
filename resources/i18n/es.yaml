@@ -48,6 +48,7 @@
 - {id: btnTable,                    translation: 'Tabla'}
 - {id: btnUnlock,                   translation: 'Desbloquear'}
 - {id: clickButtonBelow,            translation: 'Para hacerlo, haz clic en el botón de abajo.'}
+- {id: commentCount,                translation: 'comentario(s)'}
 - {id: commentIsApproved,           translation: 'Este comentario ha sido aprobado por un moderador.'}
 - {id: commentIsPending,            translation: 'Este comentario está pendiente de aprobación por un moderador.'}
 - {id: commentIsRejected,           translation: 'Este comentario fue rechazado por un moderador por ser spam o inapropiado.'}
