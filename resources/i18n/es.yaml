@@ -89,6 +89,7 @@
 - {id: helloName,                   translation: '¡Hola {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
+- {id: labelCommentToolbar,         translation: 'Formato del comentario'}
 - {id: labelUseRssLink,             translation: 'Usa este enlace en tu lector RSS'}
 - {id: loginViaLocalAuth,           translation: 'Inicia sesión con tu correo y contraseña'}
 - {id: loginWith,                   translation: 'Inicia sesión con'}

@@ -16,6 +16,10 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
     private readonly btnPreview: Wrap<HTMLButtonElement>;
     private readonly btnSubmit:  Wrap<HTMLButtonElement>;
     private readonly toolbar:    Wrap<HTMLDivElement>;
+    private toolbarButtons!:     Wrap<HTMLButtonElement>[];
+    private toolbarHelpLink!:    Wrap<HTMLAnchorElement>;
+    private toolbarControls!:    Wrap<any>[];
+    private toolbarTabStop!:     Wrap<any>;
     private readonly commands = this.createCommands();
 
     private previewing = false;
@@ -294,7 +298,12 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
      */
     private updateControls() {
         // Disable the toolbar while previewing or submitting
-        this.toolbar.setClasses(this.previewing || this.submitting, 'disabled');
+        const toolbarDisabled = this.previewing || this.submitting;
+        this.toolbar.setClasses(toolbarDisabled, 'disabled');
+        this.toolbarControls.forEach(control => control.attr({
+            'aria-disabled': toolbarDisabled ? 'true' : undefined,
+            tabindex:       !toolbarDisabled && control === this.toolbarTabStop ? '0' : '-1',
+        }));
 
         // Disable the textarea and the Cancel button during submission
         this.textarea.disabled(this.submitting);
@@ -302,7 +311,10 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
 
         // Disable the Preview/Submit buttons if the text is empty or during submission
         const cannotPost = !this.markdown || this.submitting;
-        this.btnPreview.disabled(cannotPost).setClasses(this.previewing, 'btn-active');
+        this.btnPreview
+            .disabled(cannotPost)
+            .attr({'aria-pressed': this.previewing})
+            .setClasses(this.previewing, 'btn-active');
         this.btnSubmit.disabled(cannotPost).setClasses(this.submitting, 'spinner');
 
         // Hide the textarea and show the preview in the preview mode
@@ -311,19 +323,82 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
     }
 
     private renderToolbar(): Wrap<HTMLDivElement> {
-        return UIToolkit.div('toolbar').append(
+        this.toolbarButtons = this.commands.map(
+            c => UIToolkit.toolButton(c.icon, this.t(c.titleId) + c.keyTitle, () => this.runCommand(c)));
+        this.toolbarHelpLink = UIToolkit.a('', Utils.joinUrl(this.pageInfo.baseDocsUrl, this.pageInfo.defaultLangId, 'kb/comment-editor/'))
+            .classes('btn', 'btn-tool')
+            .attr({title: this.t('btnEditorHelp')})
+            .on('click', (_, e) => {
+                if (this.previewing || this.submitting) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            })
+            .append(UIToolkit.icon('help'));
+        this.toolbarControls = [...this.toolbarButtons, this.toolbarHelpLink];
+        this.toolbarTabStop = this.toolbarControls[0];
+
+        // Make the toolbar a single tab stop whose controls are navigated with horizontal arrow keys
+        this.toolbarControls.forEach((control, i) => control
+            .attr({tabindex: i === 0 ? '0' : '-1'})
+            .on('focus', () => this.setToolbarTabStop(control)));
+
+        return UIToolkit.div('toolbar')
+            .attr({role: 'toolbar', 'aria-label': this.t('labelCommentToolbar'), 'aria-orientation': 'horizontal'})
+            .keydown((_, e) => this.navigateToolbar(e))
+            .append(
             // Left section: add a button for each command
             UIToolkit.div('toolbar-section')
-                .append(...this.commands.map(
-                    c => UIToolkit.toolButton(c.icon, this.t(c.titleId) + c.keyTitle, () => this.runCommand(c)))),
+                .append(...this.toolbarButtons),
             // Right section
-            UIToolkit.div('toolbar-section').append(
-                // Editor help link
-                UIToolkit.a('', Utils.joinUrl(this.pageInfo.baseDocsUrl, this.pageInfo.defaultLangId, 'kb/comment-editor/'))
-                    .classes('btn', 'btn-tool')
-                    .attr({title: this.t('btnEditorHelp')})
-                    .append(UIToolkit.icon('help')),
-            ));
+            UIToolkit.div('toolbar-section').append(this.toolbarHelpLink));
+    }
+
+    /**
+     * Make the specified control the toolbar's single tab stop.
+     */
+    private setToolbarTabStop(active: Wrap<any>) {
+        if (this.previewing || this.submitting) {
+            return;
+        }
+        this.toolbarTabStop = active;
+        this.toolbarControls.forEach(control => control.attr({tabindex: control === active ? '0' : '-1'}));
+    }
+
+    /**
+     * Move focus between toolbar controls according to the WAI-ARIA toolbar keyboard pattern.
+     */
+    private navigateToolbar(e: KeyboardEvent) {
+        if (this.previewing || this.submitting) {
+            return;
+        }
+
+        const current = this.toolbarControls.findIndex(control => control.element === e.target);
+        if (current < 0) {
+            return;
+        }
+
+        let next: number;
+        switch (e.key) {
+            case 'ArrowRight':
+                next = (current + 1) % this.toolbarControls.length;
+                break;
+            case 'ArrowLeft':
+                next = (current - 1 + this.toolbarControls.length) % this.toolbarControls.length;
+                break;
+            case 'Home':
+                next = 0;
+                break;
+            case 'End':
+                next = this.toolbarControls.length - 1;
+                break;
+            default:
+                return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        this.toolbarControls[next].focus();
     }
 
     /**
@@ -351,6 +426,11 @@ export class CommentEditor extends Wrap<HTMLFormElement>{
      * @private
      */
     private runCommand(c: EditorCommand) {
+        // Ignore commands while the toolbar is disabled
+        if (this.previewing || this.submitting) {
+            return;
+        }
+
         // Apply the command
         c.apply(this.textarea.element);
 
