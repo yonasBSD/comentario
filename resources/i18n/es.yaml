@@ -93,6 +93,7 @@
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
 - {id: labelCommentToolbar,         translation: 'Formato del comentario'}
+- {id: labelSortBy,                 translation: 'Ordenar por'}
 - {id: labelThisPage,               translation: 'Esta página'}
 - {id: labelUseRssLink,             translation: 'Usa este enlace en tu lector RSS'}
 - {id: labelWebsite,                translation: 'Sitio web'}

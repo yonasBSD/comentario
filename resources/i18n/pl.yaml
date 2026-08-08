@@ -91,6 +91,7 @@
 - {id: helloName,                   translation: 'Witaj, {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Ukryty tekst'}
 - {id: ignoreEmail,                 translation: 'Jeśli to nie Ty, zignoruj tę wiadomość.'}
+- {id: labelSortBy,                 translation: 'Sortuj według'}
 - {id: labelThisPage,               translation: 'Ta strona'}
 - {id: labelUseRssLink,             translation: 'Użyj tego linku w swoim czytniku RSS'}
 - {id: labelWebsite,                translation: 'Strona internetowa'}

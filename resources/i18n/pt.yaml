@@ -90,6 +90,7 @@
 - {id: helloName,                   translation: 'Olá {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Se não fez isto, então ignore este e-mail.'}
+- {id: labelSortBy,                 translation: 'Ordenar por'}
 - {id: labelThisPage,               translation: 'Esta página'}
 - {id: labelUseRssLink,             translation: 'Use este link para o teu leitor de RSS'}
 - {id: labelWebsite,                translation: 'Website'}

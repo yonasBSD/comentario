@@ -85,6 +85,7 @@
 - {id: helloName,                   translation: 'Olá, {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Se você não fez isso, por favor ignore este email.'}
+- {id: labelSortBy,                 translation: 'Ordenar por'}
 - {id: loginViaLocalAuth,           translation: 'Faça login com seu email e senha'}
 - {id: loginWith,                   translation: 'Faça login com'}
 - {id: newComment,                  translation: 'Novo comentário'}

@@ -96,6 +96,7 @@
 - {id: hiddenText,                  translation: 'Hidden text'}
 - {id: ignoreEmail,                 translation: 'If you didn''t do this, please ignore this email.'}
 - {id: labelCommentToolbar,         translation: 'Comment formatting'}
+- {id: labelSortBy,                 translation: 'Sort by'}
 - {id: labelThisPage,               translation: 'This page'}
 - {id: labelUseRssLink,             translation: 'Use this link for your RSS reader'}
 - {id: labelWebsite,                translation: 'Website'}

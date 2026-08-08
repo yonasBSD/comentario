@@ -98,7 +98,9 @@ context('Accessibility', () => {
         });
 
         it('renders the sort buttons as a list', () => {
-            EmbedPage.sortButtons().should('match', 'ul')
+            EmbedPage.sortButtons()
+                .should('match', 'ul')
+                .and('have.attr', 'aria-label', 'Sort by')
                 .find('> li > button').should('have.length', 3);
         });
 
