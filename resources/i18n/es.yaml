@@ -76,7 +76,9 @@
 - {id: errorUnknownHost,            translation: 'Este dominio no está registrado en Comentario'}
 - {id: fieldComment,                translation: 'Comentario'}
 - {id: fieldEmail,                  translation: 'Correo electrónico'}
+- {id: fieldComNewNotifications,    translation: 'Notificaciones sobre nuevos comentarios'}
 - {id: fieldComStatusNotifications, translation: 'Notificaciones de estado de comentarios'}
+- {id: fieldCustomNameOptional,     translation: 'Nombre personalizado (opcional)'}
 - {id: fieldModNotifications,       translation: 'Notificaciones para moderadores'}
 - {id: fieldOnlyThisPage,           translation: 'Solo esta página'}
 - {id: fieldOnlyReplies,            translation: 'Solo respuestas a tus comentarios'}
@@ -91,7 +93,9 @@
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
 - {id: labelCommentToolbar,         translation: 'Formato del comentario'}
+- {id: labelThisPage,               translation: 'Esta página'}
 - {id: labelUseRssLink,             translation: 'Usa este enlace en tu lector RSS'}
+- {id: labelWebsite,                translation: 'Sitio web'}
 - {id: loginViaLocalAuth,           translation: 'Inicia sesión con tu correo y contraseña'}
 - {id: loginWith,                   translation: 'Inicia sesión con'}
 - {id: newComment,                  translation: 'Nuevo comentario'}
