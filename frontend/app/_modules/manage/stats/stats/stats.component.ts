@@ -1,8 +1,7 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
-import { concatMap, Observable, of, tap, toArray } from 'rxjs';
-import { ApiGeneralService, DomainStatsItem, PageStatsItem, StatsDimensionItem } from '../../../../../generated-api';
-import { processingStatus, ProcessingStatus } from '../../../../_utils/processing-status';
+import { ApiGeneralService } from '../../../../../generated-api';
 import { SpinnerDirective } from '../../../tools/_directives/spinner.directive';
 import { DailyStatsChartComponent } from '../daily-stats-chart/daily-stats-chart.component';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
@@ -11,9 +10,7 @@ import { TopPagesStatsComponent } from '../top-pages-stats/top-pages-stats.compo
 import { LoaderDirective } from '../../../tools/_directives/loader.directive';
 import { ConfigService } from '../../../../_services/config.service';
 import { TopDomainsStatsComponent } from '../top-domains-stats/top-domains-stats.component';
-
-type DailyMetric = 'views' | 'comments';
-type PageViewDimension = 'country' | 'device' | 'browser' | 'os';
+import { resValue } from '../../../../_utils/resource';
 
 @Component({
     selector: 'app-stats',
@@ -39,156 +36,63 @@ export class StatsComponent {
     /** Number of days of statistics to request from the backend. Defaults to the stats retention period configured on the backend */
     readonly numberOfDays = input<number>(inject(ConfigService).staticConfig.pageViewStatsMaxDays);
 
-    // Daily stats data
-    totalCounts?: Partial<Record<DailyMetric, number>>;
-    dailyStats?:  Partial<Record<DailyMetric, number[]>>;
-    readonly loadingDaily = processingStatus();
-
-    // Page views data
-    pageViewsStats?: Partial<Record<PageViewDimension, StatsDimensionItem[]>>;
-    readonly loadingPageViews: Record<PageViewDimension, ProcessingStatus> = {
-        country: processingStatus(),
-        device:  processingStatus(),
-        browser: processingStatus(),
-        os:      processingStatus(),
-    };
-
-    // Top pages data
-    topPagesByViews?: PageStatsItem[];
-    topPagesByComments?: PageStatsItem[];
-    readonly loadingTopPages = processingStatus();
-
-    // Top domains data
-    topDomainsByViews?: DomainStatsItem[];
-    topDomainsByComments?: DomainStatsItem[];
-    readonly loadingTopDomains = processingStatus();
-
-    constructor() {
-        // Initially load the stats, and reload on a property change
-        effect(() => this.reload());
-    }
-
-    /**
-     * (Re)load all statistical data.
-     * @private
-     */
-    private reload() {
-        // Undefined domain means it isn't initialised yet
+    /** Parameters for fetching stats resources. */
+    readonly statsParams = computed(() => {
         const domainId = this.domainId();
-        if (domainId === undefined) {
-            this.totalCounts          = undefined;
-            this.dailyStats           = undefined;
-            this.pageViewsStats       = undefined;
-            this.topPagesByViews      = undefined;
-            this.topPagesByComments   = undefined;
-            this.topDomainsByViews    = undefined;
-            this.topDomainsByComments = undefined;
-            return;
-        }
+        return domainId === undefined ? undefined : {domainId, numberOfDays: this.numberOfDays()};
+    });
 
-        // First, load daily figures and calculate totals to determine if there's any other stats worth fetching
-        // (translate empty string (= all domains) into undefined)
-        this.loadDaily(domainId || undefined)
-            // Second, load page views, top pages, top domains in parallel
-            .subscribe(() => {
-                this.loadPageViews(domainId);
-                this.loadTopPages(domainId);
-                this.loadTopDomains();
-            });
-    }
+    /** Daily page views resource. */
+    readonly rsDailyViews = rxResource({
+        params: this.statsParams,
+        stream: ({params}) => this.api.dashboardDailyStats('views', params.numberOfDays, params.domainId),
+    });
 
-    /**
-     * (Re)load the daily view/comment statistics and calculate the related total counts, optionally restricting the
-     * result to the given domain.
-     * @param domainId ID of the domain to load stats for. If undefined, statistics for all domains is requested.
-     * @private
-     */
-    private loadDaily(domainId: string | undefined): Observable<any> {
-        this.dailyStats  = {};
-        this.totalCounts = {};
+    /** Daily comments resource, started as soon as rsDailyViews is done loading. */
+    readonly rsDailyComments = rxResource({
+        params: ({chain}) => chain(this.rsDailyViews) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardDailyStats('comments', params.numberOfDays, params.domainId),
+    });
 
-        // Load stats for views and comments sequentially, to unburden the backend
-        return of<DailyMetric[]>('views', 'comments')
-            .pipe(
-                concatMap(metric =>
-                    this.api.dashboardDailyStats(metric, this.numberOfDays(), domainId)
-                        .pipe(
-                            tap(counts => {
-                                this.totalCounts![metric] = counts.reduce((acc, n) => acc + n, 0);
-                                this.dailyStats! [metric] = counts;
-                            }))),
+    /** Total number of page views. */
+    readonly totalViews = computed(() => resValue(this.rsDailyViews)?.reduce((a, n) => a + n, 0));
 
-                // Loading indicator
-                this.loadingDaily.processing(),
+    /** Total number of page comments. */
+    readonly totalComments = computed(() => resValue(this.rsDailyComments)?.reduce((a, n) => a + n, 0));
 
-                // Emit once on completion
-                toArray());
-    }
+    /** Page views by country. */
+    readonly rsViewsByCountry = rxResource({
+        params: ({chain}) => chain(this.rsDailyComments) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardPageViewStats('country', params.numberOfDays, params.domainId),
+    });
 
-    /**
-     * (Re)load the page view statistics, optionally restricting the result to the given domain.
-     * @param domainId ID of the domain to load stats for. If undefined, statistics for all domains is requested.
-     * @private
-     */
-    private loadPageViews(domainId: string | undefined) {
-        // Don't bother if no views at all
-        if (!this.totalCounts?.views) {
-            this.pageViewsStats = undefined;
-            return;
-        }
+    /** Page views by device. */
+    readonly rsViewsByDevice = rxResource({
+        params: ({chain}) => chain(this.rsViewsByCountry) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardPageViewStats('device', params.numberOfDays, params.domainId),
+    });
 
-        // Iterate dimensions and load stats for each of them sequentially, to unburden the backend
-        this.pageViewsStats = {};
-        of<PageViewDimension[]>('country', 'device', 'browser', 'os')
-            .pipe(
-                concatMap(dim =>
-                    this.api.dashboardPageViewStats(dim, this.numberOfDays(), domainId)
-                        .pipe(
-                            this.loadingPageViews[dim].processing(),
-                            tap(d => this.pageViewsStats![dim] = d))))
-            .subscribe();
-    }
+    /** Page views by browser. */
+    readonly rsViewsByBrowser = rxResource({
+        params: ({chain}) => chain(this.rsViewsByDevice) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardPageViewStats('browser', params.numberOfDays, params.domainId),
+    });
 
-    /**
-     * (Re)load the top pages statistics, optionally restricting the result to the given domain.
-     * @param domainId ID of the domain to load stats for. If undefined, statistics for all domains is requested.
-     * @private
-     */
-    private loadTopPages(domainId: string | undefined) {
-        // Don't bother if no views and no comments
-        if (!this.totalCounts?.views && !this.totalCounts?.comments) {
-            this.topPagesByViews    = undefined;
-            this.topPagesByComments = undefined;
-            return;
-        }
+    /** Page views by OS. */
+    readonly rsViewsByOs = rxResource({
+        params: ({chain}) => chain(this.rsViewsByBrowser) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardPageViewStats('os', params.numberOfDays, params.domainId),
+    });
 
-        // Load the top page stats
-        this.api.dashboardPageStats(this.numberOfDays(), domainId)
-            .pipe(this.loadingTopPages.processing())
-            .subscribe(r => {
-                this.topPagesByViews    = r.views;
-                this.topPagesByComments = r.comments;
-            });
-    }
+    /** Top performing pages. */
+    readonly rsTopPages = rxResource({
+        params: ({chain}) => chain(this.rsDailyComments) && this.statsParams(),
+        stream: ({params}) => this.api.dashboardPageStats(params.numberOfDays, params.domainId),
+    });
 
-    /**
-     * (Re)load the top domains statistics.
-     * @private
-     */
-    private loadTopDomains() {
-        // Don't bother if a specific domain is selected, or no views and no comments
-        if (this.domainId() !== '' || (!this.totalCounts?.views && !this.totalCounts?.comments)) {
-            this.topDomainsByViews    = undefined;
-            this.topDomainsByComments = undefined;
-            return;
-        }
-
-        // Load the top domain stats
-        this.api.dashboardDomainStats(this.numberOfDays())
-            .pipe(this.loadingTopDomains.processing())
-            .subscribe(r => {
-                this.topDomainsByViews    = r.views;
-                this.topDomainsByComments = r.comments;
-            });
-    }
+    /** Top performing domains. */
+    readonly rsTopDomains = rxResource({
+        params: ({chain}) => chain(this.rsDailyComments) && this.domainId() === '' ? this.statsParams() : undefined,
+        stream: ({params}) => this.api.dashboardDomainStats(params.numberOfDays),
+    });
 }
