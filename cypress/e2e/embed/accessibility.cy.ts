@@ -38,7 +38,7 @@ context('Accessibility', () => {
     });
 
     //------------------------------------------------------------------------------------------------------------------
-    // Comment collapse/expand toggler is keyboard-operable and exposes aria-expanded
+    // Comment collapse/expand toggler is keyboard-operable
     //------------------------------------------------------------------------------------------------------------------
 
     context('comment collapse toggler', () => {
@@ -51,36 +51,36 @@ context('Accessibility', () => {
             cy.testSiteVerifyLayout({numComments: 16, anonymous: true});
         });
 
-        it('is exposed as a focusable button with aria-expanded', () => {
+        it('is exposed as a focusable button without aria-expanded', () => {
             EmbedPage.cardToggler(rootId)
                 .should('have.attr', 'role', 'button')
                 .and('have.attr', 'tabindex', '0')
-                .and('have.attr', 'aria-expanded', 'true');
+                .and('not.have.attr', 'aria-expanded');
         });
 
         // The toggler is a thin border strip whose centre is covered by the card body, so interactions are forced
         it('toggles on click', () => {
             EmbedPage.cardToggler(rootId).click({force: true})
-                .should('have.attr', 'aria-expanded', 'false')
-                .and('have.class', 'comentario-collapsed');
+                .should('have.class', 'comentario-collapsed')
+                .and('not.have.attr', 'aria-expanded');
 
             EmbedPage.cardToggler(rootId).click({force: true})
-                .should('have.attr', 'aria-expanded', 'true')
-                .and('not.have.class', 'comentario-collapsed');
+                .should('not.have.class', 'comentario-collapsed')
+                .and('not.have.attr', 'aria-expanded');
         });
 
         it('toggles on Enter', () => {
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Enter', force: true})
-                .should('have.attr', 'aria-expanded', 'false');
+                .should('have.class', 'comentario-collapsed');
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Enter', force: true})
-                .should('have.attr', 'aria-expanded', 'true');
+                .should('not.have.class', 'comentario-collapsed');
         });
 
         it('toggles on Space', () => {
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Space', force: true})
-                .should('have.attr', 'aria-expanded', 'false');
+                .should('have.class', 'comentario-collapsed');
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Space', force: true})
-                .should('have.attr', 'aria-expanded', 'true');
+                .should('not.have.class', 'comentario-collapsed');
         });
     });
 

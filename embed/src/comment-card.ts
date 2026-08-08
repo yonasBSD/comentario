@@ -520,8 +520,7 @@ export class CommentCard extends Wrap<HTMLLIElement> {
             this.eToggler
                 ?.setClasses(this.collapsed, 'collapsed')
                 .attr({
-                    title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
-                    'aria-expanded': !this.collapsed,
+                    title: this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
                 });
         }
     }
