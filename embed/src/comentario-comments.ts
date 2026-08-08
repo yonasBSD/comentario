@@ -176,7 +176,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         return this.getAttribute('auto-non-interactive-sso') === 'true';
     }
 
-    /** Maximum visual nesting level for comments. */
+    /** Maximum number of nested reply lists. */
     private get maxLevel(): number {
         return Number(this.getAttribute('max-level')) || 10;
     }
@@ -737,8 +737,9 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // list (keeping the list markup valid); for a top-level comment, use the add-comment host
         let host: Wrap<HTMLLIElement | HTMLDivElement>;
         if (parentCard) {
-            host = this.replyEditorHost = Wrap.new('li').classes('reply-host');
-            parentCard.children!.prepend(host);
+            const replyHost = this.replyEditorHost = Wrap.new('li').classes('reply-host');
+            host = replyHost;
+            parentCard.insertReplyHost(replyHost);
         } else {
             host = this.addCommentHost!;
         }
@@ -1346,8 +1347,10 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             }
 
             // Add a new comment card
-            card = new CommentCard(comment, this.makeCommentRenderingContext(), (parentCard?.level ?? 0) + 1)
-                .appendTo(parentCard?.children ?? this.commentsArea!) as CommentCard;
+            const ctx = this.makeCommentRenderingContext();
+            card = parentCard ?
+                parentCard.appendLiveChild(comment, ctx) :
+                new CommentCard(comment, ctx, 1).appendTo(this.commentsArea!) as CommentCard;
         }
 
         // Update the thread toolbar on comment list change

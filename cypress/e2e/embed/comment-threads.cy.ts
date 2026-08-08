@@ -35,10 +35,12 @@ context('Comment threads', () => {
         cy.document().find('head link[href$="/css-override.css"]').should('not.exist');
     };
 
-    const checkUnnesting = () => {
-        // Verify comment styles: they must be "unnested" starting from the 2nd level
-        EmbedPage.comments().find('.comentario-card .comentario-card-children')
-            .hasClass('comentario-card-children-unnest').should('arrayMatch', [false, true, true, true, true, true]);
+    const checkListNesting = () => {
+        // max-level=2 permits two nested reply lists and flattens deeper replies into the second one
+        EmbedPage.comments().find('.comentario-card').then($cards => {
+            const depths = [...$cards].map(card => Cypress.$(card).parents('.comentario-card-children').length);
+            expect(depths).to.deep.equal([0, 1, 2, 2, 2, 2]);
+        });
     };
 
     context('Startup', () => {
@@ -474,7 +476,7 @@ context('Comment threads', () => {
                     heading:       'Attribute: max-level=2',
                     subheading:    'Comments (6)',
                     verifyLogin:   true,
-                    postLogin:     checkUnnesting,
+                    postLogin:     checkListNesting,
                     layoutOptions: {numComments: 6},
                     comments:
                         // language=yaml

@@ -39,7 +39,7 @@ Comentario recognises the following tag attributes:
 | [`domain-id`](domain-id)                               | Overrides the [domain](/kb/domain) to load the comments for                    |                       |
 | [`lang`](lang)                                         | Language for the embedded Comentario                                           | Page language or `en` |
 | [`live-update`](live-update)                           | Whether [Live update](/kb/live-update) of comments is enabled on the page      | `true`                |
-| [`max-level`](max-level)                               | Maximum comment visual nesting level. Set to `1` to disable nesting altogether | `10`                  |
+| [`max-level`](max-level)                               | Maximum number of nested reply lists                                           | `10`                  |
 | [`no-fonts`](no-fonts)                                 | Set to `true` to avoid applying default Comentario fonts                       | `false`               |
 | [`page-id`](page-id)                                   | Overrides the path (URL) of the current [page](/kb/domain-page)                |                       |
 | [`theme`](theme)                                       | Colour theme to render Comentario in                                           | OS colour theme       |

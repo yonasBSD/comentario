@@ -50,12 +50,6 @@
         padding-top: 12px;
     }
 
-    .comentario-card-children {
-        &.comentario-card-children-unnest {
-            margin-left: -12px; // To compensate for the spacer/toggler width
-        }
-    }
-
     .comentario-card-header {
         display: flex;
         width: 100%;

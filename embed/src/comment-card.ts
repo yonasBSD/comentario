@@ -183,7 +183,7 @@ export interface CommentRenderingContext {
     readonly ownCommentEditing: boolean;
     /** Whether moderators can edit others' comments on this page. */
     readonly modCommentEditing: boolean;
-    /** Max comment nesting level. */
+    /** Maximum number of nested reply lists. */
     readonly maxLevel: number;
     /** Whether voting on comments is enabled. */
     readonly enableVoting: boolean;
@@ -231,6 +231,8 @@ export class CommentCard extends Wrap<HTMLLIElement> {
     private commenter?: User;
     private collapsed = false;
     private isModerator = false;
+    /** Descendant cards rendered as siblings in the same list after reaching maxLevel. */
+    private flattenedDescendants: CommentCard[] = [];
 
     /** Localisation function (mapped to the I18n service). */
     private readonly t: TranslateFunc;
@@ -239,6 +241,8 @@ export class CommentCard extends Wrap<HTMLLIElement> {
         private _comment: CommentWithCard,
         ctx: CommentRenderingContext,
         readonly level: number,
+        private readonly parentCard?: CommentCard,
+        private readonly flattened = false,
     ) {
         super(Wrap.new('li').element);
         this._comment.card = this;
@@ -254,7 +258,13 @@ export class CommentCard extends Wrap<HTMLLIElement> {
     /**
      * Render a branch of comments that all relate to the same given parent.
      */
-    static renderChildComments(ctx: CommentRenderingContext, level: number, parentId?: UUID): CommentCard[] {
+    static renderChildComments(
+        ctx: CommentRenderingContext,
+        level: number,
+        parentId?: UUID,
+        parentCard?: CommentCard,
+        flattened = false,
+    ): CommentCard[] {
         // Fetch comments that have the given parent (or no parent, i.e. root comments, if parentId is undefined)
         const comments = ctx.parentMap.getListFor(parentId, false);
 
@@ -272,8 +282,18 @@ export class CommentCard extends Wrap<HTMLLIElement> {
             return i;
         });
 
-        // Render child comments, if any
-        return comments.map(c => new CommentCard(c, ctx, level));
+        // Render child comments, if any. Once the configured nesting limit is reached, recursively append all deeper
+        // descendants to the same list instead of creating more nested lists.
+        return comments.flatMap(c => {
+            const card = new CommentCard(c, ctx, level, parentCard, flattened);
+            if (!flattened) {
+                return [card];
+            }
+
+            const descendants = CommentCard.renderChildComments(ctx, level + 1, c.id, card, true);
+            card.flattenedDescendants = descendants;
+            return [card, ...descendants];
+        });
     }
 
     get comment(): Comment {
@@ -298,6 +318,48 @@ export class CommentCard extends Wrap<HTMLLIElement> {
      */
     focusReplyButton() {
         this.btnReply?.focus();
+    }
+
+    /**
+     * Insert a reply editor in the appropriate list position.
+     */
+    insertReplyHost(host: Wrap<HTMLLIElement>) {
+        if (this.children?.ok) {
+            this.children.prepend(host);
+        } else {
+            this.element.after(host.element);
+        }
+    }
+
+    /**
+     * Render and insert a newly received direct reply, respecting the configured list nesting limit.
+     */
+    appendLiveChild(comment: CommentWithCard, ctx: CommentRenderingContext): CommentCard {
+        const shouldFlatten = this.flattened || this.level >= ctx.maxLevel;
+        const card = new CommentCard(comment, ctx, this.level + 1, this, shouldFlatten);
+
+        if (this.children?.ok) {
+            card.appendTo(this.children);
+        } else {
+            // A flattened reply belongs immediately after its parent's existing flattened subtree.
+            const anchor = this.flattenedDescendants[this.flattenedDescendants.length - 1] ?? this;
+            anchor.element.after(card.element);
+
+            // Keep every flattened ancestor's descendant index in DOM order.
+            this.indexFlattenedDescendant(anchor, card);
+        }
+        return card;
+    }
+
+    /**
+     * Insert a card into this flattened branch's index and propagate it to flattened ancestors.
+     */
+    private indexFlattenedDescendant(anchor: CommentCard, card: CommentCard) {
+        const idx = this.flattenedDescendants.indexOf(anchor);
+        this.flattenedDescendants.splice(idx >= 0 ? idx + 1 : this.flattenedDescendants.length, 0, card);
+        if (this.parentCard?.flattened) {
+            this.parentCard.indexFlattenedDescendant(anchor, card);
+        }
     }
 
     /**
@@ -345,11 +407,13 @@ export class CommentCard extends Wrap<HTMLLIElement> {
             bgColor = this.commenter.id === ANONYMOUS_ID ? 'anonymous' : this.commenter.colourIndex.toString();
         }
 
-        // Render children
-        this.children = UIToolkit.ul('card-children', this.level >= ctx.maxLevel && 'card-children-unnest')
-            // When children are collapsed, hide the element after the fade-out animation finished
-            .animated(ch => ch.hasClass('fade-out') && ch.classes('hidden'))
-            .append(...CommentCard.renderChildComments(ctx, this.level + 1, id));
+        // Render children. At the last permitted sublist level, deeper descendants are rendered into that same list.
+        if (!this.flattened) {
+            this.children = UIToolkit.ul('card-children')
+                // When children are collapsed, hide the element after the fade-out animation finished
+                .animated(ch => ch.hasClass('fade-out') && ch.classes('hidden'))
+                .append(...CommentCard.renderChildComments(ctx, this.level + 1, id, this, this.level >= ctx.maxLevel));
+        }
 
         // Card self
         this.eCardSelf = UIToolkit.div('card-self')
@@ -376,7 +440,7 @@ export class CommentCard extends Wrap<HTMLLIElement> {
                 this.commentToolbar(ctx));
 
         // Expand toggler or spacer
-        const hasChildren = this.children.hasChildren;
+        const hasChildren = ctx.parentMap.getListFor(id, false).length > 0;
         this.eToggler = UIToolkit.div(hasChildren ? 'card-expand-toggler' : 'card-expand-spacer', `border-${bgColor}`);
         if (hasChildren) {
             this.eToggler
@@ -466,16 +530,27 @@ export class CommentCard extends Wrap<HTMLLIElement> {
      * @param c Whether to expand (false) or collapse (true) the child comments.
      */
     private collapse(c: boolean) {
-        if (!this.children?.ok) {
+        if (!this.children?.ok && !this.flattenedDescendants.length) {
             return;
         }
 
         this.collapsed = c;
 
-        // Animate children expand/collapse
-        this.children
-            .noClasses('fade-in', 'fade-out', !c && 'hidden')
-            .classes(c && 'fade-out', !c && 'fade-in');
+        if (this.children?.ok) {
+            // Animate nested children expand/collapse
+            this.children
+                .noClasses('fade-in', 'fade-out', !c && 'hidden')
+                .classes(c && 'fade-out', !c && 'fade-in');
+        } else {
+            // Flattened descendants are sibling list items, so show/hide the corresponding branch explicitly.
+            this.flattenedDescendants.forEach(card => card.setClasses(c, 'hidden'));
+            if (!c) {
+                // Preserve any collapsed state belonging to a descendant branch.
+                this.flattenedDescendants
+                    .filter(card => card.collapsed)
+                    .forEach(card => card.flattenedDescendants.forEach(descendant => descendant.classes('hidden')));
+            }
+        }
 
         // Update the toggler's state
         this.updateExpandToggler();
@@ -516,14 +591,12 @@ export class CommentCard extends Wrap<HTMLLIElement> {
      * Update the expand toggler's state.
      */
     private updateExpandToggler() {
-        if (this.children?.ok) {
-            this.eToggler
-                ?.setClasses(this.collapsed, 'collapsed')
-                .attr({
-                    title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
-                    'aria-expanded': !this.collapsed,
-                });
-        }
+        this.eToggler
+            ?.setClasses(this.collapsed, 'collapsed')
+            .attr({
+                title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
+                'aria-expanded': !this.collapsed,
+            });
     }
 
     /**
