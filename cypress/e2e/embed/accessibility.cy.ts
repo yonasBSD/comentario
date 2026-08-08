@@ -18,9 +18,16 @@ context('Accessibility', () => {
             // The comments container is a <ul>
             EmbedPage.comments().should('match', 'ul');
 
+            // The comment count is the heading for the thread
+            EmbedPage.threadToolbar().find('.comentario-comment-count').should('match', 'h2');
+
             // Each top-level comment card is a <li>
             EmbedPage.comments().find('> .comentario-card').should('have.length.gte', 1)
                 .each(card => expect(card.is('li'), 'card is a list item').to.be.true);
+
+            // Comment authors aren't headings, as replies can be nested deeper than six levels
+            EmbedPage.comments().find('.comentario-name-wrap').should('have.length.gte', 1)
+                .each(name => expect(name.is('div'), 'comment author wrapper is a div').to.be.true);
 
             // Child comments are nested in a <ul> as well
             EmbedPage.root().find('#comentario-ef81dbe5-22f6-4d90-958f-834e6f2cdc63')

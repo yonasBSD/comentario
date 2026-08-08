@@ -122,6 +122,41 @@ context('Reactive attributes', () => {
         });
     });
 
+    context('heading-level', () => {
+
+        it('changes only the comment count heading', () => {
+            interceptCommentList();
+            cy.testSiteVisit(TEST_PATHS.comments);
+            cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+
+            const commentCount = () => EmbedPage.threadToolbar().find('.comentario-comment-count');
+
+            // The default is a level 2 heading
+            commentCount().should('match', 'h2');
+
+            // Any heading level from 1 through 6 can be selected
+            setAttr('heading-level', '1');
+            commentCount().should('match', 'h1');
+            setAttr('heading-level', '6');
+            commentCount().should('match', 'h6');
+
+            // Invalid values fall back to level 2
+            setAttr('heading-level', 'foo');
+            commentCount().should('match', 'h2');
+            setAttr('heading-level', '7');
+            commentCount().should('match', 'h2');
+
+            // Removing the attribute restores the default
+            setAttr('heading-level', '4');
+            commentCount().should('match', 'h4');
+            removeAttr('heading-level');
+            commentCount().should('match', 'h2');
+
+            // Only the heading was replaced: the comments were never refetched
+            verifyNumCommentListRequests(1);
+        });
+    });
+
     context('page-id', () => {
 
         it('reloads the comments of the new page', () => {
