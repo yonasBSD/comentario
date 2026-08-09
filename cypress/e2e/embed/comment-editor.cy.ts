@@ -720,25 +720,25 @@ context('Comment Editor', () => {
             cy.get('@toolbarControls').not(':first').should('have.attr', 'tabindex', '-1');
 
             // Right arrow moves to the next control
-            cy.get('@toolbarControls').first().focus().trigger('keydown', {key: 'ArrowRight'});
+            cy.get('@toolbarControls').first().focus().type('{rightarrow}');
             cy.get('@toolbarControls').eq(1).should('be.focused').and('have.attr', 'tabindex', '0');
             cy.get('@toolbarControls').first().should('have.attr', 'tabindex', '-1');
 
             // Home and End move to the first and last controls
-            cy.get('@toolbarControls').eq(1).trigger('keydown', {key: 'End'});
+            cy.get('@toolbarControls').eq(1).type('{end}');
             cy.get('@toolbarControls').last().should('be.focused').and('have.attr', 'tabindex', '0');
-            cy.get('@toolbarControls').last().trigger('keydown', {key: 'Home'});
+            cy.get('@toolbarControls').last().type('{home}');
             cy.get('@toolbarControls').first().should('be.focused').and('have.attr', 'tabindex', '0');
 
             // Left arrow wraps from the first control to Editor help
-            cy.get('@toolbarControls').first().trigger('keydown', {key: 'ArrowLeft'});
+            cy.get('@toolbarControls').first().type('{leftarrow}');
             cy.get('@toolbarControls').last()
                 .should('be.focused')
                 .and('have.attr', 'title', 'Editor help')
                 .and('have.attr', 'tabindex', '0');
 
             // Right arrow wraps back to the first control
-            cy.get('@toolbarControls').last().trigger('keydown', {key: 'ArrowRight'});
+            cy.get('@toolbarControls').last().type('{rightarrow}');
             cy.get('@toolbarControls').first().should('be.focused').and('have.attr', 'tabindex', '0');
         });
 
