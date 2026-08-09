@@ -37,7 +37,7 @@ context('Comment threads', () => {
 
     const checkListNesting = () => {
         // max-level=2 permits two nested reply lists and flattens deeper replies into the second one
-        EmbedPage.comments().find('.comentario-card').then($cards => {
+        EmbedPage.comments().find('.comentario-card').should($cards => {
             const depths = [...$cards].map(card => Cypress.$(card).parents('.comentario-card-children').length);
             expect(depths).to.deep.equal([0, 1, 2, 2, 2, 2]);
         });
@@ -501,27 +501,24 @@ context('Comment threads', () => {
                               html: <p>3rd level comment</p>
                               score: 0
                               sticky: false
-                              children:
-                              - id: 56b2b226-840d-4189-996c-f2c6cbc86a5b
-                                author: Navigator Jack
-                                subtitle: 3 hours ago
-                                html: <p>4th level comment</p>
-                                score: 0
-                                sticky: false
-                                children:
-                                - id: 973c1c1e-bfcd-435c-bb35-ad496dd04d81
-                                  author: Anonymous
-                                  subtitle: 3 hours ago
-                                  html: <p>5th level comment</p>
-                                  score: 0
-                                  sticky: false
-                                  children:
-                                  - id: 13b2c933-822c-4308-956a-a1943a64d157
-                                    author: Commenter Two
-                                    subtitle: 3 hours ago
-                                    html: <p>6th level comment</p>
-                                    score: 0
-                                    sticky: false
+                            - id: 56b2b226-840d-4189-996c-f2c6cbc86a5b
+                              author: Navigator Jack
+                              subtitle: 3 hours ago
+                              html: <p>4th level comment</p>
+                              score: 0
+                              sticky: false
+                            - id: 973c1c1e-bfcd-435c-bb35-ad496dd04d81
+                              author: Anonymous
+                              subtitle: 3 hours ago
+                              html: <p>5th level comment</p>
+                              score: 0
+                              sticky: false
+                            - id: 13b2c933-822c-4308-956a-a1943a64d157
+                              author: Commenter Two
+                              subtitle: 3 hours ago
+                              html: <p>6th level comment</p>
+                              score: 0
+                              sticky: false
                         `,
                 },
             ]

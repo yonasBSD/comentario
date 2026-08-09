@@ -57,7 +57,7 @@ context('Reactive attributes', () => {
      * @param expected One sublist depth per rendered comment card.
      */
     const verifyListDepths = (...expected: number[]) =>
-        EmbedPage.comments().find('.comentario-card').then($cards => {
+        EmbedPage.comments().find('.comentario-card').should($cards => {
             const actual = [...$cards].map(card => Cypress.$(card).parents('.comentario-card-children').length);
             expect(actual).to.deep.equal(expected);
         });
