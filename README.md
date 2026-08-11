@@ -24,7 +24,7 @@ Deploy Comentario using a cloud provider:
 * **Multiple login options**
   * Optional commenting without registration, including anonymous comments;
   * Local authentication with email and password;
-  * Social login via Google, Twitter/X, Facebook, GitHub, GitLab;
+  * Social login via Google, Twitter/X, Facebook, GitHub, GitLab, Apple;
   * Any generic OpenID Connect (OIDC) provider, e.g. LinkedIn;
   * Single Sign-On (interactive and non-interactive).
 * **Hierarchical comments**\
