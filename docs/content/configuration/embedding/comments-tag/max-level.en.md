@@ -1,6 +1,6 @@
 ---
 title: 'Attribute: max-level'
-description: The `max-level` attribute of the `<comentario-comments>` limits the visual nesting level of comments
+description: The `max-level` attribute of `<comentario-comments>` limits the number of nested reply lists
 tags:
     - configuration
     - comments
@@ -11,19 +11,19 @@ seeAlso:
     - ../comments-tag
 ---
 
-The `max-level` attribute of the [comments tag](../comments-tag) allows to limit the displayed nesting (indentation) of embedded comments.
+The `max-level` attribute of the [comments tag](../comments-tag) limits both the displayed indentation and the number of nested reply lists in embedded comments.
 
 <!--more-->
 
-Comments become [nested](/kb/comment-tree) when they are created as a reply to another comment. Comentario doesn't limit the actual nesting level: any comment can be replied to.
+Comments become [nested](/kb/comment-tree) when they are created as a reply to another comment. Comentario doesn't limit which comments can be replied to.
 
 It is, however, difficult to deal with comments nested too deeply. Since every level gets indented further to the right, thus limiting the available width for the comment text, it will get unusable at some point.
 
-To address the above issue, Comentario will cap the *visual nesting level* at **10** by default. You can adjust this value by using the `max-level` attribute.
+To address the above issue, Comentario caps the number of nested reply lists at **10** by default. Deeper replies are kept as list items in the last permitted sublist, preserving their order without creating additional list levels. For example, `max-level="1"` keeps all replies in one sublist below each top-level comment, whereas `max-level="2"` permits two nested reply sublists.
 
 ## Changing the value on-the-fly
 
-This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): changing it on an already-embedded tag re-indents the comments right away, without reloading the browser page:
+This attribute is [reactive](../comments-tag#changing-attributes-on-the-fly): changing it on an already-embedded tag rebuilds the comment lists right away, without reloading the browser page:
 
 ```js
 document.querySelector('comentario-comments').setAttribute('max-level', '3');

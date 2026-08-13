@@ -53,12 +53,14 @@ context('Reactive attributes', () => {
     const cssLink = (href: string) => cy.document().find(`head link[href="${href}"]`);
 
     /**
-     * Verify which comment cards have their children "unnested", in the document order.
-     * @param expected One flag per rendered comment card.
+     * Verify the number of reply sublists containing every comment card, in document order.
+     * @param expected One sublist depth per rendered comment card.
      */
-    const verifyUnnesting = (...expected: boolean[]) =>
-        EmbedPage.comments().find('.comentario-card .comentario-card-children')
-            .hasClass('comentario-card-children-unnest').should('arrayMatch', expected);
+    const verifyListDepths = (...expected: number[]) =>
+        EmbedPage.comments().find('.comentario-card').should($cards => {
+            const actual = [...$cards].map(card => Cypress.$(card).parents('.comentario-card-children').length);
+            expect(actual).to.deep.equal(expected);
+        });
 
     beforeEach(cy.backendReset);
 
@@ -93,29 +95,29 @@ context('Reactive attributes', () => {
     context('max-level', () => {
 
         it('re-renders the comment tree without reloading the data', () => {
-            // The page comes with max-level=2, which unnests everything below the first level
+            // The page comes with max-level=2, so deeper replies remain in the second reply sublist
             interceptCommentList();
             cy.testSiteVisit(TEST_PATHS.attr.maxLevel);
             cy.testSiteVerifyLayout({anonymous: true, numComments: 6});
-            verifyUnnesting(false, true, true, true, true, true);
+            verifyListDepths(0, 1, 2, 2, 2, 2);
 
-            // Raising the max level to 4 only unnests the 4th level and deeper
+            // Raising the max level to 4 permits up to four reply sublists
             setAttr('max-level', '4');
-            verifyUnnesting(false, false, false, true, true, true);
+            verifyListDepths(0, 1, 2, 3, 4, 4);
 
-            // A level of 1 unnests everything
+            // A level of 1 puts every reply in the first reply sublist
             setAttr('max-level', '1');
-            verifyUnnesting(true, true, true, true, true, true);
+            verifyListDepths(0, 1, 1, 1, 1, 1);
 
-            // An unparseable value falls back to the default of 10, so there's no unnesting at all here
+            // An unparseable value falls back to the default of 10, so every reply gets its own sublist here
             setAttr('max-level', 'foo');
-            verifyUnnesting(false, false, false, false, false, false);
+            verifyListDepths(0, 1, 2, 3, 4, 5);
 
             // Removing the attribute means the default of 10, too
             setAttr('max-level', '3');
-            verifyUnnesting(false, false, true, true, true, true);
+            verifyListDepths(0, 1, 2, 3, 3, 3);
             removeAttr('max-level');
-            verifyUnnesting(false, false, false, false, false, false);
+            verifyListDepths(0, 1, 2, 3, 4, 5);
 
             // The comments were only re-rendered, never refetched
             verifyNumCommentListRequests(1);
@@ -506,7 +508,7 @@ context('Reactive attributes', () => {
             interceptCommentList();
             cy.testSiteVisit(TEST_PATHS.attr.maxLevel);
             cy.testSiteVerifyLayout({anonymous: true, numComments: 6});
-            verifyUnnesting(false, true, true, true, true, true);
+            verifyListDepths(0, 1, 2, 2, 2, 2);
 
             // Combine a styling, a rendering, and a data change: all of them must take effect after a single reload
             cy.get('comentario-comments').then($e => $e
@@ -515,7 +517,7 @@ context('Reactive attributes', () => {
                 .attr('page-id', TEST_PATHS.attr.pageIdAlias));
             cy.testSiteVerifyLayout({anonymous: true, hasRootFont: false, numComments: 2});
             cy.commentTree('html', 'author').should('yamlMatch', pageIdPageTree);
-            verifyUnnesting(true, true);
+            verifyListDepths(0, 1);
             verifyNumCommentListRequests(2);
         });
     });
