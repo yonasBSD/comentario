@@ -29,6 +29,8 @@ stages:
 variables:
   CI_TOOLS_VERSION: "v62"
   DEPLOYER_IMAGE: "alpine/k8s:1.35.6"
+  # Pin Docker version to work around https://gitlab.com/gitlab-org/container-registry/-/work_items/2367
+  DOCKER_VERSION: "29.6.2"
   # Namespace to deploy Kubernetes objects into
   NAMESPACE: ys-comentario
   PUSH_IMAGE: "false"
@@ -266,9 +268,9 @@ e2e-sqlite3:
 
 docker-image:
   stage: package
-  image: docker
+  image: docker:$DOCKER_VERSION
   services:
-    - docker:dind
+    - docker:$DOCKER_VERSION-dind
   dependencies:
     - build
   parallel:
