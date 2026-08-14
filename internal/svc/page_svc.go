@@ -340,13 +340,16 @@ func (svc *pageService) Update(page *data.DomainPage) error {
 func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title string, req *http.Request) (*data.DomainPage, bool, error) {
 	logger.Debugf("pageService.UpsertByDomainPath(%s, %q, %q, ...)", domain, path, title)
 
+	// Only register the view if there's a request and page view gathering is enabled
+	countView := req != nil && !config.ServerConfig.Stats.DisablePageViews
+
 	// Try to insert a page, querying the resulting page
 	pOrig := &data.DomainPage{
 		ID:          uuid.New(),
 		DomainID:    domain.ID,
 		Path:        path,
 		CreatedTime: time.Now().UTC(),
-		CountViews:  util.If(req != nil, int64(1), 0),
+		CountViews:  util.If(countView, int64(1), 0),
 	}
 	pOrig.WithTitle(title) // Takes care of title truncation
 	var pResult data.DomainPage
@@ -374,7 +377,7 @@ func (svc *pageService) UpsertByDomainPath(domain *data.Domain, path, title stri
 	}
 
 	// Also register visit details in the background, if required
-	if !config.ServerConfig.Stats.DisablePageViews && req != nil {
+	if countView {
 		go svc.insertPageView(&pResult.ID, req)
 	}
 

@@ -204,4 +204,70 @@ context('Domain Statistics page', () => {
                     cy.get('@byViews').texts('.domain-page-metric').should('arrayMatch', ['218 views', '1 views']);
                 }));
     });
+
+    context('with page view stats disabled', () => {
+
+        beforeEach(() => cy.backendUpdatePageViewStats(false));
+
+        [
+            {name: 'superuser', user: USERS.root},
+            {name: 'owner',     user: USERS.ace},
+        ]
+            .forEach(({name, user}) =>
+                it(`shows comment stats only, for ${name}`, () => {
+                    cy.loginViaApi(user, pagePath);
+                    cy.get('app-domain-stats').as('domainStats');
+
+                    // The daily chart only displays comment counts
+                    cy.get('@domainStats').find('.stats-chart-info').should('have.text', 'Last 30 days.').and('be.visible');
+                    cy.get('@domainStats').metricCards().should('yamlMatch', '[{label: Comments, value: 40}]');
+
+                    // There's no page view section at all
+                    cy.get('@domainStats').find('#stats-page-views')      .should('not.exist');
+                    cy.get('@domainStats').find('#stats-page-view-charts').should('not.exist');
+
+                    // Top pages are only ranked by comments
+                    cy.get('@domainStats').find('#stats-top-pages-views').should('not.exist');
+                    cy.get('@domainStats').find('#stats-top-pages-comments').as('byComments');
+                    cy.get('@byComments').texts('.domain-page-path').should('arrayMatch', [
+                        TEST_PATHS.home,
+                        TEST_PATHS.attr.maxLevel,
+                        TEST_PATHS.dynamic,
+                        TEST_PATHS.double,
+                        TEST_PATHS.darkMode,
+                    ]);
+                    cy.get('@byComments').texts('.domain-page-metric').should('arrayMatch', [
+                        '16 comments',
+                        '6 comments',
+                        '3 comments',
+                        '2 comments',
+                        '2 comments',
+                    ]);
+
+                    // Visit a page and leave a comment there
+                    cy.testSiteVisit(TEST_PATHS.noComment);
+                    EmbedPage.addComment(undefined, 'Hey', true);
+                    cy.commentTree().should('have.length', 1);
+
+                    // Back to the stats page: only the comment count went up, the page view stayed ungathered
+                    cy.visit(pagePath);
+                    cy.get('app-daily-stats-chart').metricCards().should('yamlMatch', '[{label: Comments, value: 41}]');
+                    cy.get('@domainStats').find('#stats-page-views')     .should('not.exist');
+                    cy.get('@domainStats').find('#stats-top-pages-views').should('not.exist');
+                }));
+
+        it('gathers no page views while disabled', () => {
+            cy.loginViaApi(USERS.ace, pagePath);
+
+            // Visit a test site page while view gathering is disabled
+            cy.testSiteVisit(TEST_PATHS.home);
+            cy.commentTree().should('have.length', 2);
+
+            // Re-enable view gathering and get back to the stats: the visit above has left no trace
+            cy.backendUpdatePageViewStats(true);
+            cy.visit(pagePath);
+            cy.get('app-daily-stats-chart').metricCards().should('yamlMatch', '[{label: Views, value: 217}, {label: Comments, value: 40}]');
+            cy.get('app-domain-stats').find('#stats-top-pages-views').texts('.domain-page-metric').should('arrayMatch', ['217 views']);
+        });
+    });
 });

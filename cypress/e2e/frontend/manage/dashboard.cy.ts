@@ -2,7 +2,7 @@ import { DOMAINS, PATHS, TEST_PATHS, USERS } from '../../../support/cy-utils';
 
 context('Dashboard', () => {
 
-    const makeAliases = (hasStats: boolean, hasDaily?: boolean, hasPageViews?: boolean, hasTopPages?: boolean, hasTopDomains?: boolean) => {
+    const makeAliases = (hasStats: boolean, hasDaily?: boolean, hasPageViews?: boolean, hasTopPages?: boolean, hasTopDomains?: boolean, viewStatsEnabled = true) => {
         cy.get('app-dashboard').as('dashboard');
 
         // Check heading
@@ -17,9 +17,13 @@ context('Dashboard', () => {
             cy.get('@dashboard').find('#stats-daily').as('daily');
             cy.get('@daily').find('h2').should('have.text', 'Daily statistics').and('be.visible');
             cy.get('@daily').find('.stats-chart-info').should('have.text', 'Last 30 days.').and('be.visible');
-            // Page views section
-            cy.get('@dashboard').find('#stats-page-views').as('pageViews');
-            cy.get('@pageViews').find('h2').should('have.text', 'Page view statistics').and('be.visible');
+            // Page views section, only present when page view stats are enabled
+            if (viewStatsEnabled) {
+                cy.get('@dashboard').find('#stats-page-views').as('pageViews');
+                cy.get('@pageViews').find('h2').should('have.text', 'Page view statistics').and('be.visible');
+            } else {
+                cy.get('@dashboard').find('#stats-page-views').should('not.exist');
+            }
             // Top pages section
             cy.get('@dashboard').find('#stats-top-pages').as('topPages');
             cy.get('@topPages').find('h2').should('have.text', 'Top performing pages').and('be.visible');
@@ -48,7 +52,11 @@ context('Dashboard', () => {
 
         // If there are top pages tables
         if (hasTopPages) {
-            cy.get('@topPages').find('#stats-top-pages-views')   .as('pagesByViews');
+            if (viewStatsEnabled) {
+                cy.get('@topPages').find('#stats-top-pages-views').as('pagesByViews');
+            } else {
+                cy.get('@dashboard').find('#stats-top-pages-views').should('not.exist');
+            }
             cy.get('@topPages').find('#stats-top-pages-comments').as('pagesByComments');
         } else {
             cy.get('@dashboard').find('#stats-top-pages-views')   .should('not.exist');
@@ -57,7 +65,11 @@ context('Dashboard', () => {
 
         // If there are top domains tables
         if (hasTopDomains) {
-            cy.get('@topDomains').find('#stats-top-domains-views')   .as('domainsByViews');
+            if (viewStatsEnabled) {
+                cy.get('@topDomains').find('#stats-top-domains-views').as('domainsByViews');
+            } else {
+                cy.get('@dashboard').find('#stats-top-domains-views').should('not.exist');
+            }
             cy.get('@topDomains').find('#stats-top-domains-comments').as('domainsByComments');
         } else {
             cy.get('@dashboard').find('#stats-top-domains-views')   .should('not.exist');
@@ -345,6 +357,62 @@ context('Dashboard', () => {
                         cy.get('@domainsByComments').texts('.domain-host')  .should('arrayMatch', test.topDomains.byComments.map(p => p.domain.host));
                         cy.get('@domainsByComments').texts('.domain-metric').should('arrayMatch', test.topDomains.byComments.map(p => p.metric));
                     }
+                }));
+    });
+
+    context('with page view stats disabled', () => {
+
+        beforeEach(() => cy.backendUpdatePageViewStats(false));
+
+        [
+            {
+                name:         'owner user',
+                user:         USERS.ace,
+                dailyMetrics: '[{label: Comments, value: 40}]',
+                topPagesByComments: [
+                    {path: TEST_PATHS.home,          metric: '16 comments'},
+                    {path: TEST_PATHS.attr.maxLevel, metric: '6 comments'},
+                    {path: TEST_PATHS.dynamic,       metric: '3 comments'},
+                    {path: TEST_PATHS.double,        metric: '2 comments'},
+                    {path: TEST_PATHS.darkMode,      metric: '2 comments'},
+                ],
+                topDomainsByComments: [
+                    {domain: DOMAINS.localhost, metric: '40 comments'},
+                ],
+            },
+            {
+                name:         'superuser',
+                user:         USERS.root,
+                dailyMetrics: '[{label: Comments, value: 41}]',
+                topPagesByComments: [
+                    {path: TEST_PATHS.home,          metric: '16 comments'},
+                    {path: TEST_PATHS.attr.maxLevel, metric: '6 comments'},
+                    {path: TEST_PATHS.dynamic,       metric: '3 comments'},
+                    {path: TEST_PATHS.double,        metric: '2 comments'},
+                    {path: TEST_PATHS.darkMode,      metric: '2 comments'},
+                ],
+                topDomainsByComments: [
+                    {domain: DOMAINS.localhost, metric: '40 comments'},
+                    {domain: DOMAINS.frozen,    metric: '1 comments'},
+                ],
+            },
+        ]
+            .forEach(test =>
+                it(`shows comment stats only, for ${test.name}`, () => {
+                    cy.loginViaApi(test.user, PATHS.manage.dashboard);
+                    makeAliases(true, true, false, true, true, false);
+
+                    // Only the comment counts show up in the daily charts
+                    cy.get('@dailyCharts').metricCards().should('yamlMatch', test.dailyMetrics);
+
+                    // Top pages are only ranked by comments
+                    cy.get('@pagesByComments').texts('.domain-page-domain').should('arrayMatch', test.topPagesByComments.map(() => DOMAINS.localhost.host));
+                    cy.get('@pagesByComments').texts('.domain-page-path')  .should('arrayMatch', test.topPagesByComments.map(p => p.path));
+                    cy.get('@pagesByComments').texts('.domain-page-metric').should('arrayMatch', test.topPagesByComments.map(p => p.metric));
+
+                    // Top domains are only ranked by comments
+                    cy.get('@domainsByComments').texts('.domain-host')  .should('arrayMatch', test.topDomainsByComments.map(d => d.domain.host));
+                    cy.get('@domainsByComments').texts('.domain-metric').should('arrayMatch', test.topDomainsByComments.map(d => d.metric));
                 }));
     });
 });

@@ -1,4 +1,4 @@
-import { DomainConfigKey, DOMAINS, PATHS, REGEXES, UI_LANGUAGES, USERS, Util } from '../../../../support/cy-utils';
+import { DomainConfigKey, DOMAINS, PATHS, REGEXES, TEST_PATHS, UI_LANGUAGES, USERS, Util } from '../../../../support/cy-utils';
 
 context('Domain Properties page', () => {
 
@@ -441,5 +441,23 @@ context('Domain Properties page', () => {
 
         // No RSS widget either
         cy.get('@domainProps').ddItem('Comment RSS feed').should('have.text', 'Disabled for this domain');
+    });
+
+    it('only counts views while page view stats are enabled', () => {
+        cy.loginViaApi(USERS.ace, localhostPagePath);
+        cy.get('#domainDetailTable').ddItem('Number of views').should('have.text', '5');
+
+        // Visit a page of the domain: the view gets counted
+        cy.testSiteVisit(TEST_PATHS.home);
+        cy.commentTree().should('have.length', 2);
+        cy.visit(localhostPagePath);
+        cy.get('#domainDetailTable').ddItem('Number of views').should('have.text', '6');
+
+        // Disable page view stats and visit the page once again: the counter stays put
+        cy.backendUpdatePageViewStats(false);
+        cy.testSiteVisit(TEST_PATHS.home);
+        cy.commentTree().should('have.length', 2);
+        cy.visit(localhostPagePath);
+        cy.get('#domainDetailTable').ddItem('Number of views').should('have.text', '6');
     });
 });

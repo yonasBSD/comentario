@@ -161,6 +161,19 @@ context('Domain Page Properties page', () => {
                     cy.get('@pageDetails').ddItem('Number of views').should('have.text', '11');
                 });
 
+                it('registers no pageview when page view stats are disabled', () => {
+                    cy.backendUpdatePageViewStats(false);
+                    cy.get('@pageDetails').ddItem('Number of views').should('have.text', '10');
+
+                    // Load the comment page and wait for Comentario to load
+                    cy.testSiteVisit(TEST_PATHS.home);
+                    cy.commentTree().should('have.length', 2);
+
+                    // Go back to verify the view counter hasn't been incremented
+                    cy.visit(localhostPagePath);
+                    cy.get('@pageDetails').ddItem('Number of views').should('have.text', '10');
+                });
+
                 it('allows to edit page', () => {
                     // Click on Edit
                     cy.get('@btnEdit').click();

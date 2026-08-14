@@ -92,6 +92,7 @@ func E2eConfigure(api *operations.ComentarioAPI) error {
 	// Configure API endpoints
 	e2eHandler = *hPtr
 	api.APIE2eE2eConfigDynamicUpdateHandler = api_e2e.E2eConfigDynamicUpdateHandlerFunc(E2eConfigDynamicUpdate)
+	api.APIE2eE2eConfigStaticPageViewStatsUpdateHandler = api_e2e.E2eConfigStaticPageViewStatsUpdateHandlerFunc(E2eConfigStaticPageViewStatsUpdate)
 	api.APIE2eE2eConfigVersionLatestReleaseUpdateHandler = api_e2e.E2eConfigVersionLatestReleaseUpdateHandlerFunc(E2eConfigVersionLatestReleaseUpdate)
 	api.APIE2eE2eDomainPatchHandler = api_e2e.E2eDomainPatchHandlerFunc(E2eDomainPatch)
 	api.APIE2eE2eDomainConfigUpdateHandler = api_e2e.E2eDomainConfigUpdateHandlerFunc(E2eDomainConfigUpdate)
@@ -124,6 +125,14 @@ func E2eConfigDynamicUpdate(params api_e2e.E2eConfigDynamicUpdateParams) middlew
 
 	// Succeeded
 	return api_e2e.NewE2eConfigDynamicUpdateNoContent()
+}
+
+func E2eConfigStaticPageViewStatsUpdate(params api_e2e.E2eConfigStaticPageViewStatsUpdateParams) middleware.Responder {
+	// Override the statically configured setting
+	config.ServerConfig.Stats.DisablePageViews = !*params.Body.Enabled
+
+	// Succeeded
+	return api_e2e.NewE2eConfigStaticPageViewStatsUpdateNoContent()
 }
 
 func E2eConfigVersionLatestReleaseUpdate(params api_e2e.E2eConfigVersionLatestReleaseUpdateParams) middleware.Responder {
@@ -326,6 +335,9 @@ func E2eOAuthSSONonInteractive(params api_e2e.E2eOAuthSSONonInteractiveParams) m
 }
 
 func E2eReset(api_e2e.E2eResetParams) middleware.Responder {
+	// Undo any on-the-fly static config overrides (page views are always enabled in the e2e mode)
+	config.ServerConfig.Stats.DisablePageViews = false
+
 	if err := e2eHandler.HandleReset(); err != nil {
 		logger.Errorf("E2eReset failed: %v", err)
 		return exmodels.ErrorUnknown

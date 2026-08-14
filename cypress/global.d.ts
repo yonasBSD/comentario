@@ -548,6 +548,12 @@ declare namespace Cypress {
         backendUpdateDynConfig(values: Record<string, string | number | boolean>): Chainable<void>;
 
         /**
+         * Enable or disable page view statistics gathering and reporting in the backend. The setting is restored to its
+         * configured value by backendReset().
+         */
+        backendUpdatePageViewStats(enabled: boolean): Chainable<void>;
+
+        /**
          * Update the latest released version returned by the backend.
          */
         backendUpdateLatestRelease(name: string, version: string, pageUrl: string): Chainable<void>;

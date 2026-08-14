@@ -912,6 +912,10 @@ Cypress.Commands.add('backendUpdateDynConfig', (values: Record<string, string | 
             Object.entries(values).map(([k, v]) => ({key: k, value: String(v)})))
         .its('status').should('eq', 204));
 
+Cypress.Commands.add('backendUpdatePageViewStats', (enabled: boolean): void =>
+    void cy.request('PUT', '/api/e2e/config/static/pageViewStats', {enabled})
+        .its('status').should('eq', 204));
+
 Cypress.Commands.add('backendUpdateLatestRelease', (name: string, version: string, pageUrl: string): void =>
     void cy.request('PUT', '/api/e2e/config/versions/latestRelease', {name, version, pageUrl})
         .its('status').should('eq', 204));

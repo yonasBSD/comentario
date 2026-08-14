@@ -88,6 +88,21 @@ context('Config Manager', () => {
             cy.get('@cfgItems').ddItem('Homepage content URL')  .find('a').should('be.anchor', 'https://edge.docs.comentario.app/en/embed/front-page/', anchorOpts);
         });
 
+        context('with page view stats disabled', () => {
+
+            before(() => cy.backendUpdatePageViewStats(false));
+            after(()  => cy.backendUpdatePageViewStats(true));
+
+            it('shows page view statistics as disabled', () => {
+                cy.loginViaApi(USERS.root, pagePathStatic);
+                cy.get('app-static-config #staticConfigItems').as('cfgItems');
+                cy.get('@cfgItems').ddItem('Page view statistics enabled').should('have.text', '');
+                // The remaining items are unaffected
+                cy.get('@cfgItems').ddItem('Live update enabled').should('have.text', '✔');
+                cy.get('@cfgItems').ddItem('Max. number of days in statistics').should('have.text', '30');
+            });
+        });
+
         it('shows available upgrade', () => {
             cy.backendUpdateLatestRelease('v2.89 BooBuster', 'v2.89', 'https://yktoo.com/en/software/comentario');
             cy.loginViaApi(USERS.root, pagePathStatic);

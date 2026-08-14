@@ -4197,6 +4197,29 @@ paths:
         204:
           description: Dynamic instance configuration item has been updated
 
+  /e2e/config/static/pageViewStats:
+    put:
+      operationId: E2eConfigStaticPageViewStatsUpdate
+      summary: Enable or disable page view statistics gathering and reporting on-the-fly
+      tags:
+        - ApiE2e
+      security: []
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - enabled
+            properties:
+              enabled:
+                type: boolean
+                description: Whether page view statistics gathering and reporting is enabled
+      responses:
+        204:
+          description: Page view statistics setting has been updated
+
   /e2e/config/versions/latestRelease:
     put:
       operationId: E2eConfigVersionLatestReleaseUpdate

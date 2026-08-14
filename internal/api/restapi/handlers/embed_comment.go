@@ -257,8 +257,10 @@ func EmbedCommentList(params api_embed.EmbedCommentListParams) middleware.Respon
 	}
 
 	// Register a view in domain statistics in the background, ignoring any error (pageviews are already incremented in
-	// the upsert above)
-	go func() { _ = svc.Services.DomainService(nil).IncrementCounts(&domain.ID, 0, 1) }()
+	// the upsert above). Skipped when page view gathering is disabled
+	if !config.ServerConfig.Stats.DisablePageViews {
+		go func() { _ = svc.Services.DomainService(nil).IncrementCounts(&domain.ID, 0, 1) }()
+	}
 
 	// Succeeded
 	return api_embed.NewEmbedCommentListOK().WithPayload(&api_embed.EmbedCommentListOKBody{
