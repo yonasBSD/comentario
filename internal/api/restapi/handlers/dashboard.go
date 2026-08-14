@@ -54,13 +54,13 @@ func DashboardDomainStats(params api_general.DashboardDomainStatsParams, user *d
 	stSvc := svc.Services.StatsService(nil)
 
 	// Collect view stats
-	vc, err := stSvc.GetTopDomains(user.IsSuperuser, "views", &user.ID, numDays, 5)
+	vc, err := stSvc.GetTopDomains(user.IsSuperuser, svc.StatsTopPropViews, &user.ID, numDays, 5)
 	if err != nil {
 		return newError(err)
 	}
 
 	// Collect comment stats
-	cc, err := stSvc.GetTopDomains(user.IsSuperuser, "comments", &user.ID, numDays, 5)
+	cc, err := stSvc.GetTopDomains(user.IsSuperuser, svc.StatsTopPropComments, &user.ID, numDays, 5)
 	if err != nil {
 		return newError(err)
 	}
@@ -83,13 +83,13 @@ func DashboardPageStats(params api_general.DashboardPageStatsParams, user *data.
 	stSvc := svc.Services.StatsService(nil)
 
 	// Collect view stats
-	vc, err := stSvc.GetTopPages(user.IsSuperuser, "views", &user.ID, domainID, numDays, 5)
+	vc, err := stSvc.GetTopPages(user.IsSuperuser, svc.StatsTopPropViews, &user.ID, domainID, numDays, 5)
 	if err != nil {
 		return newError(err)
 	}
 
 	// Collect comment stats
-	cc, err := stSvc.GetTopPages(user.IsSuperuser, "comments", &user.ID, domainID, numDays, 5)
+	cc, err := stSvc.GetTopPages(user.IsSuperuser, svc.StatsTopPropComments, &user.ID, domainID, numDays, 5)
 	if err != nil {
 		return newError(err)
 	}

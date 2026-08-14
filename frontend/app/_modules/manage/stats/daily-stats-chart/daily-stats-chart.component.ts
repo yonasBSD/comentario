@@ -4,6 +4,7 @@ import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import { MetricCardComponent } from '../../dashboard/metric-card/metric-card.component';
 import { NoDataComponent } from '../../../tools/no-data/no-data.component';
+import { ConfigService } from '../../../../_services/config.service';
 
 @Component({
     selector: 'app-daily-stats-chart',
@@ -16,6 +17,9 @@ import { NoDataComponent } from '../../../tools/no-data/no-data.component';
     ],
 })
 export class DailyStatsChartComponent {
+
+    /** Whether page view statistics gathering is enabled. */
+    readonly viewStatsEnabled = inject(ConfigService).staticConfig.pageViewStatsEnabled;
 
     /** Total number of views over the returned stats period. */
     readonly totalViews = input<number>();

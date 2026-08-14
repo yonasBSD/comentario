@@ -14,6 +14,14 @@ import (
 	"gitlab.com/comentario/comentario/internal/util"
 )
 
+// StatsTopProp is a property the top domain/page items are ranked by
+type StatsTopProp string
+
+const (
+	StatsTopPropViews    = StatsTopProp("views")
+	StatsTopPropComments = StatsTopProp("comments")
+)
+
 // StatsService is a service interface for dealing with stats
 type StatsService interface {
 	// GetDailyCommentCounts collects and returns a daily statistics for comments, optionally limited to a specific
@@ -29,12 +37,10 @@ type StatsService interface {
 	GetDailyViewCounts(isSuperuser bool, userID, domainID *uuid.UUID, numDays uint64) ([]uint64, error)
 	// GetDomainPageViewCount returns total number of page views for the given domain over the given period
 	GetDomainPageViewCount(domainID *uuid.UUID, from, to time.Time) (int64, error)
-	// GetTopDomains collects and returns top num performing domain items by the given property prop (either "views" or
-	// "comments")
-	GetTopDomains(isSuperuser bool, prop string, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error)
-	// GetTopPages collects and returns top num performing page items by the given property prop (either "views" or
-	// "comments")
-	GetTopPages(isSuperuser bool, prop string, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error)
+	// GetTopDomains collects and returns top num performing domain items by the given property prop
+	GetTopDomains(isSuperuser bool, prop StatsTopProp, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error)
+	// GetTopPages collects and returns top num performing page items by the given property prop
+	GetTopPages(isSuperuser bool, prop StatsTopProp, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error)
 	// GetTotals collects and returns total figures for all domains accessible to the specified user
 	GetTotals(curUser *data.User) (*StatsTotals, error)
 	// GetViewStats returns view numbers for the given dimension values, optionally limited to a specific domain
@@ -198,11 +204,11 @@ func (svc *statsService) GetDomainPageViewCount(domainID *uuid.UUID, from, to ti
 	return
 }
 
-func (svc *statsService) GetTopDomains(isSuperuser bool, prop string, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error) {
+func (svc *statsService) GetTopDomains(isSuperuser bool, prop StatsTopProp, userID *uuid.UUID, numDays, num uint64) ([]*exmodels.DomainStatsItem, error) {
 	logger.Debugf("statsService.GetTopDomains(%v, %q, %s, %d, %d)", isSuperuser, prop, userID, numDays, num)
 
-	// Return a nil slice unless stats gathering is enabled
-	if config.ServerConfig.Stats.DisablePageViews {
+	// Return a nil slice for views unless stats gathering is enabled
+	if config.ServerConfig.Stats.DisablePageViews && prop == StatsTopPropViews {
 		return nil, nil
 	}
 
@@ -225,13 +231,13 @@ func (svc *statsService) GetTopDomains(isSuperuser bool, prop string, userID *uu
 
 	// Set up a roll-up condition
 	switch prop {
-	case "views":
+	case StatsTopPropViews:
 		q = q.
 			// Join the page's views
 			Join(goqu.T("cm_domain_page_views").As("v"), goqu.On(goqu.Ex{"v.page_id": goqu.I("p.id")})).
 			// Select only last N days
 			Where(goqu.I("v.ts_created").Gte(start))
-	case "comments":
+	case StatsTopPropComments:
 		q = q.
 			// Join the page's comments
 			Join(goqu.T("cm_comments").As("c"), goqu.On(goqu.Ex{"c.page_id": goqu.I("p.id")})).
@@ -256,11 +262,11 @@ func (svc *statsService) GetTopDomains(isSuperuser bool, prop string, userID *uu
 	return dbRecs, nil
 }
 
-func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error) {
+func (svc *statsService) GetTopPages(isSuperuser bool, prop StatsTopProp, userID, domainID *uuid.UUID, numDays, num uint64) ([]*exmodels.PageStatsItem, error) {
 	logger.Debugf("statsService.GetTopPages(%v, %q, %s, %s, %d, %d)", isSuperuser, prop, userID, domainID, numDays, num)
 
-	// Return a nil slice unless stats gathering is enabled
-	if config.ServerConfig.Stats.DisablePageViews {
+	// Return a nil slice for views unless stats gathering is enabled
+	if config.ServerConfig.Stats.DisablePageViews && prop == StatsTopPropViews {
 		return nil, nil
 	}
 
@@ -285,13 +291,13 @@ func (svc *statsService) GetTopPages(isSuperuser bool, prop string, userID, doma
 
 	// Set up a roll-up condition
 	switch prop {
-	case "views":
+	case StatsTopPropViews:
 		q = q.
 			// Join the page's views
 			Join(goqu.T("cm_domain_page_views").As("v"), goqu.On(goqu.Ex{"v.page_id": goqu.I("p.id")})).
 			// Select only last N days
 			Where(goqu.I("v.ts_created").Gte(start))
-	case "comments":
+	case StatsTopPropComments:
 		q = q.
 			// Join the page's comments
 			Join(goqu.T("cm_comments").As("c"), goqu.On(goqu.Ex{"c.page_id": goqu.I("p.id")})).

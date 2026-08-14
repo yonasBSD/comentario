@@ -4,10 +4,9 @@
     <h2 i18n="heading">Daily statistics</h2>
 
     <!-- Info text -->
-    @if (rsDailyViews.value()?.length; as cnt) {
+    @if (rsDailyComments.value()?.length; as cnt) {
         <p class="text-dimmed stats-chart-info" i18n>Last {{ cnt | number }} days.</p>
     }
-
     <!-- Daily charts -->
     <div [appSpinner]="rsDailyViews.isLoading() || rsDailyComments.isLoading()" spinnerSize="lg">
         @let vs = rsDailyViews.value();
@@ -24,59 +23,61 @@
     </div>
 </div>
 
-<!-- Page view statistics -->
-<div class="mt-3" id="stats-page-views">
-    <!-- Subheading -->
-    <h2 i18n="heading">Page view statistics</h2>
+<!-- Page view statistics (when enabled) -->
+@if (viewStatsEnabled) {
+    <div class="mt-3" id="stats-page-views">
+        <!-- Subheading -->
+        <h2 i18n="heading">Page view statistics</h2>
 
-    <!-- Page view pie charts, if there are any views -->
-    @if (totalViews()) {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-2" id="stats-page-view-charts">
-            <ng-template [appLoader]="rsViewsByCountry.isLoading()" loaderKind="pie">
-                <div class="col">
-                    <div class="card shadow-none border-0 text-center">
-                        <div class="card-title fw-bold" i18n>Countries</div>
-                        <div class="card-body">
-                            <app-pie-stats-chart [data]="rsViewsByCountry.value()" id="stats-page-views-country"/>
+        <!-- Page view pie charts, if there are any views -->
+        @if (totalViews()) {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-2" id="stats-page-view-charts">
+                <ng-template [appLoader]="rsViewsByCountry.isLoading()" loaderKind="pie">
+                    <div class="col">
+                        <div class="card shadow-none border-0 text-center">
+                            <div class="card-title fw-bold" i18n>Countries</div>
+                            <div class="card-body">
+                                <app-pie-stats-chart [data]="rsViewsByCountry.value()" id="stats-page-views-country"/>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </ng-template>
-            <ng-template [appLoader]="rsViewsByDevice.isLoading()" loaderKind="pie">
-                <div class="col">
-                    <div class="card shadow-none border-0 text-center">
-                        <div class="card-title fw-bold" i18n>Devices</div>
-                        <div class="card-body">
-                            <app-pie-stats-chart [data]="rsViewsByDevice.value()" id="stats-page-views-device"/>
+                </ng-template>
+                <ng-template [appLoader]="rsViewsByDevice.isLoading()" loaderKind="pie">
+                    <div class="col">
+                        <div class="card shadow-none border-0 text-center">
+                            <div class="card-title fw-bold" i18n>Devices</div>
+                            <div class="card-body">
+                                <app-pie-stats-chart [data]="rsViewsByDevice.value()" id="stats-page-views-device"/>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </ng-template>
-            <ng-template [appLoader]="rsViewsByBrowser.isLoading()" loaderKind="pie">
-                <div class="col">
-                    <div class="card shadow-none border-0 text-center">
-                        <div class="card-title fw-bold" i18n>Browsers</div>
-                        <div class="card-body">
-                            <app-pie-stats-chart [data]="rsViewsByBrowser.value()" id="stats-page-views-browser"/>
+                </ng-template>
+                <ng-template [appLoader]="rsViewsByBrowser.isLoading()" loaderKind="pie">
+                    <div class="col">
+                        <div class="card shadow-none border-0 text-center">
+                            <div class="card-title fw-bold" i18n>Browsers</div>
+                            <div class="card-body">
+                                <app-pie-stats-chart [data]="rsViewsByBrowser.value()" id="stats-page-views-browser"/>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </ng-template>
-            <ng-template [appLoader]="rsViewsByOs.isLoading()" loaderKind="pie">
-                <div class="col">
-                    <div class="card shadow-none border-0 text-center">
-                        <div class="card-title fw-bold" i18n>Operating systems</div>
-                        <div class="card-body">
-                            <app-pie-stats-chart [data]="rsViewsByOs.value()" id="stats-page-views-os"/>
+                </ng-template>
+                <ng-template [appLoader]="rsViewsByOs.isLoading()" loaderKind="pie">
+                    <div class="col">
+                        <div class="card shadow-none border-0 text-center">
+                            <div class="card-title fw-bold" i18n>Operating systems</div>
+                            <div class="card-body">
+                                <app-pie-stats-chart [data]="rsViewsByOs.value()" id="stats-page-views-os"/>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </ng-template>
-        </div>
-    } @else {
-        <app-no-data/>
-    }
-</div>
+                </ng-template>
+            </div>
+        } @else {
+            <app-no-data/>
+        }
+    </div>
+}
 
 <!-- Top performing pages -->
 <div class="mt-3" id="stats-top-pages">
@@ -85,13 +86,15 @@
 
     <!-- Top pages tables, while loading or if there are any views or comments -->
     @if (rsTopPages.isLoading() || rsTopPages.value()?.views || rsTopPages.value()?.comments) {
-        <div class="row row-cols-1 row-cols-lg-2 g-2">
-            <!-- Stats by views -->
-            <div *appLoader="rsTopPages.isLoading()" class="col">
-                <app-top-pages-stats [items]="rsTopPages.value()?.views" [domainId]="domainId()"
-                                     title="By views" metricName="views" i18n-title i18n-metricName="metric|"
-                                     id="stats-top-pages-views"/>
-            </div>
+        <div class="row row-cols-1 g-2" [class.row-cols-lg-2]="viewStatsEnabled">
+            <!-- Stats by views (when enabled) -->
+            @if (viewStatsEnabled) {
+                <div *appLoader="rsTopPages.isLoading()" class="col">
+                    <app-top-pages-stats [items]="rsTopPages.value()?.views" [domainId]="domainId()"
+                                         title="By views" metricName="views" i18n-title i18n-metricName="metric|"
+                                         id="stats-top-pages-views"/>
+                </div>
+            }
             <!-- Stats by comments -->
             <div *appLoader="rsTopPages.isLoading()" class="col">
                 <app-top-pages-stats [items]="rsTopPages.value()?.comments" [domainId]="domainId()"
@@ -112,12 +115,14 @@
 
         <!-- Top domains tables, while loading of if there are any views or comments -->
         @if (rsTopDomains.isLoading() || rsTopDomains.value()?.views || rsTopDomains.value()?.comments) {
-            <div class="row row-cols-1 row-cols-lg-2 g-2">
-                <!-- Stats by views -->
-                <div *appLoader="rsTopDomains.isLoading()" class="col">
-                    <app-top-domains-stats [items]="rsTopDomains.value()?.views" title="By views" metricName="views"
-                                           i18n-title i18n-metricName="metric|" id="stats-top-domains-views"/>
-                </div>
+            <div class="row row-cols-1 g-2" [class.row-cols-lg-2]="viewStatsEnabled">
+                <!-- Stats by views (when enabled) -->
+                @if (viewStatsEnabled) {
+                    <div *appLoader="rsTopDomains.isLoading()" class="col">
+                        <app-top-domains-stats [items]="rsTopDomains.value()?.views" title="By views" metricName="views"
+                                               i18n-title i18n-metricName="metric|" id="stats-top-domains-views"/>
+                    </div>
+                }
                 <!-- Stats by comments -->
                 <div *appLoader="rsTopDomains.isLoading()" class="col">
                     <app-top-domains-stats [items]="rsTopDomains.value()?.comments" title="By comments" metricName="comments"

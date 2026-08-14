@@ -39,7 +39,7 @@ type LoggingConfiguration struct {
 // Validate the configuration
 func (c *LoggingConfiguration) Validate() error {
 	levels := []string{"warning", "info", "debug"}
-	if slices.Index(levels, c.Level) < 0 {
+	if !slices.Contains(levels, c.Level) {
 		return fmt.Errorf("invalid log.level %q. Allowed values are: %v", c.Level, levels)
 	}
 	return nil
@@ -88,6 +88,9 @@ type StatsConfiguration struct {
 
 // Validate the configuration
 func (c *StatsConfiguration) Validate() error {
+	if c.MaxDays <= 0 {
+		return fmt.Errorf("stats.maxDays must be positive (%d provided)", c.MaxDays)
+	}
 	return nil
 }
 
@@ -102,7 +105,7 @@ type LiveUpdateConfiguration struct {
 // Validate the configuration
 func (c *LiveUpdateConfiguration) Validate() error {
 	if c.MaxClients < 0 {
-		return fmt.Errorf("stats.maxClients cannot be negative (%d provided)", c.MaxClients)
+		return fmt.Errorf("lu.maxClients cannot be negative (%d provided)", c.MaxClients)
 	}
 	return nil
 }

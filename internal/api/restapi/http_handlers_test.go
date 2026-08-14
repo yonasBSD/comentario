@@ -111,6 +111,7 @@ func setupServerConfig(t *testing.T, baseURL, cdnURL, staticPath string) {
 		BaseDocsURL: "https://docs.example.com/",
 		StaticPath:  staticPath,
 		Logging:     config.LoggingConfiguration{Level: "warning"},
+		Stats:       config.StatsConfiguration{MaxDays: 30},
 	}
 	if err := config.ServerConfig.Validate(); err != nil {
 		t.Fatalf("failed to validate the server config: %v", err)

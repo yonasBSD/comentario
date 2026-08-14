@@ -61,7 +61,7 @@ func (svc *authService) AuthenticateBearerToken(tokenStr string, scopes []string
 	}
 
 	// Check if the token is of the right scope
-	if slices.Index(scopes, string(token.Scope)) < 0 {
+	if !slices.Contains(scopes, string(token.Scope)) {
 		return nil, ErrUnauthorised
 	}
 
