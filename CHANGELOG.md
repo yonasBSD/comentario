@@ -1,5 +1,43 @@
 # Comentario changelog
 
+## v3.18.0 Loughguile
+
+This version adds *Sign in with Apple* as a first-class identity provider (thanks to Tim Oliver), spoilers in comments (`>! spoiler`), on-the-fly reconfiguration of the embedded widget, domain user deletion, and a *Top performing domains* section on the Dashboard. Secrets can now also be provided via environment variables, or files whose names come from environment variables. There's plenty under-the-hood changes that make Comentario more robust, too (migration to Angular 22, Vitest). Comentario is now also available in Polish.
+
+### Changes
+
+* Add Sign in with Apple as first-class identity provider (#231, !33, !34) by Tim Oliver - 5f8b3195, 6991f315, 304f9490, b1529c53, c740ea6c, b1674509
+* Add spoiler markdown (`>!`), with a toolbar button and a dynamic config parameter (#112) - d65d747b, f62308ec, 03f27364, fefe20ae, c94c517d
+* Embed: react to on-the-fly attribute changes on `<comentario-comments>` (#140) - b6409343, f0034530, 33ecb734
+* Implement domain user deletion (#165) - b3e570e9, ae13a675
+* Admin UI: Dashboard: add *Top performing domains* (#167) - 7f0f05a8, c9c4b75b
+* Backend: support secrets from environment (#220) - eaba5ec5, a4cf3e55, 8ab3029e
+* Add *Require a name for unregistered commenters* dynamic config parameter (#232) - 83dc0b00
+* Display comment stats when page view gathering is disabled; freeze pageview counters - e06bf6c1, c2eb68cf
+* Embed: multiple accessibility fixes (mostly resolves #221) - d89b2ffd, cb2a079d
+* Embed: fix comment draft not cleaned up after submission (#223) - 6e21af33
+* Backend: fix new comment email unsubscribe - e49e90d4
+* Backend: swap out `gorilla/csrf` for `http.CrossOriginProtection` ([CVE-2025-47909](https://nvd.nist.gov/vuln/detail/CVE-2025-47909)) - 8d3d4961
+* Packaging: systemd: restart Comentario on crash (#189, supersedes !24) by @scottlaird - 6e753740
+* Admin UI: migrate to Angular 22 and the new build system - a2d7b27c, 15e8569b, 60207836, 1da87814, b45fb87a, 490fe4b3, aebc1288
+* Admin UI: migrate to signal forms - e0f181a8, 8dcfc80d, f0534966, 86069d49, 0cf6b949, edc1d51c, 978e2efd, a5aeb79b, 4e389358, 0c38697c, c356fa21, 1f5cf663, 0ddae876, e599f260, a5e9db5b, e1f5e285, fe3aa171
+* Admin UI: add directive to submit forms with Ctrl+Enter - 8e5f5ce3
+* Admin UI: unify handling of paged data using (rx)Resources - a50a46e7, c8a72c7f, c2eb99c1, 05fd8d83
+* Admin UI: Observable-free spinner/loader - 28679de0
+* Admin UI: refactor config & app initialisation, migrate to `@Service` decorator - 838a0dea, 500c258d
+* Admin UI: fix checkboxes/radios turning green upon touching - 6aee736a
+* Admin UI: fix default config item max - 8ae6f392
+* I18n: add Polish translation (pl) by @MrBoombastic (!31) - e32f5722
+* I18n: fix Portuguese messages by @cosvaldo (!32) - b42f49bd
+* Docs: mention Apple login in README - b1674509
+* Code: migrate unit tests from Karma to Vitest, add unit tests - 1f294b17, 2e0a6828, be61805f, 14fd5d31, 22f52af3, 621a9f18, 8ab3029e, 7c201070, 1c165f27
+* Code: add CLAUDE.md - d3f17b8e, 237b7520
+* E2e: tests for comment sorting, moderation actions; fix intermittent Cypress' internal exception - da7dbcd9, 74fb8ad9, c40df8df
+* Go 1.26.5, Ubuntu 26.04, Angular 22, update dependencies - 2af3c369, c35a6068, d49e2ee8, fe0ff478, 02a1cba2, d2b25688, a779b3f7, d1345dba, 81122e76, 62219526, 6cca3c13, 3a9fde68, 9f411af8
+* Docker: fix Ubuntu 26.04 build - 7557896b
+* CI: ci-tools v62, bump deployer to `alpine/k8s:1.35.6`, Yarn 4.14.1, align Hugo version with build (0.164.0) - 7df4cbc9, 8db13bf0, b223695f
+* CI: set k8s resources explicitly; work around buildx attestation issue (gitlab-org/container-registry#2367) - 0406090b, 05d8da9a, 177c53d3
+
 ## v3.17.0 Knockloughrim
 
 This version enables moderators to provide a custom name when writing a comment, such as business unit name (#222). It also adds support for PostgreSQL 18 and custom DB schema.
