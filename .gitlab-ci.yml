@@ -29,8 +29,6 @@ stages:
 variables:
   CI_TOOLS_VERSION: "v62"
   DEPLOYER_IMAGE: "alpine/k8s:1.35.6"
-  # Pin Docker version to work around https://gitlab.com/gitlab-org/container-registry/-/work_items/2367
-  DOCKER_VERSION: "29.6.2"
   # Namespace to deploy Kubernetes objects into
   NAMESPACE: ys-comentario
   PUSH_IMAGE: "false"
@@ -268,9 +266,9 @@ e2e-sqlite3:
 
 docker-image:
   stage: package
-  image: docker:$DOCKER_VERSION
+  image: docker
   services:
-    - docker:$DOCKER_VERSION-dind
+    - docker:dind
   dependencies:
     - build
   parallel:
@@ -282,6 +280,10 @@ docker-image:
     IMG_TAG_CURRENT: $CI_REGISTRY_IMAGE:$VERSION
     IMG_TAG_LATEST:  $CI_REGISTRY_IMAGE:latest
     IMG_TAG_EDGE:    $CI_REGISTRY_IMAGE:edge
+    # BuildKit >= v0.32.0 pushes OCI-artifact attestations ahead of the image manifest they reference, which
+    # registry.gitlab.com rejects with "blob unknown to registry": see
+    # https://gitlab.com/gitlab-org/container-registry/-/work_items/2367
+    BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
   script:
     # Determine the suffix: it will be empty for Alpine
     - suffix="${FLAVOUR#-alpine}"
