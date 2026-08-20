@@ -11,6 +11,13 @@ context('Domain User Manager', () => {
     const usersByName = users.slice().sort((a, b) => a.name.localeCompare(b.name));
     /** Users ordered by email. */
     const usersByEmail = users.slice().sort((a, b) => a.email.localeCompare(b.email));
+    /** Users grouped by their role in the domain, each group ordered by email. */
+    const roles = [
+        {label: 'Owner',     value: 'owner',     users: [USERS.ace]},
+        {label: 'Moderator', value: 'moderator', users: [USERS.jack, USERS.johnDoeSso, USERS.king, USERS.queen]},
+        {label: 'Commenter', value: 'commenter', users: [USERS.commenterTwo]},
+        {label: 'Read-only', value: 'readonly',  users: [USERS.commenterThree]},
+    ];
 
     const makeAliases = (hasItems: boolean, canLoadMore: boolean) => {
         cy.get('app-domain-user-manager').as('domainUserManager');
@@ -21,7 +28,8 @@ context('Domain User Manager', () => {
 
         // Filter
         cy.get('@domainUserManager').find('#sortByDropdown').as('sortDropdown');
-        cy.get('@domainUserManager').find('#filterPattern').as('filterString').should('have.value', '');
+        cy.get('@domainUserManager').find('#filterRole')    .as('filterRole')  .should('have.value', '');
+        cy.get('@domainUserManager').find('#filterPattern') .as('filterString').should('have.value', '');
 
         // Users
         cy.get('@domainUserManager').find('#domain-user-list').as('domainUserList')
@@ -147,6 +155,68 @@ context('Domain User Manager', () => {
                 cy.get('@filterString').setValue('aL');
                 cy.get('@domainUserManager').verifyListFooter(2, false);
                 cy.get('@domainUserList').texts('.domain-user-email').should('arrayMatch', [USERS.jack.email, USERS.king.email]);
+            });
+
+            it('filters items by role', () => {
+                // Check the available role options
+                cy.get('@filterRole').optionValuesTexts().should('matrixMatch', [
+                    ['',          'Any role'],
+                    ['owner',     'Owner'],
+                    ['moderator', 'Moderator'],
+                    ['commenter', 'Commenter'],
+                    ['readonly',  'Read-only'],
+                ]);
+
+                // Test filtering by each of the roles
+                roles.forEach(role => {
+                    cy.get('@filterRole').select(role.label);
+                    cy.get('@domainUserManager').verifyListFooter(role.users.length, false);
+                    cy.get('@domainUserList').texts('.domain-user-email')
+                        .should('arrayMatch', role.users.map(u => u.email));
+
+                    // Every listed user bears the selected role
+                    cy.get('@domainUserList').texts('app-domain-user-role-badge')
+                        .should('arrayMatch', role.users.map(() => role.label));
+                });
+
+                // Removing the role filter brings all users back
+                cy.get('@filterRole').select('Any role');
+                cy.get('@domainUserManager').verifyListFooter(usersByEmail.length, false);
+                cy.get('@domainUserList').texts('.domain-user-email').should('arrayMatch', usersByEmail.map(u => u.email));
+            });
+
+            it('combines role and text filters', () => {
+                // Both commenters have a blog.com email
+                cy.get('@filterString').setValue('bLoG');
+                cy.get('@domainUserManager').verifyListFooter(2, false);
+
+                // Only one of them is a commenter
+                cy.get('@filterRole').select('Commenter');
+                cy.get('@domainUserManager').verifyListFooter(1, false);
+                cy.get('@domainUserList').texts('.domain-user-email').should('arrayMatch', [USERS.commenterTwo.email]);
+
+                // ...and the other one is read-only
+                cy.get('@filterRole').select('Read-only');
+                cy.get('@domainUserManager').verifyListFooter(1, false);
+                cy.get('@domainUserList').texts('.domain-user-email').should('arrayMatch', [USERS.commenterThree.email]);
+
+                // Neither of them is an owner, so the list is empty
+                cy.get('@filterRole').select('Owner');
+                cy.get('@domainUserManager').verifyListFooter(0, false);
+            });
+
+            it('retains the chosen role filter', () => {
+                const role = roles.find(r => r.value === 'moderator')!;
+                cy.get('@filterRole').select(role.label);
+                cy.get('@domainUserManager').verifyListFooter(role.users.length, false);
+
+                // Reload the page and verify the filter is still applied (the aliases are stale after the reload)
+                cy.reload();
+                cy.get('app-domain-user-manager').as('domainUserManager')
+                    .find('#filterRole').should('have.value', role.value);
+                cy.get('@domainUserManager').verifyListFooter(role.users.length, false);
+                cy.get('@domainUserManager').find('#domain-user-list').texts('.domain-user-email')
+                    .should('arrayMatch', role.users.map(u => u.email));
             });
 
             it('allows to open user properties', () => {
