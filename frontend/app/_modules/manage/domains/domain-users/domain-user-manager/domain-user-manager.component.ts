@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBan, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Sort } from '../../../_models/sort';
-import { ApiGeneralService, DomainUserList200Response, User } from '../../../../../../generated-api';
+import { ApiGeneralService, DomainUserList200Response, DomainUserRole, User } from '../../../../../../generated-api';
 import { DomainSelectorService } from '../../../_services/domain-selector.service';
 import { ConfigService } from '../../../../../_services/config.service';
 import { DomainBadgeComponent } from '../../../badges/domain-badge/domain-badge.component';
@@ -26,6 +26,8 @@ import { paged, resValue } from '../../../../../_utils/resource';
 
 /** Criteria used to filter the list. */
 interface DomainUserManagerFilter {
+    /** Domain user role to filter by, empty for any role. */
+    role: DomainUserRole | '';
     /** Search substring. */
     pattern: string;
 }
@@ -63,7 +65,7 @@ export class DomainUserManagerComponent {
     /** Sort used for ordering items. */
     readonly sort = new Sort(['email', 'name', 'created'], 'email', false);
 
-    readonly filterModel = signal<DomainUserManagerFilter>({pattern: ''});
+    readonly filterModel = signal<DomainUserManagerFilter>({role: '', pattern: ''});
 
     readonly filterForm = form(this.filterModel);
 
@@ -78,7 +80,13 @@ export class DomainUserManagerComponent {
         params: () => this.domainMeta().domain ?
             ({domainId: this.domainMeta().domain!.id!, filter: this.filter(), pageNum: this.pageNum(), sort: this.sort.spec()}) :
             undefined,
-        stream:       ({params}) => this.api.domainUserList(params.domainId, params.filter.pattern, params.pageNum, params.sort.property, params.sort.descending),
+        stream: ({params}) => this.api.domainUserList(
+            params.domainId,
+            params.filter.role || undefined,
+            params.filter.pattern,
+            params.pageNum,
+            params.sort.property,
+            params.sort.descending),
         defaultValue: {domainUsers: []},
     });
 

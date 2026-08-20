@@ -82,6 +82,7 @@ func DomainUserList(params api_general.DomainUserListParams, user *data.User) mi
 	um, dus, err := svc.Services.UserService(nil).ListByDomain(
 		&domain.ID,
 		user.IsSuperuser,
+		models.DomainUserRole(conv.Value(params.Role)),
 		conv.Value(params.Filter),
 		conv.Value(params.SortBy),
 		data.SortDirection(conv.Value(params.SortDesc)),

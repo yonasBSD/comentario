@@ -3684,6 +3684,15 @@ paths:
         - ApiGeneral
       parameters:
         - $ref: "#/parameters/queryDomainId"
+        - in: query
+          name: role
+          type: string
+          enum:
+            - owner
+            - moderator
+            - commenter
+            - readonly
+          description: Optional domain user role to filter the result by
         - $ref: "#/parameters/queryFilter"
         - $ref: "#/parameters/queryPageNumber"
         - in: query

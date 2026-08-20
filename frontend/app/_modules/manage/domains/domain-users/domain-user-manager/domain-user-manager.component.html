@@ -20,7 +20,8 @@
 
 <!-- Toolbar -->
 <div class="mb-3">
-    <div class="row g-2 flex-grow-1">
+    <!-- Filter form -->
+    <form class="row g-2 flex-grow-1">
         <!-- Placeholder to push other items to the right -->
         <div class="col"></div>
 
@@ -33,15 +34,24 @@
             </app-sort-selector>
         </div>
 
-        <!-- Filter form -->
-        <form class="col-12 col-sm-auto">
-            <!-- Pattern -->
-            <div class="col-sm-auto">
-                <input [formField]="filterForm.pattern" id="filterPattern" class="form-control" type="search"
-                       placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
-            </div>
-        </form>
-    </div>
+        <!-- Role -->
+        <div class="col-12 col-sm-auto">
+            <select [formField]="filterForm.role" id="filterRole" class="form-select skip-valid"
+                    aria-label="Filter by role" i18n-aria-label>
+                <option value=""          i18n>Any role</option>
+                <option value="owner"     i18n>Owner</option>
+                <option value="moderator" i18n>Moderator</option>
+                <option value="commenter" i18n>Commenter</option>
+                <option value="readonly"  i18n>Read-only</option>
+            </select>
+        </div>
+
+        <!-- Pattern -->
+        <div class="col-12 col-sm-auto">
+            <input [formField]="filterForm.pattern" id="filterPattern" class="form-control skip-valid" type="search"
+                   placeholder="Filter" aria-label="Filter" i18n-placeholder i18n-aria-label>
+        </div>
+    </form>
 </div>
 
 @let dus = domainUsers();

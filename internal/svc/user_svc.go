@@ -8,6 +8,7 @@ import (
 	"github.com/doug-martin/goqu/v9"
 	"github.com/google/uuid"
 	"gitlab.com/comentario/comentario/extend/plugin"
+	"gitlab.com/comentario/comentario/internal/api/models"
 	"gitlab.com/comentario/comentario/internal/data"
 	"gitlab.com/comentario/comentario/internal/persistence"
 	"gitlab.com/comentario/comentario/internal/util"
@@ -60,11 +61,12 @@ type UserService interface {
 	// ListByDomain fetches and returns a list of domain users for the domain with the given ID, and the corresponding
 	// users as a UUID-indexed map. Minimum access level: domain owner
 	//   - superuser indicates whether the current user is a superuser
+	//   - role is an optional domain user role to filter the result by. If empty, users of all roles are returned.
 	//   - filter is an optional substring to filter the result by.
 	//   - sortBy is an optional property name to sort the result by. If empty, sorts by the host.
 	//   - dir is the sort direction.
 	//   - pageIndex is the page index, if negative, no pagination is applied.
-	ListByDomain(domainID *uuid.UUID, superuser bool, filter, sortBy string, dir data.SortDirection, pageIndex int) (map[uuid.UUID]*data.User, []*data.DomainUser, error)
+	ListByDomain(domainID *uuid.UUID, superuser bool, role models.DomainUserRole, filter, sortBy string, dir data.SortDirection, pageIndex int) (map[uuid.UUID]*data.User, []*data.DomainUser, error)
 	// ListDomainModerators fetches and returns a list of moderator users for the domain with the given ID. If
 	// enabledNotifyOnly is true, only includes users who have moderator notifications enabled for that domain
 	ListDomainModerators(domainID *uuid.UUID, enabledNotifyOnly bool) ([]*data.User, error)
@@ -585,8 +587,8 @@ func (svc *userService) List(filter, sortBy string, dir data.SortDirection, page
 	return users, nil
 }
 
-func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, filter, sortBy string, dir data.SortDirection, pageIndex int) (map[uuid.UUID]*data.User, []*data.DomainUser, error) {
-	logger.Debugf("userService.ListByDomain(%s, %v, %q, %q, %s, %d)", domainID, superuser, filter, sortBy, dir, pageIndex)
+func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, role models.DomainUserRole, filter, sortBy string, dir data.SortDirection, pageIndex int) (map[uuid.UUID]*data.User, []*data.DomainUser, error) {
+	logger.Debugf("userService.ListByDomain(%s, %v, %q, %q, %q, %s, %d)", domainID, superuser, role, filter, sortBy, dir, pageIndex)
 
 	// Prepare a query
 	q := svc.dbx().From(goqu.T("cm_domains_users").As("du")).
@@ -620,6 +622,18 @@ func (svc *userService) ListByDomain(domainID *uuid.UUID, superuser bool, filter
 				As("owned"),
 			goqu.On(goqu.Ex{"owned.user_id": goqu.I("u.id")})).
 		Where(goqu.Ex{"du.domain_id": domainID})
+
+	// Add role filter. The role flags are cumulative, so the role is determined by the "highest" flag set
+	switch role {
+	case models.DomainUserRoleOwner:
+		q = q.Where(goqu.Ex{"du.is_owner": true})
+	case models.DomainUserRoleModerator:
+		q = q.Where(goqu.Ex{"du.is_owner": false, "du.is_moderator": true})
+	case models.DomainUserRoleCommenter:
+		q = q.Where(goqu.Ex{"du.is_owner": false, "du.is_moderator": false, "du.is_commenter": true})
+	case models.DomainUserRoleReadonly:
+		q = q.Where(goqu.Ex{"du.is_owner": false, "du.is_moderator": false, "du.is_commenter": false})
+	}
 
 	// Add substring filter
 	if filter != "" {

@@ -29,7 +29,12 @@ const provideApiConfig = (): Provider =>
 
 /** Whether the 'is-valid' class is to be set on the field binding. */
 const fieldValid = (f: FormFieldBinding) => {
-    // Do not set is-valid class on checkboxes and radios because it would turn them green once touched
+    // Skip setting .is-valid on any element carrying the .skip-valid class (used in filter toolbars)
+    if (f.element.classList.contains('skip-valid')) {
+        return false;
+    }
+
+    // Also, don't set is-valid class on checkboxes and radios because it would turn them green once touched
     if (f.element instanceof HTMLInputElement && (f.element.type === 'checkbox' || f.element.type === 'radio')) {
         return false;
     }

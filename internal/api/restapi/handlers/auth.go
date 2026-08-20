@@ -71,7 +71,7 @@ func AuthDeleteProfile(params api_general.AuthDeleteProfileParams, user *data.Us
 		// Figure out which domains have no other owners
 		for _, d := range ownedDomains {
 			hasOtherOwners := false
-			_, dus, err := svc.Services.UserService(nil).ListByDomain(&d.ID, false, "", "", data.SortAsc, -1)
+			_, dus, err := svc.Services.UserService(nil).ListByDomain(&d.ID, false, "", "", "", data.SortAsc, -1)
 			if err != nil {
 				return newError(err)
 			}

@@ -97,7 +97,7 @@ func comentarioExport(domainID *uuid.UUID, exportAvatars bool) ([]byte, error) {
 	}
 
 	// Fetch commenters
-	if um, dus, err := Services.UserService(nil).ListByDomain(domainID, false, "", "", data.SortAsc, -1); err != nil {
+	if um, dus, err := Services.UserService(nil).ListByDomain(domainID, false, "", "", "", data.SortAsc, -1); err != nil {
 		return nil, err
 	} else {
 		cs := make([]*CommenterV3, 0, len(dus))
