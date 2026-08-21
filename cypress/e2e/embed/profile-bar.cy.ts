@@ -1,8 +1,5 @@
-import { DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { DOMAINS, TEST_PATHS, USERS, Util } from '../../support/cy-utils';
 import { EmbedPage } from '../../support/page-objects/embed.page';
-
-// eslint-disable-next-line pluginNoOnlyTests/no-only-tests
-const itHeaded = Cypress.browser.isHeaded ? it : it.skip;
 
 context('Profile bar', () => {
 
@@ -10,19 +7,24 @@ context('Profile bar', () => {
 
     context('Sign in button', () => {
 
-        // Because of the login popup window, this only works with a "headed" browser
-        itHeaded('triggers SSO auth when only interactive SSO is enabled', () => {
+        it('triggers SSO auth when only interactive SSO is enabled', () => {
             cy.backendPatchDomain(DOMAINS.localhost.id, {
                 authLocal:         false,
                 authAnonymous:     false,
                 ssoNonInteractive: false
             });
             cy.backendUpdateDomainIdps(DOMAINS.localhost.id, []);
-            cy.testSiteVisit(TEST_PATHS.comments);
+
+            // Stub window.open(): the login popup window can't be driven in a headless browser
+            cy.testSiteVisit(TEST_PATHS.comments, Util.stubWinOpen);
             cy.testSiteVerifyLayout({anonymous: true});
 
-            // Click on "Sign in" and get immediately logged in
+            // Click on "Sign in": interactive SSO auth kicks off in a popup window
             EmbedPage.profileBarBtnSignIn().click();
+
+            // Complete the auth flow on behalf of the popup, then get logged in
+            cy.testSiteCompleteOAuthPopup(
+                new RegExp(`^${Cypress.config('baseUrl')}/api/oauth/sso\\?domain=${DOMAINS.localhost.id}&token=[\\da-f]{64}$`));
             cy.testSiteIsLoggedIn(USERS.johnDoeSso.name);
         });
 

@@ -467,8 +467,9 @@ declare namespace Cypress {
         /**
          * Just like cy.visit(), but uses the test site URL as base.
          * @param path Path to visit.
+         * @param options Optional visit options.
          */
-        testSiteVisit(path: string): Chainable<AUTWindow>;
+        testSiteVisit(path: string, options?: Partial<VisitOptions>): Chainable<AUTWindow>;
 
         /**
          * Verify the comment page layout. Can be chained off an element containing the desired Comentario instance, if
@@ -519,6 +520,14 @@ declare namespace Cypress {
          * NB: the required test site page must be open.
          */
         testSiteSsoLogin(): Chainable<void>;
+
+        /**
+         * Complete an interactive federated (OAuth/SSO) authentication that the embedded Comentario has initiated by
+         * opening a popup window, without involving a real popup window (which a headless browser cannot drive).
+         * NB: the test site page must have been visited with the Util.stubWinOpen options.
+         * @param urlPattern Pattern the URL passed to window.open() must match.
+         */
+        testSiteCompleteOAuthPopup(urlPattern: RegExp): Chainable<void>;
 
         /**
          * Log out from the embedded Comentario (test site).

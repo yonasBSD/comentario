@@ -709,8 +709,8 @@ Cypress.Commands.add(
                 })
                 .its('status').should('eq', 204)));
 
-Cypress.Commands.add('testSiteVisit', {prevSubject: false}, (path: string) =>
-    cy.visit(`${testSiteUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`));
+Cypress.Commands.add('testSiteVisit', {prevSubject: false}, (path: string, options?: Partial<Cypress.VisitOptions>) =>
+    cy.visit(`${testSiteUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, options));
 
 Cypress.Commands.add(
     'testSiteVerifyLayout',
@@ -886,6 +886,24 @@ Cypress.Commands.add('testSiteSsoLogin', {prevSubject: false}, () => {
 
     // Verify user name in the profile bar
     cy.testSiteIsLoggedIn('John Doe');
+});
+
+Cypress.Commands.add('testSiteCompleteOAuthPopup', {prevSubject: false}, (urlPattern: RegExp): void => {
+    // Verify the widget tried to open an auth popup window with the expected URL
+    cy.get('@winOpen').should('have.been.calledOnce')
+        .its('firstCall.args').should('have.length', 3)
+        .then((args: [string, string, string]) => {
+            expect(args[0]).to.match(urlPattern);
+            expect(args[1]).to.eq('_blank');
+
+            // Run the authentication flow the popup would have gone through, following all the redirects. It's the
+            // backend that binds the (anonymous) login token passed in the URL to the authenticated user, so no
+            // browser interaction is required for that
+            cy.request(args[0]).its('status').should('eq', 200);
+        });
+
+    // "Close" the fake popup: the widget polls its closed property to detect the end of the auth flow
+    cy.get('@winOpen').its('returnValues.0').invoke('close');
 });
 
 Cypress.Commands.add(

@@ -388,4 +388,19 @@ export class Util {
             cy.stub(win.navigator.clipboard, 'writeText').as('writeText').resolves('');
         },
     };
+
+    /**
+     * VisitOptions instance that stubs window.open(), aliasing it as '@winOpen', so that:
+     * 1. No real popup window is opened, which a headless browser cannot drive (and Cypress cannot access)
+     * 2. The requested URL can be verified and the flow the popup would run completed by other means
+     * 3. The "popup" can be closed at will by calling close() on the object returned by the stub
+     * @see Cypress.Chainable.testSiteCompleteOAuthPopup
+     */
+    static readonly stubWinOpen: Partial<Cypress.VisitOptions> = {
+        onBeforeLoad(win: Window): void {
+            cy.stub(win, 'open').as('winOpen')
+                // Return a new fake popup window on every call: the caller polls its closed property
+                .callsFake(() => ({closed: false, close(this: {closed: boolean}) { this.closed = true; }}));
+        },
+    };
 }
