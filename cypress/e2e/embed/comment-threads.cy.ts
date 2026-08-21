@@ -113,7 +113,7 @@ context('Comment threads', () => {
                 {
                     path:          TEST_PATHS.home,
                     heading:       'Comentario test',
-                    subheading:    'Comments (17)',
+                    subheading:    'Comments (16)',
                     verifyLogin:   true,
                     layoutOptions: {numComments: 16},
                     comments:

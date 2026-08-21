@@ -114,7 +114,7 @@ context('Domain Page Edit page', () => {
 
                     // Verify the "Page with comments": it got all the comments from Home
                     cy.get('@pageMgr').contains('#domain-page-list .list-group-item', DOMAIN_PAGES.comments.path)
-                        .should('contain.text', '18' + 'comments')
+                        .should('contain.text', '17' + 'comments')
                         .should('contain.text', '10' + 'views')
                         // Click the list row and navigate to the page properties
                         .click();
@@ -127,7 +127,7 @@ context('Domain Page Edit page', () => {
                         ['Title',              'Comments'],
                         ['Read-only',          ''],
                         ['Created',            REGEXES.datetime],
-                        ['Number of comments', '18'],
+                        ['Number of comments', '17'],
                         ['Number of views',    '10'],
                         ['Comment RSS feed',   null],
                     ]);

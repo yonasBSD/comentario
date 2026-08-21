@@ -137,7 +137,7 @@ context('Domain Page Properties page', () => {
                         ['Title',              'Home'],
                         ['Read-only',          ''],
                         ['Created',            REGEXES.datetime],
-                        ['Number of comments', '17'],
+                        ['Number of comments', '16'],
                         ['Number of views',    '10'],
                         ['Comment RSS feed',   null], // Checked separately below
                     ]);

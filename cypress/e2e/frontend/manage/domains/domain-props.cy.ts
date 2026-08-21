@@ -92,7 +92,7 @@ context('Domain Properties page', () => {
             ['Require moderator approval on comment, if', 'Author is unregistered'],
             ['Email moderators',                          'For comments pending moderation'],
             ['Created',                                   REGEXES.datetime],
-            ['Number of comments',                        '16'],
+            ['Number of comments',                        '40'],
             ['Number of views',                           '5'],
             ['Comment RSS feed',                          null], // Checked separately below
         ]);

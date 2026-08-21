@@ -844,7 +844,7 @@ context('Domain Edit page', () => {
                         ],
                     ],
                     ['Created',            REGEXES.datetime],
-                    ['Number of comments', '16'],
+                    ['Number of comments', '40'],
                     ['Number of views',    '5'],
                     ['Comment RSS feed',   null],
                 ]);

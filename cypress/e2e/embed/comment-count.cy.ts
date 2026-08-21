@@ -50,12 +50,12 @@ context('Comment count widget', () => {
         {attr: {path: TEST_PATHS.noComment, 'error-text': '',    placeholder: '$',  prefix: '{',   suffix: '}',   'zero-text': 'No'}, want: '',    fail},
         {attr: {path: TEST_PATHS.noComment, 'error-text': 'Err', placeholder: '$',  prefix: '{',   suffix: '}',   'zero-text': 'No'}, want: 'Err', fail},
         // Another (home) path
-        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: null,  suffix: null,  'zero-text': null}, want: '17'},
-        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: '[',   suffix: null,  'zero-text': null}, want: '[17'},
-        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: null,  suffix: ']',   'zero-text': null}, want: '17]'},
-        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: ' %(17)% '},
+        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: null,  suffix: null,  'zero-text': null}, want: '16'},
+        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: '[',   suffix: null,  'zero-text': null}, want: '[16'},
+        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: null,  suffix: ']',   'zero-text': null}, want: '16]'},
+        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: null,   prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: ' %(16)% '},
         {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: 'wait',     delay},
-        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: ' %(17)% ', delay}, // Same as previous, but text changes after a while
+        {attr: {path: TEST_PATHS.home, 'error-text': null,    placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: ' %(16)% ', delay}, // Same as previous, but text changes after a while
         {attr: {path: TEST_PATHS.home, 'error-text': '',      placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: '',         fail},
         {attr: {path: TEST_PATHS.home, 'error-text': 'Boom!', placeholder: 'wait', prefix: ' %(', suffix: ')% ', 'zero-text': null}, want: 'Boom!',    fail},
         // Nonexistent path

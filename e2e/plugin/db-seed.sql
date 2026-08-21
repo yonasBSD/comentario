@@ -49,8 +49,8 @@ values
 
 insert into cm_domains (id, name, host, ts_created, is_https, is_readonly, auth_anonymous, auth_local, auth_sso, sso_url, sso_secret, sso_noninteractive, mod_anonymous, mod_authenticated, mod_num_comments, mod_user_age_days, mod_links, mod_images, mod_notify_policy, default_sort, count_comments, count_views)
 values
-    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'Test Site',     'localhost:8000',     '2023-01-01 17:56:10', false, false, true,  true, true, 'http://localhost:8080/api/e2e/oauth/3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2/sso/noninteractive', 'd15679c635ff7a3b5e8196989141557764b3dc63c9f91b0eda46b246b12fe0f4', true, true,  false, 0, 0, false, false, 'pending', 'ta', 16, 5),
-    ('4d7affab-4db7-4521-aea2-9451e158d642', 'Frozen Domain', 'lacolhost.com:8000', '2023-01-01 17:56:11', false, true,  true,  true, false, '', null, false, false, false, 0, 0, false, false, 'pending', 'ta', 0, 0),
+    ('3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', 'Test Site',     'localhost:8000',     '2023-01-01 17:56:10', false, false, true,  true, true, 'http://localhost:8080/api/e2e/oauth/3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2/sso/noninteractive', 'd15679c635ff7a3b5e8196989141557764b3dc63c9f91b0eda46b246b12fe0f4', true, true,  false, 0, 0, false, false, 'pending', 'ta', 40, 5),
+    ('4d7affab-4db7-4521-aea2-9451e158d642', 'Frozen Domain', 'lacolhost.com:8000', '2023-01-01 17:56:11', false, true,  true,  true, false, '', null, false, false, false, 0, 0, false, false, 'pending', 'ta', 1, 0),
     ('b5cacc60-6d24-45ca-af03-c62e863587b5', 'Course Domain', 'course.example.com', '2023-01-01 17:56:12', true,  false, true,  true, false, '', null, false, false, false, 0, 0, false, false, 'pending', 'ta', 0, 0),
     ('a15d2d4c-4353-44a2-a796-66ca2a3924ca', 'System Domain', 'system.example.com', '2023-01-02 17:56:13', false, false, true,  true, false, '', null, false, false, false, 0, 0, false, false, 'pending', 'ta', 0, 0),
     ('2489fefb-c278-491e-8597-1729079c2b6d', 'School Domain', 'school.example.com', '2023-01-03 17:56:14', false, false, true,  true, false, '', null, false, false, false, 0, 0, false, false, 'pending', 'ta', 0, 0),
@@ -197,13 +197,13 @@ values
 
 insert into cm_domain_pages (id, domain_id, path, title, is_readonly, ts_created, count_comments, count_views)
 values
-    ('0ebb8a1b-12f6-421e-b1bb-75867ac480c7', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/',           'Home',              false, SEED_NOW('-470 hours'), 17, 10),
+    ('0ebb8a1b-12f6-421e-b1bb-75867ac480c7', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/',           'Home',              false, SEED_NOW('-470 hours'), 16, 10),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480c6', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/comments/',  'Comments',          false, SEED_NOW('-480 hours'), 1, 0),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480c9', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/nocomment/', 'No comment',        false, SEED_NOW('-460 hours'), 0, 2),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480c8', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/readonly/',  'Readonly page',     true,  SEED_NOW('-450 hours'), 0, 42),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480ca', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/page/with/a/very/long/path/that/will/definitely/have/to/be/wrapped/on/display/to/make/it/a/bit/usable.html?some_even_more_long_param=long_boring_value_3457290346493563584693847569723456987245869&foo=bar&buzz=238974592875469782&bux=whatever-28973423498765987249586729847569275469874578969234756938745697834569782349567824596879432756924578692874569234865', '', false, SEED_NOW('-440 hours'), 0, 0),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480cb', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/double/',    'Double Comentario', false, SEED_NOW('-430 hours'), 2, 0),
-    ('0ebb8a1b-12f6-421e-b1bb-75867ac480cc', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/dynamic/',   'Dynamic insertion', false, SEED_NOW('-420 hours'), 1, 4),
+    ('0ebb8a1b-12f6-421e-b1bb-75867ac480cc', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/dynamic/',   'Dynamic insertion', false, SEED_NOW('-420 hours'), 3, 4),
     ('0ebb8a1b-12f6-421e-b1bb-75867ac480cd', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/dark-mode/', 'Dark mode',         false, SEED_NOW('-410 hours'), 2, 0),
     -- Attributes
     ('0ebb8a1b-12f6-421e-b1bb-75867ac4a000', '3bcdd9c0-5e9b-4724-9d87-8c520fb2b5c2', '/attr/auto-init/',                'Attribute: auto-init=false',               false, SEED_NOW('-400 hours'), 2, 0),

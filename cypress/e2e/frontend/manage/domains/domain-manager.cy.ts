@@ -279,7 +279,7 @@ context('Domain Manager', () => {
             cy.get('@domainManager').changeListSort('Number of comments', 'asc', 'Number of comments', 'desc');
             cy.get('@domainManager').verifyListFooter(25, true);
             cy.get('@domainList').texts('.domain-cnt-comments')
-                .should('arrayMatch', ['16\ncomments', '7\ncomments', ...Array(23).fill('0\ncomments')]);
+                .should('arrayMatch', ['40\ncomments', '7\ncomments', '1\ncomment', ...Array(22).fill('0\ncomments')]);
         });
 
         it('sorts items by Number of views', () => {
