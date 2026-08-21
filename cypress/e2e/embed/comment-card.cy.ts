@@ -849,11 +849,6 @@ context('Comment card', () => {
                         .then(id => cy.commentAddViaApi(domainId, pagePath, id, 'Reply two'))
                         .its('body.comment.id').as('subReplyId');
 
-                    // The backend postpones live update notifications by half a second: give it the time to send those
-                    // out before the page is loaded, otherwise they may reach the widget mid-test and resurrect a
-                    // comment deleted in the meantime
-                    cy.wait(600);
-
                     // Login as a moderator to be able to delete others' comments
                     cy.testSiteLoginViaApi(USERS.king, pagePath);
                     cy.testSiteVerifyNumComments(3);

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"time"
 
 	"github.com/go-openapi/runtime/middleware"
 	"github.com/go-openapi/strfmt"
@@ -289,10 +288,6 @@ func commentModerate(commentUUID strfmt.UUID, curUser *data.User, pending, appro
 func commentWebSocketNotify(page *data.DomainPage, comment *data.Comment, action string) {
 	ws := svc.Services.WebSocketsService()
 	if ws.Active() {
-		go func() {
-			// Postpone the update a bit to let the client finish the API call
-			time.Sleep(500 * time.Millisecond)
-			ws.Send(&page.DomainID, &comment.ID, data.NullUUIDPtr(&comment.ParentID), page.Path, action)
-		}()
+		go ws.Send(&page.DomainID, &comment.ID, data.NullUUIDPtr(&comment.ParentID), page.Path, action)
 	}
 }

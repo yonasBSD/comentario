@@ -51,6 +51,12 @@ const ATTR_UPDATE_LEVELS: Record<string, UpdateLevel> = {
 const ATTR_UPDATE_DELAY_MS = 250;
 
 /**
+ * Time, in milliseconds, a comment changed by this widget stays registered as "our own" while waiting for the live
+ * update it triggers to echo back. Generous on purpose: it only serves to eventually release an update that never came.
+ */
+const OWN_COMMENT_TTL_MS = 30_000;
+
+/**
  * Web component implementing the <comentario-comments> element. All of its attributes are observed (except `theme`,
  * which is purely CSS-based), so changing any of them updates the widget on-the-fly, after a short debounce delay.
  */
@@ -107,8 +113,15 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     /** Map of comments grouped by their parent ID. */
     private readonly parentMap = new CommentParentMap();
 
-    /** ID of the last added, deleted or updated comment. Used to ignore live updates initiated by ourselves. */
-    private lastCommentId?: UUID;
+    /**
+     * IDs of the comments this widget has added, deleted or updated itself, mapped to the time their registration
+     * expires. Used to ignore the live updates echoed back to us for our own changes.
+     *
+     * An entry is dropped as soon as the corresponding update arrives; the expiry only covers the case of an update that
+     * never does (the connection dropped, the change was made in another tab that owns the echo, and so on), so that a
+     * stale ID can't swallow someone else's update to the same comment indefinitely.
+     */
+    private readonly ownCommentIds = new Map<UUID, number>();
 
     /**
      * IDs of the comments removed from the comment tree since the last comment list load. Live updates about those (and
@@ -814,10 +827,14 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 this.localConfig.unregisteredName,
                 parentCard?.comment.id,
                 markdown);
-            this.lastCommentId = r.comment.id;
 
-            // Add the comment to the parent map
-            this.parentMap.add(r.comment);
+            // Register the comment as our own. Unlike the other actions, this can only happen after the call, since
+            // that's when the comment gets its ID: the live update may well have overtaken the response and added the
+            // comment already, which is why the addition below is an upsert and the whole tree gets re-rendered
+            this.registerOwnComment(r.comment.id);
+
+            // Add the comment to the parent map (or update if live update has outrun this thread)
+            this.parentMap.put(r.comment);
 
             // Add the commenter to the commenter map
             this.commenters[r.commenter.id] = r.commenter;
@@ -841,16 +858,20 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private async submitCommentEdits(card: CommentCard, markdown: string): Promise<void> {
         // Submit the edits to the backend
         const c = card.comment;
-        this.lastCommentId = c.id;
+        this.registerOwnComment(c.id);
         const r = await this.apiService.commentUpdate(c.id, markdown);
 
         // Update the comment in the card, replacing the original in the parentMap and preserving the vote direction
-        // (it isn't provided in the returned comment)
-        card.comment = this.parentMap.replaceComment(
+        // (it isn't provided in the returned comment). The comment can be gone from the tree by now, in which case the
+        // card is detached and there's nothing to update
+        const cc = this.parentMap.replaceComment(
             c.id,
             c.parentId,
             // Reset author name unless it's provided
             {authorName: '', ...r.comment, direction: c.direction});
+        if (cc) {
+            card.comment = cc;
+        }
 
         // Remove the editor
         this.cancelCommentEdits(true);
@@ -1106,11 +1127,14 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private async moderateComment(card: CommentCard, approve: boolean): Promise<void> {
         // Submit the moderation to the backend
         const c = card.comment;
-        this.lastCommentId = c.id;
+        this.registerOwnComment(c.id);
         await this.apiService.commentModerate(c.id, approve);
 
-        // Update the comment and the card
-        card.comment = this.parentMap.replaceComment(c.id, c.parentId, {isPending: false, isApproved: approve});
+        // Update the comment and the card, unless the comment has left the tree in the meantime
+        const cc = this.parentMap.replaceComment(c.id, c.parentId, {isPending: false, isApproved: approve});
+        if (cc) {
+            card.comment = cc;
+        }
     }
 
     /**
@@ -1119,19 +1143,23 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private async deleteComment(card: CommentCard): Promise<void> {
         // Run deletion with the backend
         const c = card.comment;
-        this.lastCommentId = c.id;
+        this.registerOwnComment(c.id);
         await this.apiService.commentDelete(c.id);
 
         // If deleted comments are to be shown
         if (this.pageInfo!.showDeletedComments) {
-            // Update the comment, marking it as deleted, and then update the card
-            card.comment = this.parentMap.replaceComment(c.id, c.parentId, {
+            // Update the comment, marking it as deleted, and then update the card, unless the comment has left the tree
+            // in the meantime
+            const cc = this.parentMap.replaceComment(c.id, c.parentId, {
                 isDeleted:   true,
                 markdown:    '',
                 html:        '',
                 deletedTime: new Date().toISOString(),
                 userDeleted: this.principal?.id,
             });
+            if (cc) {
+                card.comment = cc;
+            }
         } else {
             // Delete the comment from the parentMap, remembering it's gone
             this.parentMap.remove(c);
@@ -1151,7 +1179,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     private async stickyComment(card: CommentCard): Promise<void> {
         // Run the stickiness update with the API
         const c = card.comment;
-        this.lastCommentId = c.id;
+        this.registerOwnComment(c.id);
         const isSticky = !c.isSticky;
         await this.apiService.commentSticky(c.id, isSticky);
 
@@ -1187,7 +1215,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
 
         // Run the vote with the backend
         const c = card.comment;
-        this.lastCommentId = c.id;
+        this.registerOwnComment(c.id);
         const r = await this.apiService.commentVote(c.id, direction);
 
         // Update the comment and the card, if there's still one; otherwise reload the tree again (not optimal, but we
@@ -1195,7 +1223,11 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         if (reloaded) {
             await this.reload();
         } else {
-            card.comment = this.parentMap.replaceComment(c.id, c.parentId, {score: r.score, direction});
+            // The comment can be gone from the tree by now, in which case the card is detached and needs no update
+            const cc = this.parentMap.replaceComment(c.id, c.parentId, {score: r.score, direction});
+            if (cc) {
+                card.comment = cc;
+            }
         }
     }
 
@@ -1283,22 +1315,51 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         return !!id && this.removedCommentIds.has(id) || !!parentId && this.removedCommentIds.has(parentId);
     }
 
+    /**
+     * Register a comment as changed by this widget, so that the live update it triggers can be told apart from someone
+     * else's change and ignored. Must be called *before* the corresponding API request whenever the comment ID is
+     * already known, because the update can well arrive before the request completes.
+     * @param id ID of the comment being changed.
+     */
+    private registerOwnComment(id: UUID) {
+        // Drop any expired registration first: the map is only ever cleaned up here, and it must not grow unbounded on
+        // a long-lived page
+        const now = Date.now();
+        this.ownCommentIds.forEach((expires, cid) => expires <= now && this.ownCommentIds.delete(cid));
+
+        this.ownCommentIds.set(id, now + OWN_COMMENT_TTL_MS);
+    }
+
+    /**
+     * Return whether the given comment ID was registered as changed by this widget, deregistering it in the process. An
+     * expired registration doesn't count.
+     * @param id ID of the comment the incoming live update is about.
+     */
+    private isOwnComment(id: UUID): boolean {
+        const expires = this.ownCommentIds.get(id);
+        if (expires === undefined) {
+            return false;
+        }
+
+        // It's a one-off: the update we've been waiting for has arrived (or the registration went stale), so the next
+        // update about this comment is someone else's
+        this.ownCommentIds.delete(id);
+        return expires > Date.now();
+    }
+
     private async handleLiveUpdate(msg: WebSocketMessage) {
         // Make sure the message is intended for us
         if (msg.domain !== this.pageInfo?.domainId || msg.path !== this.pagePath || !msg.comment) {
             return;
         }
 
-        // Ignore if this update was caused by our own change (it's not 100% bullet-proof, but robust enough for a live
-        // update)
-        if (this.lastCommentId === msg.comment) {
-            this.lastCommentId = undefined;
+        // Ignore if this update was caused by our own change: we've already applied it locally
+        if (this.isOwnComment(msg.comment)) {
             return;
         }
 
         // Ignore any update about a comment we've already removed from the tree, or about a child of such a comment:
-        // the update was necessarily initiated before the removal (the backend postpones live updates a little), so
-        // acting upon it would resurrect the comment
+        // acting upon it would resurrect the comment we've just decided is gone until the next comment list load
         if (this.isCommentRemoved(msg.comment, msg.parentComment)) {
             return;
         }
@@ -1317,8 +1378,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                     deletedTime: new Date().toISOString(),
                 });
 
-            // If there's an associated card, update it, too
-            if (comment.card) {
+            // If the comment is still in the tree and has an associated card, update it, too
+            if (comment?.card) {
                 comment.card.comment = comment;
             }
             return;

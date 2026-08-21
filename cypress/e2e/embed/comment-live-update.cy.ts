@@ -301,4 +301,44 @@ context('Live comment update', () => {
         cy.commentTree().should('be.empty');
         cy.testSiteVerifyNumComments(0);
     });
+
+    it('ignores a new comment orphaned by a hidden deleted parent', () => {
+        // Turn off showing deleted comments
+        cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.showDeletedComments]: false});
+
+        // Open the page as an anonymous user
+        cy.testSiteVisit(pagePath);
+        cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+
+        // Delete the root comment via API: the widget turns it into a placeholder
+        cy.testSiteLoginViaApi(USERS.king);
+        cy.commentDeleteViaApi('0b5e258b-ecc6-4a9c-9f31-f775d88a258b');
+        cy.commentTree('html', 'deleted')
+            .should('yamlMatch',
+                // language=yaml
+                `
+                - html: (deleted)
+                  deleted: true
+                `);
+
+        // Add a reply to the now-deleted comment via API. The widget must ignore it: the backend hides comments under a
+        // hidden deleted parent, so rendering the reply would show a comment that a reload makes disappear
+        cy.commentAddViaApi(domainId, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Orphan comment');
+
+        // Give the update the time to arrive and get discarded, then verify nothing has changed
+        cy.wait(1000);
+        cy.commentTree('html', 'deleted')
+            .should('yamlMatch',
+                // language=yaml
+                `
+                - html: (deleted)
+                  deleted: true
+                `);
+        cy.testSiteVerifyNumComments(1);
+
+        // Upon reload both the deleted comment and its orphaned reply are gone
+        cy.testSiteVisit(pagePath);
+        cy.commentTree().should('be.empty');
+        cy.testSiteVerifyNumComments(0);
+    });
 });

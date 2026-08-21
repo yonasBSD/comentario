@@ -43,17 +43,26 @@ export class CommentParentMap {
     }
 
     /**
-     * Add the given comment to the map.
+     * Add the given comment to the map, or replace the one already stored under its ID. The latter can happen when a
+     * live update about the comment arrives before the API call that created it returns.
      */
-    add(c: Comment) {
+    put(c: Comment) {
         this._data ||= {};
 
         // Map root ID to an empty string
         const pid = c.parentId ?? '';
-        if (pid in this._data) {
-            this._data[pid].push(c);
-        } else {
+        const list = this._data[pid];
+        if (!list) {
             this._data[pid] = [c];
+            return;
+        }
+
+        // Preserve any card the comment is already linked to: it's rendered and the caller may still be using it
+        const idx = list.findIndex(ci => ci.id === c.id);
+        if (idx >= 0) {
+            list[idx] = {...c, card: list[idx].card};
+        } else {
+            list.push(c);
         }
     }
 
@@ -123,24 +132,23 @@ export class CommentParentMap {
 
     /**
      * Make a clone of the original comment, replacing the provided properties, and replace that comment in the map
-     * based on its ID and parent ID.
+     * based on its ID and parent ID. Return undefined if there's no such comment in the map, which means it has left the
+     * comment tree in the meantime and there's nothing to update.
      * @param id Comment ID.
      * @param parentId Comment parent ID.
      * @param props Property overrides for the new clone.
      */
-    replaceComment(id: string, parentId: string | null | undefined, props: Omit<Partial<Comment>, 'parentId' | 'id'>): CommentWithCard {
+    replaceComment(id: string, parentId: string | null | undefined, props: Omit<Partial<Comment>, 'parentId' | 'id'>): CommentWithCard | undefined {
         // Try to find the comment in the map
         const list = this.getListFor(parentId, false);
         const idx = list.findIndex(c => c.id === id);
-        const comment = idx >= 0 ? list[idx] : undefined;
-
-        // Make a clone of the comment, overriding any property in props
-        const cc = {...comment, ...props} as CommentWithCard;
-
-        // Replace the comment instance in the appropriate list in the parentIdMap
-        if (idx >= 0) {
-            list![idx] = cc;
+        if (idx < 0) {
+            return undefined;
         }
+
+        // Make a clone of the comment, overriding any property in props, and put it in the original's place
+        const cc = {...list[idx], ...props};
+        list[idx] = cc;
         return cc;
     }
 

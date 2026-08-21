@@ -75,6 +75,29 @@ func EmbedCommentDelete(params api_embed.EmbedCommentDeleteParams, user *data.Us
 	return api_embed.NewEmbedCommentDeleteNoContent()
 }
 
+// embedCommentVisible returns whether the given comment may be seen by the given user in the embedded comment list. It
+// mirrors the per-comment filtering EmbedCommentList applies via ListWithCommenters, namely a comment is invisible when:
+//   - it's rejected
+//   - it's deleted and deleted comments are configured to be hidden
+//   - it's pending and the user is neither a moderator nor its author
+func embedCommentVisible(comment *data.Comment, user *data.User, moderator, showDeleted bool) bool {
+	switch {
+	// Rejected
+	case !comment.IsPending && !comment.IsApproved:
+		return false
+
+	// Deleted while deleted comments are hidden
+	case comment.IsDeleted && !showDeleted:
+		return false
+
+	// Pending: only the moderator and the author may see it. NB: an anonymous user never counts as the author, as that
+	// would expose every other anonymous user's pending comments
+	case comment.IsPending && !moderator:
+		return !user.IsAnonymous() && comment.UserCreated.Valid && comment.UserCreated.UUID == user.ID
+	}
+	return true
+}
+
 func EmbedCommentGet(params api_embed.EmbedCommentGetParams) middleware.Responder {
 	// Try to authenticate the user
 	user, _, err := svc.Services.AuthService(nil).GetUserSessionBySessionHeader(params.HTTPRequest)
@@ -89,18 +112,26 @@ func EmbedCommentGet(params api_embed.EmbedCommentGetParams) middleware.Responde
 		return errm
 	}
 
-	// To be consistent with the way comment list works, return a "404 Not Found" when:
-	// * comment is rejected
-	// * comment is deleted and deleted comments should be hidden
-	// * comment is pending and the user isn't a moderator, and it's not their comment
-	pending := comment.IsPending
-	rejected := !pending && !comment.IsApproved
+	// To be consistent with the way the comment list works, return a "404 Not Found" when the comment isn't visible to
+	// the user
 	moderator := user.IsSuperuser || domainUser.CanModerate()
-	anonymous := !moderator && user.IsAnonymous()
-	ownComment := !anonymous && comment.UserCreated.Valid && comment.UserCreated.UUID == user.ID
-	delHidden := comment.IsDeleted && !svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyShowDeletedComments)
-	if rejected || delHidden || pending && !moderator && !ownComment {
+	showDeleted := svc.Services.DomainConfigService(nil).GetBool(&domain.ID, data.DomainConfigKeyShowDeletedComments)
+	if !embedCommentVisible(comment, user, moderator, showDeleted) {
 		return exmodels.ErrorNotFound
+	}
+
+	// Also hide the comment when any of its ancestors is invisible: the comment list drops such orphans (recursively),
+	// so returning them here would let the client render a comment that a page reload would make disappear
+	cs := svc.Services.CommentService(nil)
+	for cur := comment; cur.ParentID.Valid; {
+		parent, err := cs.FindByID(&cur.ParentID.UUID)
+		if err != nil {
+			// A missing parent means a broken tree, which makes the comment an orphan just the same
+			return newError(err)
+		} else if !embedCommentVisible(parent, user, moderator, showDeleted) {
+			return exmodels.ErrorNotFound
+		}
+		cur = parent
 	}
 
 	// Find the comment author, if any

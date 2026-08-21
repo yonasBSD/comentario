@@ -21,6 +21,7 @@ node_modules/
 /docs/resources/
 
 # Test artifacts
+coverage/
 /cypress/downloads
 /cypress/reports
 /cypress/screenshots
