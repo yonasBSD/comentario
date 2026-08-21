@@ -110,6 +110,13 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     /** ID of the last added, deleted or updated comment. Used to ignore live updates initiated by ourselves. */
     private lastCommentId?: UUID;
 
+    /**
+     * IDs of the comments removed from the comment tree since the last comment list load. Live updates about those (and
+     * their children) are to be ignored, otherwise a delayed update could bring a deleted comment back to life. Cleared
+     * whenever a new comment list is fetched, since that one is authoritative.
+     */
+    private readonly removedCommentIds = new Set<UUID>();
+
     /** Currently authenticated principal or undefined if the user isn't authenticated. */
     private principal?: Principal;
 
@@ -1071,8 +1078,9 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             throw err;
         }
 
-        // Rebuild the parent map
+        // Rebuild the parent map, forgetting any previously removed comment: the fetched list is authoritative
         this.parentMap.refill(r.comments);
+        this.removedCommentIds.clear();
 
         // Convert commenter list into a map, dropping any commenter left over from a previously loaded domain/page
         Object.keys(this.commenters).forEach(id => delete this.commenters[id]);
@@ -1125,8 +1133,9 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 userDeleted: this.principal?.id,
             });
         } else {
-            // Delete the comment from the parentMap
+            // Delete the comment from the parentMap, remembering it's gone
             this.parentMap.remove(c);
+            this.removedCommentIds.add(c.id);
 
             // Delete the card, it'll also delete all its children
             card.remove();
@@ -1264,6 +1273,16 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         }
     }
 
+    /**
+     * Return whether the comment with the given ID, or its parent, has been removed from the comment tree since the
+     * last comment list load.
+     * @param id ID of the comment to check.
+     * @param parentId ID of its parent comment, if any.
+     */
+    private isCommentRemoved(id: UUID | undefined, parentId: UUID | undefined): boolean {
+        return !!id && this.removedCommentIds.has(id) || !!parentId && this.removedCommentIds.has(parentId);
+    }
+
     private async handleLiveUpdate(msg: WebSocketMessage) {
         // Make sure the message is intended for us
         if (msg.domain !== this.pageInfo?.domainId || msg.path !== this.pagePath || !msg.comment) {
@@ -1274,6 +1293,13 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
         // update)
         if (this.lastCommentId === msg.comment) {
             this.lastCommentId = undefined;
+            return;
+        }
+
+        // Ignore any update about a comment we've already removed from the tree, or about a child of such a comment:
+        // the update was necessarily initiated before the removal (the backend postpones live updates a little), so
+        // acting upon it would resurrect the comment
+        if (this.isCommentRemoved(msg.comment, msg.parentComment)) {
             return;
         }
 
@@ -1313,6 +1339,11 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             this.ignoreApiErrors = false;
         }
 
+        // The comment could well have been removed from the tree while it was being fetched, so check that again
+        if (this.isCommentRemoved(comment.id, comment.parentId)) {
+            return;
+        }
+
         // Add the commenter, if any, to the commenter map
         if (commenter) {
             this.commenters[commenter.id] = commenter;
@@ -1334,16 +1365,17 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
             }
 
         } else {
-            // Comment not found: append it to the list. This means we don't take the current sort setting into account
-            // for live updates
-            list.push(comment);
-
-            // Find the parent card
+            // Comment not found. Find the parent card first, so that a bailout below doesn't leave the comment in the
+            // map without a card of its own
             let parentCard: CommentCard | undefined;
             if (comment.parentId && !(parentCard = this.parentMap.findById(comment.parentId)?.card)) {
                 // Failed to find parent card, ignore the update
                 return;
             }
+
+            // Append the comment to the list. This means we don't take the current sort setting into account for live
+            // updates
+            list.push(comment);
 
             // Add a new comment card
             card = new CommentCard(comment, this.makeCommentRenderingContext(), (parentCard?.level ?? 0) + 1)

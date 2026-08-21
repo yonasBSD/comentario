@@ -833,6 +833,135 @@ context('Comment card', () => {
                 cy.testSiteVisit(pagePath);
                 cy.commentTree('html', 'author', 'subtitle').should('yamlMatch', treeDeleted);
             });
+
+            context('of comment with replies', () => {
+
+                /** HTML of the seeded root comment. */
+                const rootHtml = '<p>This is a <b>root</b>, sticky comment</p>';
+
+                beforeEach(() => {
+                    // Add a reply to the seeded root comment as Commenter Two, and a reply to that reply as Navigator
+                    // Jack
+                    cy.testSiteLoginViaApi(USERS.commenterTwo);
+                    cy.commentAddViaApi(domainId, pagePath, rootId, 'Reply one').its('body.comment.id').as('replyId');
+                    cy.testSiteLoginViaApi(USERS.jack);
+                    cy.get<string>('@replyId')
+                        .then(id => cy.commentAddViaApi(domainId, pagePath, id, 'Reply two'))
+                        .its('body.comment.id').as('subReplyId');
+
+                    // The backend postpones live update notifications by half a second: give it the time to send those
+                    // out before the page is loaded, otherwise they may reach the widget mid-test and resurrect a
+                    // comment deleted in the meantime
+                    cy.wait(600);
+
+                    // Login as a moderator to be able to delete others' comments
+                    cy.testSiteLoginViaApi(USERS.king, pagePath);
+                    cy.testSiteVerifyNumComments(3);
+                });
+
+                /** Delete the comment with the given ID using its toolbar button, confirming the operation. */
+                const deleteComment = (id: string) => {
+                    EmbedPage.commentToolbarButton(id, 'Delete').click();
+                    EmbedConfirmDialogPage.btnOk().click();
+                    EmbedPage.noDialog();
+                };
+
+                context('when deleted comments are shown', () => {
+
+                    it('turns comment into a placeholder, retaining its replies', () => {
+                        // Delete the intermediate reply
+                        cy.get<string>('@replyId').then(id => deleteComment(id));
+
+                        // Its text and controls are gone, but the comment itself, and its reply, stay in the tree
+                        const tree =
+                            // language=yaml
+                            `
+                            - author: Anonymous
+                              subtitle: 3 hours ago
+                              html: ${rootHtml}
+                              deleted: false
+                              children:
+                              - author: Commenter Two
+                                subtitle: just now, deleted by moderator just now
+                                html: (deleted)
+                                deleted: true
+                                children:
+                                - author: Navigator Jack
+                                  subtitle: just now
+                                  html: <p>Reply two</p>
+                                  deleted: false
+                            `;
+                        cy.commentTree('author', 'subtitle', 'html', 'deleted').should('yamlMatch', tree);
+
+                        // The deleted comment has no toolbar buttons anymore, whereas its reply keeps its own
+                        cy.get<string>('@replyId')   .then(id => EmbedPage.commentCard(id).find('.comentario-btn').should('not.exist'));
+                        cy.get<string>('@subReplyId').then(id => EmbedPage.commentToolbarButton(id, 'Reply').should('be.visible'));
+
+                        // The comment is still counted
+                        cy.testSiteVerifyNumComments(3);
+
+                        // Everything stays the same upon reload
+                        cy.testSiteVisit(pagePath);
+                        cy.commentTree('author', 'subtitle', 'html', 'deleted').should('yamlMatch', tree);
+                        cy.get<string>('@replyId').then(id => EmbedPage.commentCard(id).find('.comentario-btn').should('not.exist'));
+                        cy.testSiteVerifyNumComments(3);
+                    });
+                });
+
+                context('when deleted comments are hidden', () => {
+
+                    beforeEach(() => {
+                        cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.showDeletedComments]: false});
+
+                        // Reload the page for the new setting to take effect
+                        cy.testSiteVisit(pagePath);
+                        cy.testSiteVerifyNumComments(3);
+                    });
+
+                    it('removes comment and its replies', () => {
+                        // Delete the intermediate reply
+                        cy.get<string>('@replyId').then(id => deleteComment(id));
+
+                        // Both the comment and its reply vanish from the tree, leaving only the root comment
+                        const tree =
+                            // language=yaml
+                            `
+                            - author: Anonymous
+                              html: ${rootHtml}
+                            `;
+                        cy.commentTree('author', 'html').should('yamlMatch', tree);
+                        cy.get<string>('@replyId')   .then(id => EmbedPage.commentCard(id).should('not.exist'));
+                        cy.get<string>('@subReplyId').then(id => EmbedPage.commentCard(id).should('not.exist'));
+
+                        // Neither comment is counted anymore
+                        cy.testSiteVerifyNumComments(1);
+
+                        // Upon reload the backend filters out the deleted comment and its orphaned reply, too
+                        cy.testSiteVisit(pagePath);
+                        cy.commentTree('author', 'html').should('yamlMatch', tree);
+                        cy.get<string>('@replyId')   .then(id => EmbedPage.commentCard(id).should('not.exist'));
+                        cy.get<string>('@subReplyId').then(id => EmbedPage.commentCard(id).should('not.exist'));
+                        cy.testSiteVerifyNumComments(1);
+                    });
+
+                    it('removes entire thread when its root comment is deleted', () => {
+                        // Delete the root comment
+                        deleteComment(rootId);
+
+                        // The whole thread is gone, and so is the comment count
+                        cy.commentTree('html').should('be.empty');
+                        cy.testSiteVerifyNumComments(0);
+
+                        // The same after a reload: the page is left with no comments at all
+                        cy.testSiteVisit(pagePath);
+                        cy.commentTree('html').should('be.empty');
+                        cy.testSiteVerifyNumComments(0);
+
+                        // Commenting is still possible
+                        EmbedPage.addCommentPlaceholder().should('be.visible');
+                    });
+                });
+            });
         });
     });
 });

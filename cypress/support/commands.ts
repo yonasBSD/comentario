@@ -32,6 +32,7 @@ const getChildComments = (root: Element, props: { [p in keyof Cypress.Comment]: 
                 .filter((_, e) => !e.classList.contains('comentario-hidden')) // Only keep visible buttons
                 .map((_, e: HTMLButtonElement) => e.title as CommentButton).get());
             props.pending   && (c.pending   = $self.hasClass('comentario-pending'));
+            props.deleted   && (c.deleted   = $self.hasClass('comentario-deleted'));
 
             if (props.score) {
                 const sc = $toolbar.find('.comentario-score').text();

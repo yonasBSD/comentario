@@ -1,4 +1,4 @@
-import { COOKIES, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
+import { COOKIES, DomainConfigKey, DOMAINS, TEST_PATHS, USERS } from '../../support/cy-utils';
 
 context('Live comment update', () => {
 
@@ -262,5 +262,43 @@ context('Live comment update', () => {
                   subtitle: just now
                   html: <p>Phew!</p>
                 `);
+    });
+
+    it('shows deleted comment as a placeholder even when deleted comments are hidden', () => {
+        // Turn off showing deleted comments
+        cy.backendUpdateDomainConfig(domainId, {[DomainConfigKey.showDeletedComments]: false});
+
+        // Open the page as an anonymous user
+        cy.testSiteVisit(pagePath);
+        cy.testSiteVerifyLayout({anonymous: true, numComments: 1});
+
+        // Add a reply to the root comment via API
+        cy.testSiteLoginViaApi(USERS.king);
+        cy.commentAddViaApi(domainId, pagePath, '0b5e258b-ecc6-4a9c-9f31-f775d88a258b', 'Foo comment');
+        cy.testSiteVerifyNumComments(2);
+
+        // Delete the root comment via API: the widget replaces it with a placeholder, rather than removing it, to
+        // minimise content jumping. Its reply also stays put, and the comment count remains unchanged
+        cy.commentDeleteViaApi('0b5e258b-ecc6-4a9c-9f31-f775d88a258b');
+        cy.commentTree('html', 'author', 'subtitle', 'deleted')
+            .should('yamlMatch',
+                // language=yaml
+                `
+                - author: Anonymous
+                  subtitle: 3 hours ago, deleted by moderator just now
+                  html: (deleted)
+                  deleted: true
+                  children:
+                  - author: Engineer King
+                    subtitle: just now
+                    html: <p>Foo comment</p>
+                    deleted: false
+                `);
+        cy.testSiteVerifyNumComments(2);
+
+        // Upon reload the deleted comment is gone for good, and so is its orphaned reply
+        cy.testSiteVisit(pagePath);
+        cy.commentTree().should('be.empty');
+        cy.testSiteVerifyNumComments(0);
     });
 });

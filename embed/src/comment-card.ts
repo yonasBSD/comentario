@@ -65,9 +65,10 @@ export class CommentParentMap {
             // Delete the comment as parent, including all children
             delete this._data[c.id];
 
-            // Delete the comment itself from the parentMap's list
+            // Delete the comment itself from the parentMap's list. Match it by ID and not by identity: the instance
+            // could have been replaced with an updated clone in the meantime
             const pl = this._data[c.parentId ?? ''];
-            const idx = pl.indexOf(c);
+            const idx = pl?.findIndex(ci => ci.id === c.id) ?? -1;
             if (idx >= 0) {
                 pl.splice(idx, 1);
             }

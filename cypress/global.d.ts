@@ -56,6 +56,7 @@ declare namespace Cypress {
         downvoted?: boolean;
         sticky?:    boolean;
         pending?:   boolean;
+        deleted?:   boolean;
         buttons?:   CommentButton[];
         children?:  Comment[];
     }
