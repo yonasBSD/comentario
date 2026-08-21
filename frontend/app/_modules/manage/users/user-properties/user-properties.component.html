@@ -64,7 +64,7 @@
                 <div class="list-group">
                     @for (du of dus; track du.domainId) {
                         @if (domains().get(du.domainId!); as d) {
-                            <a animate.enter="fade-in" [routerLink]="[Paths.manage.domains, d.id]"
+                            <a animate.enter="fade-in" [routerLink]="[Paths.manage.domains, d.id, 'users', u.id]"
                                class="list-group-item list-group-item-action">
                                 <!-- Domain name/host -->
                                 <div>
