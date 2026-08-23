@@ -4,12 +4,11 @@ import { CommentSort, TranslateFunc } from './models';
 
 export class ThreadToolbar extends Wrap<HTMLDivElement> {
 
-    private countBar:               Wrap<HTMLHeadingElement>;
+    private readonly countBar:      Wrap<HTMLDivElement>;
     private readonly sortBar:       Wrap<HTMLUListElement>;
     private readonly btnByScore?:   Wrap<HTMLButtonElement>;
     private readonly btnByTimeAsc:  Wrap<HTMLButtonElement>;
     private readonly btnByTimeDesc: Wrap<HTMLButtonElement>;
-    private count = 0;
 
     constructor(
         private readonly t: TranslateFunc,
@@ -18,7 +17,6 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
         private curSort: CommentSort | undefined,
         allowRss: boolean,
         allowByScore: boolean,
-        private _headingLevel: number,
     ) {
         super(UIToolkit.div('thread-toolbar').element);
         this.append(
@@ -26,7 +24,7 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
             UIToolkit.div('thread-buttons')
                 .append(allowRss && UIToolkit.button('RSS', btn => this.onRssClick(btn), 'btn-sm', 'btn-link')),
             // Comment count
-            this.countBar = this.createCountBar(),
+            this.countBar = UIToolkit.div('comment-count'),
             // Sort buttons: a list, with the active one marked via aria-current
             this.sortBar = UIToolkit.ul('sort-buttons')
                 .attr({'aria-label': this.t('labelSortBy')})
@@ -44,33 +42,12 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
 
     /** Set the number of displayed comments. */
     set commentCount(n: number) {
-        this.count = n;
-
         // Update the displayed comment count
         this.countBar.inner(n ? `${n} ${this.t('commentCount')}` : '');
 
         // Hide the count bar and the sort bar unless there are comments
         this.countBar.setClasses(!n, 'hidden');
         this.sortBar .setClasses(!n, 'hidden');
-    }
-
-    /** Set the heading level used for the displayed comment count. */
-    set headingLevel(level: number) {
-        if (level === this._headingLevel) {
-            return;
-        }
-
-        this._headingLevel = level;
-        const oldCountBar = this.countBar;
-        this.countBar = this.createCountBar();
-        oldCountBar.element.replaceWith(this.countBar.element);
-        this.commentCount = this.count;
-    }
-
-    /** Create the displayed comment count using the configured heading level. */
-    private createCountBar(): Wrap<HTMLHeadingElement> {
-        const tags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
-        return Wrap.new(tags[this._headingLevel - 1] ?? 'h2').classes('comment-count');
     }
 
     private setSort(cs: CommentSort | undefined) {

@@ -26,8 +26,6 @@ enum UpdateLevel {
     init,
     /** Only the styling of the root element needs an update. */
     styles,
-    /** Only the displayed comment count heading needs an update. */
-    heading,
     /** The comment tree needs to be re-rendered. */
     render,
     /** Page data and comments need to be refetched from the backend. */
@@ -42,7 +40,6 @@ const ATTR_UPDATE_LEVELS: Record<string, UpdateLevel> = {
     'auto-non-interactive-sso': UpdateLevel.none, // Only relevant during the initialisation
     'css-override':             UpdateLevel.restart,
     'domain-id':                UpdateLevel.data,
-    'heading-level':            UpdateLevel.heading,
     'lang':                     UpdateLevel.restart,
     'live-update':              UpdateLevel.data,
     'max-level':                UpdateLevel.render,
@@ -182,12 +179,6 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
     /** Maximum visual nesting level for comments. */
     private get maxLevel(): number {
         return Number(this.getAttribute('max-level')) || 10;
-    }
-
-    /** Heading level for the displayed comment count. */
-    private get headingLevel(): number {
-        const level = Number(this.getAttribute('heading-level'));
-        return Number.isInteger(level) && level >= 1 && level <= 6 ? level : 2;
     }
 
     /** Whether live comment update is enabled. */
@@ -398,18 +389,8 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
 
                 // Re-render the existing comments
                 case UpdateLevel.render:
-                    if (this.threadToolbar) {
-                        this.threadToolbar.headingLevel = this.headingLevel;
-                    }
                     if (this.commentsArea) {
                         this.renderComments();
-                    }
-                    break;
-
-                // Replace only the displayed comment count heading
-                case UpdateLevel.heading:
-                    if (this.threadToolbar) {
-                        this.threadToolbar.headingLevel = this.headingLevel;
                     }
                     break;
             }
@@ -739,8 +720,7 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                 cs => this.applySort(cs),
                 this.localConfig.commentSort,
                 !!this.pageInfo?.enableRss,
-                !!this.pageInfo?.enableCommentVoting,
-                this.headingLevel),
+                !!this.pageInfo?.enableCommentVoting),
             // Create a host list for comments
             this.commentsArea = UIToolkit.ul('comments').appendTo(this.mainArea!));
     }

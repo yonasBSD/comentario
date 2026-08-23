@@ -18,9 +18,6 @@ context('Accessibility', () => {
             // The comments container is a <ul>
             EmbedPage.comments().should('match', 'ul');
 
-            // The comment count is the heading for the thread
-            EmbedPage.threadToolbar().find('.comentario-comment-count').should('match', 'h2');
-
             // Each top-level comment card is a <li>
             EmbedPage.comments().find('> .comentario-card').should('have.length.gte', 1)
                 .each(card => expect(card.is('li'), 'card is a list item').to.be.true);
