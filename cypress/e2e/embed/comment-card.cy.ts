@@ -608,6 +608,31 @@ context('Comment card', () => {
 
             beforeEach(cy.backendReset);
 
+            it('exposes the current vote with aria-pressed', () => {
+                const commentId = '0b5e258b-ecc6-4a9c-9f31-f775d88a258b';
+                const upvote = () => EmbedPage.commentToolbarButton(commentId, 'Upvote');
+                const downvote = () => EmbedPage.commentToolbarButton(commentId, 'Downvote');
+
+                cy.testSiteLoginViaApi(USERS.commenterOne, TEST_PATHS.comments);
+                upvote().should('have.attr', 'aria-pressed', 'false');
+                downvote().should('have.attr', 'aria-pressed', 'false');
+
+                // Select an upvote
+                EmbedPage.commentVote(commentId, false);
+                upvote().should('have.attr', 'aria-pressed', 'true');
+                downvote().should('have.attr', 'aria-pressed', 'false');
+
+                // Replace it with a downvote
+                EmbedPage.commentVote(commentId, true);
+                upvote().should('have.attr', 'aria-pressed', 'false');
+                downvote().should('have.attr', 'aria-pressed', 'true');
+
+                // Pressing the selected button again removes the vote
+                EmbedPage.commentVote(commentId, true);
+                upvote().should('have.attr', 'aria-pressed', 'false');
+                downvote().should('have.attr', 'aria-pressed', 'false');
+            });
+
             [
                 {name: 'superuser',   user: USERS.root},
                 {name: 'owner',       user: USERS.ace},

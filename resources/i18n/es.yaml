@@ -48,6 +48,7 @@
 - {id: btnTable,                    translation: 'Tabla'}
 - {id: btnUnlock,                   translation: 'Desbloquear'}
 - {id: clickButtonBelow,            translation: 'Para hacerlo, haz clic en el botón de abajo.'}
+- {id: commentCount,                translation: 'comentario(s)'}
 - {id: commentIsApproved,           translation: 'Este comentario ha sido aprobado por un moderador.'}
 - {id: commentIsPending,            translation: 'Este comentario está pendiente de aprobación por un moderador.'}
 - {id: commentIsRejected,           translation: 'Este comentario fue rechazado por un moderador por ser spam o inapropiado.'}
@@ -63,6 +64,7 @@
 - {id: confirmEmailUpdateRequest,   translation: 'Recientemente solicitaste actualizar tu correo en Comentario a esta dirección.'}
 - {id: confirmYourEmail,            translation: 'Confirma tu correo electrónico'}
 - {id: confirmYourEmailUpdate,      translation: 'Confirma la actualización de tu correo electrónico'}
+- {id: dlgTitleCommentRssFeed,      translation: 'Canal RSS de comentarios'}
 - {id: dlgTitleConfirm,             translation: 'Confirmar'}
 - {id: dlgTitleCreateAccount,       translation: 'Crear una cuenta'}
 - {id: dlgTitleLogIn,               translation: 'Iniciar sesión'}
@@ -73,8 +75,13 @@
 - {id: errorUnknown,                translation: 'Error desconocido'}
 - {id: errorUnknownHost,            translation: 'Este dominio no está registrado en Comentario'}
 - {id: fieldComment,                translation: 'Comentario'}
+- {id: fieldEmail,                  translation: 'Correo electrónico'}
+- {id: fieldComNewNotifications,    translation: 'Notificaciones sobre nuevos comentarios'}
 - {id: fieldComStatusNotifications, translation: 'Notificaciones de estado de comentarios'}
+- {id: fieldCustomNameOptional,     translation: 'Nombre personalizado (opcional)'}
 - {id: fieldModNotifications,       translation: 'Notificaciones para moderadores'}
+- {id: fieldOnlyThisPage,           translation: 'Solo esta página'}
+- {id: fieldOnlyReplies,            translation: 'Solo respuestas a tus comentarios'}
 - {id: fieldPassword,               translation: 'Contraseña'}
 - {id: fieldRealName,               translation: 'Nombre real'}
 - {id: fieldReplyNotifications,     translation: 'Notificaciones de respuestas'}
@@ -85,6 +92,11 @@
 - {id: helloName,                   translation: '¡Hola {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Texto oculto'}
 - {id: ignoreEmail,                 translation: 'Si no hiciste esto, por favor ignora este correo.'}
+- {id: labelCommentToolbar,         translation: 'Formato del comentario'}
+- {id: labelSortBy,                 translation: 'Ordenar por'}
+- {id: labelThisPage,               translation: 'Esta página'}
+- {id: labelUseRssLink,             translation: 'Usa este enlace en tu lector RSS'}
+- {id: labelWebsite,                translation: 'Sitio web'}
 - {id: loginViaLocalAuth,           translation: 'Inicia sesión con tu correo y contraseña'}
 - {id: loginWith,                   translation: 'Inicia sesión con'}
 - {id: newComment,                  translation: 'Nuevo comentario'}

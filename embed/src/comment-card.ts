@@ -529,8 +529,7 @@ export class CommentCard extends Wrap<HTMLLIElement> {
             this.eToggler
                 ?.setClasses(this.collapsed, 'collapsed')
                 .attr({
-                    title:           this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
-                    'aria-expanded': !this.collapsed,
+                    title: this.t(this.collapsed ? 'actionExpandChildren' : 'actionCollapseChildren'),
                 });
         }
     }
@@ -542,8 +541,12 @@ export class CommentCard extends Wrap<HTMLLIElement> {
         this.eScore
             ?.inner(score.toString() || '0')
             .setClasses(score > 0, 'upvoted').setClasses(score < 0, 'downvoted');
-        this.btnUpvote?.setClasses(direction > 0, 'upvoted');
-        this.btnDownvote?.setClasses(direction < 0, 'downvoted');
+        this.btnUpvote
+            ?.attr({'aria-pressed': direction > 0})
+            .setClasses(direction > 0, 'upvoted');
+        this.btnDownvote
+            ?.attr({'aria-pressed': direction < 0})
+            .setClasses(direction < 0, 'downvoted');
     }
 
     /**

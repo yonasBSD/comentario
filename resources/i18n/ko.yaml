@@ -89,6 +89,7 @@
 - {id: helloName,                   translation: '안녕하세요, {{ index . 0 }}님!'}
 - {id: hiddenText,                  translation: '숨겨진 텍스트'}
 - {id: ignoreEmail,                 translation: '본인이 요청한 것이 아니라면 이 이메일을 무시해 주세요.'}
+- {id: labelSortBy,                 translation: '정렬 기준'}
 - {id: labelUseRssLink,             translation: 'RSS 리더에서 이 링크를 사용하세요'}
 - {id: loginViaLocalAuth,           translation: '이메일과 비밀번호로 로그인'}
 - {id: loginWith,                   translation: '다음으로 로그인:'}

@@ -22,6 +22,10 @@ context('Accessibility', () => {
             EmbedPage.comments().find('> .comentario-card').should('have.length.gte', 1)
                 .each(card => expect(card.is('li'), 'card is a list item').to.be.true);
 
+            // Comment authors aren't headings, as replies can be nested deeper than six levels
+            EmbedPage.comments().find('.comentario-name-wrap').should('have.length.gte', 1)
+                .each(name => expect(name.is('div'), 'comment author wrapper is a div').to.be.true);
+
             // Child comments are nested in a <ul> as well
             EmbedPage.root().find('#comentario-ef81dbe5-22f6-4d90-958f-834e6f2cdc63')
                 .closest('.comentario-card')
@@ -31,7 +35,7 @@ context('Accessibility', () => {
     });
 
     //------------------------------------------------------------------------------------------------------------------
-    // Comment collapse/expand toggler is keyboard-operable and exposes aria-expanded
+    // Comment collapse/expand toggler is keyboard-operable
     //------------------------------------------------------------------------------------------------------------------
 
     context('comment collapse toggler', () => {
@@ -44,36 +48,36 @@ context('Accessibility', () => {
             cy.testSiteVerifyLayout({numComments: 16, anonymous: true});
         });
 
-        it('is exposed as a focusable button with aria-expanded', () => {
+        it('is exposed as a focusable button without aria-expanded', () => {
             EmbedPage.cardToggler(rootId)
                 .should('have.attr', 'role', 'button')
                 .and('have.attr', 'tabindex', '0')
-                .and('have.attr', 'aria-expanded', 'true');
+                .and('not.have.attr', 'aria-expanded');
         });
 
         // The toggler is a thin border strip whose centre is covered by the card body, so interactions are forced
         it('toggles on click', () => {
             EmbedPage.cardToggler(rootId).click({force: true})
-                .should('have.attr', 'aria-expanded', 'false')
-                .and('have.class', 'comentario-collapsed');
+                .should('have.class', 'comentario-collapsed')
+                .and('not.have.attr', 'aria-expanded');
 
             EmbedPage.cardToggler(rootId).click({force: true})
-                .should('have.attr', 'aria-expanded', 'true')
-                .and('not.have.class', 'comentario-collapsed');
+                .should('not.have.class', 'comentario-collapsed')
+                .and('not.have.attr', 'aria-expanded');
         });
 
         it('toggles on Enter', () => {
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Enter', force: true})
-                .should('have.attr', 'aria-expanded', 'false');
+                .should('have.class', 'comentario-collapsed');
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Enter', force: true})
-                .should('have.attr', 'aria-expanded', 'true');
+                .should('not.have.class', 'comentario-collapsed');
         });
 
         it('toggles on Space', () => {
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Space', force: true})
-                .should('have.attr', 'aria-expanded', 'false');
+                .should('have.class', 'comentario-collapsed');
             EmbedPage.cardToggler(rootId).trigger('keydown', {code: 'Space', force: true})
-                .should('have.attr', 'aria-expanded', 'true');
+                .should('not.have.class', 'comentario-collapsed');
         });
     });
 
@@ -91,7 +95,9 @@ context('Accessibility', () => {
         });
 
         it('renders the sort buttons as a list', () => {
-            EmbedPage.sortButtons().should('match', 'ul')
+            EmbedPage.sortButtons()
+                .should('match', 'ul')
+                .and('have.attr', 'aria-label', 'Sort by')
                 .find('> li > button').should('have.length', 3);
         });
 

@@ -372,13 +372,21 @@ context('Comment Editor', () => {
                 EmbedPage.addCommentPlaceholder().click();
                 EmbedPage.editorForm().should('be.visible');
                 EmbedPage.editorTextarea().should('be.focused').setValue(text);
+                EmbedPage.editorBtnPreview().should('have.attr', 'aria-pressed', 'false');
 
                 // Click on "Preview"
                 EmbedPage.editorBtnPreview().click()
-                    .should('have.class', 'comentario-btn-active');
+                    .should('have.class', 'comentario-btn-active')
+                    .and('have.attr', 'aria-pressed', 'true');
 
                 // The toolbar is disabled, the textarea is gone and a preview pane is visible
-                EmbedPage.editorToolbar().should('have.class', 'comentario-disabled');
+                EmbedPage.editorToolbar()
+                    .should('have.class', 'comentario-disabled')
+                    .and('not.have.attr', 'aria-disabled');
+                EmbedPage.editorToolbar().find('button, a')
+                    .should('have.attr', 'aria-disabled', 'true');
+                EmbedPage.editorToolbar().find('button, a')
+                    .should('have.attr', 'tabindex', '-1');
                 EmbedPage.editorTextarea().should('not.be.visible');
                 EmbedPage.editorPreview().should('be.visible')
                     .invoke('html').should('eq',
@@ -390,8 +398,13 @@ context('Comment Editor', () => {
                         '<pre><code>echo "I\'m a code block"\n</code></pre>\n');
 
                 // Deactivate the preview: the editor's back and the preview gone
-                EmbedPage.editorBtnPreview().click().should('not.have.class', 'comentario-btn-active');
-                EmbedPage.editorToolbar() .should('not.have.class', 'comentario-disabled');
+                EmbedPage.editorBtnPreview().click()
+                    .should('not.have.class', 'comentario-btn-active')
+                    .and('have.attr', 'aria-pressed', 'false');
+                EmbedPage.editorToolbar()
+                    .should('not.have.class', 'comentario-disabled');
+                EmbedPage.editorToolbar().find('button, a').should('not.have.attr', 'aria-disabled');
+                EmbedPage.editorToolbar().find('[tabindex="0"]').should('have.length', 1);
                 EmbedPage.editorPreview() .should('not.be.visible');
                 EmbedPage.editorTextarea().should('be.visible').and('be.focused').and('have.value', text);
             });
@@ -693,6 +706,40 @@ context('Comment Editor', () => {
 
             // Disable tables and the Table button is gone
             checkSetting(DomainConfigKey.markdownTablesEnabled, 'Table');
+        });
+
+        it('exposes toolbar semantics and supports horizontal keyboard navigation', () => {
+            visitAndEdit();
+
+            EmbedPage.editorToolbar()
+                .should('have.attr', 'role', 'toolbar')
+                .and('have.attr', 'aria-label', 'Comment formatting')
+                .and('have.attr', 'aria-orientation', 'horizontal')
+                .find('.comentario-btn').as('toolbarControls')
+                .first().should('have.attr', 'tabindex', '0');
+            cy.get('@toolbarControls').not(':first').should('have.attr', 'tabindex', '-1');
+
+            // Right arrow moves to the next control
+            cy.get('@toolbarControls').first().focus().type('{rightarrow}');
+            cy.get('@toolbarControls').eq(1).should('be.focused').and('have.attr', 'tabindex', '0');
+            cy.get('@toolbarControls').first().should('have.attr', 'tabindex', '-1');
+
+            // Home and End move to the first and last controls
+            cy.get('@toolbarControls').eq(1).type('{end}');
+            cy.get('@toolbarControls').last().should('be.focused').and('have.attr', 'tabindex', '0');
+            cy.get('@toolbarControls').last().type('{home}');
+            cy.get('@toolbarControls').first().should('be.focused').and('have.attr', 'tabindex', '0');
+
+            // Left arrow wraps from the first control to Editor help
+            cy.get('@toolbarControls').first().type('{leftarrow}');
+            cy.get('@toolbarControls').last()
+                .should('be.focused')
+                .and('have.attr', 'title', 'Editor help')
+                .and('have.attr', 'tabindex', '0');
+
+            // Right arrow wraps back to the first control
+            cy.get('@toolbarControls').last().type('{rightarrow}');
+            cy.get('@toolbarControls').first().should('be.focused').and('have.attr', 'tabindex', '0');
         });
 
         Object.entries(buttonTests).forEach(([button, btnTests]) =>

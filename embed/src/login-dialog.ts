@@ -99,9 +99,9 @@ export class LoginDialog extends Dialog {
                         // Subtitle
                         UIToolkit.div('dialog-centered').inner(this.t('loginViaLocalAuth')),
                         // Email
-                        UIToolkit.div('input-group').append(this._email),
+                        UIToolkit.labelledInput('login-email', this.t('fieldEmail'), this._email),
                         // Password
-                        UIToolkit.div('input-group').append(this._pwd, UIToolkit.submit(this.t('actionLogIn'), true)),
+                        UIToolkit.labelledInput('login-password', this.t('fieldPassword'), this._pwd, UIToolkit.submit(this.t('actionLogIn'), true)),
                         // Forgot password link
                         UIToolkit.div('dialog-centered')
                             .append(
@@ -130,16 +130,17 @@ export class LoginDialog extends Dialog {
                         // Unregistered commenting text
                         UIToolkit.div('dialog-centered').inner(this.t('notWillingToSignup')),
                         // Commenter name
-                        UIToolkit.div('input-group')
-                            .append(
-                                this._userName = UIToolkit.input(
-                                    'userName',
-                                    'text',
-                                    this.t(nameRequired ? 'fieldYourName' : 'fieldYourNameOptional'),
-                                    'name',
-                                    nameRequired)
-                                    .attr({maxlength: '63'}),
-                                UIToolkit.submit(this.t('actionCommentUnreg'), true))));
+                        UIToolkit.labelledInput(
+                            'unregistered-name',
+                            this.t(nameRequired ? 'fieldYourName' : 'fieldYourNameOptional'),
+                            this._userName = UIToolkit.input(
+                                'userName',
+                                'text',
+                                this.t(nameRequired ? 'fieldYourName' : 'fieldYourNameOptional'),
+                                'name',
+                                nameRequired)
+                                .attr({maxlength: '63'}),
+                            UIToolkit.submit(this.t('actionCommentUnreg'), true))));
         }
 
         // Add section elements, all separated by an <hr>

@@ -85,6 +85,7 @@
 - {id: helloName,                   translation: '{{ index . 0 }}，你好！'}
 - {id: hiddenText,                  translation: '隱藏文字'}
 - {id: ignoreEmail,                 translation: '如果這不是您的操作，請忽略此郵件。'}
+- {id: labelSortBy,                 translation: '排序方式'}
 - {id: loginViaLocalAuth,           translation: '使用電子郵件和密碼登入'}
 - {id: loginWith,                   translation: '使用以下方式登入'}
 - {id: newComment,                  translation: '新評論'}

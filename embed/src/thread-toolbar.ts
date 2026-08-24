@@ -27,6 +27,7 @@ export class ThreadToolbar extends Wrap<HTMLDivElement> {
             this.countBar = UIToolkit.div('comment-count'),
             // Sort buttons: a list, with the active one marked via aria-current
             this.sortBar = UIToolkit.ul('sort-buttons')
+                .attr({'aria-label': this.t('labelSortBy')})
                 .append(
                     allowByScore &&
                         Wrap.new('li').append(this.btnByScore =

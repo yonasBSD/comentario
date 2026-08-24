@@ -141,6 +141,22 @@ textarea {
     }
 }
 
+.comentario-form-field {
+    margin: 8px;
+
+    .comentario-input-label {
+        display: block;
+        margin: 0 0 3px 2px;
+        color: var(--cmntr-label-color);
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .comentario-input-group {
+        margin: 0;
+    }
+}
+
 .comentario-form-text {
     margin: 2px 8px;
     font-size: 13px;

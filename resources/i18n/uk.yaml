@@ -91,6 +91,7 @@
 - {id: helloName,                   translation: 'Привіт, {{ index . 0 }}!'}
 - {id: hiddenText,                  translation: 'Прихований текст'}
 - {id: ignoreEmail,                 translation: 'Якщо це були не ви — просто проігноруйте цей лист.'}
+- {id: labelSortBy,                 translation: 'Сортувати за'}
 - {id: labelThisPage,               translation: 'Ця сторінка'}
 - {id: labelUseRssLink,             translation: 'Скористайтеся цим посиланням у вашому RSS-рідері'}
 - {id: labelWebsite,                translation: 'Вебсайт'}
